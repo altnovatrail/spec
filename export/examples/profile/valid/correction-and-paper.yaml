@@ -12,10 +12,8 @@ presentation_style:
   voicing:
     enabled: false
     speed: "normal"
-default_mode: "by_steps"
 hint_mode: "show_where"
 answer_by_tap: false
-ask_before_showing: false
 active_on: "2026-11-10"
 consent:
   consent_id: "consent-1"
@@ -36,6 +34,7 @@ paper_attempts:
     begun_at: "2026-11-18T16:06:00Z"
     last_action_at: "2026-11-18T16:12:00Z"
     wrong_answers: 1
+    rungs_raised: 0
     rungs:
       - rung: 1
         source: "model"
@@ -89,5 +88,13 @@ state:
 works: []
 work_storage: false
 storage_consents: []
-problem_reports: []
+problem_reports:
+  - report_id: "report-2"
+    attempt_id: "attempt-7"
+    reply: "check"
+    words: "Look at the tens once more."
+    kind: "wrong"
+    text: "The tens are right, and the ones are not."
+    reported_at: "2026-11-18T16:12:00Z"
+    review_by: "2026-11-21T16:12:00Z"
 quota_counters: []

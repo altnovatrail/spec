@@ -29,8 +29,6 @@ type Profile struct {
 	ConsentAge *int64 `json:"consent_age,omitzero"`
 	// How the platform speaks and shows: today only the voicing, on or off, and its speed.
 	PresentationStyle ProfilePresentationStyle `json:"presentation_style"`
-	// The default mode of the screen of a task.
-	DefaultMode ProfileDefaultMode `json:"default_mode"`
 	// The hint mode: whether a task gets the line marker under the line of the first mistake with
 	// the words of a rung, "show_where", or the words alone, "questions_only".
 	HintMode ProfileHintMode `json:"hint_mode"`
@@ -48,11 +46,13 @@ type Profile struct {
 	// app tells: api keeps each 30 days and deletes it with the profile. A goal replaced by another
 	// area has no end.
 	GoalEnds []GoalEnd `json:"goal_ends"`
-	// A child's setting: the solution is shown by an action of an adult; always false at adult.
-	AskBeforeShowing bool `json:"ask_before_showing"`
 	// The date of the last learning request or adult action on the profile, by which an idle
 	// profile is deleted after 12 months.
 	ActiveOn Day `json:"active_on"`
+	// The deactivation of a child's profile on its own, by the owner of the account: absent while
+	// it is not deactivated so, and never on the owner's profile. The profile of a deactivated
+	// account has none for that alone: the account's file says it.
+	Deactivation *Deactivation `json:"deactivation,omitzero"`
 	// The profile's consent record, whole.
 	Consent Consent `json:"consent"`
 	// The modules connected to the profile.
@@ -119,17 +119,6 @@ type ProfilePresentationStyleVoicingSpeed string
 const (
 	ProfilePresentationStyleVoicingSpeedNormal ProfilePresentationStyleVoicingSpeed = "normal"
 	ProfilePresentationStyleVoicingSpeedSlow   ProfilePresentationStyleVoicingSpeed = "slow"
-)
-
-// ProfileDefaultMode is the type of profile.schema.json#/properties/default_mode.
-//
-// The default mode of the screen of a task.
-type ProfileDefaultMode string
-
-// The values of ProfileDefaultMode.
-const (
-	ProfileDefaultModeBySteps ProfileDefaultMode = "by_steps"
-	ProfileDefaultModeSelf    ProfileDefaultMode = "self"
 )
 
 // ProfileHintMode is the type of profile.schema.json#/properties/hint_mode.
@@ -266,10 +255,12 @@ type Attempt struct {
 	ClosedAt *Time `json:"closed_at,omitzero"`
 	// How many wrong answers the attempt has.
 	WrongAnswers int64 `json:"wrong_answers"`
-	// The technique IDs given at a solving step.
-	StepTechniqueIds []string `json:"step_technique_ids"`
-	// When the task's techniques were first given at a step.
-	StepTechniquesAt *Time `json:"step_techniques_at,omitzero"`
+	// How many rungs the learner raised by "More hint", with no new wrong answer.
+	RungsRaised int64 `json:"rungs_raised"`
+	// When grown-up mode first acted on the attempt, the one thing api keeps of a grown-up's
+	// request: the attempt then gives no evidence, since its work may be the grown-up's. Absent
+	// when it never did.
+	GrownUpAt *Time `json:"grown_up_at,omitzero"`
 	// The technique IDs given on request.
 	RequestedTechniqueIds []string `json:"requested_technique_ids"`
 	// The leading question a hint asked for gave (format 0.4); absent when none was given.
@@ -280,8 +271,6 @@ type Attempt struct {
 	Rungs []Rung `json:"rungs"`
 	// Whether the tutor's words after a correct answer were given.
 	CorrectAnswerWordsGiven bool `json:"correct_answer_words_given"`
-	// When the solution was shown.
-	SolutionShownAt *Time `json:"solution_shown_at,omitzero"`
 	// Per item, the facts the evidence also carries; needed in the attempt for an attempt with no
 	// evidence.
 	Items []AttemptItem `json:"items,omitzero"`
@@ -417,6 +406,10 @@ type Submission struct {
 	Number int64 `json:"number"`
 	// When it came.
 	SubmittedAt Time `json:"submitted_at"`
+	// The language of the task's texts as the learner read them, a BCP 47 tag of its module's
+	// languages: the options and units of the submission's observation are written in it. Absent on
+	// a submission of a task from paper, and on one that api kept before it kept the language.
+	TextLanguage *string `json:"text_language,omitzero"`
 	// The verdict of every item and answer slot and what was read, as ItemVerdict/AnswerSlotVerdict
 	// hold them.
 	Items []SubmissionItem `json:"items"`
@@ -527,6 +520,8 @@ type PaperAttempt struct {
 	LastActionAt Time `json:"last_action_at"`
 	// The attempt's wrong answers.
 	WrongAnswers int64 `json:"wrong_answers"`
+	// How many rungs the learner raised by "More hint", with no new wrong answer.
+	RungsRaised int64 `json:"rungs_raised"`
 	// The rungs given, in order, with their words.
 	Rungs []Rung `json:"rungs"`
 	// Whether the words after a correct answer were given.
@@ -813,8 +808,8 @@ type ProblemReport struct {
 	// which is of no attempt.
 	AttemptID *ID `json:"attempt_id,omitzero"`
 	// The answer that brought the words: a rung's, explain differently, after a correct answer, the
-	// opening question of a task from paper, the tutor's answer to the learner's question, or the
-	// portrait's letter.
+	// opening question of a task from paper, the tutor's answer to the learner's question, the
+	// words of a Check of a task from paper, or the portrait's letter.
 	Reply ProblemReportReply `json:"reply"`
 	// Beside a rung and explain differently: the rung.
 	Rung *int64 `json:"rung,omitzero"`
@@ -836,8 +831,8 @@ type ProblemReport struct {
 // ProblemReportReply is the type of profile.schema.json#/$defs/problem_report/properties/reply.
 //
 // The answer that brought the words: a rung's, explain differently, after a correct answer, the
-// opening question of a task from paper, the tutor's answer to the learner's question, or the
-// portrait's letter.
+// opening question of a task from paper, the tutor's answer to the learner's question, the words of
+// a Check of a task from paper, or the portrait's letter.
 type ProblemReportReply string
 
 // The values of ProblemReportReply.
@@ -847,6 +842,7 @@ const (
 	ProblemReportReplyCorrectAnswer        ProblemReportReply = "correct_answer"
 	ProblemReportReplyOpening              ProblemReportReply = "opening"
 	ProblemReportReplyAnswer               ProblemReportReply = "answer"
+	ProblemReportReplyCheck                ProblemReportReply = "check"
 	ProblemReportReplyPortraitLetter       ProblemReportReply = "portrait_letter"
 )
 

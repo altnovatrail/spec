@@ -1,4 +1,4 @@
-# Exports a reader accepts: of the account with its .proto files and a device's file, whose profile has a goal for the tutor of one area with its month, a choice toward it and the goal set in its evidence log, of one profile, of a new profile with no attempt, whose state comes with learner-model's .proto and with no observation's, and of a profile with a stored work beside api.zip, whose time its file writes with a fraction of a second, and of a profile with two pages from paper beside api.zip, one task of them framed by hand. Synthetic.
+# Exports a reader accepts: of a deactivated account with its .proto files and a device's file, whose profile has a goal for the tutor of one area with its month, a choice toward it and the goal set in its evidence log, of one profile, of a new profile with no attempt, whose state comes with learner-model's .proto and with no observation's, and of a profile with a stored work beside api.zip, whose time its file writes with a fraction of a second, and of a profile with two pages from paper beside api.zip, one task of them framed by hand and one with the instruction printed above it. Synthetic.
 
 cases:
   - files:
@@ -14,6 +14,9 @@ cases:
         adult_stated_at: "2026-11-10T09:30:00Z"
         tariff: "invite"
         last_request_on: "2026-11-10"
+        deactivation:
+          deactivated_at: "2026-11-20T08:00:00Z"
+          deletion_due: "2027-11-20T08:00:00Z"
         profile_ids:
           - "p-1"
         consents:
@@ -44,10 +47,8 @@ cases:
           voicing:
             enabled: false
             speed: "normal"
-        default_mode: "by_steps"
         hint_mode: "show_where"
         answer_by_tap: false
-        ask_before_showing: false
         active_on: "2026-11-10"
         consent:
           consent_id: "consent-1"
@@ -79,7 +80,7 @@ cases:
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
-            step_technique_ids: []
+            rungs_raised: 0
             requested_technique_ids: []
             traps: []
             rungs: []
@@ -215,10 +216,8 @@ cases:
           voicing:
             enabled: false
             speed: "normal"
-        default_mode: "by_steps"
         hint_mode: "show_where"
         answer_by_tap: false
-        ask_before_showing: false
         active_on: "2026-11-10"
         consent:
           consent_id: "consent-1"
@@ -246,7 +245,7 @@ cases:
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
-            step_technique_ids: []
+            rungs_raised: 0
             requested_technique_ids: []
             traps: []
             rungs: []
@@ -362,10 +361,8 @@ cases:
           voicing:
             enabled: false
             speed: "normal"
-        default_mode: "by_steps"
         hint_mode: "show_where"
         answer_by_tap: false
-        ask_before_showing: false
         active_on: "2026-11-10"
         consent:
           consent_id: "consent-1"
@@ -426,10 +423,8 @@ cases:
           voicing:
             enabled: false
             speed: "normal"
-        default_mode: "by_steps"
         hint_mode: "show_where"
         answer_by_tap: false
-        ask_before_showing: false
         active_on: "2026-11-10"
         consent:
           consent_id: "consent-1"
@@ -457,7 +452,7 @@ cases:
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
-            step_technique_ids: []
+            rungs_raised: 0
             requested_technique_ids: []
             traps: []
             rungs: []
@@ -601,10 +596,8 @@ cases:
           voicing:
             enabled: false
             speed: "normal"
-        default_mode: "by_steps"
         hint_mode: "show_where"
         answer_by_tap: false
-        ask_before_showing: false
         active_on: "2026-11-10"
         consent:
           consent_id: "consent-1"
@@ -632,7 +625,7 @@ cases:
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
-            step_technique_ids: []
+            rungs_raised: 0
             requested_technique_ids: []
             traps: []
             rungs: []
@@ -743,6 +736,7 @@ cases:
           data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
         frames:
           - box: [100, 50, 300, 950]
+            instruction: [40, 50, 90, 950]
             by: "ai"
           - box: [400, 50, 520, 600]
             by: "learner"

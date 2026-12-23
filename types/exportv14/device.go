@@ -26,36 +26,10 @@ type DeviceAttempt struct {
 	// The history of writing as the canvas gave it: write/erase/cut/clear/undo events with t, a cut
 	// with the pieces it left; strokes with id, kind, style and points x, y, t, p.
 	History json.RawMessage `json:"history"`
-	// Each submission's context (SheetSubmission or WorkbookSubmission, as the canvas gave it) and
-	// the history length when it was sent; the PNG work is not exported.
+	// Each submission's context (SheetSubmission, as the canvas gave it) and the history length
+	// when it was sent; the PNG work is not exported.
 	Submissions []WorkSubmission `json:"submissions"`
-	// The attempt's mode, the step's place, the ticks of the chips and the technique IDs received.
-	StepState *DeviceAttemptStepState `json:"step_state,omitzero"`
 }
-
-// DeviceAttemptStepState is the type of device.schema.json#/$defs/device_attempt_step_state.
-type DeviceAttemptStepState struct {
-	// The mode of the attempt.
-	Mode DeviceAttemptStepStateMode `json:"mode"`
-	// The place of the step.
-	Step int64 `json:"step"`
-	// The ticks of what is given and what is to be found, as app keeps them.
-	Ticks json.RawMessage `json:"ticks"`
-	// The IDs of the techniques the learner got.
-	TechniqueIds []string `json:"technique_ids"`
-}
-
-// DeviceAttemptStepStateMode is the type of
-// device.schema.json#/$defs/device_attempt_step_state/properties/mode.
-//
-// The mode of the attempt.
-type DeviceAttemptStepStateMode string
-
-// The values of DeviceAttemptStepStateMode.
-const (
-	DeviceAttemptStepStateModeBySteps DeviceAttemptStepStateMode = "by_steps"
-	DeviceAttemptStepStateModeSelf    DeviceAttemptStepStateMode = "self"
-)
 
 // DeviceLesson is the type of device.schema.json#/$defs/device_lesson.
 type DeviceLesson struct {

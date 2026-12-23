@@ -16,10 +16,8 @@ presentation_style:
   voicing:
     enabled: false
     speed: "normal"
-default_mode: "by_steps"
 hint_mode: "show_where"
 answer_by_tap: false
-ask_before_showing: false
 active_on: "2026-11-10"
 consent:
   consent_id: "consent-1"

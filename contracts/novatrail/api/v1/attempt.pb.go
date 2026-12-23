@@ -108,6 +108,9 @@ const (
 	TutorReply_TUTOR_REPLY_ANSWER TutorReply = 6
 	// The portrait's letter, `ProgressService.GetPortraitLetter`, of no attempt.
 	TutorReply_TUTOR_REPLY_PORTRAIT_LETTER TutorReply = 7
+	// The words of a Check of a task from paper, which `SubmitWork` brings with its verdict, right or
+	// wrong: they name no rung. On an attempt of a module the request is refused `invalid_argument`.
+	TutorReply_TUTOR_REPLY_CHECK TutorReply = 8
 )
 
 // Enum value maps for TutorReply.
@@ -121,6 +124,7 @@ var (
 		5: "TUTOR_REPLY_OPENING",
 		6: "TUTOR_REPLY_ANSWER",
 		7: "TUTOR_REPLY_PORTRAIT_LETTER",
+		8: "TUTOR_REPLY_CHECK",
 	}
 	TutorReply_value = map[string]int32{
 		"TUTOR_REPLY_UNSPECIFIED":           0,
@@ -131,6 +135,7 @@ var (
 		"TUTOR_REPLY_OPENING":               5,
 		"TUTOR_REPLY_ANSWER":                6,
 		"TUTOR_REPLY_PORTRAIT_LETTER":       7,
+		"TUTOR_REPLY_CHECK":                 8,
 	}
 )
 
@@ -4951,7 +4956,7 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x1aSUBMISSION_END_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17SUBMISSION_END_FEEDBACK\x10\x01\x12\x1d\n" +
 	"\x19SUBMISSION_END_UNREADABLE\x10\x02\x12\x1c\n" +
-	"\x18SUBMISSION_END_UNCHECKED\x10\x03*\xf8\x01\n" +
+	"\x18SUBMISSION_END_UNCHECKED\x10\x03*\x8f\x02\n" +
 	"\n" +
 	"TutorReply\x12\x1b\n" +
 	"\x17TUTOR_REPLY_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -4961,7 +4966,8 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x1aTUTOR_REPLY_ESSAY_FEEDBACK\x10\x04\x12\x17\n" +
 	"\x13TUTOR_REPLY_OPENING\x10\x05\x12\x16\n" +
 	"\x12TUTOR_REPLY_ANSWER\x10\x06\x12\x1f\n" +
-	"\x1bTUTOR_REPLY_PORTRAIT_LETTER\x10\a*\xc8\x01\n" +
+	"\x1bTUTOR_REPLY_PORTRAIT_LETTER\x10\a\x12\x15\n" +
+	"\x11TUTOR_REPLY_CHECK\x10\b*\xc8\x01\n" +
 	"\vProblemKind\x12\x1c\n" +
 	"\x18PROBLEM_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12PROBLEM_KIND_WRONG\x10\x01\x12\x18\n" +

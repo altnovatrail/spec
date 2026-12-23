@@ -29,10 +29,13 @@ type Paper struct {
 
 // TaskFrame is the type of paper.schema.json#/$defs/task_frame.
 //
-// A rectangle round one task on the photo of the page.
+// A rectangle round one task on the photo of the page, and the one round its instruction.
 type TaskFrame struct {
 	// The frame on the photo.
 	Box ThousandthsBox `json:"box"`
+	// The frame on the photo of the instruction printed above the task, as the AI found it: absent
+	// when the page prints none above it, and on a frame the learner drew.
+	Instruction ThousandthsBox `json:"instruction,omitzero"`
 	// Who framed the task: the AI that found the tasks, or the learner by hand.
 	By TaskFrameBy `json:"by"`
 }
@@ -58,6 +61,9 @@ type Task struct {
 	Frame int64 `json:"frame"`
 	// The task's crop as app cut it by its frame, without the learner's strokes.
 	Statement Image `json:"statement"`
+	// The crop of the instruction printed above the task, as app cut it by the instruction's frame,
+	// without the learner's strokes: absent when the task's frame has none.
+	Instruction *Image `json:"instruction,omitzero"`
 	// The history of writing as the canvas gave it, the strokes of the sheet and of the tracing
 	// paper: write/erase/cut/clear/tutor/undo events with t, a cut with the pieces it left, a tutor
 	// event — the tutor's act in grown-up mode — with the strokes it wrote and the IDs it took off;

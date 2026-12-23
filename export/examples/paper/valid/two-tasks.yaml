@@ -8,6 +8,7 @@ photo:
   data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 frames:
   - box: [120, 60, 310, 940]
+    instruction: [60, 60, 110, 940]
     by: "ai"
   - box: [420, 60, 560, 620]
     by: "learner"
@@ -15,6 +16,9 @@ tasks:
   - attempt_id: "attempt-7"
     frame: 1
     statement:
+      media_type: "image/png"
+      data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+    instruction:
       media_type: "image/png"
       data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
     history:

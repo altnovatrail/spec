@@ -24,6 +24,9 @@ type Account struct {
 	// The date of the last request with the account's token, by which an idle account is deleted
 	// after 12 months.
 	LastRequestOn Day `json:"last_request_on"`
+	// The deactivation of the account by its owner, with every profile it has: absent while the
+	// account is not deactivated.
+	Deactivation *Deactivation `json:"deactivation,omitzero"`
 	// The IDs of the account's profiles, each with its file in profiles/.
 	ProfileIds []FileID `json:"profile_ids"`
 	// Every consent of the account, in full: the minimal record left after a deletion is none,

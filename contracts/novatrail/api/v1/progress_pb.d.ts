@@ -1740,6 +1740,15 @@ export declare type AttemptRecord = Message<"novatrail.api.v1.AttemptRecord"> & 
    * @generated from field: repeated string skill_titles = 12;
    */
   skillTitles: string[];
+
+  /**
+   * Whether grown-up mode acted on the attempt: its work may be the grown-up's, so it gives no
+   * evidence and moves no skill, however it closed, and `app` marks it so. When it did, the export
+   * says, and nothing else of the grown-up's request is kept.
+   *
+   * @generated from field: bool grown_up = 13;
+   */
+  grownUp: boolean;
 };
 
 /**

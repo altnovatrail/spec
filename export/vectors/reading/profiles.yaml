@@ -56,10 +56,8 @@ cases:
           voicing:
             enabled: false
             speed: "normal"
-        default_mode: "by_steps"
         hint_mode: "show_where"
         answer_by_tap: false
-        ask_before_showing: false
         active_on: "2026-11-10"
         consent:
           consent_id: "consent-1"
@@ -87,7 +85,7 @@ cases:
             begun_at: "2026-11-10T09:30:00Z"
             last_action_at: "2026-11-10T09:30:00Z"
             wrong_answers: 0
-            step_technique_ids: []
+            rungs_raised: 0
             requested_technique_ids: []
             traps: []
             rungs: []

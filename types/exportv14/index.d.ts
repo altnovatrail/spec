@@ -55,6 +55,11 @@ export interface Account {
    */
   readonly last_request_on: Day;
   /**
+   * The deactivation of the account by its owner, with every profile it has: absent while the
+   * account is not deactivated.
+   */
+  readonly deactivation?: Deactivation;
+  /**
    * The IDs of the account's profiles, each with its file in profiles/.
    */
   readonly profile_ids: readonly FileID[];
@@ -91,6 +96,20 @@ export type Time = string;
  * A day, YYYY-MM-DD.
  */
 export type Day = string;
+
+/**
+ * Deactivation is the type of common.schema.json#/$defs/deactivation.
+ */
+export interface Deactivation {
+  /**
+   * When the owner deactivated it.
+   */
+  readonly deactivated_at: Time;
+  /**
+   * When api deletes it unless it is returned first: 12 months after deactivated_at.
+   */
+  readonly deletion_due: Time;
+}
 
 /**
  * FileID is the type of common.schema.json#/$defs/file_id.
@@ -298,45 +317,11 @@ export interface DeviceAttempt {
    */
   readonly history: unknown;
   /**
-   * Each submission's context (SheetSubmission or WorkbookSubmission, as the canvas gave it) and
-   * the history length when it was sent; the PNG work is not exported.
+   * Each submission's context (SheetSubmission, as the canvas gave it) and the history length when
+   * it was sent; the PNG work is not exported.
    */
   readonly submissions: readonly WorkSubmission[];
-  /**
-   * The attempt's mode, the step's place, the ticks of the chips and the technique IDs received.
-   */
-  readonly step_state?: DeviceAttemptStepState;
 }
-
-/**
- * DeviceAttemptStepState is the type of device.schema.json#/$defs/device_attempt_step_state.
- */
-export interface DeviceAttemptStepState {
-  /**
-   * The mode of the attempt.
-   */
-  readonly mode: DeviceAttemptStepStateMode;
-  /**
-   * The place of the step.
-   */
-  readonly step: number;
-  /**
-   * The ticks of what is given and what is to be found, as app keeps them.
-   */
-  readonly ticks: unknown;
-  /**
-   * The IDs of the techniques the learner got.
-   */
-  readonly technique_ids: readonly string[];
-}
-
-/**
- * DeviceAttemptStepStateMode is the type of
- * device.schema.json#/$defs/device_attempt_step_state/properties/mode.
- *
- * The mode of the attempt.
- */
-export type DeviceAttemptStepStateMode = "by_steps" | "self";
 
 /**
  * DeviceLesson is the type of device.schema.json#/$defs/device_lesson.
@@ -460,13 +445,18 @@ export interface Paper {
 /**
  * TaskFrame is the type of paper.schema.json#/$defs/task_frame.
  *
- * A rectangle round one task on the photo of the page.
+ * A rectangle round one task on the photo of the page, and the one round its instruction.
  */
 export interface TaskFrame {
   /**
    * The frame on the photo.
    */
   readonly box: ThousandthsBox;
+  /**
+   * The frame on the photo of the instruction printed above the task, as the AI found it: absent
+   * when the page prints none above it, and on a frame the learner drew.
+   */
+  readonly instruction?: ThousandthsBox;
   /**
    * Who framed the task: the AI that found the tasks, or the learner by hand.
    */
@@ -498,6 +488,11 @@ export interface Task {
    * The task's crop as app cut it by its frame, without the learner's strokes.
    */
   readonly statement: Image;
+  /**
+   * The crop of the instruction printed above the task, as app cut it by the instruction's frame,
+   * without the learner's strokes: absent when the task's frame has none.
+   */
+  readonly instruction?: Image;
   /**
    * The history of writing as the canvas gave it, the strokes of the sheet and of the tracing
    * paper: write/erase/cut/clear/tutor/undo events with t, a cut with the pieces it left, a tutor
@@ -568,10 +563,6 @@ export interface Profile {
    */
   readonly presentation_style: ProfilePresentationStyle;
   /**
-   * The default mode of the screen of a task.
-   */
-  readonly default_mode: ProfileDefaultMode;
-  /**
    * The hint mode: whether a task gets the line marker under the line of the first mistake with the
    * words of a rung, "show_where", or the words alone, "questions_only".
    */
@@ -601,14 +592,16 @@ export interface Profile {
    */
   readonly goal_ends: readonly GoalEnd[];
   /**
-   * A child's setting: the solution is shown by an action of an adult; always false at adult.
-   */
-  readonly ask_before_showing: boolean;
-  /**
    * The date of the last learning request or adult action on the profile, by which an idle profile
    * is deleted after 12 months.
    */
   readonly active_on: Day;
+  /**
+   * The deactivation of a child's profile on its own, by the owner of the account: absent while it
+   * is not deactivated so, and never on the owner's profile. The profile of a deactivated account
+   * has none for that alone: the account's file says it.
+   */
+  readonly deactivation?: Deactivation;
   /**
    * The profile's consent record, whole.
    */
@@ -712,13 +705,6 @@ export interface ProfilePresentationStyleVoicing {
  * The speed of the voicing.
  */
 export type ProfilePresentationStyleVoicingSpeed = "normal" | "slow";
-
-/**
- * ProfileDefaultMode is the type of profile.schema.json#/properties/default_mode.
- *
- * The default mode of the screen of a task.
- */
-export type ProfileDefaultMode = "by_steps" | "self";
 
 /**
  * ProfileHintMode is the type of profile.schema.json#/properties/hint_mode.
@@ -918,13 +904,15 @@ export interface Attempt {
    */
   readonly wrong_answers: number;
   /**
-   * The technique IDs given at a solving step.
+   * How many rungs the learner raised by "More hint", with no new wrong answer.
    */
-  readonly step_technique_ids: readonly string[];
+  readonly rungs_raised: number;
   /**
-   * When the task's techniques were first given at a step.
+   * When grown-up mode first acted on the attempt, the one thing api keeps of a grown-up's request:
+   * the attempt then gives no evidence, since its work may be the grown-up's. Absent when it never
+   * did.
    */
-  readonly step_techniques_at?: Time;
+  readonly grown_up_at?: Time;
   /**
    * The technique IDs given on request.
    */
@@ -945,10 +933,6 @@ export interface Attempt {
    * Whether the tutor's words after a correct answer were given.
    */
   readonly correct_answer_words_given: boolean;
-  /**
-   * When the solution was shown.
-   */
-  readonly solution_shown_at?: Time;
   /**
    * Per item, the facts the evidence also carries; needed in the attempt for an attempt with no
    * evidence.
@@ -1094,6 +1078,12 @@ export interface Submission {
    */
   readonly submitted_at: Time;
   /**
+   * The language of the task's texts as the learner read them, a BCP 47 tag of its module's
+   * languages: the options and units of the submission's observation are written in it. Absent on a
+   * submission of a task from paper, and on one that api kept before it kept the language.
+   */
+  readonly text_language?: string;
+  /**
    * The verdict of every item and answer slot and what was read, as ItemVerdict/AnswerSlotVerdict
    * hold them.
    */
@@ -1227,6 +1217,10 @@ export interface PaperAttempt {
    * The attempt's wrong answers.
    */
   readonly wrong_answers: number;
+  /**
+   * How many rungs the learner raised by "More hint", with no new wrong answer.
+   */
+  readonly rungs_raised: number;
   /**
    * The rungs given, in order, with their words.
    */
@@ -1655,8 +1649,8 @@ export interface ProblemReport {
   readonly attempt_id?: ID;
   /**
    * The answer that brought the words: a rung's, explain differently, after a correct answer, the
-   * opening question of a task from paper, the tutor's answer to the learner's question, or the
-   * portrait's letter.
+   * opening question of a task from paper, the tutor's answer to the learner's question, the words
+   * of a Check of a task from paper, or the portrait's letter.
    */
   readonly reply: ProblemReportReply;
   /**
@@ -1694,10 +1688,10 @@ export interface ProblemReport {
  * ProblemReportReply is the type of profile.schema.json#/$defs/problem_report/properties/reply.
  *
  * The answer that brought the words: a rung's, explain differently, after a correct answer, the
- * opening question of a task from paper, the tutor's answer to the learner's question, or the
- * portrait's letter.
+ * opening question of a task from paper, the tutor's answer to the learner's question, the words of
+ * a Check of a task from paper, or the portrait's letter.
  */
-export type ProblemReportReply = "rung" | "explained_differently" | "correct_answer" | "opening" | "answer" | "portrait_letter";
+export type ProblemReportReply = "rung" | "explained_differently" | "correct_answer" | "opening" | "answer" | "check" | "portrait_letter";
 
 /**
  * ProblemReportKind is the type of profile.schema.json#/$defs/problem_report/properties/kind.

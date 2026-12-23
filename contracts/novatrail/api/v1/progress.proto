@@ -851,6 +851,10 @@ message AttemptRecord {
   // on the owner's profile the adult and the learner are one person. Empty too when `api` no longer
   // reads that package.
   repeated string skill_titles = 12;
+  // Whether grown-up mode acted on the attempt: its work may be the grown-up's, so it gives no
+  // evidence and moves no skill, however it closed, and `app` marks it so. When it did, the export
+  // says, and nothing else of the grown-up's request is kept.
+  bool grown_up = 13;
 }
 
 // A submission of an essay in the progress of a profile: no longer used, as

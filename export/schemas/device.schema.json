@@ -40,40 +40,6 @@
   ],
   "unevaluatedProperties": false,
   "$defs": {
-    "device_attempt_step_state": {
-      "type": "object",
-      "properties": {
-        "mode": {
-          "enum": [
-            "by_steps",
-            "self"
-          ],
-          "description": "The mode of the attempt."
-        },
-        "step": {
-          "type": "integer",
-          "description": "The place of the step."
-        },
-        "ticks": {
-          "description": "The ticks of what is given and what is to be found, as app keeps them."
-        },
-        "technique_ids": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "maxLength": 10000,
-            "description": "The IDs of the techniques the learner got: one of them."
-          },
-          "description": "The IDs of the techniques the learner got."
-        }
-      },
-      "required": [
-        "mode",
-        "step",
-        "ticks",
-        "technique_ids"
-      ]
-    },
     "device_attempt": {
       "type": "object",
       "properties": {
@@ -89,14 +55,9 @@
           "items": {
             "$ref": "common.schema.json#/$defs/work_submission",
             "unevaluatedProperties": false,
-            "description": "Each submission's context (SheetSubmission or WorkbookSubmission, as the canvas gave it) and the history length when it was sent; the PNG work is not exported: one of them."
+            "description": "Each submission's context (SheetSubmission, as the canvas gave it) and the history length when it was sent; the PNG work is not exported: one of them."
           },
-          "description": "Each submission's context (SheetSubmission or WorkbookSubmission, as the canvas gave it) and the history length when it was sent; the PNG work is not exported."
-        },
-        "step_state": {
-          "$ref": "#/$defs/device_attempt_step_state",
-          "unevaluatedProperties": false,
-          "description": "The attempt's mode, the step's place, the ticks of the chips and the technique IDs received."
+          "description": "Each submission's context (SheetSubmission, as the canvas gave it) and the history length when it was sent; the PNG work is not exported."
         }
       },
       "required": [

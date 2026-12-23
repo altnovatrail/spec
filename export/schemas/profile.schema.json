@@ -51,13 +51,6 @@
       "unevaluatedProperties": false,
       "description": "How the platform speaks and shows: today only the voicing, on or off, and its speed."
     },
-    "default_mode": {
-      "enum": [
-        "by_steps",
-        "self"
-      ],
-      "description": "The default mode of the screen of a task."
-    },
     "hint_mode": {
       "enum": [
         "questions_only",
@@ -92,13 +85,14 @@
       },
       "description": "The ends of the goal for the tutor of the last 30 days, the newest first, which the bell of app tells: api keeps each 30 days and deletes it with the profile. A goal replaced by another area has no end."
     },
-    "ask_before_showing": {
-      "type": "boolean",
-      "description": "A child's setting: the solution is shown by an action of an adult; always false at adult."
-    },
     "active_on": {
       "$ref": "common.schema.json#/$defs/day",
       "description": "The date of the last learning request or adult action on the profile, by which an idle profile is deleted after 12 months."
+    },
+    "deactivation": {
+      "$ref": "common.schema.json#/$defs/deactivation",
+      "unevaluatedProperties": false,
+      "description": "The deactivation of a child's profile on its own, by the owner of the account: absent while it is not deactivated so, and never on the owner's profile. The profile of a deactivated account has none for that alone: the account's file says it."
     },
     "consent": {
       "$ref": "common.schema.json#/$defs/consent",
@@ -228,10 +222,8 @@
     "age_category",
     "country",
     "presentation_style",
-    "default_mode",
     "hint_mode",
     "answer_by_tap",
-    "ask_before_showing",
     "active_on",
     "consent",
     "goal_ends",
@@ -717,18 +709,14 @@
           "type": "integer",
           "description": "How many wrong answers the attempt has."
         },
-        "step_technique_ids": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "maxLength": 10000,
-            "description": "The technique IDs given at a solving step: one of them."
-          },
-          "description": "The technique IDs given at a solving step."
+        "rungs_raised": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many rungs the learner raised by \"More hint\", with no new wrong answer."
         },
-        "step_techniques_at": {
+        "grown_up_at": {
           "$ref": "common.schema.json#/$defs/time",
-          "description": "When the task's techniques were first given at a step."
+          "description": "When grown-up mode first acted on the attempt, the one thing api keeps of a grown-up's request: the attempt then gives no evidence, since its work may be the grown-up's. Absent when it never did."
         },
         "requested_technique_ids": {
           "type": "array",
@@ -766,10 +754,6 @@
           "type": "boolean",
           "description": "Whether the tutor's words after a correct answer were given."
         },
-        "solution_shown_at": {
-          "$ref": "common.schema.json#/$defs/time",
-          "description": "When the solution was shown."
-        },
         "items": {
           "type": "array",
           "items": {
@@ -800,7 +784,7 @@
         "begun_at",
         "last_action_at",
         "wrong_answers",
-        "step_technique_ids",
+        "rungs_raised",
         "requested_technique_ids",
         "traps",
         "rungs",
@@ -870,6 +854,11 @@
           "type": "integer",
           "description": "The attempt's wrong answers."
         },
+        "rungs_raised": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many rungs the learner raised by \"More hint\", with no new wrong answer."
+        },
         "rungs": {
           "type": "array",
           "items": {
@@ -898,6 +887,7 @@
         "begun_at",
         "last_action_at",
         "wrong_answers",
+        "rungs_raised",
         "rungs",
         "correct_answer_words_given",
         "submissions"
@@ -1009,6 +999,12 @@
         "submitted_at": {
           "$ref": "common.schema.json#/$defs/time",
           "description": "When it came."
+        },
+        "text_language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The language of the task's texts as the learner read them, a BCP 47 tag of its module's languages: the options and units of the submission's observation are written in it. Absent on a submission of a task from paper, and on one that api kept before it kept the language."
         },
         "items": {
           "type": "array",
@@ -1526,9 +1522,10 @@
             "correct_answer",
             "opening",
             "answer",
+            "check",
             "portrait_letter"
           ],
-          "description": "The answer that brought the words: a rung's, explain differently, after a correct answer, the opening question of a task from paper, the tutor's answer to the learner's question, or the portrait's letter."
+          "description": "The answer that brought the words: a rung's, explain differently, after a correct answer, the opening question of a task from paper, the tutor's answer to the learner's question, the words of a Check of a task from paper, or the portrait's letter."
         },
         "rung": {
           "type": "integer",

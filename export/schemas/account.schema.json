@@ -34,6 +34,11 @@
       "$ref": "common.schema.json#/$defs/day",
       "description": "The date of the last request with the account's token, by which an idle account is deleted after 12 months."
     },
+    "deactivation": {
+      "$ref": "common.schema.json#/$defs/deactivation",
+      "unevaluatedProperties": false,
+      "description": "The deactivation of the account by its owner, with every profile it has: absent while the account is not deactivated."
+    },
     "profile_ids": {
       "type": "array",
       "items": {

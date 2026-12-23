@@ -3039,7 +3039,11 @@ type AttemptRecord struct {
 	// their titles could tell how to solve it, an attempt open or not solved may be begun again, and
 	// on the owner's profile the adult and the learner are one person. Empty too when `api` no longer
 	// reads that package.
-	SkillTitles   []string `protobuf:"bytes,12,rep,name=skill_titles,json=skillTitles,proto3" json:"skill_titles,omitempty"`
+	SkillTitles []string `protobuf:"bytes,12,rep,name=skill_titles,json=skillTitles,proto3" json:"skill_titles,omitempty"`
+	// Whether grown-up mode acted on the attempt: its work may be the grown-up's, so it gives no
+	// evidence and moves no skill, however it closed, and `app` marks it so. When it did, the export
+	// says, and nothing else of the grown-up's request is kept.
+	GrownUp       bool `protobuf:"varint,13,opt,name=grown_up,json=grownUp,proto3" json:"grown_up,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3156,6 +3160,13 @@ func (x *AttemptRecord) GetSkillTitles() []string {
 		return x.SkillTitles
 	}
 	return nil
+}
+
+func (x *AttemptRecord) GetGrownUp() bool {
+	if x != nil {
+		return x.GrownUp
+	}
+	return false
 }
 
 // A submission of an essay in the progress of a profile: no longer used, as
@@ -3526,7 +3537,7 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"level_band\x18\x01 \x01(\tR\tlevelBand\x12<\n" +
 	"\flevel_set_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"levelSetAt\"\xc3\x04\n" +
+	"levelSetAt\"\xde\x04\n" +
 	"\rAttemptRecord\x12\x12\n" +
 	"\x04task\x18\x01 \x01(\tR\x04task\x12%\n" +
 	"\x0emodule_version\x18\x02 \x01(\tR\rmoduleVersion\x12\x16\n" +
@@ -3541,7 +3552,8 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	" \x01(\x0e2\x1c.novatrail.api.v1.ReasonCodeR\n" +
 	"reasonCode\x12!\n" +
 	"\flesson_title\x18\v \x01(\tR\vlessonTitle\x12!\n" +
-	"\fskill_titles\x18\f \x03(\tR\vskillTitles\"\xc9\x01\n" +
+	"\fskill_titles\x18\f \x03(\tR\vskillTitles\x12\x19\n" +
+	"\bgrown_up\x18\r \x01(\bR\agrownUp\"\xc9\x01\n" +
 	"\vEssayRecord\x12=\n" +
 	"\fsubmitted_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\vsubmittedAt\x121\n" +
 	"\x03end\x18\x02 \x01(\x0e2\x1f.novatrail.api.v1.SubmissionEndR\x03end\x12H\n" +

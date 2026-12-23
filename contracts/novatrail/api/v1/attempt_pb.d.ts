@@ -2585,6 +2585,14 @@ export enum TutorReply {
    * @generated from enum value: TUTOR_REPLY_PORTRAIT_LETTER = 7;
    */
   PORTRAIT_LETTER = 7,
+
+  /**
+   * The words of a Check of a task from paper, which `SubmitWork` brings with its verdict, right or
+   * wrong: they name no rung. On an attempt of a module the request is refused `invalid_argument`.
+   *
+   * @generated from enum value: TUTOR_REPLY_CHECK = 8;
+   */
+  CHECK = 8,
 }
 
 /**

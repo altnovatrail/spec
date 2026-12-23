@@ -63,6 +63,10 @@
           "$ref": "common.schema.json#/$defs/thousandths_box",
           "description": "The frame on the photo."
         },
+        "instruction": {
+          "$ref": "common.schema.json#/$defs/thousandths_box",
+          "description": "The frame on the photo of the instruction printed above the task, as the AI found it: absent when the page prints none above it, and on a frame the learner drew."
+        },
         "by": {
           "enum": [
             "ai",
@@ -75,7 +79,7 @@
         "box",
         "by"
       ],
-      "description": "A rectangle round one task on the photo of the page."
+      "description": "A rectangle round one task on the photo of the page, and the one round its instruction."
     },
     "task": {
       "type": "object",
@@ -92,6 +96,11 @@
         "statement": {
           "$ref": "common.schema.json#/$defs/image",
           "description": "The task's crop as app cut it by its frame, without the learner's strokes.",
+          "unevaluatedProperties": false
+        },
+        "instruction": {
+          "$ref": "common.schema.json#/$defs/image",
+          "description": "The crop of the instruction printed above the task, as app cut it by the instruction's frame, without the learner's strokes: absent when the task's frame has none.",
           "unevaluatedProperties": false
         },
         "history": {

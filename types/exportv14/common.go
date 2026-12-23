@@ -19,6 +19,14 @@ type Time string
 // A day, YYYY-MM-DD.
 type Day string
 
+// Deactivation is the type of common.schema.json#/$defs/deactivation.
+type Deactivation struct {
+	// When the owner deactivated it.
+	DeactivatedAt Time `json:"deactivated_at"`
+	// When api deletes it unless it is returned first: 12 months after deactivated_at.
+	DeletionDue Time `json:"deletion_due"`
+}
+
 // FileID is the type of common.schema.json#/$defs/file_id.
 //
 // An ID that names a file of the export — a profile's or an attempt's, as api gives it, or a page's
