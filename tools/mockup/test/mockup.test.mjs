@@ -335,6 +335,7 @@ test("the age given again: a shut profile past the PIN, Settings' row, and a tee
 
   const teen = await drawState("teen-confirm-withdraw", "ipad");
   const tc = teen.app.find("Main")[0].comp;
+  assert.ok(!/Export/.test(teen.doc.querySelector('[role="alertdialog"]').textContent), "a parent consented: the export is the grown-up's");
   teen.app.vals("Main").aq.yes();
   teen.app.settle();
   assert.deepEqual([tc.state.kids.map((k) => k.name), tc.state.screen], [["Comet", "Juniper"], "who"], "the withdrawal deletes Pebble's profile");

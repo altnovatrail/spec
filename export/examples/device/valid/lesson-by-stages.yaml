@@ -1,0 +1,20 @@
+# Synthetic: no learner's data. IDs, times and values are made up.
+format: 14
+profile_id: "p-1"
+attempts: []
+lessons:
+  - lesson: "example/number-puzzles/gaps"
+    package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    lesson_run_id: "run-1"
+    place: 2
+    stop: 4
+    demo_states: []
+  - lesson: "example/number-puzzles/pairs"
+    package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    lesson_run_id: "run-2"
+    place: 1
+    demo_states:
+      - segment: 1
+        demo_state:
+          opened: 2
+          hidden: false

@@ -344,6 +344,11 @@ export interface DeviceLesson {
    */
   readonly place: number;
   /**
+   * Of a lesson by stages, the furthest stop of its way reached, from 0: each step of its
+   * walkthroughs and each of its tasks is a stop. Absent for another lesson.
+   */
+  readonly stop?: number;
+  /**
    * The demo state of each worked example, {opened, hidden}, by segment place.
    */
   readonly demo_states: readonly DeviceLessonDemoState[];

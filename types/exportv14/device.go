@@ -41,6 +41,9 @@ type DeviceLesson struct {
 	LessonRunID ID `json:"lesson_run_id"`
 	// The segment the learner has reached, from 1.
 	Place int64 `json:"place"`
+	// Of a lesson by stages, the furthest stop of its way reached, from 0: each step of its
+	// walkthroughs and each of its tasks is a stop. Absent for another lesson.
+	Stop *int64 `json:"stop,omitzero"`
 	// The demo state of each worked example, {opened, hidden}, by segment place.
 	DemoStates []DeviceLessonDemoState `json:"demo_states"`
 }

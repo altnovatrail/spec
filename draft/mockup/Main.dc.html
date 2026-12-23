@@ -7150,8 +7150,9 @@ class Component extends DCLogic {
       own: { av: true, title: name + '’s profile is deactivated', line: 'Since ' + off.at + ', no learning and no tutor; nothing is lost. A grown-up reactivates it with the PIN. You agreed yourself, so you may export your profile, or withdraw your consent, which deletes it.',
         btns: [['Export my profile', 'blue', () => this.exportIt(d.id, d)], ['Withdraw my consent', 'warn', () => set({ kind: 'withdraw' })],
           ['A grown-up: reactivate or delete', 'link', () => this.setState({ stDel: null, pinOpen: true, pin: '', pinFor: 'off', pinKid: k.id })], ['Cancel', 'plain', cancel]] },
-      withdraw: { title: 'Withdraw your consent, ' + name + '?', line: 'Your profile and everything of it are deleted on every device.' + (d.saved ? '' : ' Export it first to keep your work.'),
-        btns: [['Withdraw', 'red', () => this.deleteKid(k.id, 'Withdrawing the consent…')], first, ['Cancel', 'plain', cancel]] },
+      // Export first, only of a teen who agreed themselves: where a parent consented, api gives the export to the grown-up alone.
+      withdraw: { title: 'Withdraw your consent, ' + name + '?', line: 'Your profile and everything of it are deleted on every device.' + (d.saved || !(k && k.self) ? '' : ' Export it first to keep your work.'),
+        btns: [['Withdraw', 'red', () => this.deleteKid(k.id, 'Withdrawing the consent…')], ...(k && k.self ? [first] : []), ['Cancel', 'plain', cancel]] },
       'acct-off': { title: 'Deactivate the account?', line: 'No one learns in it and the tutor is off, on every device. Every profile and its data are kept: after signing in, Reactivate brings it back. Unless you reactivate it, it is deleted on ' + OFF_DUE + '.',
         btns: [['Deactivate', 'orange', () => set({ step: 'signin' })], first, ['Cancel', 'plain', cancel]],
         fresh: fresh('deactivate the account'), google: () => this.offAccount(true) },

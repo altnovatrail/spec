@@ -4351,7 +4351,7 @@ Normative — format 0.3, from line 0.9 of `spec`: the [format text](../format/R
   - `PutWork`, a learning request while storage is on, replaces the work kept of the same attempt; `app` puts it when it writes it to the device, at each submission and when the attempt closes at least. It takes the work's kind from the attempt's task, or from the work kept of it before. A work over the limit gets `CAUSE_WORK_TOO_LARGE`, one put while storage is off `CAUSE_STORAGE_OFF`, and `app` keeps it on the device alone. A digest of the attempt's package that the index of `api`'s image does not know gets `CAUSE_PACKAGE_UNKNOWN`, whatever work was kept before; a withdrawn version, which the image still holds, gives the kind by its task; a version out of the window of formats `api` reads, with no work of the attempt kept before, `failed_precondition` with `CAUSE_VERSION_NOT_GIVEN`, since that code always carries a cause in the contract; a message larger than `api` reads — 11 MiB for every method, `api`'s limit —, `resource_exhausted` with no `Refusal`, which `app` reads as `CAUSE_WORK_TOO_LARGE`; a `history_length` below 0, `invalid_argument`.
   - `ListWorks` and `GetWork`, a learning request or an adult's action, restore a work on another device and export it; `DeleteWork` goes by whoever decides the storage, as `SetWorkStorage`.
   - While the profile waits for a consent or for its age, `DeleteWork` goes as switching the storage off goes, and the learner's `ListWorks` and `GetWork` go as the learner's `ExportProfile` goes: erasing one work and exporting are no learning.
-- **The export** carries each stored work as the device holds it, by `GetWork`; what `api` takes for it is Д233.
+- **The export** carries each stored work as the device holds it, by `GetWork`, one at a time, and its picture.
 - **What changes in the promises:** "what the learner writes by hand stays on the device" is true while storage is not turned on, and the privacy policy speaks of this choice. With storage on, a child's admission in a work of harm to themselves or from others lies on the server, but nobody reads it.
 - **The DPIA.** The processing and the data are those it rests on: a stored work carries out the consent already given ([docs/dpia.md](dpia.md)).
 
@@ -4899,8 +4899,6 @@ Normative — format 0.3, from line 0.9 of `spec`: the [format text](../format/R
 - a correction's ID in `attempt_id`; the corrections, or the goals set, as a list of their own in the profile's file — the log would no longer be one sequence by `seq`; a goal set under a module — its area spans modules;
 - the hidden solution and answer of an open attempt of a task from paper in the export — they would name the answer; the attempts of tasks from paper left out of `api.zip` — the owner would not see what `api` keeps.
 
-— *Open:* `api` and `app` write the export by the current version — the stored works listed without bytes and fetched one by one by `GetWork`, the restart and the reload (Д233).
-
 — *Consequence:* `export/`; `tools/export/`; `spec.go`; `types/exportv<version>/`; `contracts/novatrail/api/v1/account.proto`; `contracts/README.md`; `docs/privacy.md`; `docs/concepts.md`; `docs/architecture.md`.
 
 **R136. The consent contract: a parent's consent given at once by the owner's mark at the request for consent; a learner's own consent and its withdrawal in their profile, and a teenager's withdrawal of the consent a parent gave; cancelling a consent without a profile and the limit of three children; age and country anew; storage of works as a consent; the text version in each consent record; "report a problem" with storage for a year after handling.**
@@ -5244,8 +5242,6 @@ Normative — format 0.3, from line 0.9 of `spec`: the [format text](../format/R
 — *Why:* the export is one unary answer, and Cloud Run gives an answer over HTTP/1 at most 32 MiB without chunks or a stream (sources 4.7); `api` holds a work five or six times in memory while it builds the answer, so a profile of a few works of 4 MiB with pictures that do not compress may not export at all. By files, every answer stays within the 4 MiB of a work, no method is new, and `app` already builds the ZIP of what the device holds.
 
 — *Rejected:* a stream of the part — a method that streams, which the contracts forbid, every method being unary ([contracts/README.md](../contracts/README.md)); a link to a temporary object of a bucket — a new copy of every work outside the database, a new place of learners' data beside those [docs/privacy.md](privacy.md) names, and a task of `infra`; a limit on the sum of a profile's works — version 1 of `storage-consent`, in force, promises each work, and a text in force does not change; keeping version 2 — `v0.17.0` is out and `api` gives version 2.
-
-— *Open:* the work of `api` and `app` on version 3 of the export (Д233).
 
 — *Consequence:* `export/`; `docs/repositories.md`; `run/DEBT.md`.
 
