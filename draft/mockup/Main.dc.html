@@ -1034,6 +1034,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </div>
   </sc-if>
   <!-- The hint's pop-over at the line marker: the tutor, the ladder's dots, the rung's words, Explain differently and More hint.
+       Words that came without the owner's own key have why below them, and Ask again in Explain differently's place, as wide.
        While words come it keeps the tutor's own sign of writing, no skeleton; the close, a tap outside or Esc shut it.
        On the phone it is a sheet from the bottom, as every pop-over there, the page dimmed over it. -->
   <sc-if value="{{pop.on}}" hint-placeholder-val="{{ false }}">
@@ -1041,7 +1042,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     <div class="nt-in ph-sheet ph-marker" role="dialog" aria-label="{{pop.aria}}" style="position: absolute; left: {{pop.x}}px; top: {{pop.y}}px; width: {{pop.w}}px; z-index: 7; box-sizing: border-box; padding: 6px 6px 10px 14px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 14px 36px rgba(0,0,0,0.16); pointer-events: auto">
       <span class="ph-hide" aria-hidden="true" style="position: absolute; left: {{pop.ax}}px; top: -6px; width: 12px; height: 12px; background: #FFFFFF; transform: rotate(45deg); box-shadow: -1px -1px 0 0 rgba(0,0,0,0.05)"></span>
       <div style="display: flex; align-items: center; gap: 8px; height: 44px">
-        <span style="font-size: 13px; font-weight: 600; color: #9A5B00">Tutor</span>
+        <span style="font-size: 13px; font-weight: 600; color: #9A5B00">{{pop.tutor}}</span>
         <span role="img" aria-label="{{pop.step}}" style="display: flex; gap: 4px">
           <sc-for list="{{pop.dots}}" as="d" hint-placeholder-count="3"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{d.bg}}; box-shadow: {{d.ring}}"></span></sc-for>
         </span>
@@ -1057,16 +1058,17 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
             <span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.15s"></span>
             <span class="nt-dot" style="width: 6px; height: 6px; border-radius: 3px; background: #8E8E93; animation-delay: 0.3s"></span>
           </span>
-          <span style="font-size: 13px; color: #6E6E73">The tutor is writing…</span>
+          <span style="font-size: 13px; color: #6E6E73">{{pop.writing}}</span>
         </div>
       </sc-if>
       <sc-if value="{{pop.idle}}" hint-placeholder-val="{{ true }}">
         <p aria-live="polite" style="margin: 0; padding-right: 8px; font-size: 15px; line-height: 1.4; color: #1D1D1F"><sc-if value="{{pop.altOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #9A5B00">In other words · </span></sc-if>{{pop.words}}</p>
       </sc-if>
+      <sc-if value="{{pop.noted}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 8px 8px 0 0; padding: 8px 12px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05); font-size: 13px; font-weight: 600; line-height: 1.3; color: #1D1D1F">{{pop.note}}</p></sc-if>
       <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
-        <button onClick="{{pop.alt}}" disabled="{{pop.altOff}}" style="height: 44px; padding: 0 14px; border-radius: 22px; background: {{pop.altBg}}; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); font-size: 14px; font-weight: 600; color: {{pop.altFg}}">Explain differently</button>
+        <button onClick="{{pop.alt}}" disabled="{{pop.altOff}}" style="height: 44px; padding: 0 14px; border-radius: 22px; background: {{pop.altBg}}; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); font-size: 14px; font-weight: 600; color: {{pop.altFg}}"><span style="display: inline-grid; justify-items: center"><span style="grid-area: 1 / 1">{{pop.altWords}}</span><span aria-hidden="true" style="grid-area: 1 / 1; visibility: hidden">{{pop.altWide}}</span></span></button>
         <sc-if value="{{pop.moreOn}}" hint-placeholder-val="{{ true }}">
-          <button onClick="{{pop.more}}" disabled="{{pop.moreOff}}" style="height: 44px; padding: 0 14px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 6px; background: {{pop.moreBg}}; font-size: 14px; font-weight: 600; color: {{pop.moreFg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg>More hint</button>
+          <button onClick="{{pop.more}}" disabled="{{pop.moreOff}}" style="height: 44px; padding: 0 14px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 6px; background: {{pop.moreBg}}; font-size: 14px; font-weight: 600; color: {{pop.moreFg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg>{{pop.moreWords}}</button>
         </sc-if>
       </div>
     </div>
@@ -1467,6 +1469,9 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
             </div>
           </sc-if>
           <!-- From a child's fourth wrong answer, under the last rung's words: the program's own line, no bubble. -->
+          <sc-if value="{{m.isNote}}" hint-placeholder-val="{{ false }}">
+            <p role="status" style="margin: 4px 0; padding: 8px 12px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05); font-size: 13px; font-weight: 600; line-height: 1.3; color: #1D1D1F">{{m.text}}</p>
+          </sc-if>
           <sc-if value="{{m.isCall}}" hint-placeholder-val="{{ false }}">
             <div class="nt-in ph-call" style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: #FBE5EC; color: #8A1F43; font-size: 15px; font-weight: 600; line-height: 1.35"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5.2a3.2 3.2 0 0 1 0 5.8M18.5 14.4c1.9.9 3 2.8 3 5.1"></path></svg>Call a grown-up — solve this task together.</div>
           </sc-if>
@@ -1507,7 +1512,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
             <sc-if value="{{readingShow}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #6E6E73">Reading your work</span></sc-if>
             <sc-if value="{{closerShow}}" hint-placeholder-val="{{ false }}"><span class="nt-in" style="font-size: 13px; color: #6E6E73">Looking more closely</span></sc-if>
             <sc-if value="{{findingShow}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #6E6E73">Finding the tasks on the page</span></sc-if>
-            <sc-if value="{{writingShow}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #6E6E73">The tutor is writing…</span></sc-if>
+            <sc-if value="{{writingShow}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #6E6E73">{{writingWords}}</span></sc-if>
           </div>
         </sc-if>
       </div>
@@ -1518,7 +1523,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <sc-for list="{{acts}}" as="c" hint-placeholder-count="2">
         <button onClick="{{c.go}}" disabled="{{c.off}}" style="height: 44px; padding: 0 14px 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 6px; background: {{c.bg}}; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); font-size: 14px; font-weight: 600; color: {{c.fg}}">
           <sc-if value="{{c.bulb}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg></sc-if>
-          {{c.label}}
+          <span style="display: inline-grid; justify-items: center"><span style="grid-area: 1 / 1">{{c.label}}</span><span aria-hidden="true" style="grid-area: 1 / 1; visibility: hidden">{{c.wide}}</span></span>
         </button>
       </sc-for>
     </div>
@@ -4196,6 +4201,18 @@ const SOL = {
   '4 − x = 2x − 11': ['4 − x = 2x − 11', '15 = 3x', 'x = 5'],
   '(x + 1)/2 = (x − 2)/5': ['5(x + 1) = 2(x − 2)', '5x + 5 = 2x − 4', '3x = −9', 'x = −3']
 };
+// Words that came without the tutor's AI on the owner's own key: why, below them, and "Ask again" in the place of "Explain differently".
+// The rung keeps the module's own text until the tutor's words come. The other fields are the pop-over's words by the language.
+const AGAIN = {
+  en: { tutor: 'Tutor', step: (n, of) => 'Hint ' + n + ' of ' + of, hint: 'Hint', more: 'More hint', alt: 'Explain differently', again: 'Ask again', writing: 'The tutor is writing…', notYet: 'Not yet', read: 'Read: 12',
+    own: ['Count the matches of the first square. How many new ones does each next square need?', 'The squares share their sides. Count the matches standing up, then those lying down.', 'Try two squares side by side first. How many matches do they need?'],
+    said: ['Look at your first line. Does each square really need 4 matches of its own?', 'Squares side by side share a side. Is any match counted twice here?', 'Try two squares side by side first. How many matches do they need?'],
+    limit: 'The spending limit set for your AI key is reached', refused: 'The AI service didn’t accept your key', checks: 'Too many tries with AI keys. You can try again today at 3:40 PM' },
+  ru: { tutor: 'Наставник', step: (n, of) => 'Подсказка ' + n + ' из ' + of, hint: 'Подсказка', more: 'Ещё подсказка', alt: 'Объяснить иначе', again: 'Спросить ещё раз', writing: 'Наставник пишет…', notYet: 'Пока нет', read: 'Прочитано: 12',
+    own: ['Посчитайте спички первого квадрата. Сколько новых нужно каждому следующему?', 'У соседних квадратов общие стороны. Посчитайте стоячие спички, потом лежачие.', 'Попробуйте сначала два квадрата рядом. Сколько спичек им нужно?'],
+    said: ['Посмотрите на первую строку. Правда ли каждому квадрату нужны свои 4 спички?', 'У соседних квадратов общая сторона. Нет ли здесь спички, посчитанной дважды?', 'Попробуйте сначала два квадрата рядом. Сколько спичек им нужно?'],
+    limit: 'Достигнут предел трат, поставленный для вашего ключа ИИ', refused: 'Сервис ИИ не принял ваш ключ', checks: 'Слишком много попыток с ключами ИИ. Попробовать снова можно сегодня в 15:40' },
+};
 const GEN = { hint: 'What do you already know here, and what do you need to find?', alt: 'Can you try a smaller case of the same thing first?' };
 // What the learner says to the tutor in the demo, in turn: the microphone is simulated.
 const SAID = [
@@ -4831,7 +4848,7 @@ class Component extends DCLogic {
   // The paper flow: the page photographed, the tasks picked, the learner's own frames on each page, the sheet chosen, each task's tries and status.
   // hintMode is the profile's setting, 'questions' or 'where'; the demo's profile has "Show where" on.
   state = { finding: false, pageSays: null, surface: 'sheet', back: 'sheet', paperBack: 'home', stage: 'camera', demo: 'worksheet', captured: null, selected: [], frames: {}, boxes: {}, current: 1, tool: 'pen', strokes: {}, live: null, liveBox: null, answers: {}, status: {}, ptries: {}, pmark: null, vmarks: null, verdict: null, more: false, cardOpen: true, flash: false, tasksOpen: false, hintMode: 'where', clipPos: null, clipDrag: false,
-    chatOpen: false, chat: [], typing: false, listening: false, speaking: null, voiceOn: true, micOn: true, unread: false, draft: '', dictated: null, said: {}, hinted: {}, prung: null, pfind: null, qrung: {},
+    chatOpen: false, chat: [], typing: false, listening: false, speaking: null, voiceOn: true, micOn: true, unread: false, draft: '', dictated: null, said: {}, hinted: {}, prung: null, pfind: null, qrung: {}, keyOut: null,
     exp: null, screen: 'signin', waitOn: 'sky', auth: 'welcome', code: false, ok18: false, okTerms: false, legal: null, pinOpen: false, pin: '', pinFor: 'owner', learner: 'owner', add: null, kids: [], pinSet: false, acctOff: false, acctBusy: null, stDel: null, switchOpen: false, helpOpen: false, lesson: null, mapMod: 'Olympiad maths 1–6',
     // slice: the demo's switch — 'first', the first slice with adults, or 'later', with what epics E4 of app and E11 bring.
     courseOn: false, courseGrade: 3, courseConn: [1, 2, 3, 4, 5],
@@ -6782,10 +6799,11 @@ class Component extends DCLogic {
       // "Show where": the line marker under the line of the first mistake, by the box the tutor returns — in the demo the line
       // the task names, else the latest stroke's —, and the rung's words in its pop-over, not in the panel. A task from paper has
       // the box from its Check; a task of a module from the call of the rung's words, which comes after the verdict.
-      const pm = this.state.hintMode === 'where' ? this.markAt(t) : null, pr = pm && { key: k, rung: 1, alt: false, busy: null, open: false };
+      const ko = this.state.keyOut, pm = this.state.hintMode === 'where' && !ko ? this.markAt(t) : null, pr = pm && { key: k, rung: 1, alt: false, busy: null, open: false };
       const after = !!pm && this.isAdaptive(this.state);
       this.settle({ kind: 'no', title: 'Not yet', line: brief }, brief, { status: { ...this.state.status, [k]: 'wrong' }, pmark: after ? null : pm, prung: after ? null : pr, pfind: after ? k : null }, null, k);
       if (after) return this.later(() => { if (this.ctx().key === k && this.state.pfind === k) this.setState({ pmark: pm, prung: pr, pfind: null }); }, 1100);
+      if (ko) return this.keyless();
       if (!pm) this.aiSay(this.rungsOf(t)[0], { kind: 'hint', label: 'Hint' });
     };
     this.later(() => {
@@ -6890,7 +6908,28 @@ class Component extends DCLogic {
     const s = this.state, k = this.ctx().key, r = (s.qrung[k] || 1) + 1, rungs = this.rungsOf(this.task());
     if (r > rungs.length) return;
     this.setState({ qrung: { ...s.qrung, [k]: r } });
+    const ko = s.keyOut, kw = ko && AGAIN[ko.lang || 'en'];
+    if (ko) return ko.busy ? undefined : this.setState({ chat: s.chat.map((m) => m.kind === 'hint' ? { ...m, label: kw.step(r, 3), text: (ko.why ? kw.own : kw.said)[r - 1] } : m) });
     this.aiSay(rungs[r - 1], { kind: 'hint', label: 'Hint ' + r });
+  };
+  // The owner's own key gave no words: the module's own text of the rung, why below it, and "Ask again", a call anew of the same
+  // rung; the words that come take its place, and why goes. In the panel and in the pop-over of a marker that stood before.
+  keyless() {
+    const o = this.state.keyOut, w = AGAIN[o.lang || 'en'];
+    this.setState({ chat: this.withCtx(this.state.chat).map((m) => m.who === 'res' ? { ...m, title: w.notYet, text: w.read } : m) });
+    this.say([{ who: 'tutor', text: w.own[0], kind: 'hint', label: w.step(1, 3) }, { who: 'note', text: w[o.why] }], { chatOpen: true, tutorFull: false });
+  }
+  againAsk = () => {
+    const o = this.state.keyOut, w = AGAIN[o.lang || 'en'];
+    if (!o.why || o.why === 'checks' || o.busy) return;
+    this.setState({ keyOut: { ...o, busy: true }, chat: this.state.chat.filter((m) => m.who !== 'note'), typing: true });
+    this.later(() => this.setState({ keyOut: { lang: o.lang }, typing: false, chat: this.state.chat.map((m) => m.kind === 'hint' ? { ...m, text: w.said[(this.state.qrung[this.ctx().key] || 1) - 1], ai: true } : m) }), 1100);
+  };
+  popAgain = () => {
+    const p = this.state.prung, o = this.state.keyOut;
+    if (!p || p.busy || o.why === 'checks') return;
+    this.popSet({ busy: 'alt' });
+    this.later(() => { this.popSet({ busy: null }); this.setState({ keyOut: { lang: o.lang } }); }, 1100);
   };
   popAlt = () => {
     const p = this.state.prung;
@@ -7948,10 +7987,12 @@ class Component extends DCLogic {
       const m = mark[0], z = s.view.z, PW = PH ? Math.min(300, dim.W - 32) : 300, cxy = this.clipXY();
       const sx = pm.layer === 'clip' ? cxy.x + m.x : (m.x - s.view.x) * z, sy = pm.layer === 'clip' ? cxy.y + 26 + m.y + m.h : (m.y + m.h - s.view.y) * z;
       const x = Math.max(16, Math.min(sx, dim.W - PW - 16)), rungs = this.rungsOf(t), alts = this.altsOf(t), of = rungs.length;
-      const words = pr.alt ? alts[Math.min(pr.rung, alts.length) - 1] : rungs[pr.rung - 1], busy = !!pr.busy, step = 'Hint ' + pr.rung + ' of ' + of;
+      const ko = s.keyOut, PW0 = AGAIN[ko ? ko.lang || 'en' : 'en'], busy = !!pr.busy, step = PW0.step(pr.rung, of), altOff = pr.alt || busy || !!(ko && ko.why === 'checks');
+      const words = ko ? (ko.why ? PW0.own : PW0.said)[pr.rung - 1] : pr.alt ? alts[Math.min(pr.rung, alts.length) - 1] : rungs[pr.rung - 1];
       pop = { on: true, x: Math.round(x), y: Math.round(sy + 10), w: PW, ax: Math.round(Math.max(16, Math.min(sx + 28 - x, PW - 28))), aria: 'Tutor’s hint, ' + step, step, busy, idle: !busy, words, altOn: pr.alt && !busy,
+        tutor: PW0.tutor, writing: PW0.writing, moreWords: PW0.more, altWords: ko && ko.why ? PW0.again : PW0.alt, altWide: PW0[PW0.again.length > PW0.alt.length ? 'again' : 'alt'], noted: !!(ko && ko.why && !busy), note: ko && ko.why ? PW0[ko.why] : '',
         dots: rungs.map((_, i) => i < pr.rung ? { bg: '#9A5B00', ring: 'none' } : { bg: '#FFFFFF', ring: 'inset 0 0 0 1.5px #C7C7CC' }),
-        alt: this.popAlt, altOff: pr.alt || busy, altBg: pr.alt || busy ? 'rgba(118,118,128,0.08)' : 'rgba(255,255,255,0.9)', altFg: pr.alt || busy ? '#6E6E73' : '#0071E3',
+        alt: ko && ko.why ? this.popAgain : this.popAlt, altOff, altBg: altOff ? 'rgba(118,118,128,0.08)' : 'rgba(255,255,255,0.9)', altFg: altOff ? '#6E6E73' : '#0071E3',
         moreOn: pr.rung < of, more: this.popMore, moreOff: busy, moreBg: busy ? 'rgba(118,118,128,0.08)' : 'rgba(255,204,0,0.20)', moreFg: busy ? '#6E6E73' : '#9A5B00',
         report: () => this.setState({ report: 'pop-' + pm.key + '-' + pr.rung, reportWords: words, reportKind: null, reportErr: false }), close: this.popClose };
     }
@@ -7973,7 +8014,7 @@ class Component extends DCLogic {
     const reading = !!v && v.kind === 'reading', closer = reading && v.step === 2;
     const resDot = { ok: ['#248A3D', '#FFFFFF'], no: ['#C93400', '#FFFFFF'], info: ['rgba(0,113,227,0.14)', '#0071E3'], done: ['#248A3D', '#FFFFFF'], shown: ['rgba(118,118,128,0.16)', '#3A3A3C'], spent: ['#E5F0FF', '#0058B8'], key: ['rgba(255,149,0,0.18)', '#8A3B00'] };
     const msgs = s.chat.map((m) => ({
-      isDiv: m.who === 'div', isTutor: m.who === 'tutor', isMe: m.who === 'me', isRes: m.who === 'res', isCall: m.who === 'call',
+      isDiv: m.who === 'div', isTutor: m.who === 'tutor', isMe: m.who === 'me', isRes: m.who === 'res', isNote: m.who === 'note', isCall: m.who === 'call',
       text: m.text || '', hasText: !!m.text, title: m.title || '', isHint: m.kind === 'hint', label: m.label || '',
       bg: m.kind === 'hint' ? 'rgba(255,204,0,0.20)' : m.kind === 'grown' ? 'rgba(255,149,0,0.16)' : 'rgba(118,118,128,0.12)',
       talking: s.speaking === m.id, voice: !!m.voice, dur: m.dur || '',
@@ -7992,9 +8033,12 @@ class Component extends DCLogic {
     // phone alone: on a wider screen the row's Hint beside Check stays in sight beside the panel, and a second would only repeat it.
     const rowHint = !this.phone();
     const hinted = !!s.hinted[c.key] || st === 'wrong';
-    const act = (label, go, off, bulb) => ({ label, go, off, bulb, bg: off ? 'rgba(118,118,128,0.08)' : 'rgba(255,255,255,0.9)', fg: off ? '#6E6E73' : '#0071E3' });
+    const act = (label, go, off, bulb, wide) => ({ label, wide: wide || label, go, off, bulb, bg: off ? 'rgba(118,118,128,0.08)' : 'rgba(255,255,255,0.9)', fg: off ? '#6E6E73' : '#0071E3' });
     const kit = this.tutorKit(s);
-    const acts = kit.ctx.home ? [act('Continue · Number patterns', () => this.openLesson('Olympiad maths 1–6'), false, false), act('Take from my paper', this.openCamera, false, false)]
+    // Words without the owner's own key: Ask again stands in Explain differently's place, muted until the checks of keys open again.
+    const kout = s.keyOut, KW = AGAIN[kout ? kout.lang || 'en' : 'en'], waits = !!kout && (kout.why === 'checks' || !!kout.busy);
+    const acts = kout && isSolve && !markOn && st === 'wrong' ? [...(rowHint ? [] : [act(KW.hint, this.askHint, false, true)]), act(kout.why ? KW.again : KW.alt, this.againAsk, waits, false, KW[KW.again.length > KW.alt.length ? 'again' : 'alt']), act(KW.more, this.panelMore, !!kout.busy, true)]
+      : kit.ctx.home ? [act('Continue · Number patterns', () => this.openLesson('Olympiad maths 1–6'), false, false), act('Take from my paper', this.openCamera, false, false)]
       : isPick ? (s.askUndo && s.askUndo.d === s.captured ? [act('Undo', this.undoAsk, false, false)] : [])
       : pOver ? [act('Next task', () => this.next(), false, false)]
       : [...(rowHint ? [] : [act('Hint', this.askHint, false, true)]), ...(markOn || kit.silent ? [] : [act('Explain differently', () => this.reply('alt'), !hinted, false)]),
@@ -8027,7 +8071,7 @@ class Component extends DCLogic {
     const les = this.lesVals(s, L, g, inLes, PH), rep = this.repVals(s);
     return {
       dbg: this.dbgVals(s, PH, isPick, isSolve),
-      les, rep, ttlPlain: !inLes, backLabel: inLes ? 'Leave the lesson' : s.fromCog ? 'Back to the map' : 'Back', writingShow: s.typing && !!s.drawing,
+      les, rep, ttlPlain: !inLes, backLabel: inLes ? 'Leave the lesson' : s.fromCog ? 'Back to the map' : 'Back', writingShow: s.typing && (!!s.drawing || !!(s.keyOut && s.keyOut.busy)), writingWords: AGAIN[(s.keyOut && s.keyOut.lang) || 'en'].writing,
       vB: 86, vNext: !!v && v.kind === 'ok' && isSolve, vNoKey: !!v && v.kind === 'nokey',
       isNumberline: s.surface === 'numberline', isGeo: s.surface === 'geo', isExt,
       isCamera, isPick, isSolve, isOl, showPagePane, showScreenInk,
