@@ -837,6 +837,26 @@ export declare type ModuleLesson = Message<"novatrail.api.v1.ModuleLesson"> & {
    * @generated from field: bool passed = 9;
    */
   passed: boolean;
+
+  /**
+   * How many stages a lesson by stages has, on the same package as `segments`: the steps a learner
+   * counts on its screen, one interactive segment holding several and the task segments being one.
+   * 0 for a lesson that goes by its segments: one with no interactive segment, or with a segment
+   * that is neither interactive nor a task. `app` then counts `segments`.
+   *
+   * @generated from field: int32 stages = 10;
+   */
+  stages: number;
+
+  /**
+   * The stage, from 1, at which its open run goes on: that of the first step after the last of
+   * `ended_segments`, the last stage once every segment has ended. `api` knows of no step of an
+   * interactive segment, so a run left inside one stands at that segment's first stage. 0 with no
+   * open run, and where `stages` is 0.
+   *
+   * @generated from field: int32 stage = 11;
+   */
+  stage: number;
 };
 
 /**

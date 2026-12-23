@@ -425,6 +425,16 @@ message ModuleLesson {
   // `LESSON_STATE_PASSED`, and beside `LESSON_STATE_OPEN` when the open run repeats a lesson
   // already passed, so that a repeat keeps the lesson among those passed.
   bool passed = 9;
+  // How many stages a lesson by stages has, on the same package as `segments`: the steps a learner
+  // counts on its screen, one interactive segment holding several and the task segments being one.
+  // 0 for a lesson that goes by its segments: one with no interactive segment, or with a segment
+  // that is neither interactive nor a task. `app` then counts `segments`.
+  int32 stages = 10;
+  // The stage, from 1, at which its open run goes on: that of the first step after the last of
+  // `ended_segments`, the last stage once every segment has ended. `api` knows of no step of an
+  // interactive segment, so a run left inside one stands at that segment's first stage. 0 with no
+  // open run, and where `stages` is 0.
+  int32 stage = 11;
 }
 
 // The state of a lesson for a profile. A state its build does not know `app` reads as

@@ -1415,7 +1415,17 @@ type ModuleLesson struct {
 	// Whether a run of it ended `RUN_END_REASON_PASSED`, on any version: true beside
 	// `LESSON_STATE_PASSED`, and beside `LESSON_STATE_OPEN` when the open run repeats a lesson
 	// already passed, so that a repeat keeps the lesson among those passed.
-	Passed        bool `protobuf:"varint,9,opt,name=passed,proto3" json:"passed,omitempty"`
+	Passed bool `protobuf:"varint,9,opt,name=passed,proto3" json:"passed,omitempty"`
+	// How many stages a lesson by stages has, on the same package as `segments`: the steps a learner
+	// counts on its screen, one interactive segment holding several and the task segments being one.
+	// 0 for a lesson that goes by its segments: one with no interactive segment, or with a segment
+	// that is neither interactive nor a task. `app` then counts `segments`.
+	Stages int32 `protobuf:"varint,10,opt,name=stages,proto3" json:"stages,omitempty"`
+	// The stage, from 1, at which its open run goes on: that of the first step after the last of
+	// `ended_segments`, the last stage once every segment has ended. `api` knows of no step of an
+	// interactive segment, so a run left inside one stands at that segment's first stage. 0 with no
+	// open run, and where `stages` is 0.
+	Stage         int32 `protobuf:"varint,11,opt,name=stage,proto3" json:"stage,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1511,6 +1521,20 @@ func (x *ModuleLesson) GetPassed() bool {
 		return x.Passed
 	}
 	return false
+}
+
+func (x *ModuleLesson) GetStages() int32 {
+	if x != nil {
+		return x.Stages
+	}
+	return 0
+}
+
+func (x *ModuleLesson) GetStage() int32 {
+	if x != nil {
+		return x.Stage
+	}
+	return 0
 }
 
 // A request for an open lesson run.
@@ -2052,7 +2076,7 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x13ListLessonsResponse\x128\n" +
 	"\alessons\x18\x01 \x03(\v2\x1e.novatrail.api.v1.ModuleLessonR\alessons\x12\x1f\n" +
 	"\vtile_lesson\x18\x02 \x01(\tR\n" +
-	"tileLesson\"\x94\x02\n" +
+	"tileLesson\"\xc2\x02\n" +
 	"\fModuleLesson\x12\x16\n" +
 	"\x06lesson\x18\x01 \x01(\tR\x06lesson\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1a\n" +
@@ -2062,7 +2086,10 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x0eended_segments\x18\x06 \x03(\x05R\rendedSegments\x12\x12\n" +
 	"\x04tier\x18\a \x01(\x05R\x04tier\x12\x1c\n" +
 	"\ttechnique\x18\b \x01(\tR\ttechnique\x12\x16\n" +
-	"\x06passed\x18\t \x01(\bR\x06passed\"\xab\x01\n" +
+	"\x06passed\x18\t \x01(\bR\x06passed\x12\x16\n" +
+	"\x06stages\x18\n" +
+	" \x01(\x05R\x06stages\x12\x14\n" +
+	"\x05stage\x18\v \x01(\x05R\x05stage\"\xab\x01\n" +
 	"\x13GetLessonRunRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\"\n" +
