@@ -57,6 +57,8 @@ tasks:
             hidden: false
           digest: "00112233445566ff"
         history_length: 2
+    over: true
+    solved: true
   - attempt_id: "attempt-8"
     frame: 2
     statement:

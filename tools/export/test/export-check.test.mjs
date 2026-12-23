@@ -62,7 +62,7 @@ test("spec's own export/ passes, and the stats count what it holds", () => {
     const { errors, stats } = checkExport(root);
     assert.deepEqual(errors, []);
     assert.equal(stats.schemas, 8);
-    assert.equal(stats.rules, 7);
+    assert.equal(stats.rules, 8);
     assert.ok(stats.examples >= 4 && stats.vectors >= 6 && stats.cases >= 6, JSON.stringify(stats));
     assert.equal(EXPORT_PART.folder, "export");
     assert.deepEqual(FILE_TERMS, ["manifest", "account", "profile", "device", "work", "paper"]);
@@ -111,6 +111,7 @@ test("a vector of reading passes its schema, its files are a map, and each case 
 
 test("the vectors accept an export and refuse one by the schema and by each rule", () => {
   expectOnly([["export/vectors/reading/proto.yaml", null, null]], /^export\/vectors\/reading:0: no vector of reading refuses an export by export\.proto, which export\/README\.md asks for$/);
+  expectOnly([["export/vectors/reading/images.yaml", null, null]], /^export\/vectors\/reading:0: no vector of reading refuses an export by export\.images, which export\/README\.md asks for$/);
   expectOnly([["export/vectors/reading/works.yaml", null, null]], /^export\/vectors\/reading:0: no vector of reading refuses an export by export\.works, which export\/README\.md asks for$/);
   expectOnly([["export/vectors/reading/paper.yaml", null, null]], /^export\/vectors\/reading:0: no vector of reading refuses an export by export\.paper, which export\/README\.md asks for$/);
   expectOnly([["export/vectors/reading/schema.yaml", null, null]], /^export\/vectors\/reading:0: no vector of reading refuses an export by the schema/);
@@ -121,7 +122,7 @@ test("the command prints ok, and the errors of a broken copy", () => {
   const main = path.join(spec, "tools/export/main.mjs");
   const ok = spawnSync(process.execPath, [main], { encoding: "utf8" });
   assert.equal(ok.status, 0, ok.stderr);
-  assert.match(ok.stdout, /^export-check: ok — 8 schemas, 7 rules, \d+ examples, \d+ vectors of reading with \d+ cases\n$/);
+  assert.match(ok.stdout, /^export-check: ok — 8 schemas, 8 rules, \d+ examples, \d+ vectors of reading with \d+ cases\n$/);
   const usage = spawnSync(process.execPath, [main, "extra"], { encoding: "utf8" });
   assert.equal(usage.status, 2);
   assert.match(usage.stderr, /^usage: node tools\/export\/main\.mjs/);

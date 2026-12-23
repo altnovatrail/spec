@@ -1,0 +1,13 @@
+# error: required at #/attempts/0/widget
+# What the learner left on a widget comes with the seed of its scene.
+format: 14
+profile_id: "p-1"
+attempts:
+  - attempt_id: "attempt-3"
+    history: []
+    submissions: []
+    widget:
+      version: 3
+      state:
+        cells: [1, 0, 2]
+lessons: []

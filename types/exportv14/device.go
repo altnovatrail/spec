@@ -6,8 +6,8 @@ import "encoding/json"
 
 // Device is the type of device.schema.json.
 //
-// What this device holds of a profile, device/<id>.json: its unfinished attempts with their history
-// and its places in lessons.
+// What this device holds of a profile, device/<id>.json: its unfinished attempts with their
+// history, its places in lessons and the grades chosen for its courses.
 type Device struct {
 	// The version of the part, the integer in export/VERSION.
 	Format int64 `json:"format"`
@@ -17,6 +17,9 @@ type Device struct {
 	Attempts []DeviceAttempt `json:"attempts"`
 	// The places in the unfinished lessons.
 	Lessons []DeviceLesson `json:"lessons"`
+	// The grade of each course that Home shows, as the learner chose it on this device, by the
+	// course's ID: absent when the learner chose none.
+	CourseGrades []DeviceCourseGrade `json:"course_grades,omitzero"`
 }
 
 // DeviceAttempt is the type of device.schema.json#/$defs/device_attempt.
@@ -29,6 +32,20 @@ type DeviceAttempt struct {
 	// Each submission's context (SheetSubmission, as the canvas gave it) and the history length
 	// when it was sent; the PNG work is not exported.
 	Submissions []WorkSubmission `json:"submissions"`
+	// What the learner left on the widget that takes the pointers of the task: absent on a task
+	// with no such widget, and while the learner has made no move on it.
+	Widget *DeviceWidget `json:"widget,omitzero"`
+}
+
+// DeviceWidget is the type of device.schema.json#/$defs/device_widget.
+type DeviceWidget struct {
+	// The seed the widget laid its scene by, the decimal digits of a whole number from 0 to 2^64 -
+	// 1.
+	Seed string `json:"seed"`
+	// The version of the state, as the widget numbered it last.
+	Version int64 `json:"version"`
+	// The whole state, as the widget gave it last, by the schema of its kind.
+	State json.RawMessage `json:"state"`
 }
 
 // DeviceLesson is the type of device.schema.json#/$defs/device_lesson.
@@ -54,4 +71,12 @@ type DeviceLessonDemoState struct {
 	Segment int64 `json:"segment"`
 	// The state of showing of the segment, as the element gave it, in its own names.
 	DemoState json.RawMessage `json:"demo_state"`
+}
+
+// DeviceCourseGrade is the type of device.schema.json#/$defs/device_course_grade.
+type DeviceCourseGrade struct {
+	// The course, by its ID.
+	Course string `json:"course"`
+	// The grade Home shows of it.
+	Grade int64 `json:"grade"`
 }

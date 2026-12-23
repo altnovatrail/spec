@@ -146,7 +146,7 @@ type Image struct {
 	// What the image is: a JPEG or a PNG.
 	MediaType ImageMediaType `json:"media_type"`
 	// The image's bytes, at most 4 MiB, in base64 by the standard alphabet of RFC 4648, not
-	// base64url.
+	// base64url; that its length is a multiple of 4 is the rule export.images.
 	Data string `json:"data"`
 }
 

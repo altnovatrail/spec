@@ -27,6 +27,7 @@ type Work struct {
 	// length when it was sent.
 	Submissions []WorkSubmission `json:"submissions"`
 	// The picture of the work: the PNG of the strokes the surface shows at the end, in base64 by
-	// the standard alphabet of RFC 4648, not base64url.
+	// the standard alphabet of RFC 4648, not base64url; that its length is a multiple of 4 is the
+	// rule export.images.
 	Picture string `json:"picture"`
 }

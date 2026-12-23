@@ -257,7 +257,7 @@ export interface Image {
   readonly media_type: ImageMediaType;
   /**
    * The image's bytes, at most 4 MiB, in base64 by the standard alphabet of RFC 4648, not
-   * base64url.
+   * base64url; that its length is a multiple of 4 is the rule export.images.
    */
   readonly data: string;
 }
@@ -281,8 +281,8 @@ export type ThousandthsBox = readonly number[];
 /**
  * Device is the type of device.schema.json.
  *
- * What this device holds of a profile, device/<id>.json: its unfinished attempts with their history
- * and its places in lessons.
+ * What this device holds of a profile, device/<id>.json: its unfinished attempts with their
+ * history, its places in lessons and the grades chosen for its courses.
  */
 export interface Device {
   /**
@@ -301,6 +301,11 @@ export interface Device {
    * The places in the unfinished lessons.
    */
   readonly lessons: readonly DeviceLesson[];
+  /**
+   * The grade of each course that Home shows, as the learner chose it on this device, by the
+   * course's ID: absent when the learner chose none.
+   */
+  readonly course_grades?: readonly DeviceCourseGrade[];
 }
 
 /**
@@ -321,6 +326,29 @@ export interface DeviceAttempt {
    * it was sent; the PNG work is not exported.
    */
   readonly submissions: readonly WorkSubmission[];
+  /**
+   * What the learner left on the widget that takes the pointers of the task: absent on a task with
+   * no such widget, and while the learner has made no move on it.
+   */
+  readonly widget?: DeviceWidget;
+}
+
+/**
+ * DeviceWidget is the type of device.schema.json#/$defs/device_widget.
+ */
+export interface DeviceWidget {
+  /**
+   * The seed the widget laid its scene by, the decimal digits of a whole number from 0 to 2^64 - 1.
+   */
+  readonly seed: string;
+  /**
+   * The version of the state, as the widget numbered it last.
+   */
+  readonly version: number;
+  /**
+   * The whole state, as the widget gave it last, by the schema of its kind.
+   */
+  readonly state: unknown;
 }
 
 /**
@@ -366,6 +394,20 @@ export interface DeviceLessonDemoState {
    * The state of showing of the segment, as the element gave it, in its own names.
    */
   readonly demo_state: unknown;
+}
+
+/**
+ * DeviceCourseGrade is the type of device.schema.json#/$defs/device_course_grade.
+ */
+export interface DeviceCourseGrade {
+  /**
+   * The course, by its ID.
+   */
+  readonly course: string;
+  /**
+   * The grade Home shows of it.
+   */
+  readonly grade: number;
 }
 
 // The types of manifest.schema.json.
@@ -516,6 +558,16 @@ export interface Task {
    * length when it was sent.
    */
   readonly submissions: readonly WorkSubmission[];
+  /**
+   * Whether the task's attempt is over, solved or closed by api, so that the page shows it and
+   * takes no more work: absent meaning false.
+   */
+  readonly over?: boolean;
+  /**
+   * Whether the task was found solved, as the list of the page's tasks marks it: absent meaning
+   * false.
+   */
+  readonly solved?: boolean;
 }
 
 // The types of profile.schema.json.
@@ -1751,7 +1803,7 @@ export interface Case {
  * The step that refuses the export: the schema, or the ID of the rule. Left out when the reader
  * accepts it.
  */
-export type CaseRefusedBy = "schema" | "export.files" | "export.scope" | "export.profiles" | "export.works" | "export.paper" | "export.case" | "export.proto";
+export type CaseRefusedBy = "schema" | "export.files" | "export.scope" | "export.profiles" | "export.works" | "export.paper" | "export.case" | "export.proto" | "export.images";
 
 // The types of work.schema.json.
 
@@ -1795,7 +1847,8 @@ export interface Work {
   readonly submissions: readonly WorkSubmission[];
   /**
    * The picture of the work: the PNG of the strokes the surface shows at the end, in base64 by the
-   * standard alphabet of RFC 4648, not base64url.
+   * standard alphabet of RFC 4648, not base64url; that its length is a multiple of 4 is the rule
+   * export.images.
    */
   readonly picture: string;
 }

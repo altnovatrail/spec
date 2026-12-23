@@ -117,6 +117,14 @@
             "description": "A submission's context, as the canvas gave it, and the history length when it was sent: one of them."
           },
           "description": "Each submission of the task, in order: its context, as the canvas gave it, and the history length when it was sent."
+        },
+        "over": {
+          "type": "boolean",
+          "description": "Whether the task's attempt is over, solved or closed by api, so that the page shows it and takes no more work: absent meaning false."
+        },
+        "solved": {
+          "type": "boolean",
+          "description": "Whether the task was found solved, as the list of the page's tasks marks it: absent meaning false."
         }
       },
       "required": [

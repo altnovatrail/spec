@@ -76,4 +76,10 @@ type Task struct {
 	// Each submission of the task, in order: its context, as the canvas gave it, and the history
 	// length when it was sent.
 	Submissions []WorkSubmission `json:"submissions"`
+	// Whether the task's attempt is over, solved or closed by api, so that the page shows it and
+	// takes no more work: absent meaning false.
+	Over *bool `json:"over,omitzero"`
+	// Whether the task was found solved, as the list of the page's tasks marks it: absent meaning
+	// false.
+	Solved *bool `json:"solved,omitzero"`
 }

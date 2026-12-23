@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://altnovatrail.github.io/spec/export/14/device.schema.json",
   "title": "Device",
-  "description": "What this device holds of a profile, device/<id>.json: its unfinished attempts with their history and its places in lessons.",
+  "description": "What this device holds of a profile, device/<id>.json: its unfinished attempts with their history, its places in lessons and the grades chosen for its courses.",
   "type": "object",
   "properties": {
     "format": {
@@ -30,6 +30,15 @@
         "description": "A lesson's place as this device holds it."
       },
       "description": "The places in the unfinished lessons."
+    },
+    "course_grades": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/device_course_grade",
+        "unevaluatedProperties": false,
+        "description": "The grade chosen for a course: one of them."
+      },
+      "description": "The grade of each course that Home shows, as the learner chose it on this device, by the course's ID: absent when the learner chose none."
     }
   },
   "required": [
@@ -58,12 +67,61 @@
             "description": "Each submission's context (SheetSubmission, as the canvas gave it) and the history length when it was sent; the PNG work is not exported: one of them."
           },
           "description": "Each submission's context (SheetSubmission, as the canvas gave it) and the history length when it was sent; the PNG work is not exported."
+        },
+        "widget": {
+          "$ref": "#/$defs/device_widget",
+          "unevaluatedProperties": false,
+          "description": "What the learner left on the widget that takes the pointers of the task: absent on a task with no such widget, and while the learner has made no move on it."
         }
       },
       "required": [
         "attempt_id",
         "history",
         "submissions"
+      ]
+    },
+    "device_widget": {
+      "type": "object",
+      "properties": {
+        "seed": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20,
+          "description": "The seed the widget laid its scene by, the decimal digits of a whole number from 0 to 2^64 - 1."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The version of the state, as the widget numbered it last."
+        },
+        "state": {
+          "description": "The whole state, as the widget gave it last, by the schema of its kind."
+        }
+      },
+      "required": [
+        "seed",
+        "version",
+        "state"
+      ]
+    },
+    "device_course_grade": {
+      "type": "object",
+      "properties": {
+        "course": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The course, by its ID."
+        },
+        "grade": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The grade Home shows of it."
+        }
+      },
+      "required": [
+        "course",
+        "grade"
       ]
     },
     "device_lesson_demo_state": {

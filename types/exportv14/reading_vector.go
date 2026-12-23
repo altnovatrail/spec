@@ -44,4 +44,5 @@ const (
 	CaseRefusedByExportPaper    CaseRefusedBy = "export.paper"
 	CaseRefusedByExportCase     CaseRefusedBy = "export.case"
 	CaseRefusedByExportProto    CaseRefusedBy = "export.proto"
+	CaseRefusedByExportImages   CaseRefusedBy = "export.images"
 )

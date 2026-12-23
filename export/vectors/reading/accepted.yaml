@@ -731,7 +731,15 @@ cases:
                       t: 0
                       p: 0.5
             submissions: []
+            widget:
+              seed: "18446744073709551615"
+              version: 3
+              state:
+                cells: [1, 0, 2]
         lessons: []
+        course_grades:
+          - course: "olympiad-maths"
+            grade: 2
       paper/p-1/page-1.json:
         format: 14
         profile_id: "p-1"
@@ -768,6 +776,8 @@ cases:
               at: [60, 40]
               hidden: false
             submissions: []
+            over: true
+            solved: true
           - attempt_id: "attempt-4"
             frame: 2
             statement:

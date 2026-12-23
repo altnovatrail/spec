@@ -41,7 +41,8 @@
             "export.works",
             "export.paper",
             "export.case",
-            "export.proto"
+            "export.proto",
+            "export.images"
           ],
           "description": "The step that refuses the export: the schema, or the ID of the rule. Left out when the reader accepts it."
         },
