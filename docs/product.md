@@ -129,7 +129,7 @@ flowchart LR
 - **platform AI** — by subscription, through the platform's agreements with providers;
 - **own key** — an account owner who learns themselves connects their own key of OpenAI, Anthropic or another provider to their own profile of the category `adult` and uses the platform for free.
 
-**Models are admitted by eval.** Each AI capability has its own list of exact IDs of the models that passed that capability's eval. An own key does not open a model that did not pass eval. Until 2027-01-17, while only the author learns on the deployment, the author's word may admit a model at the rung "author" instead of an eval, on both routes; every model of `tutor`'s list stands on it now. The rung "full" stays by eval.
+**Models are admitted by eval.** Each AI capability has its own list of exact IDs of the models that passed that capability's eval. An own key does not open a model that did not pass eval. Until 2027-01-17, while only the author learns on the deployment, the author's word may admit a model at the rung "author" instead of an eval, on both routes; three calls stand on it now: the Check, the tutor's words of a task from paper, and the words after a correct answer. The rung "full" stays by eval.
 
 **Age.** Providers have their own rules on minors, and the platform follows them:
 - The Gemini API may not be used in a service that people under 18 are likely to use (sources 2.1). Since the platform is open to children, this route is closed for all its learners, adults too, — both through platform AI and with an own key. Google Cloud's generative AI, Vertex AI too, has the same ban: Google's models are closed on the whole platform, for all learners, until a lawyer answers otherwise.
