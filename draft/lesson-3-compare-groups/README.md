@@ -2,7 +2,7 @@
 
 A brief and a mockup for an interactive lesson of the course "Olympiad Maths", grade 3: the topic `compare-groups` of `olympiad-tasks-3`. It follows grade 2's lesson of the topic, [lesson-2-compare-groups/](../lesson-2-compare-groups/README.md), in its shape — six stages on the sheet, every complex component one panel of a standard widget kind — and by the rule of lessons: each step is deterministic, the child tapping parts of the panel or an option and the program drawing the marks and giving the verdict on the device at once, with no AI, at «Проверить» or, for a single choice, at the tap; the pen draws on every step on the sheet, and no stroke is read. Grade 2's lesson moved things until two groups were equal; this one takes the next step of the topic: "4 times as many" is 4 equal parts, and the number told covers some of the parts — all of them where it is a sum, only the extra ones where it is a difference, and only the equal ones once a part of its own number is off. Where it differs from the documents, the documents win until a task changes them.
 
-What a lesson on the sheet is, in any kind, is the decision log's entry on the lesson on the sheet; what every widget kind must give a lesson is the entry on `widgets`; how a step's marks are put and judged is the format's check `marks`. This brief says what this lesson adds to them and names what is still missing. Which topic of grade 3 stands on which kind, and what each lesson waits on, is [the map of the lessons of grade 3](../course/lessons-grade-3.md).
+What a lesson on the sheet is, in any kind, is the decision log's entry on the lesson on the sheet; what every widget kind must give a lesson is the entry on `widgets`; how a step's marks are put and judged is the format's check `marks`. This brief says what this lesson adds to them, and what is open. Which topic of grade 3 stands on which kind, and what each lesson waits on, is [the map of the lessons of grade 3](../course/lessons-grade-3.md).
 
 ## The files
 
@@ -46,7 +46,7 @@ Step 1 hides the numbers too; the panel ends at the foot of what it shows, so it
 
 "Eva has 4 times as many cards as Raj. Together they have 60. How many cards does Eva have?" The number is a sum now, and covers other parts than Ключ's.
 
-- Step 1 lays `fork`: Raj 1 part, Eva 4, the brace by both with 60, `"operations": {"suppose": {}}`, and neither a "?" nor a goal: a "?" over Eva would say 48 once 12 is supposed, before step 2 asks it. "How do you share the 60?" has three options in the tutor's panel, each playing one move from the step's position: "60 ÷ 4", «60 : 4» — the trap `parts-miscounted`, `{"suppose": {"unit": 15}}`: "15 in a part: all 5 parts make 75, not 60. Raj's part is in the 60 too."; "28 and 32", for Eva with just 4 more — the trap `more-for-times`, `{"suppose": {"unit": 28}}`: "28 in a part: all 5 parts make 140! “4 times as many” is 4 equal parts, not 4 more."; "60 ÷ 5" — right, `{"suppose": {"unit": 12}}`: "12 in a part: all 5 parts make 60. It fits!". The number supposed stands in violet in every part, and the brace it breaks is red, its 60 ringed.
+- Step 1 lays `fork`: Raj 1 part, Eva 4, the brace by both with 60, `"operations": {"suppose": {}}`, and neither a "?" nor a goal: a "?" over Eva would say 48 once 12 is supposed, before step 2 asks it. "How do you share the 60?" has three options in the tutor's panel, each playing one move from the step's position: "60 ÷ 4" — the trap `parts-miscounted`, `{"suppose": {"unit": 15}}`: "15 in a part: all 5 parts make 75, not 60. Raj's part is in the 60 too."; "28 and 32", for Eva with just 4 more — the trap `more-for-times`, `{"suppose": {"unit": 28}}`: "28 in a part: all 5 parts make 140! “4 times as many” is 4 equal parts, not 4 more."; "60 ÷ 5" — right, `{"suppose": {"unit": 12}}`: "12 in a part: all 5 parts make 60. It fits!". The number supposed stands faint in every part, and the 60 of the brace it breaks is ringed in red. The mockup writes the number in violet and, in Russian, "÷" as «:»; the module writes ÷, as its tasks do.
 - Step 2 lays `cards`: the same bars with `"unit": 12`, the "?" under Eva's and the options 12, 32, 48 and 60, its key 48. 12 — the trap `answered-other-question`: "12 is one part. That is how many Raj has."; 60: "60 is both children together."; 32 — `more-for-times`: "Not 4 more, but 4 equal parts of 12.".
 
 ### Сам
@@ -60,7 +60,7 @@ Four tasks of the class, each the twin of a task of the topic, its statement, ke
 | `compare-groups-bars-red-and-blue-parcels` | `compare-groups-red-and-blue-parcels`, of the reference tasks, "times" and some more | blue 1 part, red 3 and a part of 40; 360 by both; "?" over red | 280 |
 | `compare-groups-bars-points-of-three-players` | `compare-groups-points-of-three-players`, three amounts, each told by the one before | Ivy 1 part, Rui 2, Tariq 6; 90 by all; "?" over Tariq | 60 |
 
-The parcels and the points have no picture in the pool; their twins lay the bars, the first step of the way, and leave the counting of parts to the child. The first rung of the seeds' ladder is the pool task's leading question, in the pool's own words, "take in" and «охватывает», where the lesson says "cover" and «накрывает»; the others are the mockup's. Off the lesson, on the handwriting sheet: ages told at two moments and a gift that changes both amounts, which strips do not draw; groups of things to count "times as many" in, which are another picture; and `compare-groups-leaves-of-three-children`, whose number stands by two bars of the three, a brace the kind has not. Until the debt row Д360 is closed, `app` gives a touch on the sheet of a task to the pen; these scenes play no move, so nothing is lost.
+The parcels and the points have no picture in the pool; their twins lay the bars, the first step of the way, and leave the counting of parts to the child, and their leading questions, which in the pool ask the child to draw, ask about the bars instead: "Which piece of the red parcel's bar is not like the others?", "How many equal parts does the bracket with the number take in?". The first rung of the seeds' ladder is the pool task's leading question, in the pool's own words, "take in" and «охватывает», where the lesson says "cover" and «накрывает»; the others are the mockup's. Off the lesson, on the handwriting sheet: ages told at two moments and a gift that changes both amounts, which strips do not draw; groups of things to count "times as many" in, which are another picture; and `compare-groups-leaves-of-three-children`, whose number stands by two bars of the three, a brace the kind has not. The parts of every bar are blue, so the bar named "Red" is told by its name alone. Until the debt row Д360 is closed, `app` gives a touch on the sheet of a task to the pen; these scenes play no move, so nothing is lost.
 
 No text of the lesson writes a leak phrase of the four — "8 seeds", "30 steps", "280 grams", "280 g", "60 points", their numbers in words and their Russian —, which `lesson.no-leaks` searches for.
 
@@ -77,14 +77,14 @@ Three cards of tasks of `cards`: "Lena has 3 times as many pens as Tom. Together
 3. The scene `pancakes`, `"unit": 10` told and the options: `option-38` right, "3 parts of 10 and the 8: 38. Check: 38 + 10 = 48."; 30 — the trap `stopped-early`: "30 is the 3 equal parts. The big dragon eats the 8 too."; 40 — `stopped-early`: "40 is all 4 equal parts. One of them is the little dragon's."; 36 — `parts-miscounted`: "36 is 3 parts of 12. Look: a part is 10.".
 4. Why 38, a pick of four with no move, the options hidden: "Without the 8, the parts are equal" and "My grown-up knows why now", «Взрослый уже знает почему», right; "Because 48 is 4 equal parts" and "Because 48 take away 8 is 40" wrong, each with the lesson's line.
 
-Then the card of the technique, whose example is Ключ's.
+Then the card of the technique. In the module it has no example: Ключ's 4 and 11 are the keys of tasks that name the technique, and the adult's card holds the worked bars. The mockup shows one.
 
 ## The numbers, checked
 
 - Ключ keeps the map's step and its 4 times, but not its 27, 9 and 36: a pool task bakes 9 cherry and 36 lemon cakes, 4 times as many, so the lesson would show its answer. 33, 11 and 44 stand together in no task or example of the topic. 24, 8 and 32 are the ribbons' of the pool; 21, 7 and 28 stand in the idea's own text.
 - Развилка keeps the map's 60, 12 and 48; no task of the topic shares 60 by 5 parts told as "4 times".
 - Загадка's 48, 8, 10 and 38 stand together in no task of the topic. 48 and 40 both share by 4, so the trap of the forgotten 8 comes out a whole number.
-- Every scene above, the four of Сам among them, was read and proven to its key by the kind's solver of strips as `widgets` was building it, each move of Развилка legal, and the states of the steps that write meeting the goal.
+- Every scene above, the four of Сам among them, is a vector of the kind, proven to its key by its solver, each move of Развилка legal, and the states of the steps that write meeting the goal.
 - Every number is under 1000, every sentence of 18 words at most, every statement of 70 at most.
 
 ## The mechanics, beyond the first lesson
@@ -98,27 +98,17 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 - **The pen** draws on every step but the riddle, Узнай, Шкатулка's choice of why and its card, and nothing reads it.
 - **The phone**, 390 × 844: the panel 298 wide, its bars 38 high, the numbers and options 36 high and 44 wide at least. The numbers to write and the options never stand together — the reason Ключ and Шкатулка have a second scene that tells the unit —, so the bars and what is tapped are in sight with no scroll. A statement is of three to five lines at that width and an instruction of one: longer ones would push the options off the sheet. On a step of picks the tutor's panel is 390 high and the sheet 370, as `app`'s panel grows with what it holds; the top of the sheet stays, so nothing on it moves. The four reasons of "why" scroll in the panel.
 
-## What this lesson needs that is not there yet
+## What this lesson stands on, and what is open
 
-It is read against the map's row and the mode of strips as `widgets` was building it.
-
-1. **A brace hidden by a step** — `widgets`, `bars`, needed by Ключ. `hidden` takes options, numbers to write and buttons, not a brace: step 1 hides `brace-1`, its room kept, as the bracket of 33 otherwise stands over the very parts the child is to find. Leaving the number out of the scene is no way round: a scene none of whose numbers tells the unit is refused. If the kind does without it, step 1 asks the same with the bracket in sight, and step 2 carries the thought.
-2. **A brace by some of the bars** — `widgets`, for Сам alone: "Nell and Sven together" of three. No scene here needs it.
-3. **The mode of strips itself and its release** — `widgets`, on whose vectors `compare-groups-3-more` and `compare-groups-3-fork` the scenes are modelled; the lesson's own numbers are vectors of its own.
-4. **More room between a strip's name and the strip** — `widgets`, `bars`, a look and no blocker: the room of a name is 24 on an iPad and 19 on a phone, so the orange ring round a wrong first part, as of `big-1` in Шкатулка's step 1, runs over the foot of the name. About 4 px more would clear it.
-
-The format, `canvas` and `app` have everything else: the tap `loop`, the joined ring, a trap on a pick's option and on a wrong state, a pick with no move.
-
-## Where the work falls
-
-- `widgets`: the hidden brace, and the lesson's scenes and the four of Сам among the kind's vectors.
-- `modules`: `lessons/compare-groups.yaml` of `olympiad-tasks-3`, the class `compare-by-pairs` with grade 3's words, the four tasks of Сам, the Russian translation.
-- `app`, `canvas`, `spec`: nothing.
+- **`widgets`**: `bars` has all of it — the mode of strips, a brace hidden by a step, `"brace-1"` in the step's `hidden`, its room kept, and 4 px more between a name and its strip, so that the ring round a first part clears the name. The scenes stand among its vectors as `compare-groups-3-<scene>`, the four of Сам under the names of their pool tasks.
+- **`modules`**: `lessons/compare-groups.yaml` of `olympiad-tasks-3`, the class `compare-by-pairs` with grade 3's words, the four tasks of Сам and the Russian.
+- **The format, `canvas` and `app`**: nothing new.
+- **Open**: a brace by some of the bars, "Nell and Sven together" of three, which no scene here needs; a colour of a bar's own, for the parcels. **To look at in the lesson itself**: on a phone the four reasons of "why" do not all fit in the tutor's panel, and the open answer list of Сам covers the bars, as in grade 2.
 
 ## The adult's card
 
 - **Today's idea**: "4 times as many" is 4 parts, each just like the other one's single part. See which parts the number of the task covers: "together" is all of them, "how many more" only the extra ones. A piece like "plus 8" comes off first and goes back at the end.
-- **Draw it**: the smaller amount as one box, the larger one under it as so many boxes of the same length; a bracket over the parts the number speaks of — "60 together: 1 + 4 = 5 parts, a part = 12".
+- **Draw it**: the smaller amount as one box, the larger one under it as so many boxes of the same length; a bracket over the parts the number speaks of — "60 together is 1 + 4 = 5 parts, so a part is 12".
 - **Spot such a task**: "… times as many as …"; "together they have …" or "… more than"; what one of them has, or both, is asked.
 - **Ask, don't tell**: "Who has just one part?", "Which parts does this number cover?", "Is one part the answer yet?"
 - **Mistakes and what to say**: shares by the bigger one's parts, not by all — "Whose part is in this number too?"; reads "4 times as many" as "4 more" — "Draw it. How many parts are there?"; gives one part and stops — "Whose part is it? Who does the question ask about?"; forgets the piece "plus 8" — "Are all the parts here equal?"

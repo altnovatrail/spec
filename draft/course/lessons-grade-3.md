@@ -144,10 +144,10 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `compare-groups`
 
 - **Grade 2:** `bars`, rows paired, half the gap moves.
-- **Step:** "times as many" is a number of equal parts; count the parts the told number covers — all of them for a sum, the extra ones for a difference. Technique `draw-bars`. Key on "Mia has 4 times as many shells as Ben, and 27 more": 1 joined ring of the parts Mia has more; 2 single choice of how many parts are 27, 3 (4 the trap `parts-miscounted`); 3 a part's number written, 9 in every part (state); 4 single choice of Mia's shells, 36.
-- **Fork:** `more-for-times` beside `parts-miscounted` — "4 times as many, 60 together": 12 and 48, against 28 and 32, 4 more, and against 60 in four parts —, played by `suppose` of a part's number; then the number.
+- **Step:** "times as many" is a number of equal parts; count the parts the told number covers — all of them for a sum, the extra ones for a difference. Technique `draw-bars`. Key on "Mia has 4 times as many shells as Ben. That is 33 more than Ben has": 1 joined ring of the parts Mia has more, the brace of 33 hidden; 2 a pick of how many parts are 33, 3 (4 the trap `parts-miscounted`); 3 a part's number written, 11 in every part (state); 4 single choice of Mia's shells, 44.
+- **Fork:** `more-for-times` beside `parts-miscounted` — "4 times as many, 60 together": 12 and 48, against 28 and 32, 4 more, and against 60 in four parts —, played by `suppose` of a part's number; then a single choice of the number, 48.
 - **Kind:** `bars`, the new mode strips.
-- **Lacks:** Key — the mode strips: two or three bars of equal units, a brace with a number over a bar, over all and over a difference, a number written into every unit at once, the goal the value of a "?". Сам — a fixed part beside the units ("and 6 more").
+- **Lacks:** nothing: the mode strips, with a part of its own number beside the units and a brace a step hides.
 - **Off:** ages told at two moments; a gift that makes two equal.
 - **Сам:** a sum and "times"; a difference and "times"; "times" and some more; three bars.
 
