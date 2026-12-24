@@ -193,7 +193,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [ ] | T988 | `widgets` + `modules`: урок 3 класса `pieces` | Claude | — | T977 |
 | [ ] | T989 | `widgets` + `modules`: урок 3 класса `mirror-and-turn` | Claude | — | T978, T1051 |
 | [ ] | T990 | `widgets` + `modules`: урок 3 класса `views` | Claude | — | T979, T1052 |
-| [ ] | T991 | `widgets` + `modules`: урок 3 класса `paths` | Claude | — | T980, T1051 |
+| [x] | T991 | `widgets` + `modules`: урок 3 класса `paths` | Claude | — | T980, T1051 |
 | [ ] | T992 | Закрытие яруса основ: гейт и стенд, без отгрузки | Claude | — | T982–T991 |
 | [x] | T993 | `spec`: бриф и макет урока 3 класса `nets` | Claude | — | T970 |
 | [x] | T994 | `spec`: бриф и макет урока 3 класса `compare-groups` | Claude | — | T970 |
@@ -285,10 +285,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T990. `widgets` + `modules`: урок 3 класса `views`
 
 Как T982: тема `views`, бриф T979.
-
-#### T991. `widgets` + `modules`: урок 3 класса `paths`
-
-Как T982: тема `paths`, бриф T980.
 
 #### T992. Закрытие яруса основ: гейт и стенд, без отгрузки
 

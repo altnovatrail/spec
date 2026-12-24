@@ -122,12 +122,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `paths`
 
 - **Grade 2:** `cells`, a strip of arrows with a frame that repeats.
-- **Step:** a walker that turns: "step" goes the way it faces, a turn changes the way and not the square, and a frame with a turn runs on in a new way each time. Technique `point`. Key on a robot that faces up, a frame of "step, turn right, step" run twice, then one step: 1 the first run walked (state: the square and the way); 2 single choice of the way it faces, right; 3 the second run walked (state); 4 single choice of the thing it ends on.
-- **Fork:** `frame-once` beside `way-not-turned` — a frame of "step, step, turn left" run 6 times: four runs come home, so it ends where 2 do —, played by `walk_option` of 1, 2 and 4 runs; then the square.
+- **Step:** a walker that turns: "step" goes the way it faces, a turn changes the way and not the square, and a frame with a turn runs on in a new way each time. Technique `point`. Key on a robot that faces up, a frame of "step, turn right, step" run twice, then one step: 1 the first run walked (state: the square and the way); 2 single choice of the square its next step leads to, the one to the right, not the one up the page; 3 the second run walked (state); 4 single choice of the thing it ends on.
+- **Fork:** `frame-once` beside `way-not-turned` — a frame of "step, step, turn left" run 6 times: four runs come home, so it ends where 2 do —, played by `walk_option` of 1, 2 and 4 runs to find when it is home; then the thing that 6 runs end on.
 - **Kind:** `cells`, the flat panel of ways.
 - **Lacks:** Key — the items step, turn left and turn right in a strip and its frame, a walker drawn with the way it faces, the same in `walk_option`; today an arrow names a side of the page. Сам — the goal what it faces at the end.
 - **Off:** streets with blocks and barriers; friends who meet.
-- **Сам:** a program with two turns; a frame, then more commands; a frame that comes home; a safe program among four.
+- **Сам:** a program with two turns; a frame, then more commands; a frame that comes home; a safe program among five.
 
 ## Tier 2 — rules
 
