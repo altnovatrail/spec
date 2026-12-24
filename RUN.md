@@ -238,7 +238,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [ ] | T1033 | `widgets` + `modules`: урок 3 класса `legs-and-ears` | Claude | — | T1021 |
 | [x] | T1034 | `widgets` + `modules`: урок 3 класса `who-has-what` | Claude | — | T1022, T1057 |
 | [ ] | T1035 | `widgets` + `modules`: урок 3 класса `missing-digits` | Claude | — | T1023, T1048 |
-| [ ] | T1036 | `widgets` + `modules`: урок 3 класса `enumeration` | Claude | — | T1024, T1056 |
+| [x] | T1036 | `widgets` + `modules`: урок 3 класса `enumeration` | Claude | — | T1024, T1056 |
 | [ ] | T1037 | `widgets` + `modules`: урок 3 класса `true-and-false` | Claude | — | T1025 |
 | [ ] | T1038 | `widgets` + `modules`: урок 3 класса `sure-to-get` | Claude | — | T1026, T1058 |
 | [ ] | T1039 | `widgets` + `modules`: урок 3 класса `rows-and-columns` | Claude | — | T1027 |
@@ -345,10 +345,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T1035. `widgets` + `modules`: урок 3 класса `missing-digits`
 
 Как T982: тема `missing-digits`, бриф T1023.
-
-#### T1036. `widgets` + `modules`: урок 3 класса `enumeration`
-
-Как T982: тема `enumeration`, бриф T1024.
 
 #### T1037. `widgets` + `modules`: урок 3 класса `true-and-false`
 

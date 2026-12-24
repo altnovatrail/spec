@@ -304,12 +304,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `enumeration`
 
 - **Grade 2:** `tree`, three groups, a rule that takes ends away.
-- **Step:** three places filled one after another, a branch that breaks the rule cut off at once: a 0 never stands first. Technique `grow-a-tree`. Key on the cards 0, 2, 6, 9, "how many three-digit numbers, no card twice?": 1 cross out the branch that may not grow; 2 the branch of 2 grown to its ends (state); 3 single choice of its ends, 6; 4 single choice of all, 18 (24 the trap `leading-zero`).
-- **Fork:** `ignored-condition` beside `wrong-operation` — three hats, two scarves, two bags, one scarf never with one hat —, the tree played with and without the branch; then the count.
+- **Step:** three places filled one after another, a branch that breaks the rule cut off at once: a 0 never stands first. Technique `grow-a-tree`. Key on the cards 0, 2, 4, 8, "how many three-digit numbers, no card twice?": 1 cross out the branch that may not grow; 2 the branch of 2 grown to its ends (state); 3 single choice of its ends, 6; 4 single choice of all, 18 (24 the trap `leading-zero`).
+- **Fork:** `ignored-condition` beside `wrong-operation` — a clown's three hats, two things to hold, two rides, one hat never with the umbrella —, the tree played with and without the branch; then the count.
 - **Kind:** `tree`, ways.
-- **Lacks:** Key — a rule of a place ("not first") on a way that lays fewer things than there are: today a rule stands only where the way orders all of them; a pair of things of two levels that never go together. 24 ends are the most a tree has, and the Key's whole tree has 24. Сам — a card used twice; four things in a row, 24 orders less those a rule takes.
+- **Lacks:** nothing.
 - **Off:** walks through a town; ways to pay; pairs among seven friends.
-- **Сам:** a number from cards with a 0; three groups; three groups with a pair that never goes together; four in a row, one not at an end.
+- **Сам:** a number from four cards with no 0; a number from cards with a 0; four in a row, one not at an end; three groups with a pair that never goes together.
 
 ### `true-and-false`
 

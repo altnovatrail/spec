@@ -1,19 +1,18 @@
 # The interactive lesson «How many ways», grade 3
 
-A brief and its mockup for an interactive lesson of the course "Olympiad Maths", grade 3: the topic `enumeration` of `olympiad-tasks-3`, to be built as `lessons/enumeration.yaml` of that module. Grade 2's lesson of the same topic, [lesson-2-enumeration/](../lesson-2-enumeration/README.md), is its model, not its text: there the tree was grown whole, and a rule took ends away once they stood. This lesson teaches grade 3's olympiad step of the topic — three places filled one after another, a branch that breaks a rule cut off before it grows, a 0 that never stands first, and one branch grown for all the branches like it. It keeps the shape of every lesson on the sheet — six stages, every complex component one panel of a standard widget kind — and the rule of lessons: each step is deterministic, a tap or a choice judged by the program, or a state of the widget the step expects at «Проверить», with no AI; the pen draws on every step, and no stroke on the panel is read. It stands on the kind `tree`, a panel of ways. What the lesson teaches, its kind and what the kind lacks are its row in [the map of the lessons of grade 3](../course/lessons-grade-3.md). Where this brief differs from the documents, the documents win until a task changes them.
+A brief and its mockup for an interactive lesson of the course "Olympiad Maths", grade 3: the topic `enumeration` of `olympiad-tasks-3`, built as `lessons/enumeration.yaml` of that module. Grade 2's lesson of the same topic, [lesson-2-enumeration/](../lesson-2-enumeration/README.md), is its model, not its text: there the tree was grown whole, and a rule took ends away once they stood. This lesson teaches grade 3's olympiad step of the topic — three places filled one after another, a branch that breaks a rule cut off before it grows, a 0 that never stands first, and one branch grown for all the branches like it. It keeps the shape of every lesson on the sheet — six stages, every complex component one panel of a standard widget kind — and the rule of lessons: each step is deterministic, a tap or a choice judged by the program, or a state of the widget the step expects at «Проверить», with no AI; the pen draws on every step, and no stroke on the panel is read. It stands on the kind `tree`, a panel of ways. What the lesson teaches and its kind are its row in [the map of the lessons of grade 3](../course/lessons-grade-3.md). Where this brief differs from the documents, the documents win until a task changes them.
 
-Three things differ from the map:
+Two choices of this brief, which the map's row now follows:
 
-- **The cards of Ключ** are 0, 2, 4 and 8, not 0, 2, 6 and 9. The topic keeps 6 and 9 off one set of cards: turned upside down, one is the other, and a child who turns a card is right to count more numbers. The answers stay 6, 18 and 24.
-- **The pair of two levels that never go together** the kind has already, as the rule `apart`: Загадка, Развилка and Шкатулка stand on it as it is.
-- **Сам** has no three groups without a rule: the two such tasks of the topic have 30 and 36 ways, over the 24 ends a tree holds. In their place stands a number from four cards with no 0, where all 24 are right, so that the child does not learn "always leave one card out".
+- **The cards of Ключ** are 0, 2, 4 and 8. The topic keeps 6 and 9 off one set of cards: turned upside down, one is the other, and a child who turns a card is right to count more numbers.
+- **Сам** has no three groups without a rule: the two such tasks of the topic have 30 and 36 ways, over the ends a tree holds. In their place stands a number from four cards with no 0, where all 24 are right, so that the child does not learn "always leave one card out".
 
 ## The files
 
 - `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en`, the default, or `ru`, the language of the lesson's words and of the interface; and `at`, the place it opens at: `riddle`, `riddle-picked`, `riddle-hint`, `stages`, `key-1`, `key-1-wrong`, `key-1-hint`, `key-1-right`, `key-2`, `key-2-wrong`, `key-2-right`, `key-3`, `key-3-wrong`, `key-3-right`, `key-4`, `key-4-trap`, `key-4-right`, `fork`, `fork-trap`, `fork-right`, `fork-2`, `fork-2-trap`, `fork-2-right`, `solo`, `solo-wrong`, `solo-right`, `recog`, `recog-right`, `box`, `box-trap`, `box-right`, `box-2`, `box-2-trap`, `box-why`, `box-card`, `end`, `end-stages`, `end-adult`. Its template is in `<x-dc>`; the lesson's data in both languages, each step's check, the judge, the panel of `tree` and the class `Component` are in the script after it.
 - The boards, each importing `Main` at one place: in Russian `Klyuch-lovushka` (`key-4-trap`), `Razvilka` (`fork-trap`), `Sam` (`solo-wrong`), `Konec-vzroslyy` (`end-adult`), and at 390 × 844 `Phone-klyuch` (`key-2-right`) and `Phone-sam` (`solo`); in English `En-klyuch` (`key-3-wrong`) and `En-razvilka` (`fork-2-right`).
-- The words the brief does not give — the tutor's lines, the instructions, the praise, the ladder of Сам, the stages' descriptions — are the mockup's, in both languages. In Russian a branch is «ветка», an end of it «конец», a rule of a story «запрет», a card «карточка», a show «спектакль».
-- In the mockup a mouse is both the pen and the finger: a press that stays put over a part that takes a tap now is a tap, anything else a stroke; «нажать за ребёнка» does a step's taps, wrong or right. The pictures are those of `widgets`; the digits stand on cards, as this brief asks the kind to draw them.
+- The words the brief does not give — the tutor's lines, the instructions, the praise, the ladder of Сам, the stages' descriptions — are the mockup's, in both languages; where the lesson says a thing otherwise, the lesson holds. In Russian a branch is «ветка», an end of it «конец», a card «карточка», a show «спектакль»; a rule of a story is «правило» in the lesson, as in the topic's tasks, where the mockup says «запрет».
+- In the mockup a mouse is both the pen and the finger: a press that stays put over a part that takes a tap now is a tap, anything else a stroke; «нажать за ребёнка» does a step's taps, wrong or right. The pictures are those of `widgets`; the digits stand on cards.
 
 ## The lesson
 
@@ -34,7 +33,7 @@ The minutes are 1, 4, 2, 5, 1 and 2.
 
 `{"things": {"zero": {"card": 0}, "two": {"card": 2}, "four": {"card": 4}, "eight": {"card": 8}}, "from": ["zero", "two", "four", "eight"], "pick": 3, "ways": "lists", "rules": [{"who": "zero", "is": "not-at", "place": "left-end"}], "grows": ["two", "two.zero", "two.four", "two.eight"], "options": […], "moves": ["grow"], "goal": {"ways": {"ask": "count"}}}`
 
-Its key is 18. While the kind has no thing that is a card of a number, each thing is a name tag, `{"name": "0"}`, and nothing else changes.
+Its key is 18.
 
 | Step | Role | The child | Right | A wrong tap or state and the lesson's answer |
 |---|---|---|---|---|
@@ -59,13 +58,13 @@ Step 2's state meets no goal of the scene, which asks the count: the step has a 
 - Сам, four tasks of the class `count-the-ways`, each the twin of the pool's task of its name without `tree-`, its statement and its numbers kept, its answer a `choice` of the pool's options from the smallest; from the easiest:
   - `enumeration-tree-four-cards-new-number`, a three-digit number from the cards 1, 4, 6 and 7: `pick` 3 of 4 and no rule, the options 9, 12, 18, 24 and 64, the key 24. The number that was Ключ's trap is right here, since no card is a 0;
   - `enumeration-tree-fridge-magnets-with-zero`, three digit magnets, 0, 4 and 7, all three side by side: the 0 not at `left-end`, the options 2, 4, 5, 6 and 18, the key 4;
-  - `enumeration-tree-block-tower-small-green`, a tower of four blocks, the green one not at the bottom: `pick` 4 of 4, four squares, the green not at `left-end`, a tower read from the bottom up as the tree is from its root; the options 6, 9, 12, 18 and 24, the key 18. It waits on four things in a row; if the kind does not give them, `enumeration-tree-magic-door-even` stands here, an even number from the buttons 0, 1, 4 and 7, key 10, with the places of the odd cards as rules;
+  - `enumeration-tree-block-tower-small-green`, a tower of four blocks, the green one not at the bottom: `pick` 4 of 4, four squares, the green not at `left-end`, a tower read from the bottom up as the tree is from its root; the options 6, 9, 12, 18 and 24, the key 18. The panel keeps the rows of the red block's branch;
   - `enumeration-tree-poster-owl-and-sun`, one thing from each of three boxes, the owl never with the sun: the levels two, three and three, the animals first, then the sky, then the flowers, `{"apart": ["owl", "sun"]}` — the order of the boxes is free, and the place that has a rule goes first, so that the owl with the sun is cut off before a flower grows —, the options 8, 12, 15, 17 and 18, the key 15. The mockup shows it. Its traps as the task has them — 18 `ignored-condition`: "Look again at the owl and the sun."; 17 `stopped-early`: "The flower beside them can change too."; 12 `missed-case`: "Some posters with the sun are fine."; 8 `wrong-operation`: "Do not add the things in the boxes." The ladder: "Which animal has a rule?", "Grow the owl first. Which things from the sky can it go with?", "Each of these pairs goes with 3 flowers. Then grow the butterfly."
 
-  None has moves or options on the panel: a tree that grows at a tap would play the answer. Its first column stands, and the child draws the rest with the pen, as on paper; the rows of the first branch are kept wide for that. No line of the lesson holds the leak phrases of these four: the counts 24, 4, 18 and 15 with the word of what is counted, and the products and sums that give them. The tutor's own 24 on Ключ is the trap, named without its noun;
+  None has moves or options on the panel: a tree that grows at a tap would play the answer. Its first column stands, and the child draws the rest with the pen, as on paper; the scene's `grows` names one branch, whose rows alone the panel keeps for that, but on the magnets, where the whole tree has six ends. No line of the lesson holds the leak phrases of these four: the counts 24, 4, 18 and 15 with the word of what is counted, and the products and sums that give them. The tutor's own 24 on Ключ is the trap, named without its noun;
 - Узнай, three cards of `cards`: "What is the largest number you can make from the cards 3, 0 and 7?" (the class of the lesson on digits), "A box holds red and blue socks. How many must you take to be sure of two alike?" (of the surely), "A flag has a white, a red and a green stripe. The red one is never on top. How many different flags?" (`count-the-ways`, the right one, last in the row). The wrong ones: "It has cards too, but it asks for one number, the largest. It is Digits of a number."; "It asks how many to take to be certain. It is Sure to get." The tap on the class shows its signs: three places one after another, one thing from each of three groups; "how many different ways", "how many numbers", "in how many orders"; a rule — never first, never together, no card twice; pairs of friends, the shortest walks, ways to pay.
 
-Every key above was proven by the kind's solver on the scenes as written here, with the digits as name tags: as the kind is today, those of Загадка, Шкатулка, Развилка, the four cards, the magnets and the posters; on a copy with the three changes that Ключ and the tower wait on, those of Ключ, of its step 2, 4 taps, and of the tower. No scene is a task of the topic, of its examples or of its pool. Every number is under 1000, every sentence the child reads 18 words at most and every statement under 70, as grade 3's reading limits ask.
+Every key above is proven by the kind's solver. No scene is a task of the topic, of its examples or of its pool. Every number is under 1000, every sentence the child reads 18 words at most and every statement under 70, as grade 3's reading limits ask.
 
 ## The mechanics, beyond grade 2's lesson
 
@@ -79,22 +78,9 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 
 ## What this lesson needs that is not there yet
 
-- **`widgets`, the kind `tree`, before the lesson.**
-  - A rule of a place, "not first", on a way that lays fewer things than there are, 3 of 4: Ключ. The map names it.
-  - The goal that a tree is grown, `{"ways": {"ask": "grown"}}`, beside `grows`: met once every node `grows` names is grown. Today the kind refuses the two together, and without it step 2 of Ключ has no goal its state meets.
-  - The scenes of this lesson among the vectors of the kind: `enumeration-3-riddle`, `enumeration-3-key`, `enumeration-3-key-grown`, `enumeration-3-fork`, `enumeration-3-box` and the four of Сам, as they are here.
-- **`widgets`, for Сам.** Four things in a row, `pick` 4 of 4, with a rule of a place: the tower. The map names it; without it the magic door stands in its place.
-- **Wanted, and may wait**, each a row of `widgets`' `run/DEBT.md` if put off:
-  - a thing that is a card of a number, `{"card": 0}`, as the kind `line` has it: until then a digit is a name tag, with its red band, and the story speaks of cards;
-  - rows kept for one branch in a scene with no moves, as `grows` keeps them in a scene that has some: until then the tree of a task of Сам stands as tall as all its ends, 18 to 24 rows, and on a phone the child scrolls along it to draw.
-- **`modules`**: `lessons/enumeration.yaml`, the four tasks of Сам with their Russian, the class `count-the-ways` of grade 3.
-- **The format, `canvas`, `app`, `api`, `tutor`**: nothing.
+Nothing. The lesson is built in `widgets`, whose vectors `enumeration-3-*` of the kind `tree` are its scenes, and in `modules`: the lesson, the four tasks of Сам, the class `count-the-ways` of grade 3, the Russian of all. The technique's card has no example, though the mockup shows one: its 12 and 18 are keys of tasks of the topic.
 
-## Where the work falls
-
-- The task of `widgets` on `tree`: the rule of a place on 3 of 4, four in a row, and the goal of a tree grown beside `grows`; the two that may wait, or their rows of debt. The pair of two levels needs nothing.
-- The task of the lesson, in `widgets` and `modules`: the vectors as this brief has them, the lesson, the twins, the class, the translation.
-- Off the lesson, on the handwriting sheet: the topic's tasks on walks through a town, on ways to pay, on pairs of friends, on a card used twice, and those with more than 24 ways.
+Off the lesson, on the handwriting sheet: the topic's tasks on walks through a town, on ways to pay, on pairs of friends, on a card used twice, and those with more ways than a tree holds.
 
 ## The adult's card
 
