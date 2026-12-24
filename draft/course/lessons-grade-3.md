@@ -175,11 +175,11 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 
 - **Grade 2:** `sums`, a grid and a wall, the line with one empty place.
 - **Step:** a place on two lines is counted twice: what the lines make less what the cards make is the shared place. Technique `middle-first`. Key on a cross, the cards 1, 3, 5, 7, 9, both lines 17: 1 ring the place on both lines; 2 single choice of all the cards, 25; 3 single choice of the two lines, 34; 4 single choice of the middle, 9; 5 the cross filled (state).
-- **Fork:** `shared-once` — a wall of three rows, 41 on top, 12 and 9 at the ends of the bottom: 10, against 20, the middle brick counted once —, played by `suppose` of the brick, the brick that breaks ringed; then the number.
+- **Fork:** `shared-once` — a wall of three rows, 41 on top, 12 and 9 at the ends of the bottom: 10, against 20, the middle brick counted once —, played by `suppose` of the brick, the brick that breaks ringed; then how many times the top counts it, single choice.
 - **Kind:** `sums`, the figures cross and wall.
-- **Lacks:** nothing: both scenes are proven today. Сам — numbers to 1000 in a figure; a wheel of three lines, a ring whose box is the sum of its two circles, a wall of times.
+- **Lacks:** nothing. Left to the pool's own tasks — a wheel of three lines, a ring whose box is the sum of its two circles, a wall of times.
 - **Off:** a star of five points; a square with the nine cards told.
-- **Сам:** a cross; a wall down from the top; a triangle with a full side, to 100; the corner of a triangle.
+- **Сам:** a cross of nine circles with a full line; a wall down from the top, to 560; a triangle with a full side and an empty corner; the middle of a cross from its five numbers.
 
 ### `rules`
 
