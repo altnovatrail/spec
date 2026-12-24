@@ -63,7 +63,7 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `attributes`
 
 - **Grade 2:** `cards`, two circles, the middle or the neither in one step.
-- **Step:** the middle is on the way: from two totals to a part, or to a whole circle never told. Technique `middle-first`. Key on 36 children, 21 sing, 8 of them act too, 5 do neither, "how many act?": 1 ring the part of those who do neither; 2 single choice of the children in the circles, 31; 3 single choice of those who only act, 10; 4 every part's number written (state: 13, 8, 10); 5 single choice of all who act, 18 (10 the trap `kind-too-narrow`, 23 `neither-forgotten`).
+- **Step:** the middle is on the way: from two totals to a part, or to a whole circle never told. Technique `middle-first`. Key on 46 children, 24 ski, 10 of them skate too, 6 do neither, "how many skate?": 1 ring the part of those who do neither; 2 pick the children in the circles, 40; 3 pick those who only skate, 16; 4 the last empty part's number written (state: 14 beside the 16); 5 pick all who skate, 26 (16 the trap `kind-too-narrow`, 32 `neither-forgotten`).
 - **Fork:** `shared-once` — two totals that come to more than the children, the extra taken as those left over, not as the middle — beside `neither-forgotten`, each laid by `suppose` as the parts' counts.
 - **Kind:** `cards`, the mode two circles.
 - **Lacks:** nothing: a whole circle, a circle's own part, exactly one of the two and the most of the neither are proven today.

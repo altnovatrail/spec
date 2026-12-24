@@ -187,7 +187,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [ ] | T982 | `widgets` + `modules`: урок 3 класса `equal-groups` | Claude | — | T971, T1047 |
 | [ ] | T983 | `widgets` + `modules`: урок 3 класса `digits` | Claude | — | T972, T1048 |
 | [ ] | T984 | `widgets` + `modules`: урок 3 класса `patterns` | Claude | — | T973, T1049 |
-| [ ] | T985 | `widgets` + `modules`: урок 3 класса `attributes` | Claude | — | T974 |
+| [x] | T985 | `widgets` + `modules`: урок 3 класса `attributes` | Claude | — | T974 |
 | [ ] | T986 | `widgets` + `modules`: урок 3 класса `lengths` | Claude | — | T975, T1050 |
 | [ ] | T987 | `widgets` + `modules`: урок 3 класса `area` | Claude | — | T976, T1050 |
 | [ ] | T988 | `widgets` + `modules`: урок 3 класса `pieces` | Claude | — | T977 |
@@ -296,10 +296,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T984. `widgets` + `modules`: урок 3 класса `patterns`
 
 Как T982: тема `patterns`, бриф T973.
-
-#### T985. `widgets` + `modules`: урок 3 класса `attributes`
-
-Как T982: тема `attributes`, бриф T974.
 
 #### T986. `widgets` + `modules`: урок 3 класса `lengths`
 
