@@ -265,11 +265,11 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 
 - **Grade 2:** `tree`, change counted up.
 - **Step:** the biggest coin first can fail: try one big coin fewer, and keep the best. Technique `try`. Key on a purse of one 50, four 20s and five 2s, a thing for 80: 1 the biggest coins laid first (state: 50, 20 and five 2s); 2 single choice of their number, 7; 3 the tray without the 50 (state: four 20s); 4 single choice of the fewest, 4.
-- **Fork:** `greedy-coin` beside `first-found-not-best` — 61 from coins of 50, 20, 2 and 1: 50 first takes seven coins, three 20s and a 1 are four —, played as coins taken; then the number.
+- **Fork:** `greedy-coin` beside `first-found-not-best` — 67 from coins of 50, 20, 2 and 1: 50 first takes ten coins, three 20s, three 2s and a 1 are seven —, played as coins taken; then the number.
 - **Kind:** `tree`, coins.
-- **Lacks:** nothing: both scenes are proven today with coins of 1, 2, 5, 10, 20 and 50 and prices to 100. Сам — coins of any whole number, prices to 1000; a hidden coin of a purse.
+- **Lacks:** nothing: `tree` has coins of any whole number, prices to 1000 and hidden coins, which Сам needs.
 - **Off:** darts; packs of two sizes.
-- **Сам:** the fewest, the big coin first right; the fewest, where it fails, twice; the change of two things.
+- **Сам:** the fewest, the big coin first right; the fewest, where it fails, twice; two hidden coins alike.
 
 ### `legs-and-ears`
 

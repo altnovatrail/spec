@@ -8,7 +8,7 @@ What a lesson on the sheet is, in any kind, is the decision log's entry on the l
 
 - `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en`, the default, or `ru`; and `at`, the place in the lesson it opens at: `riddle`, `riddle-picked`, `stages`, `key-1`, `key-1-hint`, `key-1-wrong`, `key-1-right`, `key-2`, `key-2-wrong`, `key-2-right`, `key-3`, `key-3-hint`, `key-3-wrong`, `key-3-right`, `key-4`, `key-4-trap`, `key-4-right`, `fork`, `fork-trap`, `fork-small`, `fork-right`, `fork-2`, `fork-2-trap`, `fork-2-right`, `solo`, `solo-wrong`, `solo-right`, `recog`, `recog-wrong`, `recog-right`, `box`, `box-trap`, `box-1-right`, `box-2`, `box-2-trap`, `box-right`, `box-why-never`, `box-card`, `end`, `end-stages`, `end-adult`. The lesson's words and the interface's labels follow `lang`: the English are the module's, the Russian what the module's translation would give. Its template is in `<x-dc>`; the lesson's data — the scenes, each step's check of marks or of the widget's state, the fork's options —, the judge of the format's check `marks`, the panel of `tree` laid by the kind's sizes, the program's marks drawn over it and the class `Component` are in the script after it.
 - The other `.dc.html` files — each a board that imports `Main` at one place. In Russian, on an iPad: `Klyuch-lovushka` (`key-4-trap`), `Razvilka` (`fork-trap`), `Sam` (`solo-wrong`), `Konec-vzroslyy` (`end-adult`); at 390 × 844: `Phone-klyuch` (`key-1-wrong`), `Phone-sam` (`solo`). In English, on an iPad: `En-klyuch` (`key-3-right`), `En-razvilka` (`fork-right`).
-- A text this brief does not quote — the tutor's lines, the praise of a step, the Russian of a quoted line — is in the mockup, in both languages, for the module's lesson to take.
+- A text this brief does not quote — the tutor's lines, the praise of a step, the Russian of a quoted line — is in the mockup, in both languages. The module's lesson, `lessons/coins.yaml` of `olympiad-tasks-3`, has taken them; where the two differ the module holds: its Russian says «монета в 50», as the pool's tasks do, where the mockup says «монета 50».
 - In the mockup a mouse is both the pen and the finger: a press that stays put over a part that takes a tap now is a tap, anything else a stroke; «нажать за ребёнка» puts a step's taps or coins, wrong or right. The panel is the mockup's drawing, laid by the kind's own sizes; the pictures of Узнай's cards are stand-ins.
 - The mockup draws one task of Сам, the second.
 
@@ -55,14 +55,14 @@ The robot stands in the statement and not on a shelf: a shelf with its tag would
   - "Take only small coins: they always fit" — `first-found-not-best`, `strip-2`: "They fit, but that makes 34 coins! A 20 does the work of ten 2s.";
   - "Pay with the 50, then without it, and compare", right, `strip-20`: "Yes! With the 50 it takes 10 coins. Now without it: a 20 goes first."
 
-  The second step is a single choice at the tap, one 20 in the tray by the view; no coin moves there, so the tutor says to go on "in your head or with the pen": 7 right, "7! 20, 20, 20, then 2, 2, 2 and 1. That is shorter than 10."; 3 — `stopped-early`: "Three 20s make 60. There is still 7 to pay."; 10 — the trap `greedy-coin`: "That is the way with the 50. Go on from the 20 in the tray and compare."; 16 — `first-found-not-best`: "That pays, with 20 and 20 and small coins. Does one more 20 fit?". The map's price of 61 is changed: it gives 7 coins and 4 again, the Key's two numbers, and a child could answer from memory.
-- **Сам**, four tasks of `tree` in this order, each the twin of a task of the topic, its statement and numbers kept and its answer a slot `choice` with the options in the pool task's order:
-  1. `coins-tree-scooter-from-piggy-bank`, of `coins-scooter-from-piggy-bank` — a scooter of 135, a piggy bank of 50 twice, 20 three times, 10 twice and 5 three times; the options 4, 7, 10, 6, 5, the answer 5. The biggest coin first is right here, so the lesson's rule stays "check" and not "leave it out";
-  2. `coins-tree-tent-from-purse`, of `coins-tent-from-purse` — a tent of 130, a purse of 90, 60, 60, 10 four times and 5 twice; the options 3, 5, 9, 4, 6, the answer 3;
-  3. `coins-tree-train-ride-ticket-machine`, of `coins-train-ride-ticket-machine` — a ride of 70 paid with one 50, three coins of 35, one 10 and five 5s, told in words; the options 4, 7, 10, 2, 5, the answer 2;
-  4. `coins-tree-piggy-bank-two-stickers`, of `coins-piggy-bank-two-stickers` — a piggy bank of 300 with 100, 40, 20, 20 and two equal hidden coins, the goal `missing`; the options 120, 180, 60, 70, 240, the answer 60.
+  The second step is a single choice at the tap, one 20 in the tray by the view; no coin moves there, so the tutor says to go on "in your head or with the pen": 7 right, "7! 20, 20, 20, then 2, 2, 2 and 1. That is shorter than 10."; 3 — `stopped-early`: "Three 20s make 60. There is still 7 to pay."; 10 — the trap `greedy-coin`: "That is the way with the 50. Go on from the 20 in the tray and compare."; 16 — `first-found-not-best`: "That pays, with 20 and 20 and small coins. Does one more 20 fit?". A price of 61 would give 7 coins and 4 again, the Key's two numbers, and a child could answer from memory.
+- **Сам**, four tasks of `tree` in this order, each the twin of a task of the topic, its texts and numbers kept and its answer a slot `choice` with five numbers in rising order, the pool task's but for one wrong number of the first two, put below the answer so that the least number is not right in most of them:
+  1. `coins-tree-scooter-from-piggy-bank`, of `coins-scooter-from-piggy-bank` — a scooter of 135, a piggy bank of 50 twice, 20 three times, 10 twice and 5 three times; the options 3, 4, 5, 6, 7, the answer 5. The biggest coin first is right here, so the lesson's rule stays "check" and not "leave it out";
+  2. `coins-tree-tent-from-purse`, of `coins-tent-from-purse` — a tent of 130, a purse of 90, 60, 60, 10 four times and 5 twice; the options 2, 3, 4, 5, 9, the answer 3;
+  3. `coins-tree-train-ride-ticket-machine`, of `coins-train-ride-ticket-machine` — a ride of 70 paid with one 50, three coins of 35, one 10 and five 5s, told in words, the coins in a purse with no price tag; the options 2, 4, 5, 7, 10, the answer 2;
+  4. `coins-tree-piggy-bank-two-stickers`, of `coins-piggy-bank-two-stickers` — a piggy bank of 300 with 100, 40, 20, 20 and two equal hidden coins, the goal `missing`; the options 60, 70, 120, 180, 240, the answer 60.
 
-  The first three have a tray of 8 and the move `take`; the fourth has none. The mockup shows the second, with the pool task's words for its wrong options. The first rung of its hints is the pool task's leading question; the others are the mockup's. The map's change of two things is replaced by the hidden coins, for the kind's goal `change` takes one good.
+  The first three have a tray of 8 and the move `take`. The fourth has none: its scene has the five numbers and the move `choose`, which the goal asks, and in child mode the widget leaves them off the panel, for the answer's buttons say them. The mockup shows the second, its options still the pool's in the pool's order, with the pool task's words for its wrong options. The first rung of its hints is the pool task's leading question; the others are the mockup's. The change of two things gives way to the hidden coins, for the kind's goal `change` takes one good.
 - **Узнай**, three cards of tasks of `cards`: "A boat costs 3 times as much as a ball. Together they cost 40. What does the ball cost?"; "Coins lie in a row: gold, silver, silver, and so on again. Which coin is at place 20?"; "A hat costs 90. There are many coins of 70, 30 and 5. How few coins pay for it?", right. The first has a price and the second has coins, and neither is of the class. A tap on another card names its class: "That one says “3 times as much” — it is How many times as many.", "There the coins stand in a row that repeats, and nobody pays — it is Remainders and cycles." The tap on the right one shows the signs: coins with numbers, a purse, a price tag; the smallest number of coins; how much comes back; what number is on the hidden coins; which price can never be paid; darts on a board with numbers.
 
 ## The mechanics, beyond grade 2's lesson
@@ -80,12 +80,11 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 
 ## What this lesson needs that is not there yet
 
-The scenes of Загадка, Ключ, Развилка and Шкатулка are read and solved by the kind as it stands; Сам is not.
+The lesson stands in the module, and `tree` reads and solves every scene of it, with coins of any whole number and prices to 1000 in Сам. What is open is `app`'s:
 
-1. **Coins of any whole number, prices and totals to 1000, hidden coins with them**, as the map asks of `tree` for Сам. Today a coin is 1, 2, 5, 10, 20 or 50 and a price at most 100, and the kind refuses all four twins: so the lesson waits on that release of `widgets`, though its own scenes do not. A number of three digits has to fit a coin's disc and a price tag.
-2. **A kept ring whose part the scene of a later step does not have**: the ring on the 7 of Ключ. The check is right with `others: ignored`; `app` has to draw nothing for such a ring, neither at the panel's corner nor on another number. To be looked at when the lesson is built.
-3. **A touch in Сам** (Д360). In a task whose answer is `choice`, `app` gives a touch on the sheet to the pen, not to the widget, so the child cannot take coins to the tray there; the answer's buttons are enough, and the pen rings coins.
-4. **The answer's buttons beside a panel that fills a phone's sheet**: `app` has to leave room under the panel, or the buttons lie over the tray. To be looked at when the lesson is built.
+1. **A kept ring whose part the scene of a later step does not have**: the ring on the 7 of Ключ. The check is right with `others: ignored`; `app` has to draw nothing for such a ring, neither at the panel's corner nor on another number. To be looked at on the stand.
+2. **A touch in Сам** (Д360). In a task whose answer is `choice`, `app` gives a touch on the sheet to the pen, not to the widget, so the child cannot take coins to the tray there; the answer's buttons are enough, and the pen rings coins.
+3. **The answer's buttons beside a panel that fills a phone's sheet**: `app` has to leave room under the panel, or the buttons lie over the tray. To be looked at on the stand.
 
 Wanted, and not needed for the lesson:
 
@@ -94,11 +93,11 @@ Wanted, and not needed for the lesson:
 
 ## Where the work falls
 
-`widgets` gives Сам's coins, prices and hidden coins; `modules` the lesson, `lessons/coins.yaml` of `olympiad-tasks-3`, the signals of the class `pay-with-coins` for grade 3 and the four twins of Сам; `app` the kept ring that has no part and the room for the answer's buttons. `spec` has nothing beyond this brief and its mockup.
+`widgets` holds the scenes, its vectors `coins-3-…`; `modules` the lesson, the class `pay-with-coins` of grade 3 and the four twins of Сам; `app` has still to give the kept ring that has no part and the room for the answer's buttons. `spec` has nothing beyond this brief and its mockup.
 
 ## The adult's card
 
-- **Today's idea**: taking the biggest coin each time pays the price, but not always the shortest way. So the child pays once, tries again with one big coin fewer, and keeps the way with fewer coins.
+- **Today's idea**: taking the biggest coin each time often pays the price, but not always the shortest way. So the child pays once, tries again with one big coin fewer, and keeps the way with fewer coins.
 - **Draw it**: each way in a line, and how many coins it takes at its end: 50 + 20 + 2 + 2 + 2 + 2 + 2 → 7; 20 + 20 + 20 + 20 → 4. The shortest wins.
 - **Spot such a task**: coins with numbers, a purse, a price tag; "What is the smallest number of coins?"; how much comes back; what is on the hidden coins; which price can never be paid.
 - **Ask, don't tell**: "Which coin do we start with?", "What if one big coin stays out?", "Which way is shorter? How can you check?"
