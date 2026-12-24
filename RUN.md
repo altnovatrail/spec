@@ -190,7 +190,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T985 | `widgets` + `modules`: урок 3 класса `attributes` | Claude | — | T974 |
 | [ ] | T986 | `widgets` + `modules`: урок 3 класса `lengths` | Claude | — | T975, T1050 |
 | [ ] | T987 | `widgets` + `modules`: урок 3 класса `area` | Claude | — | T976, T1050 |
-| [ ] | T988 | `widgets` + `modules`: урок 3 класса `pieces` | Claude | — | T977 |
+| [x] | T988 | `widgets` + `modules`: урок 3 класса `pieces` | Claude | — | T977 |
 | [ ] | T989 | `widgets` + `modules`: урок 3 класса `mirror-and-turn` | Claude | — | T978, T1051 |
 | [ ] | T990 | `widgets` + `modules`: урок 3 класса `views` | Claude | — | T979, T1052 |
 | [x] | T991 | `widgets` + `modules`: урок 3 класса `paths` | Claude | — | T980, T1051 |
@@ -269,10 +269,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T987. `widgets` + `modules`: урок 3 класса `area`
 
 Как T982: тема `area`, бриф T976.
-
-#### T988. `widgets` + `modules`: урок 3 класса `pieces`
-
-Как T982: тема `pieces`, бриф T977.
 
 #### T989. `widgets` + `modules`: урок 3 класса `mirror-and-turn`
 

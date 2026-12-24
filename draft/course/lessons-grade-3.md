@@ -92,10 +92,11 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `pieces`
 
 - **Grade 2:** `cells`, two pieces that make a shape of 16 squares at most.
-- **Step:** a piece may turn and not turn over, so its mirror image is another piece; and the count of all the pieces says which is left over. Technique `count-in-order`. Key on a boat of 10 squares and six pieces, "which two make it? A piece may not be turned over": 1 cross out the pieces that have no partner to make 10; 2 a piece laid at the narrow end (state); 3 single choice between the last two, one the other's mirror image; 4 both laid (state).
+- **Step:** a piece may turn and not turn over, so its mirror image is another piece; and the count of all the pieces says which is left over. Technique `count-in-order`. Key on a boat of 10 squares and six pieces, "which two make it? A piece may not be turned over": 1 cross out the pieces that have no partner to make 10; 2 a piece laid at the narrow end (state); 3 single choice of three pieces of five, one the right one's mirror image, one whose count alone fits; 4 both laid (state).
 - **Fork:** `turn-for-mirror` beside `half-checked` — the count fits, the shape does not —, played by `lay_on`.
 - **Kind:** `cells`, the flat panel of pieces, `flip: false`.
-- **Lacks:** nothing: a pair out of six with a piece and its mirror image in the set, and four pieces of five over 20 squares, are proven today. Four pieces laid near the limit of 3,000 states: a board whose pieces lock at a corner stands, a loose one does not. Сам — copies of one piece that cover a board.
+- **Lacks:** nothing: a pair out of six with a piece and its mirror image in the set, and four pieces of five over 20 squares, are proven today. Four pieces laid near the limit of 3,000 states: a board whose pieces lock at a corner stands, a loose one does not.
+- **Сам:** the piece that is not the others turned; two of five that make a shape; a hole of six squares; the piece left over when four cover the board.
 - **Off:** the tangram (Д46 of `widgets`).
 - **Сам:** a hole and a mirror image; a pair of five; the piece left over; the odd one among turned copies.
 
@@ -385,7 +386,7 @@ What the lessons ask of each kind, the topics after it. «Key» is required, «�
 ### `cells`
 
 - **Key:** `unfold`, one fold at a time — `mirror-and-turn`. Step and turns in a strip, a frame and `walk_option`, a walker that shows the way it faces — `paths`.
-- **Сам:** a second punch, a snipped corner, a card mirrored and then turned — `mirror-and-turn`; what the walker faces — `paths`; blocks and signs in a square to fill — `rows-and-columns`; copies of one piece — `pieces`. `cutting` asks nothing.
+- **Сам:** a second punch, a snipped corner, a card mirrored and then turned — `mirror-and-turn`; what the walker faces — `paths`; blocks and signs in a square to fill — `rows-and-columns`. `cutting` and `pieces` ask nothing.
 - **Waits:** the tangram and quarters of cells (Д46); a trail on a board larger than 5 by 5 (Д98).
 
 ### `solids`
