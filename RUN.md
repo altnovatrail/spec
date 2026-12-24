@@ -219,7 +219,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T1014 | `widgets` + `modules`: урок 3 класса `cutting` | Claude | — | T1001 |
 | [x] | T1015 | `widgets` + `modules`: урок 3 класса `fractions` | Claude | — | T1002, T1047 |
 | [ ] | T1016 | `widgets` + `modules`: урок 3 класса `matchsticks` | Claude | — | T1003, T1050 |
-| [ ] | T1017 | `widgets` + `modules`: урок 3 класса `posts-and-gaps` | Claude | — | T1004, T1049 |
+| [x] | T1017 | `widgets` + `modules`: урок 3 класса `posts-and-gaps` | Claude | — | T1004, T1049 |
 | [ ] | T1018 | Закрытие яруса правил: гейт и стенд, без отгрузки | Claude | — | T1006–T1017 |
 | [x] | T1019 | `spec`: бриф и макет урока 3 класса `remainders` | Claude | — | T970 |
 | [x] | T1020 | `spec`: бриф и макет урока 3 класса `coins` | Claude | — | T970 |
@@ -274,10 +274,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T1016. `widgets` + `modules`: урок 3 класса `matchsticks`
 
 Как T982: тема `matchsticks`, бриф T1003.
-
-#### T1017. `widgets` + `modules`: урок 3 класса `posts-and-gaps`
-
-Как T982: тема `posts-and-gaps`, бриф T1004.
 
 #### T1018. Закрытие яруса правил: гейт и стенд, без отгрузки
 

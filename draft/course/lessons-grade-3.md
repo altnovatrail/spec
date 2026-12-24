@@ -244,11 +244,11 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 
 - **Grade 2:** `line`, one gap told, gaps and cuts counted.
 - **Step:** several gaps are told together: find the worth of one first, then of the gaps asked. Technique `one-gap-first`. Key on "from the 1st tree to the 5th is 36 metres; how far is it to the 12th?": 1 a hop on each gap from the 1st to the 5th, four; 2 single choice of one gap, 9; 3 single choice of the gaps to the 12th, 11; 4 single choice of the metres, 99 (108 the trap `points-for-gaps`).
-- **Fork:** `doubled-the-place` — a log in 3 pieces takes 12 minutes, so in 6 pieces 24 —, played as the cuts of both logs; 5 cuts of 6 minutes are 30; then the minutes.
+- **Fork:** `doubled-the-place` — a log in 4 pieces takes 12 minutes, so in 8 pieces 24 —, played as the cuts of the second log; 7 cuts of 4 minutes are 28; then the minutes.
 - **Kind:** `line`, posts, a log, a ring.
-- **Lacks:** Key — a brace over several gaps with their worth, given or "?", and the goal the worth of another run of gaps. Сам — the two ways round between two posts of a ring.
+- **Lacks:** nothing. A log's minutes in Сам would ask for braces over cuts.
 - **Off:** a square garden with a post at each corner; posts moved from a line into a ring.
-- **Сам:** trees from the 1st to the last; from the 3rd to the 7th; a log's minutes; the other way round a lake.
+- **Сам:** from several gaps back to one; floors from the 1st to the 8th; from one thing in the row to another; the other way round a lake.
 
 ## Tier 3 — hard problems
 
