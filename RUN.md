@@ -202,7 +202,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T997 | `spec`: бриф и макет урока 3 класса `number-puzzles` | Claude | — | T970 |
 | [x] | T998 | `spec`: бриф и макет урока 3 класса `rules` | Claude | — | T970 |
 | [x] | T999 | `spec`: бриф и макет урока 3 класса `clocks` | Claude | — | T970 |
-| [ ] | T1000 | `spec`: бриф и макет урока 3 класса `calendar` | Claude | — | T970 |
+| [x] | T1000 | `spec`: бриф и макет урока 3 класса `calendar` | Claude | — | T970 |
 | [ ] | T1001 | `spec`: бриф и макет урока 3 класса `cutting` | Claude | — | T970 |
 | [ ] | T1002 | `spec`: бриф и макет урока 3 класса `fractions` | Claude | — | T970 |
 | [ ] | T1003 | `spec`: бриф и макет урока 3 класса `matchsticks` | Claude | — | T970 |
@@ -375,10 +375,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 - **Не делать:** отгрузки: она одна, T1043.
 - **Как проверить:** гейт зелёный; отчёт обхода.
 - **Разделы:** T843 — образец.
-
-#### T1000. `spec`: бриф и макет урока 3 класса `calendar`
-
-Как T971: тема `calendar`; вид — `cycle`; образец — бриф 2 класса той же темы.
 
 #### T1001. `spec`: бриф и макет урока 3 класса `cutting`
 
