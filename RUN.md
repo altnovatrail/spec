@@ -213,7 +213,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [ ] | T1008 | `widgets` + `modules`: урок 3 класса `ordering` | Claude | — | T995 |
 | [ ] | T1009 | `widgets` + `modules`: урок 3 класса `shape-sums` | Claude | — | T996, T1053 |
 | [ ] | T1010 | `widgets` + `modules`: урок 3 класса `number-puzzles` | Claude | — | T997 |
-| [ ] | T1011 | `widgets` + `modules`: урок 3 класса `rules` | Claude | — | T998, T1054 |
+| [x] | T1011 | `widgets` + `modules`: урок 3 класса `rules` | Claude | — | T998, T1054 |
 | [ ] | T1012 | `widgets` + `modules`: урок 3 класса `clocks` | Claude | — | T999, T1055 |
 | [ ] | T1013 | `widgets` + `modules`: урок 3 класса `calendar` | Claude | — | T1000, T1055 |
 | [ ] | T1014 | `widgets` + `modules`: урок 3 класса `cutting` | Claude | — | T1001 |
@@ -305,10 +305,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T1010. `widgets` + `modules`: урок 3 класса `number-puzzles`
 
 Как T982: тема `number-puzzles`, бриф T997.
-
-#### T1011. `widgets` + `modules`: урок 3 класса `rules`
-
-Как T982: тема `rules`, бриф T998.
 
 #### T1012. `widgets` + `modules`: урок 3 класса `clocks`
 
