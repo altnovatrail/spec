@@ -134,8 +134,8 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 
 ### `nets` (new)
 
-- **Step:** a net's square becomes a face: make one square the bottom, stand its neighbours up as walls, and see what comes to lie on top. Technique `round-the-base`. Key on a net with a bend, a picture on each square, "which is opposite the star?": 1 the neighbours of the bottom folded up (move `fold`, state); 2 single choice of the square that still has to come over the top; 3 it is folded and the cube closed (state); 4 single choice of the picture opposite the star.
-- **Fork:** `opposite-for-next` — the square that touches the star on the paper — beside `wrong-part`, across a corner from it, each played as that square folded with the star's; then the picture.
+- **Step:** a net's square becomes a face: make one square the bottom, stand its neighbours up as walls, and see what comes to lie on top. Technique `round-the-base`. Key on a net with a bend, a picture on each square, "which is opposite the rocket?": 1 the neighbours of the bottom folded up (move `fold`, state); 2 single choice of the square that still has to come over the top; 3 it is folded and the cube closed (state); 4 single choice of the picture opposite the rocket.
+- **Fork:** `opposite-for-next` — the square that touches the snowman on the paper — beside `wrong-part`, across a corner from it, each played as that square folded beside the snowman's; then the picture.
 - **Kind:** `solids`, the new mode net.
 - **Lacks:** Key — the mode net: six squares on squared paper with a picture or a colour each, one named the bottom, `fold` of a square whose neighbour is already placed, the cube closed or two squares on one face, the goal opposite. At most 32 states of folds, 224 beside seven options. Сам — which shape is a net, a square of six whose cube does not close (`six-squares-enough`); which cube a net makes, the order round a corner (`folded-inside-out`).
 - **Off:** nets with no row of three in five coloured options.

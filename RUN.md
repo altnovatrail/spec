@@ -208,7 +208,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T1003 | `spec`: бриф и макет урока 3 класса `matchsticks` | Claude | — | T970 |
 | [x] | T1004 | `spec`: бриф и макет урока 3 класса `posts-and-gaps` | Claude | — | T970 |
 | [-] | T1005 | Автор смотрит макеты уроков правил | я + Claude | — | T993–T1004 |
-| [ ] | T1006 | `widgets` + `modules`: урок 3 класса `nets` | Claude | — | T993, T1052 |
+| [x] | T1006 | `widgets` + `modules`: урок 3 класса `nets` | Claude | — | T993, T1052 |
 | [x] | T1007 | `widgets` + `modules`: урок 3 класса `compare-groups` | Claude | — | T994, T1047 |
 | [ ] | T1008 | `widgets` + `modules`: урок 3 класса `ordering` | Claude | — | T995 |
 | [ ] | T1009 | `widgets` + `modules`: урок 3 класса `shape-sums` | Claude | — | T996, T1053 |
@@ -270,10 +270,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 - **Не делать:** отгрузки: она одна, T1043.
 - **Как проверить:** гейт зелёный; отчёт обхода.
 - **Разделы:** T843 — образец.
-
-#### T1006. `widgets` + `modules`: урок 3 класса `nets`
-
-Как T982: тема `nets`, бриф T993.
 
 #### T1008. `widgets` + `modules`: урок 3 класса `ordering`
 
