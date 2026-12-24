@@ -233,8 +233,8 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `matchsticks` (not in grade 2)
 
 - **Grade 1:** `dots`, a stick moved inside one digit.
-- **Step:** ask what can become what: one stick goes from a symbol to another, a sign among them. Technique `try`. Key on "9 − 4 = 7", one stick moved to make it true: 1 single choice of what − becomes with a stick more, +; 2 cross out the digits that can give no stick and stay a digit; 3 the stick moved from the 9 to the sign (state: 3 + 4 = 7); 4 single choice of the sum.
-- **Fork:** `not-one-move` — a true sum two moves away — beside `half-checked`, one move and a sum still false, each option played as its sticks moved; then the sum.
+- **Step:** ask what can become what: one stick goes from a symbol to another, a sign among them. Technique `try`. Key on "9 − 4 = 7", one stick moved to make it true: 1 single choice of the symbol that a stick more turns into another sign, the −; 2 ring the digits that can give a stick and stay a digit, 9 and 7; 3 single choice of the sum, 3 + 4 = 7; 4 the stick moved from the 9 to the sign (state).
+- **Fork:** `not-one-move` — a true sum two moves away — beside `half-checked`, one move and a sum still false, each option played as its sticks moved; then the true sum that needs two.
 - **Kind:** `dots`, texts of sticks.
 - **Lacks:** Key — a stick moved between two symbols and to or from a sign, a sign's sticks and free places parts as a digit's are; today `move` refuses two places that are not of one number. With one stick moved at most a text of eight symbols has 44 to 229 states. Сам — sticks taken away, the squares left; a row of squares gone on with.
 - **Off:** triangles in a triangle; the fewest sticks to take.
