@@ -228,7 +228,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T1023 | `spec`: бриф и макет урока 3 класса `missing-digits` | Claude | — | T970 |
 | [x] | T1024 | `spec`: бриф и макет урока 3 класса `enumeration` | Claude | — | T970 |
 | [x] | T1025 | `spec`: бриф и макет урока 3 класса `true-and-false` | Claude | — | T970 |
-| [ ] | T1026 | `spec`: бриф и макет урока 3 класса `sure-to-get` | Claude | — | T970 |
+| [x] | T1026 | `spec`: бриф и макет урока 3 класса `sure-to-get` | Claude | — | T970 |
 | [ ] | T1027 | `spec`: бриф и макет урока 3 класса `rows-and-columns` | Claude | — | T970 |
 | [ ] | T1028 | `spec`: бриф и макет урока 3 класса `motion` | Claude | — | T970 |
 | [ ] | T1029 | `spec`: бриф и макет урока 3 класса `pouring` | Claude | — | T970 |
@@ -424,10 +424,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T1022. `spec`: бриф и макет урока 3 класса `who-has-what`
 
 Как T971: тема `who-has-what`; вид — `logic`; образец — бриф 2 класса той же темы.
-
-#### T1026. `spec`: бриф и макет урока 3 класса `sure-to-get`
-
-Как T971: тема `sure-to-get`; вид — `boxes`; темы во 2 классе нет, образец — бриф 1 класса той же темы.
 
 #### T1027. `spec`: бриф и макет урока 3 класса `rows-and-columns`
 
