@@ -175,7 +175,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T1059 | `widgets`: новый вид `moves` — переливания и двое на дороге | Claude | — | T970 |
 | [x] | T971 | `spec`: бриф и макет урока 3 класса `equal-groups` | Claude | — | T970 |
 | [x] | T972 | `spec`: бриф и макет урока 3 класса `digits` | Claude | — | T970 |
-| [ ] | T973 | `spec`: бриф и макет урока 3 класса `patterns` | Claude | — | T970 |
+| [x] | T973 | `spec`: бриф и макет урока 3 класса `patterns` | Claude | — | T970 |
 | [ ] | T974 | `spec`: бриф и макет урока 3 класса `attributes` | Claude | — | T970 |
 | [ ] | T975 | `spec`: бриф и макет урока 3 класса `lengths` | Claude | — | T970 |
 | [ ] | T976 | `spec`: бриф и макет урока 3 класса `area` | Claude | — | T970 |
@@ -333,10 +333,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 - **Как проверить:** вектор: 6 красных, 4 синих, 3 зелёных, желание 2 и 2 — 11, худшая горсть 10; прежние векторы — те же ключи; проверки `widgets`; снимки; `/code-review high`.
 - **Разделы:** карта T970 — `boxes`, `sure-to-get`; `widgets` — раздел `boxes`.
 - Ждут: T1038.
-
-#### T973. `spec`: бриф и макет урока 3 класса `patterns`
-
-Как T971: тема `patterns`; вид — `line`; образец — бриф 2 класса той же темы.
 
 #### T974. `spec`: бриф и макет урока 3 класса `attributes`
 
