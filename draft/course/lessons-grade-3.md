@@ -54,9 +54,9 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 
 - **Grade 2:** `line`, a row that repeats, a far place in whole copies.
 - **Step:** a row that grows: what stays, what is added, how many times it was added — one fewer than the stage. Technique `look-for-pattern`. Key on a figure of 4, 7, 10 tiles, "how many tiles has stage 15?": 1 joined ring of the tiles that stage 2 added; 2 a hop on each gap from stage 1 to stage 5, four of them; 3 single choice of the times the step is added by stage 15, 14; 4 single choice of the tiles, 46 (49 the trap `off-by-one`).
-- **Fork:** `doubled-the-place` — stage 5 has 16, so stage 10 has 32 —, beside `wrong-rule`, 40; the right 31 played as five more steps; then the count.
+- **Fork:** `doubled-the-place` — stage 5 has 16, so stage 10 has 32 —, beside `wrong-rule`, 40: each played by `suppose` near the row's start, where it does not hold; the right way played as five more steps to stage 10; then a single choice of the count, 31.
 - **Kind:** `line`, things on places, the goal `pattern` by number.
-- **Lacks:** Key — a thing drawn as a small figure of squares, those that stay and those added in two colours, its count its number for the rule; a number past 100. Сам — a step that grows (1, 3, 6, 10), the goal the stage that has so many. A row of number cards with a steady step stands today to 100.
+- **Lacks:** nothing: a figure of squares as a thing, those added in a colour of their own and those only drawn, its count its number for the rule; numbers to 1000; a step that grows; the goal the stage that has so many; a hop over a gap between two figures.
 - **Off:** figures of matches and dots, whose shapes the look does not draw; all the stages added.
 - **Сам:** a far stage of a figure; a row of seats told by numbers; the stage that has so many; a staircase whose step grows.
 
