@@ -107,7 +107,7 @@ A module is a package of one author. A module's path from the author to the lear
 flowchart LR
     A["The author writes a module: by hand or with the pipeline"] --> V["Check: schema, a graph without cycles, references, keys, eval"]
     V --> P["Publishing a version in the registry"]
-    P --> U["The learner connects the module"]
+    P --> U["The learner connects the module, or a new profile starts with it"]
     U --> K["The module's skills enter the learner model"]
 ```
 
@@ -185,7 +185,7 @@ In detail — in [privacy.md](privacy.md).
 - the texts are written in English, as the format examples are, and translated into Russian inside each module: a learner reads them in their profile's language, with the same progress in either;
 - MathTrail's tasks and the olympiads' problems give ideas, never words: no task repeats one of MathTrail's, by the duplicates gate of the writer of tasks.
 
-Beside it stands the module of the check board, «Ознакомительный блок»: a page of tasks on the same sheet, which a model judges, with no evidence.
+Beside it stands the module of the check board, «Ознакомительный блок»: a page of tasks on the same sheet, which a model judges, with no evidence. A new profile starts with both connected, the course by all its grades.
 
 **In** (preliminarily):
 - module format v0, the course and the check board;
@@ -280,7 +280,7 @@ A solved row keeps its number, its question in a clause, the mark "solved" and a
 | О-28 | Updating a course's grade and its evolution — **solved**: every version comes by itself, a major one too, with no button | — | — | — |
 | О-29 | A version of a module per profile — **solved**: none: the current version is one for every learner | — | — | — |
 | О-30 | How the grades of a course are linked — **solved**: by direct links of the course to the skills of the lower grade's module; the field comes with the hint on Home (run/DEBT.md, Д376) | — | — | — |
-| О-32 | Who connects a child's grades of a course — **solved**: the child, as any module | — | — | — |
+| О-32 | Who connects a child's grades of a course — **solved**: a new profile starts with every grade connected, and the child disconnects or connects each, as any module | — | — | — |
 | О-33 | When interactive lessons and the pipeline that writes them come — **solved**: for the official modules after the first slice and before the beta, one for each skill of the olympiad course; third-party authors at stage 4 | — | — | — |
 | О-34 | Whether the author reads a sample of the tasks AI writes for a grade, before the grade is released — **solved**: no sample: agents that did not write the tasks read them, and the author walks the grade on the stand | — | — | — |
 

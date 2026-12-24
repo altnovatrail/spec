@@ -4,7 +4,7 @@
 >
 > **Rule:** do not re-propose what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md), and a measurement its record of [measurements.md](measurements.md).
 >
-> The first entries rest on the dialogue about the platform with Gemini, which is not in the repository and whose arguments are retold here, on MathTrail's decisions that carry over, and on the plan of these documents; where an entry goes beyond what was settled, it calls itself a proposal of the plan. Next number — R199.
+> The first entries rest on the dialogue about the platform with Gemini, which is not in the repository and whose arguments are retold here, on MathTrail's decisions that carry over, and on the plan of these documents; where an entry goes beyond what was settled, it calls itself a proposal of the plan. Next number — R200.
 >
 > Each repository has its own log and its own numbering.
 >
@@ -6541,3 +6541,20 @@ What a session stops knowing — why and when a decision changed — is in git (
 - the leading question in the technique's field; a field of it in a contract of `spec`: the evidence is no contract of `spec`.
 
 — *Consequence:* `docs/concepts.md`; `docs/architecture.md`; `docs/privacy.md`; `docs/dpia.md`; `contracts/novatrail/api/v1/`; `api`; `engine`; `learner-model`.
+
+## The modules of a new profile
+
+**R199. A new profile, the owner's and a child's alike, starts with modules already connected: the introductory set, `novatrail/check-board`, and the course Olympiad Maths by its six grades. Which modules these are is the deployment's list, and each suits every age category.**
+- **The list** is a setting of `api` beside the list of its catalog; `infra` sets it for `novatrail`. `api` connects each module of it that suits the learner in the transaction that makes the profile. With no list, a new profile has none.
+- **Every age.** The audience of the check board, which was `adult` alone, and of the six grades, which was `under_13` and `adult`, is every age category; the description of the check board speaks to the learner.
+- **After that** the modules are as any other: the learner, or the adult on their profile, disconnects what they do not want, and nothing connects it again. The profiles there already get nothing.
+
+— *Why:* the author's word: every new learner gets both. An empty Home asked a new learner to find Subjects and connect each grade before the first task. All six grades, since the course is one card, which shows one grade at a time, and a child ahead of or behind their class takes another in one tap. A list of the deployment, as the catalog is one: a copy with other modules names its own, and the core names no subject.
+
+— *Rejected:*
+- the check board for adults alone, connected to the owner's profile only: a child would not get what every new learner starts with;
+- the course without teenagers: a new teenager's profile would start empty, and could not connect the course at all;
+- the grade of the learner alone: the profile is made without a grade;
+- the whole catalog connected: a subject added later would go to every new profile, wanted or not.
+
+— *Consequence:* `docs/product.md`; `docs/concepts.md`; `docs/architecture.md`; `docs/privacy.md`; `docs/dpia.md`; `contracts/novatrail/api/v1/account.proto`; `modules`; `api`; `infra`.

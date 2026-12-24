@@ -393,7 +393,8 @@ type AccountServiceClient interface {
 	// the same answer.
 	ResetPin(context.Context, *v1.ResetPinRequest) (*v1.ResetPinResponse, error)
 	// Creates the profile of the account's owner, of the age category `adult` by the owner's
-	// statement, with no age asked. Refusals: `CAUSE_COUNTRY_NOT_ACCEPTED` and
+	// statement, with no age asked, and connects to it the modules a new profile starts with, which
+	// the deployment names. Refusals: `CAUSE_COUNTRY_NOT_ACCEPTED` and
 	// `CAUSE_ALREADY_EXISTS`, when the owner has a profile already; `app` then reads the account. It
 	// carries no idempotency key: it repeats by the account's state.
 	CreateOwnerProfile(context.Context, *v1.CreateOwnerProfileRequest) (*v1.CreateOwnerProfileResponse, error)
@@ -421,7 +422,8 @@ type AccountServiceClient interface {
 	CancelChildConsent(context.Context, *v1.CancelChildConsentRequest) (*v1.CancelChildConsentResponse, error)
 	// The second step, right after the first: creates a child's profile by its consent, a parent's,
 	// which is confirmed, or one that the learner gives themselves, which the profile then waits for.
-	// The consent holds its place among the three children already, so the limit refuses none.
+	// The consent holds its place among the three children already, so the limit refuses none. The
+	// modules a new profile starts with are connected to it, those that suit its age category.
 	// Refusals: `CAUSE_NOT_FOUND`, and `CAUSE_ALREADY_EXISTS`, when the consent has its profile
 	// already; `app` then reads the account. It carries no idempotency key: it repeats by the
 	// consent's state.
@@ -648,7 +650,8 @@ type AccountServiceHandler interface {
 	// the same answer.
 	ResetPin(context.Context, *v1.ResetPinRequest) (*v1.ResetPinResponse, error)
 	// Creates the profile of the account's owner, of the age category `adult` by the owner's
-	// statement, with no age asked. Refusals: `CAUSE_COUNTRY_NOT_ACCEPTED` and
+	// statement, with no age asked, and connects to it the modules a new profile starts with, which
+	// the deployment names. Refusals: `CAUSE_COUNTRY_NOT_ACCEPTED` and
 	// `CAUSE_ALREADY_EXISTS`, when the owner has a profile already; `app` then reads the account. It
 	// carries no idempotency key: it repeats by the account's state.
 	CreateOwnerProfile(context.Context, *v1.CreateOwnerProfileRequest) (*v1.CreateOwnerProfileResponse, error)
@@ -676,7 +679,8 @@ type AccountServiceHandler interface {
 	CancelChildConsent(context.Context, *v1.CancelChildConsentRequest) (*v1.CancelChildConsentResponse, error)
 	// The second step, right after the first: creates a child's profile by its consent, a parent's,
 	// which is confirmed, or one that the learner gives themselves, which the profile then waits for.
-	// The consent holds its place among the three children already, so the limit refuses none.
+	// The consent holds its place among the three children already, so the limit refuses none. The
+	// modules a new profile starts with are connected to it, those that suit its age category.
 	// Refusals: `CAUSE_NOT_FOUND`, and `CAUSE_ALREADY_EXISTS`, when the consent has its profile
 	// already; `app` then reads the account. It carries no idempotency key: it repeats by the
 	// consent's state.
