@@ -348,7 +348,7 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 - **Kind:** `moves`, the mode road. Not `line`: a road has no places to fill and no rule of a row; what changes is two numbers, one minute a move, written in a log, which is the state, the move and the verdict of `moves`.
 - **Lacks:** Key — the kind, with its mode road: two movers with their speeds and sides, the gap, `minute`, the log, the goals meet, catch up and how far apart.
 - **Off:** who of four comes first; a speed asked back from the meeting; once round a lake.
-- **Сам:** apart from one place; towards each other; how far apart before they meet; one follows the other.
+- **Сам:** two who go apart; towards each other; how far apart before they meet; one follows the other.
 
 ### `pouring` (new)
 
