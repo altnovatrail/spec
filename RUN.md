@@ -184,7 +184,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T979 | `spec`: бриф и макет урока 3 класса `views` | Claude | — | T970 |
 | [x] | T980 | `spec`: бриф и макет урока 3 класса `paths` | Claude | — | T970 |
 | [-] | T981 | Автор смотрит макеты уроков основ | я + Claude | — | T971–T980 |
-| [ ] | T982 | `widgets` + `modules`: урок 3 класса `equal-groups` | Claude | — | T971, T1047 |
+| [x] | T982 | `widgets` + `modules`: урок 3 класса `equal-groups` | Claude | — | T971, T1047 |
 | [x] | T983 | `widgets` + `modules`: урок 3 класса `digits` | Claude | — | T972, T1048 |
 | [x] | T984 | `widgets` + `modules`: урок 3 класса `patterns` | Claude | — | T973, T1049 |
 | [x] | T985 | `widgets` + `modules`: урок 3 класса `attributes` | Claude | — | T974 |
@@ -254,13 +254,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 - **Сделать:** `xrepo up e59 api app canvas`; `xrepo serve e59 --ai`; Playwright из контейнера `app`: страница модуля, карта навыков с ярусами, задачи каждой темы с картинкой и без, варианты, ловушки, подсказки, картинка решения, узкий экран; условие в 70 слов помещается рядом с листом; найденное — правкой или строкой долга.
 - **Как проверить:** отчёт обхода; `xrepo test` тронутых.
 - **Разделы:** T967; T813 — образец; README оркестратора, раздел о `xrepo`.
-
-#### T982. `widgets` + `modules`: урок 3 класса `equal-groups`
-
-- **Цель:** урок `equal-groups` 3 класса проходится целиком на двух языках.
-- **Сделать:** `lessons/equal-groups.yaml` модуля `olympiad-tasks-3` по брифу T971, четыре задачи Сам на виджете — через ворота T953 и с записью попыток, как задачи пула: во 2 классе «случай попроще» был неверен и в 15 задачах Сам —, перевод; у вида — векторы сцен урока и тесты; первый урок модуля заводит `lessons/`, `classes.yaml`, `memo.yaml` и `widgets/` по образцу `olympiad-tasks-2`.
-- **Как проверить:** гейты урока и вида; ворота T953 у задач Сам; `xrepo test widgets` и `modules --epic e59`; снимки на iPad и 390 CSS px; `/code-review high`.
-- **Разделы:** бриф T971; карта T970; T832 — образец.
 
 #### T986. `widgets` + `modules`: урок 3 класса `lengths`
 

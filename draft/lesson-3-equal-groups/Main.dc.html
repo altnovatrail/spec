@@ -357,7 +357,7 @@ var SCENES = {
   bags: { bars: [{ id: 'buns', label: { en: '36 buns', ru: '36 булочек' }, by: 5, all: 36 }], braces: [{ over: 'buns', number: 36 }], options: [7, 8, 9, 35], cut: 'buns' },
   fork: { bars: [{ id: 'three', label: { en: '3 boxes', ru: '3 коробки' }, units: 3 }, { id: 'seven', label: { en: '7 boxes', ru: '7 коробок' }, units: 7 }], braces: [{ over: 'three', number: 60 }, { over: 'seven', number: '?' }], options: [20, 64, 140, 420] },
   boxes: { bars: [{ id: 'boxes', label: { en: '3 boxes', ru: '3 коробки' }, units: 3 }], unit: 80, braces: [{ over: 'boxes', number: '?' }], options: [83, 240, 320] },
-  tins: { bars: [{ id: 'crayons', label: { en: '240 crayons', ru: '240 мелков' }, by: 50, all: 240 }], braces: [{ over: 'crayons', number: 240 }], options: [3, 4, 5, 40], cut: 'crayons' },
+  jars: { bars: [{ id: 'crayons', label: { en: '240 crayons', ru: '240 мелков' }, by: 50, all: 240 }], braces: [{ over: 'crayons', number: 240 }], options: [3, 4, 5, 40], cut: 'crayons' },
   goats: { bars: [{ id: 'goats', label: { en: '7 goats', ru: '7 коз' }, units: 7 }], braces: [{ over: 'goats', from: 1, to: 5, number: '?' }, { over: 'goats', number: 56 }], options: [] }
 };
 function sceneOf(s) {
@@ -365,7 +365,7 @@ function sceneOf(s) {
   if (s.stage === 'key') { return s.step === 1 ? SCENES.trays : SCENES.bags; }
   if (s.stage === 'fork') { return SCENES.fork; }
   if (s.stage === 'solo') { return SCENES.goats; }
-  if (s.stage === 'box' && !s.boxed) { return s.step === 1 ? SCENES.boxes : SCENES.tins; }
+  if (s.stage === 'box' && !s.boxed) { return s.step === 1 ? SCENES.boxes : SCENES.jars; }
   return null;
 }
 // The steps whose view hides the options, which a later step of the stage takes.
@@ -419,7 +419,7 @@ var CHECK = {
   },
   'box-1': {
     parts: opts(SCENES.boxes), places: each(['option-240'], 'loop'),
-    praise: { en: '240 crayons: 3\u00a0×\u00a080. Now the tins.', ru: '240 мелков: 3\u00a0×\u00a080. Теперь банки.' },
+    praise: { en: '240 crayons: 3\u00a0×\u00a080. Now the jars.', ru: '240 мелков: 3\u00a0×\u00a080. Теперь банки.' },
     wrong: [
       { place: 'option-83', mark: 'loop', trap: true, text: { en: 'That is 3 and 80 added. But there are 80 crayons in every box.', ru: 'Тут 3 и 80 сложены. А в каждой коробке 80 мелков.' } },
       { place: 'option-320', mark: 'loop', text: { en: 'That is 4 boxes. There are 3.', ru: 'Это 4 коробки. А их 3.' } }
@@ -427,14 +427,14 @@ var CHECK = {
     otherwise: { en: '80 crayons in each of 3 boxes: how many in all?', ru: 'По 80 мелков в 3 коробках: сколько всего?' }
   },
   'box-3': {
-    parts: opts(SCENES.tins), places: each(['option-5'], 'loop'), ignore: true,
-    praise: { en: '5! Now every crayon has a tin.', ru: '5! Теперь у каждого мелка есть банка.' },
+    parts: opts(SCENES.jars), places: each(['option-5'], 'loop'), ignore: true,
+    praise: { en: '5! Now every crayon has a jar.', ru: '5! Теперь у каждого мелка есть банка.' },
     wrong: [
-      { place: 'option-4', mark: 'loop', trap: true, text: { en: '4 tins are full — but the 40 crayons left need a tin too.', ru: '4 банки полные — но и оставшимся 40 мелкам нужна банка.' } },
-      { place: 'option-3', mark: 'loop', text: { en: '3 is the boxes. How many tins?', ru: '3 — это коробки. А сколько банок?' } },
-      { place: 'option-40', mark: 'loop', text: { en: '40 is the crayons left over. How many tins?', ru: '40 — это оставшиеся мелки. А сколько банок?' } }
+      { place: 'option-4', mark: 'loop', trap: true, text: { en: '4 jars are full — but the 40 crayons left need a jar too.', ru: '4 банки полные — но и оставшимся 40 мелкам нужна банка.' } },
+      { place: 'option-3', mark: 'loop', text: { en: '3 is the boxes. How many jars?', ru: '3 — это коробки. А сколько банок?' } },
+      { place: 'option-40', mark: 'loop', text: { en: '40 is the crayons left over. How many jars?', ru: '40 — это оставшиеся мелки. А сколько банок?' } }
     ],
-    otherwise: { en: 'Count the full tins, then think of the crayons left.', ru: 'Посчитай полные банки, потом подумай об оставшихся мелках.' }
+    otherwise: { en: 'Count the full jars, then think of the crayons left.', ru: 'Посчитай полные банки, потом подумай об оставшихся мелках.' }
   }
 };
 
@@ -450,9 +450,9 @@ var STATECHECK = {
   },
   'box-2': {
     expect: 4,
-    empty: { en: 'Tap the scissors: each tap fills a tin of 50.', ru: 'Нажимай на ножницы: каждое нажатие наполняет банку — 50 мелков.' },
-    praise: { en: '4 full tins: 50, 100, 150, 200. And 40 crayons are left.', ru: '4 полные банки: 50, 100, 150, 200. И осталось 40 мелков.' },
-    wrong: { en: 'Enough crayons for a full tin are still left. Cut on.', ru: 'Мелков ещё хватает на полную банку. Режь дальше.' }
+    empty: { en: 'Tap the scissors: each tap fills a jar of 50.', ru: 'Нажимай на ножницы: каждое нажатие наполняет банку — 50 мелков.' },
+    praise: { en: '4 full jars: 50, 100, 150, 200. And 40 crayons are left.', ru: '4 полные банки: 50, 100, 150, 200. И осталось 40 мелков.' },
+    wrong: { en: 'Enough crayons for a full jar are still left. Cut on.', ru: 'Мелков ещё хватает на полную банку. Режь дальше.' }
   }
 };
 
@@ -496,8 +496,8 @@ function brace(x, y, w, deep, up) {
   return 'M' + r1(x) + ' ' + r1(y0) + 'q0 ' + r1(q) + ' ' + r + ' ' + r1(q) + 'H' + r1(m - r) + 'q' + r + ' 0 ' + r + ' ' + r1(q) + 'q0 ' + r1(-q) + ' ' + r + ' ' + r1(-q) + 'H' + r1(x + w - r) + 'q' + r + ' 0 ' + r + ' ' + r1(-q);
 }
 
-// What the numbers say at a state: the unit's in every unit, the asked, and whether a brace is broken by
-// a number supposed, of the unit or of the "?".
+// What the numbers say at a state: the unit's in every unit, the asked — its "?" stays while a unit alone is
+// supposed —, and whether a brace is broken by a number supposed.
 function saysOf(sc, sup) {
   var out = { unit: sc.unit === undefined ? null : sc.unit, trying: false, asked: '?', broken: -1 };
   if (!sup) { return out; }
@@ -506,7 +506,7 @@ function saysOf(sc, sup) {
   var u = sup.unit !== undefined ? sup.unit : sup.asked / n(ask.over);
   out.trying = true;
   out.unit = Number.isInteger(u) ? u : null;
-  out.asked = u * n(ask.over);
+  if (sup.asked !== undefined) { out.asked = sup.asked; }
   out.broken = sc.braces.findIndex(function (b) { return b.number !== '?' && Math.abs(b.number - u * n(b.over)) > 1e-6; });
   return out;
 }
@@ -878,7 +878,7 @@ class Component extends DCLogic {
     var s = this.cur();
     var set = function (patch) { self.put(patch); };
     // The task of Сам the mockup shows, the twin of the pool's goats: its answer's options, traps and ladder, the task's own words.
-    var ANS = [54, 8, 48, 5, 40];
+    var ANS = [5, 8, 40, 48, 54];
     var TRAP = {
       54: { en: 'Two goats eat more than two carrots.', ru: 'Две козы съедают больше двух морковок.' },
       8: { en: 'That is one goat. Feed all that stay.', ru: 'Это одна коза. Накорми всех, кто остался.' },
@@ -993,7 +993,7 @@ class Component extends DCLogic {
 
     var sc = sceneOf(s);
     var cue = [], hintText = '', nextLabel = ui.next, nextOff = false, afterOk = [];
-    var RIDDLE = { en: 'Nadia has 3 boxes of crayons, 80 in each. All the crayons go into tins of 50. How many tins does she need?', ru: 'У Нади 3 коробки мелков, по 80 в каждой. Все мелки идут в банки, по 50 в банку. Сколько банок ей нужно?' };
+    var RIDDLE = { en: 'Nadia has 3 boxes of crayons, 80 in each. All the crayons go into jars of 50. How many jars does she need?', ru: 'У Нади 3 коробки мелков, по 80 в каждой. Все мелки идут в банки, по 50 в банку. Сколько банок ей нужно?' };
 
     v.verdictOrder = 0;
     // On a phone the Fork's panel with its numbers leaves the tag no room under it.
@@ -1001,7 +1001,7 @@ class Component extends DCLogic {
     if (s.stage === 'riddle') {
       v.segs = plain(tx(RIDDLE));
       v.instr = tx({ en: 'Tap the number you think is right.', ru: 'Нажми число, которое, по-твоему, верное.' });
-      cue = [tx({ en: 'Nadia is getting ready for the school fair. How many tins? Just guess — there is no score.', ru: 'Надя готовится к школьной ярмарке. Сколько банок? Просто угадай — без оценки.' })];
+      cue = [tx({ en: 'Nadia is getting ready for the school fair. How many jars? Just guess — there is no score.', ru: 'Надя готовится к школьной ярмарке. Сколько банок? Просто угадай — без оценки.' })];
       nextOff = !s.ok;
       hintText = tx({ en: 'How many crayons are in all 3 boxes?', ru: 'Сколько мелков во всех 3 коробках?' });
     }
@@ -1013,7 +1013,7 @@ class Component extends DCLogic {
         { instr: { en: 'Tap how many buns there are in all.', ru: 'Нажми, сколько всего булочек.' }, cue: { en: 'The buns only move from trays to bags: their number stays the same. Find it first.', ru: 'Булочки только переходят с противней в пакеты: их столько же. Сначала найди, сколько их.' }, hint: { en: 'There are 9 buns on each tray. How many are on 4 trays?', ru: 'На каждом противне 9 булочек. А на 4 противнях?' } },
         { instr: { en: 'Tap the scissors once for each full bag.', ru: 'Отрезай ножницами по пакету.' }, cue: { en: 'Now all 36 buns are one bar. Each tap cuts off one bag of 5.', ru: 'Теперь все 36 булочек — одна полоска. Нажатие на ножницы отрезает пакет: 5 булочек.' }, hint: { en: 'Each tap fills one bag. Are 5 buns still left?', ru: 'Каждое нажатие — один пакет. Осталось ли ещё 5 булочек?' } },
         { instr: { en: 'Tap the part that is not a full bag.', ru: 'Нажми часть меньше пакета.' }, cue: { en: 'Look at the parts. One of them is not like the others.', ru: 'Посмотри на части. Одна не такая, как другие.' }, hint: { en: 'A full bag has 5 buns. Which part is smaller?', ru: 'В полном пакете 5 булочек. Какая часть меньше?' } },
-        { instr: { en: 'Tap how many bags Nadia needs.', ru: 'Нажми, сколько нужно пакетов.' }, cue: { en: 'Read the question again: all the buns go into bags. Count the bags.', ru: 'Прочитай ещё раз: в пакеты идут все булочки. Посчитай пакеты.' }, hint: { en: 'Where does the last bun go?', ru: 'Куда пойдёт последняя булочка?' } }
+        { instr: { en: 'Tap how many bags Nadia needs.', ru: 'Нажми, сколько пакетов нужно Наде.' }, cue: { en: 'Read the question again: all the buns go into bags. Count the bags.', ru: 'Прочитай ещё раз: в пакеты идут все булочки. Посчитай пакеты.' }, hint: { en: 'Where does the last bun go?', ru: 'Куда пойдёт последняя булочка?' } }
       ];
       var ks = KS[stp - 1];
       v.instr = tx(ks.instr); cue = [tx(ks.cue)]; hintText = tx(ks.hint);
@@ -1030,8 +1030,8 @@ class Component extends DCLogic {
       v.segs = plain(tx({ en: '3 boxes hold 60 pens, the same number in each. How many pens do 7 such boxes hold?', ru: 'В 3 коробках 60 ручек, во всех поровну. Сколько ручек в 7 таких коробках?' }));
       if (s.step === 1) {
         v.instr = tx({ en: 'Try each way in the tutor’s panel.', ru: 'Попробуй каждый способ в панели наставника.' });
-        cue = [tx({ en: 'Try a way, and look at the brace under 3 boxes: it must still say 60.', ru: 'Выбери способ и посмотри на скобку под 3 коробками: там должно остаться 60.' })];
-        hintText = tx({ en: 'All the boxes are the same. What do you know about 3 of them?', ru: 'Все коробки одинаковые. Что известно о трёх?' });
+        cue = [tx({ en: 'What do you do first? Try a way, and look at the brace under 3 boxes: if it turns red, the way does not fit.', ru: 'Что сделать сначала? Выбери способ и посмотри на скобку под 3 коробками: если она красная, способ не подходит.' })];
+        hintText = tx({ en: 'All the boxes are the same. What do you know about 3 of them?', ru: 'Все коробки одинаковые. Что известно о 3 из них?' });
         v.hasChoices = true; v.choicesCaption = ui.forkCaption;
         v.choices = FORKS.map(function (f, j) {
           return choice(tx(f.text), fp === j, f.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ forkPick: j, verdict: null }); });
@@ -1102,8 +1102,8 @@ class Component extends DCLogic {
         v.segs = plain(tx(RIDDLE));
         var BS = [
           { instr: { en: 'Tap how many crayons there are in all.', ru: 'Нажми, сколько всего мелков.' }, cue: { en: 'The riddle’s crayons again! What do you find first?', ru: 'Снова мелки из загадки! Что найти сначала?' }, hint: { en: 'There are 80 crayons in each box. How many are in 3 boxes?', ru: 'В каждой коробке 80 мелков. А в 3 коробках?' } },
-          { instr: { en: 'Tap the scissors once for each full tin.', ru: 'Отрезай ножницами по банке.' }, cue: { en: 'All the crayons are one bar now. Each tap fills a tin: 50, 100, …', ru: 'Теперь все мелки — одна полоска. Нажатие на ножницы наполняет банку: 50, 100, …' }, hint: { en: 'Each tap fills one tin. Are 50 crayons still left?', ru: 'Каждое нажатие — одна банка. Осталось ли ещё 50 мелков?' } },
-          { instr: { en: 'Tap how many tins Nadia needs.', ru: 'Нажми, сколько нужно банок.' }, cue: { en: 'All the crayons go into tins. What do the ones left over need?', ru: 'В банки идут все мелки. Что нужно тем, которые остались?' }, hint: { en: 'The last part is not a full tin. Do its crayons need a tin?', ru: 'Последняя часть — не полная банка. Нужна ли её мелкам банка?' } }
+          { instr: { en: 'Tap the scissors once for each full jar.', ru: 'Отрезай ножницами по банке.' }, cue: { en: 'All the crayons are one bar now. Each tap fills a jar: 50, 100, …', ru: 'Теперь все мелки — одна полоска. Нажатие на ножницы наполняет банку: 50, 100, …' }, hint: { en: 'Each tap fills one jar. Are 50 crayons still left?', ru: 'Каждое нажатие — одна банка. Осталось ли ещё 50 мелков?' } },
+          { instr: { en: 'Tap how many jars Nadia needs.', ru: 'Нажми, сколько банок нужно Наде.' }, cue: { en: 'All the crayons go into jars. What do the ones left over need?', ru: 'В банки идут все мелки. Что нужно тем, которые остались?' }, hint: { en: 'The last part is not a full jar. Do its crayons need a jar?', ru: 'Последняя часть — не полная банка. Нужна ли её мелкам банка?' } }
         ];
         var bs = BS[s.step - 1];
         v.instr = tx(bs.instr); cue = [tx(bs.cue)]; hintText = tx(bs.hint);
@@ -1111,10 +1111,10 @@ class Component extends DCLogic {
         if (s.ok && s.step === 3) {
           cue = [tx({ en: 'Why 5? Tell your grown-up — or choose the reason.', ru: 'Почему 5? Расскажи взрослому — или выбери причину.' })];
           v.hasChoices = true; v.choicesCaption = ui.whyCaption;
-          var EX = [[{ en: '4: there are 4 full tins', ru: '4: полных банок 4' }, 'wrong'], [{ en: '5: 4 full tins, and one more for the 40 left', ru: '5: 4 полные банки и ещё одна для оставшихся 40' }, 'right'], [{ en: '240: there are 240 crayons', ru: '240: мелков 240' }, 'wrong'], [{ en: 'My grown-up knows why already', ru: 'Взрослый уже знает почему' }, 'right']];
+          var EX = [[{ en: '4: there are 4 full jars', ru: '4: полных банок 4' }, 'wrong'], [{ en: '5: 4 full jars, and one more for the 40 left', ru: '5: 4 полные банки и ещё одна для оставшихся 40' }, 'right'], [{ en: '240: there are 240 crayons', ru: '240: мелков 240' }, 'wrong'], [{ en: 'My grown-up knows why already', ru: 'Взрослый уже знает почему' }, 'right']];
           v.choices = EX.map(function (e, j) { return choice(tx(e[0]), s.explain === j, e[1], function () { set({ explain: j }); }); });
-          if (s.explain === 0) { afterOk.push(tx({ en: '4 tins are full. Where do the 40 crayons left go?', ru: '4 банки полные. А куда пойдут оставшиеся 40 мелков?' })); }
-          if (s.explain === 2) { afterOk.push(tx({ en: '240 is the crayons. The question asks about tins.', ru: '240 — это мелки. А вопрос — про банки.' })); }
+          if (s.explain === 0) { afterOk.push(tx({ en: '4 jars are full. Where do the 40 crayons left go?', ru: '4 банки полные. А куда пойдут оставшиеся 40 мелков?' })); }
+          if (s.explain === 2) { afterOk.push(tx({ en: '240 is the crayons. The question asks about jars.', ru: '240 — это мелки. А вопрос — про банки.' })); }
           if (s.explain === 1 || s.explain === 3) { afterOk.push(tx({ en: 'That’s it: find all of them, then share — and ask what is left over.', ru: 'Именно: сначала сколько всего, потом делим — и смотрим на остаток.' })); }
           nextLabel = ui.toBox;
           nextOff = !(s.explain === 1 || s.explain === 3);
@@ -1223,7 +1223,7 @@ class Component extends DCLogic {
           else { set(Object.assign(enter('fork'), { forkPick: null })); }
         }
         else if (s.stage === 'fork') {
-          // The second step opens on the scene's first state: the number the right pick supposes would show the answer.
+          // The second step opens on the scene's first state: the 20 the right pick supposes is the child's to find.
           if (s.step === 1) { var ws1 = Object.assign({}, s.ws); delete ws1.fork; set(Object.assign(fresh, { step: 2, ws: ws1, forkPick: null })); }
           else { set(enter('solo')); }
         }

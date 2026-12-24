@@ -34,11 +34,11 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 
 - **Grade 2:** `bars`, packing and dealing, no ×, the rest needs one more box.
 - **Step:** two operations one after the other — find all the things, or one group, then go on — and say what the rest does. Technique `draw-bars`. Key on "4 trays hold 9 buns each; all go into bags of 5: how many bags for all?": 1 single choice of all the buns, 36 (13 the trap `wrong-operation`); 2 the bar of 36 cut by fives (move `cut`, state: 7 parts and a rest of 1); 3 ring the part that is no full bag; 4 single choice of the bags, 8 (7 the trap `rest-left-out`).
-- **Fork:** `wrong-operation` and `stopped-early` — "3 boxes hold 27 pens; how many do 7 such boxes hold?", 63, against 31, 27 and the 4 more boxes, and 9, one box —, each played by `suppose` of a unit on the two bars; then the number.
+- **Fork:** `wrong-operation` and `stopped-early` — "3 boxes hold 60 pens; how many do 7 such boxes hold?", 140, against 64, 60 and the 4 more boxes, and 20, one box —, each played by `suppose` of the "?" or of a unit on the two bars; then the number.
 - **Kind:** `bars`, the new mode strips.
 - **Lacks:** Key — the mode strips: a bar of equal units with its number, `cut` by a size with a rest, the number of a unit.
 - **Off:** groups of two sizes drawn whole.
-- **Сам:** shared again among others; one group, then other groups; bags for all with a rest; how many more fill the last one.
+- **Сам:** shared again among others; one group, then other groups; a bus for all with a rest; the full days alone, where the rest does not count.
 
 ### `digits`
 
