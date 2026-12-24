@@ -174,7 +174,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [ ] | T1058 | `widgets`: `boxes` — желание из двух частей | Claude | — | T970 |
 | [x] | T1059 | `widgets`: новый вид `moves` — переливания и двое на дороге | Claude | — | T970 |
 | [ ] | T971 | `spec`: бриф и макет урока 3 класса `equal-groups` | Claude | — | T970 |
-| [ ] | T972 | `spec`: бриф и макет урока 3 класса `digits` | Claude | — | T970 |
+| [x] | T972 | `spec`: бриф и макет урока 3 класса `digits` | Claude | — | T970 |
 | [ ] | T973 | `spec`: бриф и макет урока 3 класса `patterns` | Claude | — | T970 |
 | [ ] | T974 | `spec`: бриф и макет урока 3 класса `attributes` | Claude | — | T970 |
 | [ ] | T975 | `spec`: бриф и макет урока 3 класса `lengths` | Claude | — | T970 |
@@ -339,10 +339,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 - **Сделать:** `draft/lesson-3-equal-groups/` по образцу `draft/lesson-2-equal-groups/`: этапы, шаги Ключа, Развилка с ловушками, Сам, Узнай, Шкатулка, карточка взрослого — сценами и числами 3 класса по замыслу и эталонам темы; вид — `bars`; чего виду не хватает — разделом «What this lesson needs that is not there yet».
 - **Как проверить:** `just mockup-test`; `just docs-check`; снимки на планшете и телефоне смотрит оркестратор до урока.
 - **Разделы:** карта T970; замысел темы `modules`; R189, R193; T820 — образец.
-
-#### T972. `spec`: бриф и макет урока 3 класса `digits`
-
-Как T971: тема `digits`; вид — `sums`; образец — бриф 2 класса той же темы.
 
 #### T973. `spec`: бриф и макет урока 3 класса `patterns`
 
