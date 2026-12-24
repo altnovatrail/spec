@@ -1501,11 +1501,11 @@ export interface CanvasElement extends HTMLElement {
    * and `checkMarks` reads it marked, as the marker shows
    * it, with no stroke on it; a fixed mark stays on its part and takes no tap. It says whether there
    * was anything to keep, take off or fix; with nothing it does nothing and gives `false`. While
-   * the step's picture is still being read no word's place is known, and it fixes the marks alone.
-   * Once the picture is read, the step's strokes leave and its words stay, by its own words though
-   * the paper has moved on to another step's: in a `keep` of its own, with its `historychange`,
-   * while the learner did nothing since, or else within the `keep` of the next step, so that no act
-   * of the learner's loses its undo. Without a paper of a lesson, or with words that are not
+   * the step's picture, or an earlier step's, is still being read, it fixes the marks alone. Once
+   * both are read, the step's strokes leave and its words stay, by its own words though the paper
+   * has moved on to another step's, the steps in the order they moved on: in a `keep` of its own,
+   * with its `historychange`, while the learner did nothing since, or else within the `keep` of the
+   * next step, so that no act of the learner's loses its undo. Without a paper of a lesson, or with words that are not
    * strings, it is a TypeError.
    */
   keepStep(words: readonly string[]): boolean;

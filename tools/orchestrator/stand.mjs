@@ -287,6 +287,13 @@ export function restarts(file, { submodule = false } = {}) {
   return !(submodule && parts[0] === "spec");
 }
 
+// Watches a folder's tree and calls `changed` at each change that restarts api. What restarts
+// nothing gets no watch at all: a recursive watch sets one on every file, and a clone's node_modules
+// holds a hundred thousand, on which another process writing there keeps this one busy.
+export function watchTree(folder, { submodule = false } = {}, changed) {
+  return fs.watch(folder, { recursive: true, ignore: (file) => !restarts(file, { submodule }) }, (_event, file) => file && changed());
+}
+
 // The stand.json that serve wrote: what it asked, held to booleans and port numbers.
 export function readConfig(dir) {
   const raw = JSON.parse(fs.readFileSync(path.join(dir, "stand.json"), "utf8"));
@@ -557,7 +564,7 @@ export function runStand(epicDir, { program = DOCKER, env = process.env, hostnam
     for (const folder of watchedOf(epicDir)) {
       const submodule = ["api", "modules", "module-kit", "widgets"].some((repo) => folder === path.join(epicDir, repo));
       const modules = has("modules") && Object.keys(JOBS).some((repo) => folder === path.join(epicDir, repo));
-      watchers.push(fs.watch(folder, { recursive: true }, (_event, file) => file && restarts(String(file), { submodule }) && changed(modules)));
+      watchers.push(watchTree(folder, { submodule }, () => changed(modules)));
     }
     if (config.ai) timers.push(setInterval(count, countMs));
     await until("before it was ready", now().getTime() + readyMs);
