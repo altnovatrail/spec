@@ -1,0 +1,116 @@
+# The interactive lesson «Hidden sides»
+
+A brief, and its mockup, for the interactive lesson of the course "Olympiad Maths", grade 3, on the topic `lengths` of `olympiad-tasks-3`, "Lengths and perimeter". It carries on [lesson-2-lengths/](../lesson-2-lengths/README.md), "All the way round", with its kind, its walk and its six stages, and teaches grade 3's step: where shapes are put together, the sides that touch go inside and are edge no longer, so only the sides left on the edge count — and the step runs backwards, from the whole way round to one side. By the rule of lessons each step is deterministic: the child taps sides and numbers, and the program draws the marks and gives the verdict on the device at once, with no AI, at «Проверить» or, for a single choice, at the tap; the pen draws on every step, and no stroke on the panel is read. Where it differs from the documents, the documents win until a task changes them.
+
+What a lesson on the sheet is, which marks a tap puts, which parts take them and how a step's marks are judged are as in the grade 2 brief: the decision log's entries on the lesson on the sheet and on the taps of a lesson's step, and the format's check `marks`. What `dots` is — its scene, parts, moves, goals, panel and handles — is `widgets`' own architecture.
+
+## The files
+
+- `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en` (the default) or `ru`; and `at`, the place in the lesson it opens at: `riddle`, `riddle-picked`, `stages`, `key-1`, `key-1-wrong`, `key-1-hint`, `key-1-right`, `key-2`, `key-2-hint`, `key-2-wrong`, `key-2-right`, `key-said`, `key-3`, `key-3-wrong`, `key-3-trap`, `key-3-right`, `key-4`, `key-4-hint`, `key-4-wrong`, `key-4-trap`, `key-4-right`, `fork`, `fork-trap`, `fork-over`, `fork-right`, `fork-2`, `fork-2-trap`, `fork-2-right`, `solo`, `solo-wrong`, `solo-right`, `recog`, `recog-right`, `box`, `box-wrong`, `box-trap`, `box-right`, `box-card`, `end`, `end-stages`, `end-adult`. Its template is in `<x-dc>`; the lesson's data, its words in both languages, the judge of the check `marks` and the class `Component` are in the script after it.
+- Eight boards, each importing `Main` at one place: in Russian `Klyuch-lovushka` (`key-4-trap`), `Razvilka` (`fork-trap`), `Sam` (`solo-wrong`) and `Konec-vzroslyy` (`end-adult`) on an iPad, `Phone-klyuch` (`key-3-trap`) and `Phone-sam` (`solo-wrong`) at 390 × 844; in English `En-klyuch-lovushka` (`key-4-trap`) and `En-razvilka` (`fork-trap`).
+- **Two languages.** The lesson's words are English, the module's source, under `lang="en"`, and Russian as the module's translation would give them under `lang="ru"`; the interface's labels follow the same prop, by `app`'s own words, and so do the widget's refusals and the unit of a length. The mockup's own notes, «макет · …», stay Russian in both. The Russian gives no gender to the child or the tutor.
+- The texts are the mockup's, for the module to take: the lines, the instructions, the words at «Верно» and for each mistake become `lessons/lengths.yaml`'s; the trick card's title and description are the module's technique catalog's.
+- The panel is the mockup's own drawing of `dots`; the look `widgets` lays is its own. A mouse is both the pen and the finger: a press that stays put over a part that takes a tap now is a tap, anything else a stroke; «нажать за ребёнка» plays a step's taps, wrong or right. The mockup draws neither «Пока не знаю» on the riddle nor the chip «Ловушка» over a step with no role; `app` gives both.
+
+## The lesson
+
+About 15 minutes, six stages, with a small story: Ivo makes a floor for the school fair from square platforms and hangs a string of lights round its edge. The technique it gives is `count-in-order`, "Count in order" («Считай по порядку»): from a corner, each side on the edge once. The traps are the topic's mistakes: `inner-sides-counted` (whole shapes added, or the perimeter shared by the number of shapes), beside `missed-case` (a long side taken for one), `area-for-perimeter` (the squares that cover the shape) and `stopped-early` (a number met on the way given for the answer). The class is `add-the-lengths`, "Tasks on the way round a figure" («Задачи на путь вокруг фигуры»), the ID and title of grade 2 with signals of its own.
+
+| Stage | What the child does | How | What is checked | Kind | Evidence |
+|---|---|---|---|---|---|
+| 1 Загадка | how long is the string of lights round four platforms in one big square | a tap on a number, or «Пока не знаю» | nothing | `dots`, plane figure | none |
+| 2 Ключ | four steps on three platforms in an L, the crosses and the walk staying from step to step | taps that cross out sides, a walk side by side, two taps on numbers | steps 1 and 2 at «Проверить», steps 3 and 4 at the tap | `dots`, plane figure | none |
+| 3 Развилка | back from the ribbon round two flags to one flag: chooses what to do with the 66 and sees the sides it counts; then the perimeter of one flag | a tap on an option in the tutor's panel, then on a number | the option and the number, each at its tap | `dots`, plane figure | none |
+| 4 Сам | four tasks of the topic; the mockup shows the first, Una's scarf | the pen for the child's own work, and a tap for the answer | the answer, by the task's key | `dots`, plane figure | the tasks' attempts |
+| 5 Узнай | which of three tasks is of today's class, without solving it | a tap on a task | the tap | `cards` | none |
+| 6 Шкатулка | the riddle's square again: crosses out the sides inside, taps the length, then chooses why | taps, then an option | the crosses at «Проверить», the number at the tap | `dots`, plane figure | none |
+
+**The figure.** Every scene is one plane figure of equal squares: its corners in order clockwise, a corner on a straight stretch too where a side inside ends; `inner`, the sides inside, each by its two ends; `equal: true`, every side equal, so one label, over side 1, tells them all, and no side has ticks. The label stands clear of the band a hint draws round the side. The parts are `side-<n>` on the edge, `inner-<n>` inside and `box-<number>` in the row of options. An inner side is drawn as a side of the edge is, so the picture does not tell the one from the other: which side has gone inside is the child's to see.
+
+**Ключ**, on "Ivo pushes three square platforms together. Every side of a platform is 5 m long. A string of lights goes once all round the edge. How many metres long is the string?" — corners (0, 0), (4, 0), (4, 4), (8, 4), (8, 8), (4, 8), (0, 8), (0, 4); `inner-1` from (4, 4) to (4, 8), between the two platforms at the bottom; `inner-2` from (0, 4) to (4, 4), under the platform at the top; side 1 "5 m". The row of options 6, 8, 12, 30, 40 and 60. The scene plays `walk` alone; its goal is `perimeter`, its key 40.
+
+| Step | Role | The child | Right | A wrong tap or state and the lesson's answer |
+|---|---|---|---|---|
+| 1 | Заметить | crosses out each side that has gone inside, by the tap `cross_out` on any of the ten sides; judged at «Проверить» | crosses on `inner-1` and `inner-2` | none: «Лист пуст», "Tap a side where two platforms touch, to cross it out."; a cross on any `side-<n>`: "This side is on the edge: the lights go along it. Cross out only where two platforms touch."; `inner-1` without its cross: "One more side has gone inside. Look between the two platforms at the bottom."; `inner-2`: "One more side has gone inside. Look under the platform at the top."; any other: "Cross out every side where two platforms touch, and no other." |
+| 2 | Проба | walks the ladybird all round from the top left corner | `{"walked": [1, 2, 3, 4, 5, 6, 7, 8]}` | the view's own state, `{"walked": []}`: «Лист пуст», "Tap the side that leads on from the ladybird."; one to six sides walked: "Go on round: the ladybird is not back at her corner yet."; seven: "One more side! The ladybird is not back at her corner yet."; any other: "Every side of the edge once, back to the ladybird’s corner." |
+| 3 | Вывод | taps how many sides lie on the edge: a single choice, judged at the tap | 8 | 12 — the trap `inner-sides-counted`: "That is three platforms apart. Where two touch, the sides are not on the edge."; 6 — `missed-case`, the corners of the L counted, a long side as one: "The bottom is two platforms long, so it is two sides. The left is two sides too." |
+| 4 | Запись | taps how many metres long the string is: a single choice | 40 | 60 — the trap `inner-sides-counted`: "That is all 12 sides of three platforms. Count only the sides on the edge."; 30 — `missed-case`: "That is only 6 sides. How many did the ladybird walk along?" |
+
+The words of «Верно»: step 1 "Two lines are inside. The lights never go there."; step 2 "Once all round the edge, and never along a side inside."; step 3 "8 sides! Three platforms have 12, and each crossed line hides two of them."; step 4 "40: 8 sides of 5 m. The way once all round the edge is called the perimeter." Step 3's praise is where 12 − 2 is met: a line crossed out is a side of two platforms, so two lines take four sides away.
+
+The crosses stay on steps 2 to 4 and the ring round 8 on step 4, so steps 3 and 4 expect them again among their `places`. Each view lays the scene afresh: steps 3 and 4 play the eight moves of the walk. Step 2's walk meets no `perimeter`, so the step has a goal of its own, `round`, its key 8. On step 2 a tap on a side inside is refused by the widget, as `key-said` shows: "This side has gone inside: it is not on the edge."
+
+**Развилка**: "Two equal square flags are sewn together in a row. A ribbon goes once all round the edge. The ribbon is 66 cm long. What is the perimeter of one flag?" — corners (0, 0), (4, 0), (8, 0), (8, 4), (4, 4), (0, 4); `inner-1` from (4, 0) to (4, 4); side 1 "?"; the row of options 11, 33, 44 and 66. The scene plays `suppose`; its goal is `side-length` with the perimeter 66, its key 11, the side the ways of the fork look for. Two steps:
+
+- what to do with the 66, a fork of three, each option the move `suppose` with the sides it counts, which the widget lays as a violet band along each; the option tapped is tinted green or red and says its words as a line of the lesson:
+  - "Share 66 between the 2 flags" — the trap `inner-sides-counted`, the top, the bottom and the left of one flag, `side-1`, `side-5`, `side-6`: "Half of the ribbon goes along only three sides of a flag. Its fourth side has gone inside.";
+  - "Share 66 among all 7 lines" — the six of the edge and `inner-1`, the side inside counted: "The ribbon never goes along the line inside. Count only the sides on the edge.";
+  - "Share 66 among the 6 sides on the edge" (right) — `side-1` to `side-6`: "Yes! 66 ÷ 6 = 11, so one side is 11 cm. Now go on to one flag.";
+- the perimeter of one flag, a single choice at the tap, the view laying the four sides of the left flag, `side-1`, `side-5`, `side-6` and `inner-1`: 44 is right, "44: one flag has 4 sides of 11 cm. One of them was hidden inside."; 33 — the trap: "That is half of the ribbon: only three sides of a flag. One side is hidden."; 11 — `stopped-early`: "That is one side. How many sides has a flag?"; 66 — `stopped-early`, the perimeter given taken for the flag's own: "That is the ribbon round both flags. Look at one flag alone."
+
+**Загадка and Шкатулка**: "Ivo pushes four square platforms together into one big square. Every side of a platform is 3 m long. A string of lights goes once all round the edge. How many metres long is the string?" — corners (0, 0), (4, 0), (8, 0), (8, 4), (8, 8), (4, 8), (0, 8), (0, 4), four sides inside, from the middle of each side of the big square to its centre: `inner-1` up, `inner-2` right, `inner-3` down, `inner-4` left; side 1 "3 m"; the row of options 24, 36 and 48, the answer 24. In Загадка a tap on a number is the move `choose`, and nothing is judged. Шкатулка is a scene of its own with no move:
+
+- step 1 crosses out the four sides inside, judged at «Проверить»: a cross on the edge has the words of Ключ's step 1; any side inside without its cross: "More sides have gone inside. Look at every place where two platforms touch."; none: «Лист пуст» with the step's instruction; «Верно»: "Four lines are inside. The lights never go there.";
+- step 2 taps the length, a single choice: 24 is right, "24: 8 sides of 3 m."; 48 — the trap `inner-sides-counted`: "That is four platforms apart. Where they touch, there are no lights."; 36 — `area-for-perimeter`: "That many squares of 1 m cover the floor. The lights go only round it.";
+- then why, a fork of four: "I added four whole platforms." — "Then the sides inside count too, and the lights never go there."; "Only 8 sides lie on the edge: 8 × 3 = 24." (right) — "That’s it — only the sides on the edge, each one once."; "I guessed." — "A guess is a start! Check it: count the sides on the edge."; "My grown-up knows why already", right as the second.
+
+**Сам**, four tasks of `tasks/`, each the twin of a task of the pool, its statement, options, traps and help kept, on a scene of `dots` with no box and no move, its answer a `choice` of the task's five numbers in rising order:
+
+| Task | The twin of | Key | The scene |
+|---|---|---|---|
+| `lengths-dots-lace-on-long-scarf` | `lengths-lace-on-long-scarf`, a row of squares | 180 | the fork's figure, side 1 "30 cm" |
+| `lengths-dots-toy-raft-three-boards` | `lengths-toy-raft-three-boards`, equal rectangles joined | 140 | corners (0, 0), (8, 0), (8, 2), (8, 4), (8, 6), (0, 6), (0, 4), (0, 2); `inner` two, across at 2 and at 4; no `equal`: side 1 "40 cm", side 2 "10 cm" and a tick on each of the six short sides |
+| `lengths-dots-boards-round-sandpit` | `lengths-boards-round-sandpit`, back from the edge to a side | 9 | a rectangle 9 by 4, no `inner`: side 1 "?" and side 3 with a tick, side 2 "4 m"; the goal `side-length` with the perimeter 26 |
+| `lengths-dots-pool-big-and-small-square` | `lengths-pool-big-and-small-square`, two squares in an L | 48 | corners (0, 0), (9, 0), (9, 3), (15, 3), (15, 9), (0, 9), no `inner`, as the statement says that there is no wall between the parts; side 5 "15 m", side 6 "9 m" |
+
+The solver of `dots` proves each key as the table gives it, and the proof is the option itself, so `option_keys` maps each option to its own number. The mockup shows the first: "Una sews two square scarves together along one side. Then she sews lace once all along the edge of her new long scarf. How many centimetres of lace does she need?" — the options 90, 120, 150, 180 and 240; a wrong answer gets `app`'s «Пока нет» and «Убран ответ» over the option struck out, the trap's words and the ladder's next rung. The answers 180, 140, 9 and 48 and their leak phrases — "180 cm", "9 m", "nine", "48 m", "forty-eight" and the rest, in both languages — stand in no text of the lesson, which writes the riddle's 48 with no unit.
+
+**Узнай**, three cards of `cards`, the class last: "A fish is drawn on squared paper. How many squares does it cover?" — "That one counts the squares a shape covers — it is Area on squares."; "Eight lamps stand in a row, 6 m apart. How far is the first from the last?" — "That one counts the gaps between lamps — it is Posts and gaps."; "Three square tables stand in a row. Every side is 2 m. How long is a strip all round the row?" — the class, "Yes! Squares put together, and the question asks for the way all round." The values of the sign are the module's topics "Area on squares" and "Posts and gaps" and this class. The tap on the class shows its signs under «Как узнать: Tasks on the way round a figure»: equal squares or rectangles put together; all round the edge · the perimeter; how long is the fence, the lace, the line?; the perimeter is told, and a side is asked.
+
+**The numbers** are the lesson's own. The map gives the fork two squares that go round in 42 cm, a side of 7: that is the reference task `lengths-two-gardens-one-fence` read backwards, two squares of 7 with the answer 42. A side of 9 will not do either: one square of 36 cm is the answer of the reference task `lengths-doll-blanket-one-piece`, with 9 and 81 among its options, and 9 is the sandpit's answer in Сам. So the fork takes a side of 11: 66, 11, 44 and 33. Its area, 121, is no option: a number of the row of `dots` is 100 at most, so the mistake `area-for-perimeter` stands in Шкатулка alone. Three squares in an L of side 5, four in a square of side 3 and two that go round in 66 stand in no task of `lengths.reference.json` or `lengths.tasks.json`.
+
+## The mechanics, beyond the grade 2 lesson
+
+The sheet, the tool bar, «Проверить», the verdicts and their rings, the tutor's panel, the stages' pop-over with «Для взрослого» at its foot, the end and the phone's layout are the grade 2 lesson's, unchanged. What differs:
+
+- **Who takes a tap.** Steps 1, 3 and 4 of Ключ, step 2 of Развилка and both steps of Шкатулка wait on marks: a tap on a part the step names puts its mark, and the widget gets none. The riddle and step 2 of Ключ wait on a move of the widget, and the widget takes the pointers over the panel; the sides inside are among the parts it hears, so that it can refuse them by name.
+- **The program's marks.** A side crossed out is faded along its band, with an even cross at its middle: `canvas` lays it by the outline the widget reports. A ring round a number runs round its cell; an orange ring stands round each wrong place, along the band of a side.
+- **What a step hides.** Steps 1 and 2 of Ключ and the first steps of Развилка and Шкатулка hide the row whole, `hidden: ["box"]`: it lies at the panel's foot, so it takes no room and no part shown moves when it comes. Step 3 of Ключ hides 30, 40 and 60, whose cells stay empty; step 4 hides nothing, since the ring stays on 8, and takes taps on 30, 40 and 60 alone.
+- **The pen** draws on every step of Ключ, Развилка, Сам and Шкатулка, and nothing reads it; it is off on Загадка, Узнай and the card of the box.
+- **Hints.** «Подсказка» gives the step's leading question once and shows a part by `highlight`, never the answer: the riddle `inner-3`, "Two platforms touch here. Does the string of lights go along this side?"; step 1 of Ключ and step 1 of Шкатулка `side-1`, "The lights go along this side. Which sides do they never go along?"; step 2 `side-1`, "Start where the ladybird sits. Which side leads on from her?"; step 3 `side-5`, a half of the bottom, "The bottom is two platforms long. How many sides is that?"; step 4 `side-1`, "This side is 5 m long. How many sides like it lie on the edge?", and step 2 of Шкатулка the same with 3 m; the fork `inner-1`, "Does the ribbon go along this side?", and its second step `inner-1`, "The ribbon does not go here, but the flag still has this side. How many sides has one flag?".
+- **The phone**, 390 × 844: the sheet 306 wide beside the tool bar, the panel 298, the figure within 180 by 130, a side 65 long at least, so that the figure and the row stand in sight together under the statement's last lines. A verdict, a hint or the words of a fork's option take the place of the lesson's opening words, and in Шкатулка the question why that of «Верно», so the tutor's panel shows them whole; the options of a fork begin in sight and scroll to the last. Every target is 24 by 24 or more.
+
+## What this lesson needs that is not there yet
+
+Of `widgets`, by the task on `dots` that runs beside this brief; every scene above was proven by that task's solver as it stood while the brief was written:
+
+- **the sides inside**: `inner` in the scene, the parts `inner-<n>`, never walked nor counted, their band and outline reported as those of the edge are, and the refusal of a tap on one in a walk;
+- **every side equal**: `equal`, and an equal side told by the whole perimeter with more than one side unknown;
+- **a corner on a straight stretch**, where a side inside ends;
+- **the move `suppose`** with the sides an option counts, and its band.
+
+What the map does not name:
+
+- **the way round one square, as a goal.** The twins wanted for "back from the row to one square", `lengths-letter-u-one-tile` and the reference task `lengths-doll-blanket-one-piece`, ask for the perimeter of one square from the whole one, while the goal `side-length` proves a side: `option_keys` cannot map a side to each option, as 5 is an option and a quarter of it no whole number. With such a goal the letter U takes the place of the sandpit. It is wanted for Сам alone, and the lesson does not wait for it.
+- **the vector `lengths-3-fork`** of that task has the map's 42: the lesson's own scenes, with 66 and with the riddle's square, are vectors the lesson's task writes.
+
+Two tasks stay out of Сам for what the kind holds: `lengths-chair-of-six-cards` has 14 sides on its edge, and a figure of the kind 12 at most; `lengths-net-round-hen-yard` asks a side of a figure with steps from its perimeter with several sides unknown, which the kind's rules do not tell.
+
+The debt row Д360 holds nothing of this lesson: the figures of Сам play nothing, and a touch on their sheet goes to the pen.
+
+## Where the work falls
+
+The lesson falls on `widgets` — the vectors of its scenes — and `modules` — the tasks of Сам, the class, the lesson and its Russian translation, the unit of a scene among its words. `app` sends the widget's refusals in the interface's language, as for every kind; `spec`, `canvas`, `api` and `tutor` have nothing beyond this brief and its mockup.
+
+## The adult's card
+
+It opens from «Для взрослого» at the foot of the lesson's stages, at every stage and on the end, with no PIN; on the end the stages are a list with no action.
+
+- **Today's idea**: when shapes are put together, the sides where they touch go inside and are edge no longer. The perimeter is the way once all round the edge, so only the sides left there count. It works backwards too: share the perimeter among the sides on the edge, and you have one side.
+- **How to draw it on paper**: draw the shapes together, then go over the edge with a thick line from one corner, counting each side as you pass it — 8 × 5 → 40.
+- **Spot such a task**, the class's signals: equal squares or rectangles put together; all round the edge · the perimeter; how long is the fence, the lace, the line?; the perimeter is told, and a side is asked.
+- **Ask, don't tell**: "Which sides have gone inside?", "How many sides lie on the edge?", "How many platforms long is the bottom?", "We know the whole way round. How do we find one side?".
+- **Mistakes and what to say**: adds up whole shapes — "Do the lights go between the platforms?"; takes a long side for one — "How many platforms long is it?"; shares the perimeter by the number of shapes — "How many sides does the ribbon go along?"; counts the squares inside — "Do we cover it, or go round it?".
+- **Please don't**: cross out the sides for the child; say how many sides there are; give a rule with letters.
+- **A game, five minutes, no screen**: put four equal square cards together so that they touch along whole sides. Which shape has the shortest way round? Is the way round the others the same? (It is: the big square has 8 sides on its edge, every other shape 10.)
+- **How to praise**: the way, not the answer — "You saw which sides were hidden."
