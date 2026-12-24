@@ -113,12 +113,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `views`
 
 - **Grade 2:** `solids`, a building of 20 cubes and its views.
-- **Step:** count by layers, a layer a times table fact, and count what is not there: cubes taken out, a tunnel, the cubes that fill a box. Technique `layer-by-layer`. Key on a block 4 long, 3 wide, 2 high without its 4 upper corners: 1 single choice of the cubes in a whole layer, 12; 2 the top layer lifted off (move `lift`, state); 3 single choice of the cubes left in it, 8; 4 single choice of all, 20 (a smaller count of those in sight the trap `counted-only-seen`).
-- **Fork:** `double-count` — a block 4 long, 3 wide, 3 high, a tunnel from front to back and one from side to side that cross: 30 left, against 29, the shared cube taken twice, and 32, only the mouths —, played as the tunnels taken; then the count.
+- **Step:** count by layers, a layer a times table fact, and count what is not there: cubes taken out, a tunnel, the cubes that fill a box. Technique `layer-by-layer`. Key on a block 4 wide, 3 deep, 2 high without its 4 upper corners: 1 single choice of the cubes in the bottom layer, 12; 2 the top layer lifted off (move `lift`, state); 3 single choice of the cubes left in it, 8; 4 single choice of all, 20 (a smaller count of those in sight the trap `counted-only-seen`).
+- **Fork:** `double-count` — a block 4 wide, 3 deep, 3 high, a tunnel from front to back and one from side to side that cross: 30 left, against 29, the shared cube taken twice, and 32, only the mouths —, played as the tunnels taken; then the count.
 - **Kind:** `solids`, the building.
-- **Lacks:** Key — a block by its three sizes to 36 cubes, cubes taken out of it that the scene names (corners, tunnels), layers that lift apart, the goals how many are left and how many fill the box. The state holds which named cuts are taken and which layers lifted, 128 at most for four cuts and three layers, never any cube: 27 free cubes would pass every limit. Сам — the most cubes two views allow.
+- **Lacks:** nothing in the kind: a block by its three sizes to 36 cubes, the corners and tunnels a scene names, the layers that lift, all or those named, and the goals how many are left, how many fill the box and which layers are lifted are there. The state holds which named cuts are taken and which layers lifted, 128 at most for four cuts and three layers, never any cube: 27 free cubes would pass every limit. Сам — a touch on the panel (Д360).
 - **Off:** the fewest cubes of two views; five buildings to choose among.
-- **Сам:** a building by layers; a box to fill; corners taken; one tunnel.
+- **Сам:** a building by layers; a box to fill; corners taken; two tunnels at different heights, which share no cube.
 
 ### `paths`
 
