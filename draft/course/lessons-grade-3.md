@@ -274,12 +274,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `legs-and-ears`
 
 - **Grade 2:** `bars`, 2 legs a head, the rest handed out by twos.
-- **Step:** suppose all of one kind, then share what is missing by the difference of the two, not by the legs of one. Technique `suppose-all`. Key on ladybirds of 6 legs and frogs of 4, 12 heads, 62 legs: 1 single choice of the legs if all were frogs, 48; 2 single choice of the legs one change adds, 2; 3 two legs more given to a head until all are there (move `grow`, state: 7 heads); 4 single choice of the ladybirds, 7.
-- **Fork:** `full-for-difference` — 9 ducks and ladybirds, 42 legs: 24 are missing, and a change adds 4, so 6 ladybirds, against 4, the 24 shared by a ladybird's 6 legs —, played as `grow` of 4, 6 and 8 heads; then the number.
+- **Step:** suppose all of one kind, then share what is missing by the difference of the two, not by the legs of one. Technique `suppose-all`. Key on ladybirds of 6 legs and frogs of 4, 12 heads, 58 legs: 1 single choice of the legs if all were frogs, 48; 2 single choice of the legs one change adds, 2; 3 two legs more given to a head until all are there (move `grow`, state: 5 heads); 4 single choice of the ladybirds, 5.
+- **Fork:** `full-for-difference` — 9 ducks and ladybirds, 42 legs: 24 are missing, and a change adds 4, so 6 ladybirds, against 4, the 24 shared by a ladybird's 6 legs —, played as `grow` of 4, 6 and 7 heads; then the number, of the ducks.
 - **Kind:** `bars`, heads and parts.
-- **Lacks:** nothing: heads of 4 and 6 legs and of 2 and 6 are proven today, 12 heads and a whole of 100 at most. Сам — a kind told by a number card, as bunches and tickets; a picture of a tricycle; 20 to 30 heads.
+- **Lacks:** nothing: heads of 4 and 6 legs and of 2 and 6 are proven today, 12 heads and a whole of 100 at most. Сам — a picture of a tricycle and of an ant; 20 to 30 heads.
 - **Off:** points won and lost; a third kind in sight.
-- **Сам:** ladybirds and frogs; a difference of 1 with the pictures there are; a difference of 2 or 3; the kind with fewer legs asked.
+- **Сам:** stars of 5 and 6 points; puppets of 6 and 4 feet; seats of 3 and 4 legs; trains of 3 and 5 carriages. All are cards with their number of parts.
 
 ### `who-has-what`
 
@@ -366,7 +366,7 @@ What the lessons ask of each kind, the topics after it. «Key» is required, «�
 ### `bars`
 
 - **Key:** the mode strips — one to four bars of equal units drawn to one scale, a unit a part; a fixed part with its number; a brace with a number or "?" over a bar, a run of parts, a difference or all the bars; numbers to 1000. Moves: `cut` of a bar or its rest into the equal parts, or by the size, that the scene names; `take`, a part crossed out or given back; `write`, a unit's number said by every equal unit; `suppose` of a unit's or the whole's number, the brace that breaks ringed. The goal `value` of the one "?", by exact arithmetic — `equal-groups`, `compare-groups`, `fractions`.
-- **Сам:** a fixed part beside units; a kind of heads told by a number card, a picture of a tricycle, 20 to 30 heads in lines — `compare-groups`, `legs-and-ears`.
+- **Сам:** a fixed part beside units; heads told by cards with their number of parts; a picture of a tricycle, 20 to 30 heads in lines — `compare-groups`, `legs-and-ears`.
 
 ### `sums`
 
