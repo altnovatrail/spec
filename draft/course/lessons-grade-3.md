@@ -165,11 +165,11 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 
 - **Grade 2:** `balance`, rows of shapes read one after another.
 - **Step:** no row can be read alone, so the rows are added first: three pairs together hold every shape twice. Technique `add-all-pairs`. Key on ▲ + ● = 17, ● + ■ = 13, ▲ + ■ = 20: 1 the three rows joined into one (move `join`, state: two of each, 50); 2 the row halved (move `halve`, state: one of each, 25); 3 single choice of the row to take off to leave ■; 4 single choice of ■, 8.
-- **Fork:** `pairs-not-halved` beside `wrong-operation` — three things weighed in pairs, all three together 50 or 25 —, each option played as rows joined, the shapes in it told; then the number.
+- **Fork:** `pairs-not-halved` beside `wrong-operation` — a diamond, a star and a circle in rows of 22, 25 and 33, all three together 80, 47 or 40 —, each option played on the three rows joined; then the number.
 - **Kind:** `balance`, rows of shapes.
-- **Lacks:** Key — `join` of two rows or more, `halve` of a row whose every count and number is even, the goal of a scene no row of which tells a shape alone: the kind refuses it today. Сам — a sign × before a shape; numbers in grams to 1000; several of one thing against several of another, halved or shared.
+- **Lacks:** nothing in the kind for the lesson: `join`, `halve`, the goal `joined` of what the new row holds and numbers to 1000 are there. Сам — a touch on the panel (Д360). A sign × before a shape, a unit beside a number, and several of one thing against several of another, halved or shared, wait (Д119 of `widgets`).
 - **Off:** four shapes over four rows (Д86 of `widgets`); a kilogram beside grams.
-- **Сам:** three pairs, all together; three pairs, one of them; two rows added; a weight beside two things alike.
+- **Сам:** a weight beside three things alike; three pairs, all together; three pairs, one of them; two rows added and halved twice.
 
 ### `number-puzzles`
 
