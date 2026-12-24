@@ -334,12 +334,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `rows-and-columns` (not in grade 2)
 
 - **Grade 1:** `cells`, a square of 3 by 3.
-- **Step:** begin where only one can go, seldom at the "?", and read a clue that is no number: two places of a row that make 6 are 2 and 4. Technique `start-where-one-fits`. Key on a square of 4 by 4 with a frame of a sum: 1 single choice of the two numbers in the frame; 2 ring the place where only one can go; 3 it is filled, and the next it opens (move `fill`, state); 4 single choice of the number at the "?".
-- **Fork:** `half-checked` — a number that fits the row and not the column —, beside `one-clue-only`, played by `fill`, the line that breaks ringed; then the number.
+- **Step:** begin where only one can go, seldom at the "?", and read a clue that is no number: two places of a row that make 6 are 2 and 4. Technique `start-where-one-fits`. Key on a square of 4 by 4 with a frame of a sum: 1 a pick of the two numbers in the frame; 2 ring the place where only one can go; 3 it is filled (move `fill`), single choice of the number at the "?"; 4 the whole square filled (state).
+- **Fork:** `half-checked` — a frame on end whose sum is right and whose row has the number already —, beside the sum alone, played by `fill`; then the number.
 - **Kind:** `cells`, the square to fill on the flat panel, numbers 1 to 4.
-- **Lacks:** nothing for the Key and the Fork: a square with a frame is proven today. Сам — thick lines for blocks of 2 by 2, signs < and > between two cells.
+- **Lacks:** nothing for the lesson. Beyond it — thick lines for blocks of 2 by 2, signs < and > between two cells.
 - **Off:** towers seen from the edge; two places asked together.
-- **Сам:** a square of things; a square of numbers with few given; blocks, or a second frame; signs, or a frame that makes 7.
+- **Сам:** a square of things; a square of numbers; a frame of three places that makes 7; three frames of two places.
 
 ### `motion` (new)
 
