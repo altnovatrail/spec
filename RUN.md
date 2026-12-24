@@ -173,7 +173,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [ ] | T1057 | `widgets`: `logic` — две таблицы сразу | Claude | — | T970 |
 | [ ] | T1058 | `widgets`: `boxes` — желание из двух частей | Claude | — | T970 |
 | [x] | T1059 | `widgets`: новый вид `moves` — переливания и двое на дороге | Claude | — | T970 |
-| [ ] | T971 | `spec`: бриф и макет урока 3 класса `equal-groups` | Claude | — | T970 |
+| [x] | T971 | `spec`: бриф и макет урока 3 класса `equal-groups` | Claude | — | T970 |
 | [x] | T972 | `spec`: бриф и макет урока 3 класса `digits` | Claude | — | T970 |
 | [ ] | T973 | `spec`: бриф и макет урока 3 класса `patterns` | Claude | — | T970 |
 | [ ] | T974 | `spec`: бриф и макет урока 3 класса `attributes` | Claude | — | T970 |
@@ -333,13 +333,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 - **Как проверить:** вектор: 6 красных, 4 синих, 3 зелёных, желание 2 и 2 — 11, худшая горсть 10; прежние векторы — те же ключи; проверки `widgets`; снимки; `/code-review high`.
 - **Разделы:** карта T970 — `boxes`, `sure-to-get`; `widgets` — раздел `boxes`.
 - Ждут: T1038.
-
-#### T971. `spec`: бриф и макет урока 3 класса `equal-groups`
-
-- **Цель:** бриф урока `equal-groups` — шаг темы по карте T970 — и его макет.
-- **Сделать:** `draft/lesson-3-equal-groups/` по образцу `draft/lesson-2-equal-groups/`: этапы, шаги Ключа, Развилка с ловушками, Сам, Узнай, Шкатулка, карточка взрослого — сценами и числами 3 класса по замыслу и эталонам темы; вид — `bars`; чего виду не хватает — разделом «What this lesson needs that is not there yet».
-- **Как проверить:** `just mockup-test`; `just docs-check`; снимки на планшете и телефоне смотрит оркестратор до урока.
-- **Разделы:** карта T970; замысел темы `modules`; R189, R193; T820 — образец.
 
 #### T973. `spec`: бриф и макет урока 3 класса `patterns`
 
