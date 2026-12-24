@@ -224,7 +224,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T1019 | `spec`: бриф и макет урока 3 класса `remainders` | Claude | — | T970 |
 | [x] | T1020 | `spec`: бриф и макет урока 3 класса `coins` | Claude | — | T970 |
 | [x] | T1021 | `spec`: бриф и макет урока 3 класса `legs-and-ears` | Claude | — | T970 |
-| [ ] | T1022 | `spec`: бриф и макет урока 3 класса `who-has-what` | Claude | — | T970 |
+| [x] | T1022 | `spec`: бриф и макет урока 3 класса `who-has-what` | Claude | — | T970 |
 | [x] | T1023 | `spec`: бриф и макет урока 3 класса `missing-digits` | Claude | — | T970 |
 | [x] | T1024 | `spec`: бриф и макет урока 3 класса `enumeration` | Claude | — | T970 |
 | [x] | T1025 | `spec`: бриф и макет урока 3 класса `true-and-false` | Claude | — | T970 |
@@ -420,10 +420,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T1018. Закрытие яруса правил: гейт и стенд, без отгрузки
 
 Как T992, уроки T1006–T1017.
-
-#### T1022. `spec`: бриф и макет урока 3 класса `who-has-what`
-
-Как T971: тема `who-has-what`; вид — `logic`; образец — бриф 2 класса той же темы.
 
 #### T1027. `spec`: бриф и макет урока 3 класса `rows-and-columns`
 
