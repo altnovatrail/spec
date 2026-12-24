@@ -74,11 +74,11 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 
 - **Grade 2:** `dots`, the plane figure walked round, a staircase pushed out.
 - **Step:** where shapes touch, the sides go inside and are edge no longer; count the sides left, or go back from them to one side. Technique `count-in-order`. Key on three equal squares in an L, a side 5 m: 1 cross out each side that has gone inside, two of them; 2 walk round the edge (move `walk`, state); 3 single choice of the sides on the edge, 8; 4 single choice of the perimeter, 40 (60 the trap `inner-sides-counted`).
-- **Fork:** `inner-sides-counted` backwards — two squares in a row go round in 42 cm: 6 sides of 7, so one square goes round in 28, against 21, the 42 shared by two —, beside `area-for-perimeter`; each played as the sides it counts; then the perimeter.
+- **Fork:** `inner-sides-counted` backwards — two squares in a row go round in 66 cm: 6 sides of 11, so one square goes round in 44, against 33, the 66 shared by two —, beside the side inside counted too, 66 shared among 7 lines; each played as the sides it counts; then a single choice of the perimeter.
 - **Kind:** `dots`, the plane figure.
-- **Lacks:** Key — inner sides: segments between corners or places of the sides, parts of their own, never walked nor counted; an equal side told by the whole perimeter, which the kind refuses today with more than one side unknown. Сам — a length told of a run of sides ("36 cm along the top").
+- **Lacks:** nothing for the lesson: inner sides are parts of their own, never walked nor counted, and an equal side is told by the whole perimeter. Left out of Сам: the way round one square as a goal (Д123 of `widgets`), a length told of a run of sides ("36 cm along the top").
 - **Off:** the map of roads; metres and centimetres in one figure.
-- **Сам:** a row of squares; an L or a plus; back from the row to one square; two rectangles joined.
+- **Сам:** a row of two squares; three boards joined; back from the edge to a side of a rectangle; two squares in an L.
 
 ### `area` (new)
 
