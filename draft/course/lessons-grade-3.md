@@ -223,12 +223,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 
 ### `fractions` (new)
 
-- **Step:** a half, a third or a quarter of what is left: the whole changes, so cut only what is left. Technique `draw-bars`. Key on "42 beads; Mia takes a half, Leo a third of what is left": 1 the bar cut in two and one part crossed out (move `cut` and `take`, state); 2 single choice of what is left, 21; 3 the rest cut in three, one part taken (state); 4 single choice of what is left now, 14 (7 the trap `rest-taken-as-whole`).
-- **Fork:** `rest-taken-as-whole` on the way back — "a quarter is gone, 12 are left: how many at first?", 16, against 15, a quarter of the 12 added —, played by `suppose` of the whole; then the whole.
+- **Step:** a half, a third or a quarter of what is left: the whole changes, so cut only what is left. Technique `draw-bars`. Key on "90 buttons; Maya takes a third, Theo a third of what is left": 1 the bar cut in three and one part crossed out (move `cut` and `take`, state); 2 single choice of what is left, 60; 3 the rest cut in three, one part taken (state); 4 single choice of what is left now, 40 (30 the trap `rest-taken-as-whole`).
+- **Fork:** `rest-taken-as-whole` on the way back — "a quarter is gone, 12 are left: how many at first?", 16, against 15, a quarter of the 12 added —, played by `suppose` of one part; then the whole.
 - **Kind:** `bars`, the new mode strips.
 - **Lacks:** Key — the mode strips: `cut` of a bar or of its rest into the equal parts the scene names, `take`, a brace over what is left. The scene names each cut's parts: with any of two to five at three levels the graph has 1,999 states and 15,992 beside the numbers, with named ones 36 and 288.
 - **Off:** figures cut in unequal parts; a share of a drawn grid to colour.
-- **Сам:** one part, and what is left; a part of what is left; back to the whole; two parts of one whole compared.
+- **Сам:** back to the whole after one part; a part of what is left; two parts, both of the whole; two parts of one whole compared.
 
 ### `matchsticks` (not in grade 2)
 
