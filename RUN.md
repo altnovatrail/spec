@@ -230,7 +230,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T1025 | `spec`: бриф и макет урока 3 класса `true-and-false` | Claude | — | T970 |
 | [x] | T1026 | `spec`: бриф и макет урока 3 класса `sure-to-get` | Claude | — | T970 |
 | [ ] | T1027 | `spec`: бриф и макет урока 3 класса `rows-and-columns` | Claude | — | T970 |
-| [ ] | T1028 | `spec`: бриф и макет урока 3 класса `motion` | Claude | — | T970 |
+| [x] | T1028 | `spec`: бриф и макет урока 3 класса `motion` | Claude | — | T970 |
 | [ ] | T1029 | `spec`: бриф и макет урока 3 класса `pouring` | Claude | — | T970 |
 | [-] | T1030 | Автор смотрит макеты уроков трудных задач | я + Claude | — | T1019–T1029 |
 | [ ] | T1031 | `widgets` + `modules`: урок 3 класса `remainders` | Claude | — | T1019, T1049 |
@@ -428,10 +428,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T1027. `spec`: бриф и макет урока 3 класса `rows-and-columns`
 
 Как T971: тема `rows-and-columns`; вид — `cells`; темы во 2 классе нет, образец — бриф 1 класса той же темы.
-
-#### T1028. `spec`: бриф и макет урока 3 класса `motion`
-
-Как T971: тема `motion`; вид — новый, `moves`, режим «дорога»; тема новая, брифа младшего класса нет.
 
 #### T1029. `spec`: бриф и макет урока 3 класса `pouring`
 
