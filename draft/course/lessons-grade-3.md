@@ -314,7 +314,7 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `true-and-false`
 
 - **Grade 2:** `logic`, the prize supposed in each box in turn.
-- **Step:** look first how two sentences stand to each other: opposites hold one truth and one lie whatever happens, so the lie is found before the prize. Technique `suppose-and-check`. Key on four children, one of them lies, two of the sentences opposites: 1 joined ring of the two sentences that cannot both be true; 2 single choice of where the one lie is — "one of these two"; 3 tick the sentences that are then surely true; 4 single choice of the child who has the prize.
+- **Step:** look first how two sentences stand to each other: opposites hold one truth and one lie whatever happens, so the lie is found before the prize. Technique `suppose-and-check`. Key on four children, one of them lies, two of the sentences opposites: 1 joined ring of the two sentences that cannot both be true; 2 single choice of where the one lie is — "one of these two"; 3 tick the children who then surely tell the truth; 4 single choice of the child who has the prize.
 - **Fork:** `trusted-a-liar` beside `rule-unchecked`, played as `suppose` of a case, the count of lies that breaks the rule ringed; then the child.
 - **Kind:** `logic`, the mode of signs; the Riddle and the Box on knights and liars.
 - **Lacks:** nothing: four tellers with opposites under one false sentence, and a chain closed by "three of us lie", are proven today. Сам — five or six tellers; "exactly two are true"; two rows of boxes.
