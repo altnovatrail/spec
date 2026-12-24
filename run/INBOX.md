@@ -16,9 +16,5 @@ Table 5 of [RUN.md](../RUN.md): the rows «For spec's registers» of other repos
 
 | Repository | Rows | Fingerprint | Where the answer is |
 |---|---|---|---|
-| `api` | В89 | `b0c53de5666b` | T377, done, option 1: the export's version 14 drops a profile's `default_mode` and an attempt's `ask_before_showing`, `step_technique_ids` and `solution_shown_at`, and adds a module attempt's `grown_up_at` |
-| `api` | В90 | `6c89427bc7af` | T377, done, option 1: `AttemptRecord` has the flag `grown_up`; `app` marks such an attempt on the child's page "Tasks and mistakes" |
-| `api` | В92 | `be82aa55721b` | the inbox of E53: option 1, the author's answer, T907, done: the export's version 14 adds the deactivation, when and when it is deleted, to the account's file and a child's profile's |
 | `canvas` | В89 | `c1a14214560d` | T331, done in T909, option (a): the template of the kind `typescript` raised, to Playwright 1.66.1, which `skill-map` has; `canvas` follows by Д393 |
-| `infra` | В61 | `fa29925a7803` | T276 (В89), option (b): `docs-check` reads the comments `#`, `//` and `/* */` of `.tf`, `.tofu`, `.tfvars` and `.hcl`, R32; string literals stay unread, as В84 has it; `infra` turns red at none, by a trial on its `main` |
 | `widgets` | В11 | `ff3ee855fca7` | T507, done, option (a): `@altnovatrail/spec` carries `format/vectors/random/*.json` and `random-vector.schema.json` from `spec`'s line 0.37; at its first tag `widgets` drops its copy `format/` and `yaml` |
