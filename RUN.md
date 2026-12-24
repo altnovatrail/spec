@@ -199,7 +199,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T994 | `spec`: бриф и макет урока 3 класса `compare-groups` | Claude | — | T970 |
 | [x] | T995 | `spec`: бриф и макет урока 3 класса `ordering` | Claude | — | T970 |
 | [x] | T996 | `spec`: бриф и макет урока 3 класса `shape-sums` | Claude | — | T970 |
-| [ ] | T997 | `spec`: бриф и макет урока 3 класса `number-puzzles` | Claude | — | T970 |
+| [x] | T997 | `spec`: бриф и макет урока 3 класса `number-puzzles` | Claude | — | T970 |
 | [ ] | T998 | `spec`: бриф и макет урока 3 класса `rules` | Claude | — | T970 |
 | [ ] | T999 | `spec`: бриф и макет урока 3 класса `clocks` | Claude | — | T970 |
 | [ ] | T1000 | `spec`: бриф и макет урока 3 класса `calendar` | Claude | — | T970 |
@@ -384,10 +384,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 - **Не делать:** отгрузки: она одна, T1043.
 - **Как проверить:** гейт зелёный; отчёт обхода.
 - **Разделы:** T843 — образец.
-
-#### T997. `spec`: бриф и макет урока 3 класса `number-puzzles`
-
-Как T971: тема `number-puzzles`; вид — `sums`; образец — бриф 2 класса той же темы.
 
 #### T998. `spec`: бриф и макет урока 3 класса `rules`
 
