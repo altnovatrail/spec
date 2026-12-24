@@ -294,12 +294,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `missing-digits`
 
 - **Grade 2:** `sums`, a column of two places, one ten carried.
-- **Step:** the ten carried and the same letter in two columns used together, in three places. Technique `ones-first`. Key on "1AA + A6 = 2?3": 1 single choice of the column to start from; 2 A and the ten carried written (state: 7 in each place of A); 3 single choice of the hidden digit, 5 (4 the trap `missed-carry`); 4 the column filled (state: 177 + 76 = 253).
-- **Fork:** `letter-two-ways` — a digit that fits the ones and breaks the tens — beside `missed-carry`, played by `suppose` of a digit for the letter, the column that fails ringed; then the letter.
+- **Step:** the ten carried and the same letter in two columns used together, in three places. Technique `ones-first`. Key on "1AA + A6 = 2?3": 1 single choice of the column to start from; 2 A and the ten carried written (state: 7 in each place of A); 3 single choice of the hidden digit, 5 (4 the trap `missed-carry`); 4 the hidden digit and the hundred carried written (state: 177 + 76 = 253).
+- **Fork:** `letter-two-ways` — a digit that fits the ones and breaks the tens — beside `missed-carry`, played by `suppose` of a digit for the letter, the column that fails ringed; then a single choice of the column that tells the digit without trying, the hundreds.
 - **Kind:** `sums`, the column.
-- **Lacks:** Key — operands of three places, today two; a letter written once into all its places; a letter and a "?" in one column. Сам — a difference over a 0, a count of fillings or a sum of digits past 9 (Д81 of `widgets`).
+- **Lacks:** nothing for the Key and the Fork. A count of fillings or a sum of digits past 9 has no row of options (Д81 of `widgets`), and the lesson asks none.
 - **Off:** codes; "It cannot be told".
-- **Сам:** a hidden digit of three places; a take-away over a 0; one letter in three numbers; two letters.
+- **Сам:** a hidden digit of three places; a take-away over a 0; one letter in two numbers; two letters.
 
 ### `enumeration`
 
