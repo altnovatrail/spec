@@ -194,12 +194,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `clocks`
 
 - **Grade 2:** `cycle`, the dial by five minutes, forwards across an hour.
-- **Step:** hours and minutes back through a whole hour, for an hour has 60 minutes and not 100. Technique `through-the-hour`. Key on "the clock shows 1:15, the walk took 2 hours 40 minutes": 1 the hours taken back (state: 11:15); 2 the minutes back to the whole hour, a hop each five (state: 11:00); 3 single choice of the minutes still to go, 25; 4 the clock turned to the start (state: 10:35).
-- **Fork:** `hour-as-hundred` — 11:15 less 40 as 10:75 — beside `past-sixty`, 11:35, played as the clock turned back; the first in words alone, as no clock shows it; then the time.
+- **Step:** hours and minutes back through a whole hour, for an hour has 60 minutes and not 100. Technique `through-the-hour`. Key on "the walk ended at 1:15 and took 2 hours 35 minutes": 1 the hours taken back (state: 11:15); 2 the minutes back to the whole hour, a hop each five (state: 11:00); 3 single choice of the minutes still to go, 20; 4 the clock turned to the start (state: 10:40).
+- **Fork:** `hour-as-hundred` — 7:10 less 40 as 6:70 — beside `past-sixty`, 7:30, played as the clock turned back with the hour kept; the first in words alone, as no clock shows it; then the whole hour passed on the way.
 - **Kind:** `cycle`, the dial.
-- **Lacks:** Key — hops of an hour and of five minutes in one scene, a duration past 120 minutes asked beside them. Сам — single minutes; how long in hours and minutes from single minutes.
-- **Off:** the line of time and the bus that comes again; clocks that are fast or slow, in single minutes until they stand.
-- **Сам:** hours and minutes on; hours and minutes back; back past 12; how long.
+- **Lacks:** Key — nothing: a clock turns by an hour and by five minutes in one scene, five hours either way. Сам — single minutes; how long in hours and minutes from single minutes.
+- **Off:** the line of time and the bus that comes again; two clocks that are wrong in different ways, and any clock in single minutes until they stand.
+- **Сам:** hours and minutes on; how long; hours and minutes back past 12; a clock that is slow.
 
 ### `calendar`
 

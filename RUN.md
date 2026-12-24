@@ -214,7 +214,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T1009 | `widgets` + `modules`: урок 3 класса `shape-sums` | Claude | — | T996, T1053 |
 | [x] | T1010 | `widgets` + `modules`: урок 3 класса `number-puzzles` | Claude | — | T997 |
 | [x] | T1011 | `widgets` + `modules`: урок 3 класса `rules` | Claude | — | T998, T1054 |
-| [ ] | T1012 | `widgets` + `modules`: урок 3 класса `clocks` | Claude | — | T999, T1055 |
+| [x] | T1012 | `widgets` + `modules`: урок 3 класса `clocks` | Claude | — | T999, T1055 |
 | [x] | T1013 | `widgets` + `modules`: урок 3 класса `calendar` | Claude | — | T1000, T1055 |
 | [x] | T1014 | `widgets` + `modules`: урок 3 класса `cutting` | Claude | — | T1001 |
 | [x] | T1015 | `widgets` + `modules`: урок 3 класса `fractions` | Claude | — | T1002, T1047 |
@@ -262,10 +262,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 - **Не делать:** отгрузки: она одна, T1043.
 - **Как проверить:** гейт зелёный; отчёт обхода.
 - **Разделы:** T843 — образец.
-
-#### T1012. `widgets` + `modules`: урок 3 класса `clocks`
-
-Как T982: тема `clocks`, бриф T999.
 
 #### T1018. Закрытие яруса правил: гейт и стенд, без отгрузки
 
