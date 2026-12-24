@@ -8,7 +8,7 @@ import net from "node:net";
 import path from "node:path";
 import { git } from "../../shared.mjs";
 import { main } from "../main.mjs";
-import { commandsOf, groupOf, isReady, LIMIT_USD, pinnedKit, PORTS, readConfig, readPid, readStatus, restarts, runStand, spentOf, watchedOf } from "../stand.mjs";
+import { commandsOf, groupOf, isReady, LIMIT_USD, pinnedKit, PORTS, readConfig, readPid, readStatus, restarts, runStand, spentOf, watchedOf, watchTree } from "../stand.mjs";
 import { world, write } from "./world.mjs";
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -78,6 +78,49 @@ test("a server's pid file, what restarts api, what it watches, what the models s
   assert.deepEqual(commandsOf().api, ["just", "dev-app"]);
   assert.deepEqual(commandsOf({ canvas: false }).app, ["just", "dev"]);
   assert.ok(isReady({ root: 200, deployment: 200, rpc: 401 }) && !isReady({ root: 200, deployment: 404, rpc: 401 }));
+});
+
+// The inotify watches this process holds.
+const watches = () =>
+  fs.readdirSync("/proc/self/fdinfo").reduce((sum, fd) => {
+    try {
+      return sum + fs.readFileSync(`/proc/self/fdinfo/${fd}`, "utf8").split("\n").filter((l) => l.startsWith("inotify")).length;
+    } catch {
+      return sum;
+    }
+  }, 0);
+
+test("the watch of a tree sets none on what restarts nothing, and tells of the rest, a folder made since too", async (t) => {
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync("/tmp"), "watch-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  write(dir, { "internal/a.go": "a", "internal/spec/b.go": "b" });
+  const counted = (options) => {
+    const before = watches();
+    const watcher = watchTree(dir, options, () => {});
+    const set = watches() - before;
+    watcher.close();
+    return set;
+  };
+  const bare = counted({ submodule: true });
+  assert.ok(bare > 0);
+  for (const folder of ["node_modules", "internal/node_modules", "spec"]) for (let i = 0; i < 20; i++) write(dir, { [`${folder}/p${i}/index.js`]: "x" });
+  assert.equal(counted({ submodule: true }), bare);
+  // A clone with no submodule has a spec/ of its own, which is watched.
+  assert.ok(counted({}) > bare);
+
+  let changes = 0;
+  const watcher = watchTree(dir, { submodule: true }, () => changes++);
+  t.after(() => watcher.close());
+  write(dir, { "node_modules/p0/index.js": "y", "node_modules/new/index.js": "x", "internal/node_modules/p0/index.js": "y", "spec/p0/index.js": "y", "README.md": "# x\n" });
+  await pause(300);
+  assert.equal(changes, 0);
+  write(dir, { "internal/spec/b.go": "c" });
+  await until(() => changes > 0);
+  fs.mkdirSync(path.join(dir, "cmd"));
+  await pause(300);
+  changes = 0;
+  write(dir, { "cmd/main.go": "package main\n" });
+  await until(() => changes > 0);
 });
 
 test("serve starts the stand, ready once its probe passes through the relay; a change of Go restarts api; stop ends it all", async (t) => {
