@@ -216,7 +216,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T1011 | `widgets` + `modules`: урок 3 класса `rules` | Claude | — | T998, T1054 |
 | [ ] | T1012 | `widgets` + `modules`: урок 3 класса `clocks` | Claude | — | T999, T1055 |
 | [ ] | T1013 | `widgets` + `modules`: урок 3 класса `calendar` | Claude | — | T1000, T1055 |
-| [ ] | T1014 | `widgets` + `modules`: урок 3 класса `cutting` | Claude | — | T1001 |
+| [x] | T1014 | `widgets` + `modules`: урок 3 класса `cutting` | Claude | — | T1001 |
 | [ ] | T1015 | `widgets` + `modules`: урок 3 класса `fractions` | Claude | — | T1002, T1047 |
 | [ ] | T1016 | `widgets` + `modules`: урок 3 класса `matchsticks` | Claude | — | T1003, T1050 |
 | [ ] | T1017 | `widgets` + `modules`: урок 3 класса `posts-and-gaps` | Claude | — | T1004, T1049 |
@@ -282,10 +282,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T1013. `widgets` + `modules`: урок 3 класса `calendar`
 
 Как T982: тема `calendar`, бриф T1000.
-
-#### T1014. `widgets` + `modules`: урок 3 класса `cutting`
-
-Как T982: тема `cutting`, бриф T1001.
 
 #### T1015. `widgets` + `modules`: урок 3 класса `fractions`
 

@@ -214,12 +214,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `cutting`
 
 - **Grade 2:** `cells`, four parts of a square cake, the cut chosen.
-- **Step:** three parts of a figure with steps, each lying another way round: the count first, then the shape, a part turned the same part. Technique `count-in-order`. Key on a figure of 15 squares for three children: 1 single choice of the squares in a part, 5; 2 cross out the cuts whose parts differ in count; 3 cross out the cut with a part of another shape; 4 the figure cut as the option left (state).
-- **Fork:** `half-checked` — as many squares, one part of another shape — beside `turned-is-different`, played by `lay_on`.
+- **Step:** three parts of a figure with steps, each lying another way round: the count first, then the shape, a part turned the same part. Technique `count-in-order`. Key on a cheese of 15 squares for three mice: 1 single choice of the squares in a part, 5; 2 cross out the cuts whose parts differ in count; 3 cross out the cut with a part of another shape; 4 the figure cut as the option left (state).
+- **Fork:** `half-checked` — as many squares, one part of another shape —, played by `lay_on`, then `turned-is-different`, which part differs, a step of its own.
 - **Kind:** `cells` seen flat.
 - **Lacks:** nothing: three parts that lie turned, among four cuts, a mirror image refused, are proven today.
 - **Off:** half squares and dot paper (Д46 of `widgets`); two parts laid together as a square.
-- **Сам:** the squares of a part; the cut in three; the cut in four with a thing in each; a figure with a step.
+- **Сам:** the squares of a part; the cut in three, no part turned; the cut in four, each part turned; the cut in four with a thing in each.
 
 ### `fractions` (new)
 
