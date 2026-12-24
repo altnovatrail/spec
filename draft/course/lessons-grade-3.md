@@ -43,12 +43,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `digits`
 
 - **Grade 2:** `sums`, the column, place value to 100.
-- **Step:** the first place weighs most: ask what each place may hold, from the hundreds, and let a condition change the choice as late as it can. Technique `first-place-first`. Key on the cards 4, 1, 0, 7, "the smallest three-digit number": 1 cross out the card that cannot stand first; 2 the card of the hundreds laid (state: 1); 3 single choice of the tens, 0; 4 the number filled (state: 104).
-- **Fork:** `last-place-first` beside `leading-zero` — the smallest odd number from 6, 0, 9, 5: 509, against 605, which keeps the 5 for the ones, and 059 —, played by `suppose` of a card in the hundreds; then the number.
+- **Step:** the first place weighs most: ask what each place may hold, from the hundreds, and let a condition change the choice as late as it can. Technique `first-place-first`. Key on the cards 4, 1, 0, 7, "the smallest three-digit number": 1 single choice of the place that decides most, the hundreds; 2 single choice of its card, 1; 3 single choice of the tens, 0; 4 the last card laid (state: 104).
+- **Fork:** `last-place-first` beside `leading-zero` — the smallest odd number from 6, 0, 9, 5: 509, against 605, which keeps the 5 for the ones, and 059 —, played by `suppose` of a card in the hundreds; then the card of the ones, 9, single choice.
 - **Kind:** `sums`, the new figure number: places to fill from digit cards.
 - **Lacks:** Key — the figure number: two to four places, a box of digit cards each used once, a 0 refused in the first place, the goals largest and smallest, odd or even.
-- **Off:** the abacus; a digit counted from 1 to a number.
-- **Сам:** the largest of four cards; the smallest even; two cards alike; the largest less the smallest, in a column of three places.
+- **Off:** the abacus; a digit counted from 1 to a number; the largest less the smallest, whose two numbers a column would show.
+- **Сам:** the largest of five cards; the smallest with a 0 among them; the largest odd; the smallest odd with two cards alike. The smallest even is the Riddle's and the Box's.
 
 ### `patterns`
 
