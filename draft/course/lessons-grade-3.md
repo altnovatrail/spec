@@ -255,9 +255,9 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `remainders` (new)
 
 - **Step:** whole parts change nothing, only what is left over decides, whether the place is 50 or 950. Technique `whole-parts-off`. Key on five fruit that repeat, "which is at place 138?": 1 joined ring of one part; 2 single choice of the whole parts, 27; 3 single choice of what is left over, 3 (27 the trap `quotient-for-rest`); 4 single choice of the fruit.
-- **Fork:** `no-rest-is-first` — place 140 ends a part, so its fruit is the last and not the first — beside `quotient-for-rest`, played by `suppose` of a place of the part; then the fruit.
+- **Fork:** `no-rest-is-first` — place 140 ends a part, so its fruit is the last and not the first — beside `quotient-for-rest`, played by `suppose` of a place of the part; then the fruit of place 141, as the ring of 140 has shown its own.
 - **Kind:** `line`, things on places and the ring. It carries on from grade 2's `alternation` and `round`.
-- **Lacks:** Key — a part of five or six things, today four at most; a place and a length to 1000, today 100. Сам — so many jumps round a numbered ring, the way home folded.
+- **Lacks:** nothing: a part of up to six things, a place and a length to 1000, a row that goes on with no goal, a question of a thing with no row of options, so many passes round a ring.
 - **Off:** a part that repeats told in words with nothing drawn; which jump comes first to a pad.
 - **Сам:** what stands at a far place; nothing left over; how many of one kind; a ball passed round a ring.
 
