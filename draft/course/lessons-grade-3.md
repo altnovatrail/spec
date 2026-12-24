@@ -83,7 +83,7 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `area` (new)
 
 - **Step:** the area is the squares a shape covers: count the whole ones, then put the halves together in twos. Technique `halves-to-wholes`. Key on a boat of 9 whole squares and 6 halves: 1 cross out every whole square as it is counted; 2 join the halves two by two (move `join`, state); 3 single choice of the wholes they make, 3; 4 single choice of the area, 12 (15 the trap `halves-as-wholes`, 9 `halves-left-out`).
-- **Fork:** `halves-as-wholes` beside `halves-left-out` on a slanted figure of 7 whole squares and 4 halves, 9 against 11 and 7, each played as the parts it counts, ringed; then the area.
+- **Fork:** `halves-as-wholes` beside `halves-left-out` on a slanted figure of 7 whole squares and 4 halves, 9 against 11 and 7, each played as the squares it counts, numbered on the paper; then the area.
 - **Kind:** `dots`, the new mode area: a figure with corners on squared paper. Not `cells`, whose quarters of a square are not drawn and whose cell holds one colour: a half would be a second form of cell in every reader of the kind, while `dots` has the figure by its corners and the lattice's cells as parts.
 - **Lacks:** Key — the figure on a lattice, its whole squares and halves as parts, `join`, the goal `area` by exact arithmetic, the ways of counting to suppose. Сам — the box round a figure, a corner of 1 by 2 or 1 by 3 half of its box; two figures and how much larger one is.
 - **Off:** areas with no squares drawn; squares of all sizes on a board; the thick-lined beds.

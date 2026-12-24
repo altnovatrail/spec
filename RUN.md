@@ -189,7 +189,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T984 | `widgets` + `modules`: урок 3 класса `patterns` | Claude | — | T973, T1049 |
 | [x] | T985 | `widgets` + `modules`: урок 3 класса `attributes` | Claude | — | T974 |
 | [x] | T986 | `widgets` + `modules`: урок 3 класса `lengths` | Claude | — | T975, T1050 |
-| [ ] | T987 | `widgets` + `modules`: урок 3 класса `area` | Claude | — | T976, T1050 |
+| [x] | T987 | `widgets` + `modules`: урок 3 класса `area` | Claude | — | T976, T1050 |
 | [x] | T988 | `widgets` + `modules`: урок 3 класса `pieces` | Claude | — | T977 |
 | [x] | T989 | `widgets` + `modules`: урок 3 класса `mirror-and-turn` | Claude | — | T978, T1051 |
 | [x] | T990 | `widgets` + `modules`: урок 3 класса `views` | Claude | — | T979, T1052 |
@@ -254,10 +254,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 - **Сделать:** `xrepo up e59 api app canvas`; `xrepo serve e59 --ai`; Playwright из контейнера `app`: страница модуля, карта навыков с ярусами, задачи каждой темы с картинкой и без, варианты, ловушки, подсказки, картинка решения, узкий экран; условие в 70 слов помещается рядом с листом; найденное — правкой или строкой долга.
 - **Как проверить:** отчёт обхода; `xrepo test` тронутых.
 - **Разделы:** T967; T813 — образец; README оркестратора, раздел о `xrepo`.
-
-#### T987. `widgets` + `modules`: урок 3 класса `area`
-
-Как T982: тема `area`, бриф T976.
 
 #### T992. Закрытие яруса основ: гейт и стенд, без отгрузки
 
