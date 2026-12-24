@@ -196,7 +196,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [ ] | T991 | `widgets` + `modules`: урок 3 класса `paths` | Claude | — | T980, T1051 |
 | [ ] | T992 | Закрытие яруса основ: гейт и стенд, без отгрузки | Claude | — | T982–T991 |
 | [x] | T993 | `spec`: бриф и макет урока 3 класса `nets` | Claude | — | T970 |
-| [ ] | T994 | `spec`: бриф и макет урока 3 класса `compare-groups` | Claude | — | T970 |
+| [x] | T994 | `spec`: бриф и макет урока 3 класса `compare-groups` | Claude | — | T970 |
 | [ ] | T995 | `spec`: бриф и макет урока 3 класса `ordering` | Claude | — | T970 |
 | [ ] | T996 | `spec`: бриф и макет урока 3 класса `shape-sums` | Claude | — | T970 |
 | [ ] | T997 | `spec`: бриф и макет урока 3 класса `number-puzzles` | Claude | — | T970 |
@@ -384,10 +384,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 - **Не делать:** отгрузки: она одна, T1043.
 - **Как проверить:** гейт зелёный; отчёт обхода.
 - **Разделы:** T843 — образец.
-
-#### T994. `spec`: бриф и макет урока 3 класса `compare-groups`
-
-Как T971: тема `compare-groups`; вид — `bars`; образец — бриф 2 класса той же темы.
 
 #### T995. `spec`: бриф и макет урока 3 класса `ordering`
 
