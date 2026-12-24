@@ -240,7 +240,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [ ] | T1035 | `widgets` + `modules`: урок 3 класса `missing-digits` | Claude | — | T1023, T1048 |
 | [x] | T1036 | `widgets` + `modules`: урок 3 класса `enumeration` | Claude | — | T1024, T1056 |
 | [ ] | T1037 | `widgets` + `modules`: урок 3 класса `true-and-false` | Claude | — | T1025 |
-| [ ] | T1038 | `widgets` + `modules`: урок 3 класса `sure-to-get` | Claude | — | T1026, T1058 |
+| [x] | T1038 | `widgets` + `modules`: урок 3 класса `sure-to-get` | Claude | — | T1026, T1058 |
 | [ ] | T1039 | `widgets` + `modules`: урок 3 класса `rows-and-columns` | Claude | — | T1027 |
 | [ ] | T1040 | `widgets` + `modules`: урок 3 класса `motion` | Claude | — | T1028, T1059 |
 | [ ] | T1041 | `widgets` + `modules`: урок 3 класса `pouring` | Claude | — | T1029, T1059 |
@@ -349,10 +349,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T1037. `widgets` + `modules`: урок 3 класса `true-and-false`
 
 Как T982: тема `true-and-false`, бриф T1025.
-
-#### T1038. `widgets` + `modules`: урок 3 класса `sure-to-get`
-
-Как T982: тема `sure-to-get`, бриф T1026.
 
 #### T1039. `widgets` + `modules`: урок 3 класса `rows-and-columns`
 

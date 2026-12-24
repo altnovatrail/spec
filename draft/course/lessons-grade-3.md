@@ -324,12 +324,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `sure-to-get` (not in grade 2)
 
 - **Grade 1:** `boxes`, the unluckiest handful for one wish.
-- **Step:** a wish of two parts fails in two ways: lay out both unlucky handfuls and keep the larger. Technique `worst-case`. Key on 6 red, 4 blue, 3 green, "2 red and 2 blue for sure": 1 the unluckiest handful short of blue taken (move `out`, state: 6, 3 and 1); 2 single choice of its number, 10; 3 the handful short of red taken (state: 4, 3 and 1); 4 single choice of how many are enough, 11 (9 the trap `wrong-worst`).
-- **Fork:** `wrong-worst` beside `lucky-case`, played as balls taken out for each option; then the number.
+- **Step:** a wish of two parts fails in two ways: lay out both unlucky handfuls and keep the larger. Technique `worst-case`. Key on 6 red, 4 blue, 3 green, "2 red and 2 blue for sure": 1 the unluckiest handful short of blue taken (move `out`, state: 6, 3 and 1); 2 single choice of its number, 10; 3 the handful short of red taken (state: 1 red, 4 blue and 3 green; a scene of its own, whose goal is red alone); 4 single choice of how many are enough, 11 (9 the trap `wrong-worst`).
+- **Fork:** `wrong-worst` beside `lucky-case`, played as balls taken out for each option; then the tray of the colour that came last, single choice.
 - **Kind:** `boxes`, the bag.
-- **Lacks:** Key — a wish of parts, a colour with its count each, for the goals unlucky and sure, and the words for it. The state stays the counts taken, 140 for the Key's bag. Сам — four colours, a left and a right glove.
+- **Lacks:** nothing for the lesson. Beyond it — a left and a right glove.
 - **Off:** kinds of different colours; bags past 24 balls.
-- **Сам:** three alike; four alike where a colour runs out; one of two colours named; a wish of two parts.
+- **Сам:** three alike of four colours; one of each of three colours; a wish of two parts; five alike where two colours run out.
 
 ### `rows-and-columns` (not in grade 2)
 
