@@ -222,7 +222,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [ ] | T1017 | `widgets` + `modules`: урок 3 класса `posts-and-gaps` | Claude | — | T1004, T1049 |
 | [ ] | T1018 | Закрытие яруса правил: гейт и стенд, без отгрузки | Claude | — | T1006–T1017 |
 | [x] | T1019 | `spec`: бриф и макет урока 3 класса `remainders` | Claude | — | T970 |
-| [ ] | T1020 | `spec`: бриф и макет урока 3 класса `coins` | Claude | — | T970 |
+| [x] | T1020 | `spec`: бриф и макет урока 3 класса `coins` | Claude | — | T970 |
 | [ ] | T1021 | `spec`: бриф и макет урока 3 класса `legs-and-ears` | Claude | — | T970 |
 | [ ] | T1022 | `spec`: бриф и макет урока 3 класса `who-has-what` | Claude | — | T970 |
 | [ ] | T1023 | `spec`: бриф и макет урока 3 класса `missing-digits` | Claude | — | T970 |
@@ -420,10 +420,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T1018. Закрытие яруса правил: гейт и стенд, без отгрузки
 
 Как T992, уроки T1006–T1017.
-
-#### T1020. `spec`: бриф и макет урока 3 класса `coins`
-
-Как T971: тема `coins`; вид — `tree`; образец — бриф 2 класса той же темы.
 
 #### T1021. `spec`: бриф и макет урока 3 класса `legs-and-ears`
 
