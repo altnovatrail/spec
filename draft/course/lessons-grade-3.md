@@ -154,12 +154,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `ordering`
 
 - **Grade 2:** `line`, a long queue counted from both ends.
-- **Step:** join clues through the name they share, whatever way round they are told, and see that a name no clue speaks of takes the place left. Technique `chain`. Key on a queue of five, Kit last; "Leo is right in front of Sam. Sam is right in front of Eva. Leo is not first. Where is Nia?": 1 ring the two clues that share a name; 2 the three joined names laid (move `fill`, state); 3 single choice of the only place left; 4 the name laid there (state).
-- **Fork:** `one-clue-only` beside `guessed-undecided` — a queue open in one spot and sure at the place asked, against "It cannot be told" —, played as names laid; then the answer.
+- **Step:** join clues through the name they share, whatever way round they are told, and see that a name no clue speaks of takes the place left. Technique `chain`. Key on a queue of five, Kit last; "Leo is right in front of Sam. Sam is right in front of Eva. Leo is not first. Where is Nia?": 1 the name in both clues marked by the pen; 2 the three joined names laid (move `fill`, state); 3 single choice of the only place left, beside "It cannot be told"; 4 the name laid there (state).
+- **Fork:** `one-clue-only` beside `guessed-undecided` — a queue open in one spot and sure at the place asked, against "It cannot be told" —, played as whole lines supposed; then the answer.
 - **Kind:** `line`, the queue by clues.
-- **Lacks:** nothing: the Key's scene is proven today. With `fill` one of five names is given, as five free places pass the limit of states; six names stand with `choose`.
+- **Lacks:** nothing. With `fill` one of five names is given, as five free places pass the limit of states; six names stand with `choose`.
 - **Off:** cards swapped (Д90 of `widgets`); the length of a line from two children who have passed one another.
-- **Сам:** a chain of five told in a mixed turn; a "right behind" and a "not"; one who passes another; an open line with a sure place.
+- **Сам:** a chain of five told in a mixed turn; a "right in front of" and a "not"; one who passes another; an open place, where it cannot be told.
 
 ### `shape-sums`
 
