@@ -243,7 +243,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [x] | T1038 | `widgets` + `modules`: урок 3 класса `sure-to-get` | Claude | — | T1026, T1058 |
 | [ ] | T1039 | `widgets` + `modules`: урок 3 класса `rows-and-columns` | Claude | — | T1027 |
 | [x] | T1040 | `widgets` + `modules`: урок 3 класса `motion` | Claude | — | T1028, T1059 |
-| [ ] | T1041 | `widgets` + `modules`: урок 3 класса `pouring` | Claude | — | T1029, T1059 |
+| [x] | T1041 | `widgets` + `modules`: урок 3 класса `pouring` | Claude | — | T1029, T1059 |
 | [ ] | T1042 | Закрытие яруса трудных задач: гейт и стенд, без отгрузки | Claude | — | T1031–T1041 |
 | [x] | T1045 | `api`, `infra`, `modules`, `app`: новый профиль начинает с подключёнными «Ознакомительным блоком» и Olympiad Maths, все 6 классов | Claude | — | — |
 | [ ] | T1043 | Закрытие эпика: гейт, отгрузка, деплой, учёт, замер | Claude | — | T968, T992, T1018, T1042, T1045, T1046 |
@@ -278,10 +278,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T1039. `widgets` + `modules`: урок 3 класса `rows-and-columns`
 
 Как T982: тема `rows-and-columns`, бриф T1027.
-
-#### T1041. `widgets` + `modules`: урок 3 класса `pouring`
-
-Как T982: тема `pouring`, бриф T1029.
 
 #### T1042. Закрытие яруса трудных задач: гейт и стенд, без отгрузки
 
