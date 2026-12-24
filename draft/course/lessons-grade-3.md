@@ -284,12 +284,12 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 ### `who-has-what`
 
 - **Grade 2:** `logic`, one table of four by four with a hidden "no".
-- **Step:** two tables at once, a clue that joins two things and names no child carried from one to the other. Technique `make-a-table`. Key on three children, a pet and a house each, "the parrot lives in the red house": 1 single choice of the clue that names no child; 2 the clues of children into both tables (`tick`); 3 a child with another house gets ✗ at the parrot (`tick`, the trap `tables-not-joined`); 4 ✓ on the one place left, carried back into the other table; 5 single choice of the pet.
+- **Step:** two tables at once, a clue that joins two things and names no child carried from one to the other. Technique `make-a-table`. Key on three children, a pet and a house each, "The turtle lives in the green house": 1 single choice of the clue that names no child; 2 the clues of children into both tables (`tick`); 3 a child with another house gets ✗ at the turtle, a child with another pet ✗ at the green house (`tick`, the trap `tables-not-joined`); 4 ✓ on the one place left, carried back into the other table; 5 single choice of the pet.
 - **Fork:** `tables-not-joined` beside `one-clue-only`, played as `suppose` of a pair, the place that breaks ringed in the other table; then the answer.
 - **Kind:** `logic`, the table.
 - **Lacks:** Key — a second list with a table of its own beside the first, clues between two things ("goes with", "never with"), a goal that asks one list by the other. ✓ and ✗ stay taps with no state, and a fork supposes one pair: pairs supposed freely in both tables of four would be 43,681 states. Сам — four children in both tables on a phone.
 - **Off:** creatures by their signs.
-- **Сам:** three children, a clue that joins; one "no"; the pet of a house; four children.
+- **Сам:** three children, a clue that joins; one "no"; "goes with" and "never with"; four children and an "or".
 
 ### `missing-digits`
 

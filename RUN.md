@@ -236,7 +236,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [ ] | T1031 | `widgets` + `modules`: урок 3 класса `remainders` | Claude | — | T1019, T1049 |
 | [ ] | T1032 | `widgets` + `modules`: урок 3 класса `coins` | Claude | — | T1020 |
 | [ ] | T1033 | `widgets` + `modules`: урок 3 класса `legs-and-ears` | Claude | — | T1021 |
-| [ ] | T1034 | `widgets` + `modules`: урок 3 класса `who-has-what` | Claude | — | T1022, T1057 |
+| [x] | T1034 | `widgets` + `modules`: урок 3 класса `who-has-what` | Claude | — | T1022, T1057 |
 | [ ] | T1035 | `widgets` + `modules`: урок 3 класса `missing-digits` | Claude | — | T1023, T1048 |
 | [ ] | T1036 | `widgets` + `modules`: урок 3 класса `enumeration` | Claude | — | T1024, T1056 |
 | [ ] | T1037 | `widgets` + `modules`: урок 3 класса `true-and-false` | Claude | — | T1025 |
@@ -341,10 +341,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T1033. `widgets` + `modules`: урок 3 класса `legs-and-ears`
 
 Как T982: тема `legs-and-ears`, бриф T1021.
-
-#### T1034. `widgets` + `modules`: урок 3 класса `who-has-what`
-
-Как T982: тема `who-has-what`, бриф T1022.
 
 #### T1035. `widgets` + `modules`: урок 3 класса `missing-digits`
 
