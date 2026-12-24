@@ -89,9 +89,6 @@ body{margin:0}
 </sc-if>
 </sc-for>
 </div>
-<sc-if value="{{v.hasRefusal}}" hint-placeholder-val="{{ false }}">
-<div role="status" style="margin: {{L.lineMargin}}; margin-top: -2px; font-size: 13px; line-height: 1.35; color: #6E6E73">{{U.refusal}}</div>
-</sc-if>
 </sc-if>
 
 <sc-if value="{{v.showThumbs}}" hint-placeholder-val="{{ false }}">
@@ -335,7 +332,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"lang":{"editor":"enum","options":["en","ru"],"default":"en"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-1-hint","key-1-right","key-2","key-2-wrong","key-2-right","key-3","key-3-wrong","key-3-hint","key-3-right","key-4","key-4-refused","key-4-right","key-5","key-5-trap","key-5-right","fork","fork-trap","fork-half","fork-right","fork-2","fork-2-wrong","fork-2-right","solo","solo-wrong","solo-right","recog","recog-right","box","box-wrong","box-right","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"lang":{"editor":"enum","options":["en","ru"],"default":"en"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-1-hint","key-1-right","key-2","key-2-wrong","key-2-right","key-3","key-3-wrong","key-3-hint","key-3-right","key-4","key-4-right","key-5","key-5-trap","key-5-right","fork","fork-trap","fork-half","fork-right","fork-2","fork-2-wrong","fork-2-right","solo","solo-wrong","solo-right","recog","recog-right","box","box-wrong","box-right","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
 // The pen's stroke as a smooth path: quadratic curves through the midpoints of the points.
 function toD(pts) {
   var f = function (n) { return Math.round(n * 10) / 10; };
@@ -378,7 +375,7 @@ var UI = {
     stagesAllAria: 'The stages of the lesson, all passed', again: 'To go through a stage again, repeat the lesson from the lessons of its module.',
     forAdult: 'For the grown-up', forAdultSub: 'How to help with this lesson · a 2-minute read', memo: 'The memo: how to help with any task ›', close: 'Close',
     adultHand1: '1 hole', adultHand2: '2 holes', adultHand3: '4 holes',
-    refusal: 'The options are pictures: they take no tap.', unfold: 'Open a fold', undoFold: 'Back: close the fold again', noFold: ', no fold to open',
+    unfold: 'Open a fold', undoFold: 'Back: close the fold again', noFold: ', no fold to open',
     stageLine: function (name, n) { return name + ' · ' + n + ' of 6'; }, doneLine: 'Lesson complete · 6 of 6',
     stepOf: function (n) { return 'Step ' + n + ' of 5'; }, taskOf: 'Task 1 of 4', leads: 'leads the lesson · ', doneCue: 'lesson complete',
     roles: { trap: 'Trap', notice: 'Notice', try: 'Try', conclude: 'Conclude', record: 'Record' },
@@ -402,17 +399,17 @@ var UI = {
     back: 'Назад', pen: 'Ручка', eraser: 'Ластик', undo: 'Отменить', title: 'Зеркала, сгибы и слои', cellsBadge: 'макет · виджет «Клетки» · MCP',
     hint: 'Подсказка', myPick: 'мой выбор', cardsAria: 'Виджет «Карточки»: карточки задач', cardsBadge: 'макет · виджет «Карточки» · MCP',
     signsTitle: 'Как узнать: повороты и зеркала', trickChip: 'Приём урока', trickNew: 'новый — в шкатулку',
-    trick: 'Разворачивай по одному сгибу', trickDesc: 'Сначала разверни последний сгиб и повтори через него каждую дырку и вырез, как в зеркале. Потом так же разверни сгиб перед ним.',
+    trick: 'Разворачивай по одному сгибу', trickDesc: 'Сначала разверни последний сгиб и повтори через него каждое отверстие и вырез, как в зеркале. Потом так же разверни сгиб перед ним.',
     trickHand1: '★', trickHand2: '★ ★', trickHand3: '★ ★ ★ ★',
-    trickWhen: 'Когда пригодится', trickWhenText: 'Лист сложили, а потом прокололи или срезали уголок · каким он будет, когда его развернут?',
+    trickWhen: 'Когда пригодится', trickWhenText: 'Лист сложили, а потом пробили или срезали уголок · каким он будет, когда его развернут?',
     trickExample: 'Пример', trickExampleText: 'Звезда Даны: 1 на сложенном листе, 2 — когда развёрнут последний сгиб, 4 — когда развёрнут первый.',
     done: 'Урок пройден', doneSub: 'Зеркала, сгибы и слои · все 6 этапов', endBoxA: 'В шкатулке новый приём: ', endBoxB: '',
     home: 'На главную', nextLesson: 'Следующий урок', answerOpts: 'Варианты ответа', tutor: 'Наставник', readAloud: 'Прочитать вслух',
     callAdult: 'Позови взрослого — решите эту задачу вместе.', demo: 'макет · нажать за ребёнка', demoWrong: 'с ошибкой', demoRight: 'верно',
     stagesAllAria: 'Этапы урока, все пройдены', again: 'Пройти этап ещё раз — повтори урок со страницы уроков модуля.',
     forAdult: 'Для взрослого', forAdultSub: 'Как помочь с этим уроком · 2 минуты чтения', memo: 'Памятка: как помогать с любой задачей ›', close: 'Закрыть',
-    adultHand1: '1 дырка', adultHand2: '2 дырки', adultHand3: '4 дырки',
-    refusal: 'Варианты — картинки: их не нажимают.', unfold: 'Развернуть сгиб', undoFold: 'Назад: снова закрыть сгиб', noFold: ', разворачивать нечего',
+    adultHand1: '1 отверстие', adultHand2: '2 отверстия', adultHand3: '4 отверстия',
+    unfold: 'Развернуть сгиб', undoFold: 'Назад: снова закрыть сгиб', noFold: ', разворачивать нечего',
     stageLine: function (name, n) { return name + ' · ' + n + ' из 6'; }, doneLine: 'Урок пройден · 6 из 6',
     stepOf: function (n) { return 'Шаг ' + n + ' из 5'; }, taskOf: 'Задача 1 из 4', leads: 'ведёт урок · ', doneCue: 'урок пройден',
     roles: { trap: 'Ловушка', notice: 'Заметить', try: 'Проба', conclude: 'Вывод', record: 'Запись' },
@@ -553,7 +550,7 @@ function pictureWords(U, o) {
 
 // Ключ's first step, a fork of words alone: how many layers the star goes through; the third is right.
 var LAYERS = [
-  { text: '2', name: 'one-fold-only', say: P('One fold makes 2 layers. Dana folded the sheet once more.', 'Один сгиб — это 2 слоя. А складывали ещё раз.') },
+  { text: '2', name: 'one-fold-only', say: P('One fold makes 2 layers. Dana folded the sheet once more.', 'Один сгиб — это 2 слоя. А Дана сложила лист ещё раз.') },
   { text: '3', name: 'half-checked', say: P('The second fold lays both layers over, not just one.', 'Второй сгиб кладёт сверху оба слоя, а не один.') },
   { text: '4', right: true, say: P('Yes: 2 layers, and 2 more laid on them. The star goes through all 4.', 'Да: 2 слоя и ещё 2 сверху. Звезда проходит сквозь все 4.') },
   { text: '8', say: P('8 layers need three folds. Count the folds again.', '8 слоёв — это три сгиба. Посчитай сгибы ещё раз.') }
@@ -578,7 +575,7 @@ var CHECK = {
   'key-5': {
     tap: 'loop', parts: ['option-b', 'option-d'], one: true, places: each(['option-a', 'option-c'], 'cross_out').concat(each(['option-b'], 'loop')),
     praise: P('B! Open the last fold and copy across it. Then open the first fold and copy all you have.', 'B! Разверни последний сгиб и повтори через него. Потом разверни первый и повтори всё, что есть.'),
-    wrong: [{ place: 'option-d', mark: 'loop', trap: true, name: 'turn-for-mirror', text: P('In D the top stars slid up. A copy across a fold is just as close to it, and upside down.', 'В D верхние звёзды просто сдвинуты вверх. Копия так же близко к сгибу и вверх ногами.') }],
+    wrong: [{ place: 'option-d', mark: 'loop', trap: true, name: 'turn-for-mirror', text: P('In D the top stars slid up. Across this fold a copy is just as close, and upside down.', 'В D верхние звёзды просто сдвинуты вверх. Через этот сгиб копия так же близко и вверх ногами.') }],
     otherwise: P('Look at the sheet: how far is each star from the first fold?', 'Посмотри на лист: далеко ли каждая звезда от первого сгиба?')
   },
   'fork': {
@@ -631,7 +628,7 @@ var FORK_RIGHT = 1;
 
 // The class's signals, as Узнай shows them and the adult's card lists them.
 var SIGNS = [
-  P('a sheet folded, then punched or snipped', 'лист сложили, а потом прокололи или срезали уголок'),
+  P('a sheet folded, then punched or snipped', 'лист сложили, а потом пробили или срезали уголок'),
   P('a card in a mirror, then turned', 'карточка в зеркале, а потом поворот'),
   P('which picture shows it at the end?', 'какая картинка показывает, что вышло?')
 ];
@@ -716,7 +713,7 @@ class Component extends DCLogic {
       'key-1': key(1), 'key-1-wrong': key(1, { layer: 0 }), 'key-1-hint': key(1, { hint: true }), 'key-1-right': key(1, { layer: 2 }),
       'key-2': key(2), 'key-2-wrong': key(2), 'key-2-right': key(2),
       'key-3': key(3), 'key-3-wrong': key(3), 'key-3-hint': key(3, { hint: true }), 'key-3-right': key(3),
-      'key-4': key(4), 'key-4-refused': key(4, { refused: true }), 'key-4-right': key(4),
+      'key-4': key(4), 'key-4-right': key(4),
       'key-5': key(5), 'key-5-trap': key(5), 'key-5-right': key(5),
       'fork': fork(null), 'fork-trap': fork(0), 'fork-half': fork(2), 'fork-right': fork(FORK_RIGHT),
       'fork-2': fork(FORK_RIGHT, { step: 2 }), 'fork-2-wrong': fork(FORK_RIGHT, { step: 2 }), 'fork-2-right': fork(FORK_RIGHT, { step: 2 }),
@@ -738,14 +735,14 @@ class Component extends DCLogic {
   // The places that open with taps made: the demo's taps, then a check or not; a single choice is judged at its tap.
   // 'prior' puts the earlier steps' right marks, fixed, as moving on left them.
   demoOf(at) {
-    var D = { 'key-4': ['prior', false], 'key-4-refused': ['prior', false], 'key-5': ['prior', false],
+    var D = { 'key-4': ['prior', false], 'key-5': ['prior', false],
       'key-2-wrong': ['wrong', true], 'key-2-right': ['right', true], 'key-3-wrong': ['wrong', true], 'key-3-right': ['right', true], 'key-4-right': ['right', true],
       'key-5-trap': ['wrong', false], 'key-5-right': ['right', false], 'fork-2-wrong': ['wrong', false], 'fork-2-right': ['right', false],
       'solo-wrong': ['wrong', false], 'solo-right': ['right', false], 'box-wrong': ['wrong', true], 'box-right': ['right', true] };
     return D[at] || null;
   }
   defaults() {
-    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, papers: {}, hist: {}, prog: {}, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, layer: null, forkPick: null, refused: false };
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, papers: {}, hist: {}, prog: {}, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, layer: null, forkPick: null };
   }
   cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
   put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
@@ -818,8 +815,9 @@ class Component extends DCLogic {
   // The step of Ключ that opens a fold, judged by the widget's state.
   stateStep(s) { return s.stage === 'key' ? STATES['key-' + s.step] || null : null; }
   progOf(s) { return (s.prog || {})[s.stage] || []; }
-  // The pictures are hidden while they would answer the step: while the last fold opens, and beside the fork's options.
-  hidesOpts(s) { return (s.stage === 'key' && s.step < 3) || (s.stage === 'fork' && s.step === 1); }
+  // The pictures are hidden while they would answer the step or take no tap of it: on every step of Ключ but the two
+  // that tap them, and beside the fork's options.
+  hidesOpts(s) { return (s.stage === 'key' && s.step !== 3 && s.step !== 5) || (s.stage === 'fork' && s.step === 1); }
   // How the paper lies now: the fork's option played from the step's position, the right one's on its step of the
   // picture; the moves of the widget made on the step; else the paper as the step's view lays it.
   paperOf(s) {
@@ -842,7 +840,7 @@ class Component extends DCLogic {
   // Whether the step gives the widget the button that opens a fold and the way back.
   paperTakes(s) { return s.stage === 'solo' || (!!this.stateStep(s) && !s.ok); }
   // Whether the widget takes a move now: the riddle its pictures; the two steps of Ключ that open a fold the button and
-  // the way back, and a picture where they stand, which the widget refuses, laid with no tap; a task of Сам a line to
+  // the way back; a task of Сам a line to
   // fold along, a place to punch, the button and the way back, its answer in the answer's buttons.
   widgetTakes(s, id) {
     if (s.stage === 'riddle') { return isOption(id); }
@@ -850,8 +848,7 @@ class Component extends DCLogic {
     var sc = this.sceneOf(s), p = this.paperOf(s), step = this.stateStep(s);
     if (id === 'unfold') { return p.punches.length > 0 && p.opened < p.folds.length; }
     if (id === 'undo') { return step ? p.opened > step.from : p.folds.length > 0; }
-    if (isOption(id)) { return !!step && !this.hidesOpts(s); }
-    if (step || p.opened) { return false; }
+    if (isOption(id) || step || p.opened) { return false; }
     var L2 = lying(sc, p);
     if (/^[hv]/.test(id)) { return L2.lines.indexOf(id) >= 0; }
     return !L2.lines.length && p.punches.length < Object.keys(sc.cuts).length && p.punches.indexOf(id) < 0 && L2.layers[indexOf(sc, id)] > 0;
@@ -864,8 +861,6 @@ class Component extends DCLogic {
     var s = this.cur();
     if (this.checkOf(s)) { this.tapMark(id); return; }
     if (!this.widgetTakes(s, id)) { return; }
-    // The widget refuses a tap on a picture laid with no tap, and says so under its panel in the interface's language.
-    if (isOption(id) && s.stage === 'key') { this.put({ refused: true }); return; }
     if (isOption(id)) { var o = id.slice(7); this.put({ pick1: s.pick1 === o ? null : o }); return; }
     var sc = this.sceneOf(s), p = this.paperOf(s), next;
     if (id === 'unfold') { next = Object.assign({}, p, { opened: p.opened + 1 }); }
@@ -877,7 +872,7 @@ class Component extends DCLogic {
     else if (/^[hv]/.test(id)) { next = Object.assign({}, p, { folds: p.folds.concat([foldAt(sc, p, id)]) }); }
     else { next = Object.assign({}, p, { punches: p.punches.concat([id]) }); }
     var papers = Object.assign({}, s.papers); papers[s.stage] = next;
-    this.put({ papers: papers, verdict: s.stage === 'key' ? null : s.verdict, rings: [], refused: false });
+    this.put({ papers: papers, verdict: s.stage === 'key' ? null : s.verdict, rings: [] });
   }
   // A tap of the step's mark: a second tap on the part takes it off; a single choice moves its ring, and is judged at once.
   // The verdict of a step judged at Check no longer holds once a tap changes its marks.
@@ -914,7 +909,7 @@ class Component extends DCLogic {
     var plan = this.demoPlan(s, kind);
     var prog = Object.assign({}, s.prog); prog[s.stage] = plan.prog;
     var patch = { prog: prog, verdict: null, rings: [], ok: false, wrongN: 0, role: null };
-    if (plan.opened !== null) { var papers = Object.assign({}, s.papers); papers[s.stage] = packed(this.sceneOf(s), plan.opened); patch.papers = papers; patch.refused = false; }
+    if (plan.opened !== null) { var papers = Object.assign({}, s.papers); papers[s.stage] = packed(this.sceneOf(s), plan.opened); patch.papers = papers; }
     var then = Object.assign({}, s, patch), c = this.checkOf(then);
     if (check || (c && c.one && plan.prog.some(function (m) { return !m.fixed; }))) { Object.assign(patch, this.judgeStep(then)); }
     this.put(patch);
@@ -1061,7 +1056,7 @@ class Component extends DCLogic {
         ''
       ];
       s.ok = s.recog === 2;
-      s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'right', text: P('Yes! A sheet folded, then punched. And it asks how it looks when it is open.', 'Да! Лист сложили и прокололи. И вопрос — каким он будет, когда его развернут.') } : { kind: 'no', title: 'notYet', text: WHY[s.recog] });
+      s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: 'right', text: P('Yes! A sheet folded, then punched. And it asks how it looks when it is open.', 'Да! Лист сложили, а потом пробили. И спрашивают, каким он будет, когда его развернут.') } : { kind: 'no', title: 'notYet', text: WHY[s.recog] });
     }
     if (s.stage === 'solo') {
       var wrongs = tried.filter(function (x) { return x !== 'A'; });
@@ -1140,7 +1135,7 @@ class Component extends DCLogic {
       showSteps: false, stepN: s.step, stepOf: U.stepOf(s.step), stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
       bubbles: [], callAdult: false,
       pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: [],
-      trapAlone: false, hasRefusal: s.stage === 'key' && s.step === 4 && !s.ok && !!s.refused
+      trapAlone: false
     };
 
     var choice = function (text, picked, state, pick) {
@@ -1177,7 +1172,7 @@ class Component extends DCLogic {
           cue: P('One fold is open, so the bottom half is ready. Which two pictures already have it wrong?', 'Один сгиб развёрнут, и нижняя половина готова. На каких двух картинках она уже неверна?'),
           hint: P('Count squares from the fold in the middle: the same number on each side.', 'Считай клетки от сгиба посередине: с обеих сторон поровну.') },
         { role: 'record', instr: P('Open the fold that is left: tap the button under the sheet.', 'Разверни оставшийся сгиб: нажми кнопку под листом.'),
-          cue: P('B and D have the same bottom half. Open the first fold and look at the top.', 'У B и D нижняя половина одинаковая. Разверни первый сгиб и посмотри наверх.'),
+          cue: P('B and D are left. Only the top half can tell them apart, so open the first fold.', 'Остались B и D. Различить их поможет только верхняя половина, поэтому разверни первый сгиб.'),
           hint: P('The top half still lies on the bottom one. The button takes it back up.', 'Верхняя половина ещё лежит на нижней. Кнопка вернёт её наверх.') },
         { role: 'conclude', instr: P('B or D? Tap the picture of the open sheet.', 'B или D? Нажми на картинку развёрнутого листа.'),
           cue: P('Four stars! Two pictures are left. How far from the fold are the top stars, and which way up?', 'Четыре звезды! Осталось две картинки. Как далеко от сгиба верхние звёзды и как они стоят?'),
@@ -1223,7 +1218,7 @@ class Component extends DCLogic {
     if (s.stage === 'solo') {
       v.showLadder = true; v.ladderText = U.taskOf;
       v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 0 ? '#0071E3' : '#FFFFFF', ring: j > 0 ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; });
-      v.segs = plain(P('Suki makes a paper mat for her teddy. She folds a sheet in half, bottom onto top, then again the same way. She snips off the bottom left corner and the top right one. What does the open mat look like?', 'Сьюки делает бумажный коврик для мишки. Она складывает лист пополам, низ на верх, потом ещё раз так же. Она отрезает левый нижний уголок и правый верхний. Каким будет развёрнутый коврик?'));
+      v.segs = plain(P('Suki makes a paper mat for her teddy. She folds a sheet in half, bottom onto top, and then in half again the same way. Then she snips off two corners, the bottom left one and the top right one. Which mat does she get when she opens the sheet?', 'Сьюки делает бумажный коврик для плюшевого мишки. Она складывает лист пополам, низ на верх, а потом ещё раз пополам так же. Потом она отрезает два уголка: левый нижний и правый верхний. Какой коврик получится, когда она развернёт лист?'));
       v.instr = tr(P('Fold the sheet here: tap a dashed line. Then choose the answer.', 'Сложи лист здесь: нажми на пунктир. Потом выбери ответ.'));
       cue = [P('Your turn. Both folds go the same way here. A tap on a corner snips it. The answer goes in the blue button.', 'Твоя очередь. Здесь оба сгиба идут в одну сторону. Нажатие на уголок отрезает его. Ответ — в синей кнопке.')];
       nextOff = !s.ok;
@@ -1255,7 +1250,7 @@ class Component extends DCLogic {
       var TH = [
         { kind: 'net', text: P('Which cube can be folded from this net?', 'Какой кубик можно сложить из этой развёртки?') },
         { kind: 'pieces', text: P('Which two pieces fit together to make a square?', 'Какие две детали вместе составят квадрат?') },
-        { kind: 'fold', text: P('A sheet is folded twice and a hole is punched. Which is the open sheet?', 'Лист сложили дважды и прокололи. Каким он будет, когда его развернут?') }
+        { kind: 'fold', text: P('A sheet is folded twice and a hole is punched. Which is the open sheet?', 'Лист сложили дважды и пробили отверстие. Каким он будет, когда его развернут?') }
       ];
       v.thumbs = TH.map(function (t, j) {
         var on = s.recog === j;
@@ -1284,9 +1279,9 @@ class Component extends DCLogic {
           // The reasons are the step's fork, its last option the grown-up told, right as the second.
           var EX = [
             [P('She snipped only once, so there is one cut.', 'Срезали только один раз, поэтому и срез один.'), 'wrong'],
-            [P('That corner is the middle of the sheet: four layers, four snips, one hole.', 'Этот уголок — середина листа: четыре слоя, четыре среза, одна дырка.'), 'right'],
+            [P('That corner is the middle of the sheet: four layers, four snips, one hole.', 'Этот уголок — середина листа: четыре слоя, четыре среза, одно отверстие.'), 'right'],
             [P('The corners of the sheet were cut off.', 'Срезали углы листа.'), 'wrong'],
-            [P('My grown-up already knows why', 'Взрослый уже знает почему'), 'right']
+            [P('My grown-up knows why now', 'Взрослый уже знает почему'), 'right']
           ];
           v.choices = EX.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
           if (s.explain === 0) { afterOk.push(P('One snip, but how many layers did it go through?', 'Срезали один раз. А сквозь сколько слоёв?')); }
@@ -1375,7 +1370,7 @@ class Component extends DCLogic {
       }).filter(Boolean);
     }
 
-    if (isEnd) { cue = [P('Well done! You opened one fold at a time, the last one first. That works for holes and for snips.', 'Молодец! Сгибы — по одному, и первым — последний. Так можно и с дырками, и со срезами.')]; }
+    if (isEnd) { cue = [P('Well done! You opened one fold at a time, the last one first. That works for holes and for snips.', 'Молодец! Сгибы — по одному, и первым — последний. Так можно и с отверстиями, и со срезами.')]; }
 
     // On a phone a verdict, or the words of an option picked, takes the place of the lesson's opening words, which the
     // sheet's instruction already says, and the options of Развилка stand with no words and no caption over them, so
@@ -1413,7 +1408,7 @@ class Component extends DCLogic {
       v.primaryLabel = nextLabel;
       v.primary = function () {
         if (nextOff) { return; }
-        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, layer: null, refused: false };
+        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, layer: null };
         // A stage entered afresh opens at its first step, with none of its marks or moves from an earlier pass.
         var enter = function (stage) { var prog = Object.assign({}, s.prog), papers = Object.assign({}, s.papers), hist = Object.assign({}, s.hist), ink = Object.assign({}, s.ink); prog[stage] = []; delete papers[stage]; hist[stage] = []; ink[stage] = []; return Object.assign(fresh, { stage: stage, step: 1, prog: prog, papers: papers, hist: hist, ink: ink }); };
         // Moving on fixes the stage's marks: they stay drawn, read on every later step of the stage, and take no tap.
@@ -1460,21 +1455,21 @@ class Component extends DCLogic {
         dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
         dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
         dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: function () { if (shut) { set({ pop: null }); return; } var prog = Object.assign({}, s.prog), papers = Object.assign({}, s.papers), hist = Object.assign({}, s.hist), ink = Object.assign({}, s.ink); prog[x.key] = []; delete papers[x.key]; hist[x.key] = []; ink[x.key] = []; set({ stage: x.key, step: 1, prog: prog, papers: papers, hist: hist, ink: ink, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, boxed: false, tried: [], recog: null, opts: false, layer: null, forkPick: null, refused: false }); if (x.key === 'riddle' || x.key === 'box') { self.toFoot(); } else { self.toHead(); } }
+        jump: function () { if (shut) { set({ pop: null }); return; } var prog = Object.assign({}, s.prog), papers = Object.assign({}, s.papers), hist = Object.assign({}, s.hist), ink = Object.assign({}, s.ink); prog[x.key] = []; delete papers[x.key]; hist[x.key] = []; ink[x.key] = []; set({ stage: x.key, step: 1, prog: prog, papers: papers, hist: hist, ink: ink, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, boxed: false, tried: [], recog: null, opts: false, layer: null, forkPick: null }); if (x.key === 'riddle' || x.key === 'box') { self.toFoot(); } else { self.toHead(); } }
       };
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: tr(text), hasItems: !!items, items: (items || []).map(function (t) { return { text: tr(t) }; }), hasDrawing: !!drawing }; };
     var T = U.adult;
     v.adult = [
-      sec(T[0], P('A folded sheet is opened one fold at a time, the last fold first. Everything on the open part is copied across the fold: just as far from it, and the other way round, as in a mirror. Each fold doubles the layers, so one punch gives 2 holes after one fold and 4 after two.', 'Сложенный лист разворачивают по одному сгибу, начиная с последнего. Всё, что уже видно, повторяется через сгиб: на том же расстоянии и наоборот, как в зеркале. Каждый сгиб удваивает слои, поэтому один прокол даёт 2 дырки после одного сгиба и 4 после двух.')),
-      sec(T[1], P('Draw the folded sheet and its hole. Draw the last fold as a line, and copy the hole across it. Then draw the fold before it, and copy all the holes across that one.', 'Нарисуйте сложенный лист и дырку. Проведите последний сгиб и повторите дырку через него. Потом проведите сгиб перед ним и повторите через него все дырки.'), null, true),
+      sec(T[0], P('A folded sheet is opened one fold at a time, the last fold first. Everything on the open part is copied across the fold: just as far from it, and the other way round, as in a mirror. Each fold doubles the layers, so one punch gives 2 holes after one fold and 4 after two.', 'Сложенный лист разворачивают по одному сгибу, начиная с последнего. Всё, что уже видно, повторяется через сгиб: на том же расстоянии и наоборот, как в зеркале. Каждый сгиб удваивает слои, поэтому один прокол даёт 2 отверстия после одного сгиба и 4 после двух.')),
+      sec(T[1], P('Draw the folded sheet and its hole. Draw the last fold as a line, and copy the hole across it. Then draw the fold before it, and copy all the holes across that one.', 'Нарисуйте сложенный лист и отверстие. Проведите последний сгиб и повторите отверстие через него. Потом проведите сгиб перед ним и повторите через него все отверстия.'), null, true),
       sec(T[2], null, SIGNS),
-      sec(T[3], null, [P('“Which fold did she make last?”', '«Какой сгиб сделали последним?»'), P('“How many layers are there here?”', '«Сколько здесь слоёв?»'), P('“How far is the hole from the fold?”', '«Далеко ли дырка от сгиба?»'), P('“Which way up is the copy?”', '«Как стоит копия?»')]),
+      sec(T[3], null, [P('“Which fold did she make last?”', '«Какой сгиб сделали последним?»'), P('“How many layers are there here?”', '«Сколько здесь слоёв?»'), P('“How far is the hole from the fold?”', '«Далеко ли отверстие от сгиба?»'), P('“Which way up is the copy?”', '«Как стоит копия?»')]),
       sec(T[4], null, [
         P('Opens one fold and stops — “Is any part still folded?”', 'Разворачивает один сгиб и останавливается — «Что-нибудь ещё сложено?»'),
-        P('Slides the hole across instead of mirroring it — “It was next to the fold. Is the copy next to it too?”', 'Сдвигает дырку, а не отражает — «Она была у самого сгиба. А копия тоже у сгиба?»'),
-        P('Copies the place but not the way it stands — “The star was folded over. Which way up is it now?”', 'Место копии верное, а стоит она не так — «Звезду перевернули вместе с листом. Как она стоит теперь?»'),
-        P('Counts one hole for one punch — “How many layers did the punch go through?”', 'Считает одну дырку за один прокол — «Сквозь сколько слоёв он прошёл?»')
+        P('Slides the hole across instead of mirroring it — “It was next to the fold. Is the copy next to it too?”', 'Сдвигает отверстие, а не отражает — «Оно было у самого сгиба. А копия тоже у сгиба?»'),
+        P('Copies the place but not the way it stands — “The star was folded over. Which way up is it now?”', 'Место копии верное, а стоит она не так — «Звезду сложили вместе с листом. Как она стоит теперь?»'),
+        P('Counts one hole for one punch — “How many layers did the punch go through?”', 'Считает одно отверстие за один прокол — «Сквозь сколько слоёв он прошёл?»')
       ]),
       sec(T[5], null, [P('unfold the sheet for the child', 'разворачивать лист за ребёнка'), P('say “just multiply by two”', 'говорить «просто умножь на два»'), P('open both folds at once', 'разворачивать оба сгиба сразу')]),
       sec(T[6], P('Fold a paper napkin twice and snip a small piece off. Before you open it, each of you draws how it will look. Open one fold, look, correct the drawing, then open the next.', 'Сложите бумажную салфетку дважды и срежьте маленький кусочек. Пока она сложена, каждый рисует, какой она будет. Разверните один сгиб, посмотрите, поправьте рисунок, потом разверните следующий.')),

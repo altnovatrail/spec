@@ -191,7 +191,7 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 | [ ] | T986 | `widgets` + `modules`: урок 3 класса `lengths` | Claude | — | T975, T1050 |
 | [ ] | T987 | `widgets` + `modules`: урок 3 класса `area` | Claude | — | T976, T1050 |
 | [x] | T988 | `widgets` + `modules`: урок 3 класса `pieces` | Claude | — | T977 |
-| [ ] | T989 | `widgets` + `modules`: урок 3 класса `mirror-and-turn` | Claude | — | T978, T1051 |
+| [x] | T989 | `widgets` + `modules`: урок 3 класса `mirror-and-turn` | Claude | — | T978, T1051 |
 | [x] | T990 | `widgets` + `modules`: урок 3 класса `views` | Claude | — | T979, T1052 |
 | [x] | T991 | `widgets` + `modules`: урок 3 класса `paths` | Claude | — | T980, T1051 |
 | [ ] | T992 | Закрытие яруса основ: гейт и стенд, без отгрузки | Claude | — | T982–T991 |
@@ -262,10 +262,6 @@ The last done epic is E56, [docs/plan/E56.md](docs/plan/E56.md).
 #### T987. `widgets` + `modules`: урок 3 класса `area`
 
 Как T982: тема `area`, бриф T976.
-
-#### T989. `widgets` + `modules`: урок 3 класса `mirror-and-turn`
-
-Как T982: тема `mirror-and-turn`, бриф T978.
 
 #### T992. Закрытие яруса основ: гейт и стенд, без отгрузки
 

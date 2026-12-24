@@ -104,11 +104,11 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 
 - **Grade 2:** `cells`, one move of a card, one hole through two folds.
 - **Step:** two things one after the other, undone from the last to the first: a sheet folded twice opens one fold at a time, and each hole is copied across its fold. Technique `open-fold-by-fold`. Key on a sheet of 4 by 6 folded top onto bottom, then left onto right, a star punched through on no fold: 1 single choice of the layers under the punch, 4; 2 the last fold opened (move `unfold`, state: 2 stars); 3 cross out the pictures whose stars are not mirrored across that fold; 4 the first fold opened (state: 4 stars); 5 single choice of the open sheet.
-- **Fork:** `one-fold-only` beside `missed-case`, a hole in one layer of the four, played as the folds opened; then the picture.
+- **Fork:** `one-fold-only`, played as the last fold opened, beside `missed-case`, a hole in one layer of the four, told in words; the right one played as both folds opened; then the picture.
 - **Kind:** `cells`, paper on the flat panel.
-- **Lacks:** Key — `unfold`, one fold at a time from the last, the holes copied across it; today a sheet opens whole at its first punch (Д51 of `widgets`). Сам — a second punch, a snipped corner, a card mirrored and then turned.
+- **Lacks:** nothing: `unfold`, one fold at a time from the last, the holes copied across it, and the way back; paper only shown; a second punch, a snipped corner; a card mirrored and then turned.
 - **Off:** clear cards with half squares; a slanting fold; the piles, whose step is grade 2's.
-- **Сам:** a hole through two folds; the holes counted; a corner snipped off; a card mirrored, then turned.
+- **Сам:** a sheet folded twice the same way, two corners snipped; two holes through two folds; two corners snipped, one at a fold; a card mirrored, then turned.
 
 ### `views`
 
