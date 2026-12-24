@@ -207,9 +207,9 @@ A limit is raised only where a lesson asks it. What a solver pays was measured o
 - **Step:** the days left over of whole weeks, across a month's end: a month moves the weekday on by what its days leave. Technique `whole-parts-off`. Key on "5 March is a Tuesday; which day of the week is 5 May?": 1 single choice of the days March leaves over, 3; 2 the peg moved on by them (state: Friday, 5 April); 3 single choice of April's, 2; 4 the peg moved on (state: Sunday).
 - **Fork:** `month-length`, every month four whole weeks, beside `quotient-for-rest`, on by the 8 weeks, each played as the peg's way; then the day.
 - **Kind:** `cycle`, the wheel of days.
-- **Lacks:** Key — `after` and `before` past 31 days, whole weeks folded, to a year; a mark on the wheel for a date reached. Сам — a page of two months, a date some days on across the month's end.
+- **Lacks:** nothing for the lesson. A page of two months, a date some days on across the month's end, is Д122 of `widgets`.
 - **Off:** the day of the 1st told by how many Sundays there are.
-- **Сам:** a number of days on, past two months; the same date a month on; a month back; the last Thursday of a month.
+- **Сам:** a number of days on, past two months; the same date a month on; a month back; the last Monday of a month.
 
 ### `cutting`
 
