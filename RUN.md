@@ -223,7 +223,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [ ] | T1190 | `widgets`: `cycle` — двое часов и месяц без первого дня | Claude | — | — |
 | [ ] | T1191 | `widgets`: `moves` — лодка и перевороты | Claude | — | T1101 |
 | [ ] | T1192 | `widgets`: `moves` — поезд со своей длиной | Claude | — | T1191 |
-| [ ] | T1193 | `widgets`: `tree` — таблица способов заплатить | Claude | — | — |
+| [x] | T1193 | `widgets`: `tree` — таблица способов заплатить | Claude | — | — |
 | [ ] | T1194 | `widgets`: новый вид `games` — игра с соперником | Claude | — | — |
 | [ ] | T1140 | `widgets` + `modules`: урок 4 класса `digits` | Claude | — | T1104, T1102 |
 | [ ] | T1141 | `widgets` + `modules`: урок 4 класса `patterns` | Claude | — | T1105, T1180 |
@@ -592,10 +592,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1192. `widgets`: `moves` — поезд со своей длиной
 
 Как T1179: поезд один на дороге, мост или столб, секунда за секундой; цель — секунды, пока сойдёт последний вагон. Ждут: T1168.
-
-#### T1193. `widgets`: `tree` — таблица способов заплатить
-
-Как T1179: ход «Записать способ» кладёт оплату строкой, повтор и неверная сумма не ложатся; цель — сколько способов. Ждут: T1170.
 
 #### T1194. `widgets`: новый вид `games` — игра с соперником
 
