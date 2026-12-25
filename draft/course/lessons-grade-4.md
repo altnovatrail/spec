@@ -148,13 +148,12 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `cells`, a robot's program and a shortest walk with a stop.
 - **Step:** one stroke: count the lines at each point; a point with an odd number can only be the start or the end, so a figure has none of them or two. Technique `count-the-lines`.
-- **Riddle:** a house, a square with both diagonals and a roof: can it be drawn in one stroke? Yes, from a foot.
+- **Riddle:** a house, a square with both diagonals and a roof: the smallest number of strokes. One, from a foot.
 - **Key:** two squares side by side, six points and seven lines: 1 single choice of the lines at a corner, 2; 2 pick the points with an odd number, two; 3 single choice of where the stroke starts, one of them; 4 the figure drawn (state: seven lines, none twice); 5 single choice of where it ended, the other.
 - **Fork:** `started-at-even` — the same stroke begun at a corner gets stuck with a line left —, beside `judged-by-look`, a square with both diagonals and no point where they cross, which "looks easy" and has four odd points: each played as its stroke so far.
 - **Kind:** `dots`, points and lines — not `cells`, whose walkers step from square to square and whose cell has no count of lines: a drawing of points with the lines between them, no line crossed unnamed, is the scene of `dots` as it stands.
-- **Lacks:** Key — the stroke, drawn from point to point, and its goals.
 - **Off:** maps with lengths, round trips, walks that gather the most.
-- **Сам:** which of the figures cannot be drawn, by one of them; where the walk starts and ends; which new line brings the pencil home; the fewest strokes with four odd points.
+- **Сам:** how many points are odd; where the row starts and ends; which new line brings the walk home; the fewest strokes with six odd points.
 - **Узнай:** beside `enumeration`, how many ways, and `lengths`, how long a way.
 
 ### `attributes`
