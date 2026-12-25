@@ -214,13 +214,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `bars`, a half, a third or a quarter, and the whole from one of them.
 - **Step:** several parts are known: first ask how many equal parts the number is, then one part, then the whole. Technique `draw-bars`.
-- **Riddle:** two thirds of the stickers are 18: how many in all? 27.
-- **Key:** two fifths of a path are swept, 48 metres are left: 1 the bar cut into five (move `cut`, state); 2 two parts crossed out (move `take`, state); 3 single choice of the parts that are the 48, 3 (5 the trap); 4 single choice of one part, 16; 5 of the whole, 80.
-- **Fork:** `one-part-for-several` — three eighths are 42: 8 × 42 = 336 against 42 ÷ 3 × 8 = 112 —, each played by `suppose` of the unit, 42 or 14.
+- **Riddle:** two thirds of the paper stars are 20: how many in all? 30.
+- **Key:** two fifths of a box of lanterns hang in the hall, 48 are left: 1 the bar cut into five and two parts crossed out (moves `cut` and `take`, state); 2 single choice of the parts that are the 48, 3 (5 the trap); 3 single choice of one part, 16; 4 of the whole, 80.
+- **Fork:** `one-part-for-several` — three eighths are 120: 8 × 120 = 960 against 120 ÷ 3 × 8 = 320 —, each way to one part played by `suppose` of the unit, 120, 15 or 40.
 - **Kind:** `bars`, strips. **Lacks:** nothing: a strip of equal units holds any name to a tenth, and a cut makes two to five parts. Сам — a cut into six to ten.
 - **Off:** two parts of one whole compared; a jar and its honey.
-- **Сам:** several parts of an amount; the whole from what is left; a part of what is left; how many squares more to paint.
-- **Узнай:** beside `ratio-sharing`, "3 parts to 5", and `working-backwards`, a half and some more.
+- **Сам:** several parts of an amount; the part named from the rest; the whole from how many more there are of one part; the whole from what is left.
+- **Узнай:** beside `ratio-sharing`, "2 parts to 7", and `working-backwards`, a half and some more; two of the four cards are of the class.
 
 ### `working-backwards` (new)
 

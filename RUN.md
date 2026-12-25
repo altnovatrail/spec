@@ -239,7 +239,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1151 | `widgets` + `modules`: урок 4 класса `number-puzzles` | Claude | — | T1115, T1102 |
 | [ ] | T1152 | `widgets` + `modules`: урок 4 класса `ordering` | Claude | — | T1116, T1186 |
 | [x] | T1153 | `widgets` + `modules`: урок 4 класса `shape-sums` | Claude | — | T1117, T1187 |
-| [ ] | T1154 | `widgets` + `modules`: урок 4 класса `fractions` | Claude | — | T1118, T1102 |
+| [x] | T1154 | `widgets` + `modules`: урок 4 класса `fractions` | Claude | — | T1118, T1102 |
 | [x] | T1155 | `widgets` + `modules`: урок 4 класса `working-backwards` | Claude | — | T1119, T1102 |
 | [ ] | T1156 | `widgets` + `modules`: урок 4 класса `ratio-sharing` | Claude | — | T1120, T1102 |
 | [ ] | T1157 | `widgets` + `modules`: урок 4 класса `rows-and-columns` | Claude | — | T1121, T1179 |
@@ -309,10 +309,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1152. `widgets` + `modules`: урок 4 класса `ordering`
 
 Как T1140: тема `ordering`, бриф T1116.
-
-#### T1154. `widgets` + `modules`: урок 4 класса `fractions`
-
-Как T1140: тема `fractions`, бриф T1118.
 
 #### T1156. `widgets` + `modules`: урок 4 класса `ratio-sharing`
 
