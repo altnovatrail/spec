@@ -228,10 +228,10 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Step:** a step of two parts, "half, and 3 more", is undone from its last part: first the 3 come back, then the double; and the last round of the story goes first. Technique `work-backwards`.
 - **Riddle:** half the apples are taken and then 2 more; 7 are left: how many were there? 18.
 - **Key:** half of the birds fly off and 3 more, then half of the rest and 1 more; 5 are left. 1 pick what happened last, "1 more"; 2 the last round as two boxes, ÷2 and −1, turned (state: +1, then ×2); 3 single choice of the birds before it, 12; 4 the first round as its own two boxes, ÷2 and −3, turned (state); 5 single choice of the birds at first, 30.
-- **Fork:** `half-and-more-swapped` — half and 4 more go, 9 are left: 9 × 2 + 4 = 22 against (9 + 4) × 2 = 26 —, beside `not-undone`, 10: each played by `suppose` of the first number, run forwards.
+- **Fork:** `half-and-more-swapped` — half and 4 more go, 10 are left: 10 × 2 + 4 = 24 against (10 + 4) × 2 = 28 —, beside `not-undone`, 12: each played by `suppose` of the first number, run forwards.
 - **Kind:** `expr`, the chain and its turned boxes. **Lacks:** nothing: a round is a scene of its own, as a chain has four places to fill at most and a phone holds three boxes. Сам — four to six boxes in two lines.
 - **Off:** gifts among friends, a line of numbers for each; a third that went, as two thirds that stayed.
-- **Сам:** half and some more; half less one; a machine of three boxes past 1000; two rounds told by their first and second scene.
+- **Сам:** a machine of three boxes past 1000; half and some more after a step before it; half less some; a hidden middle box, met from both ends.
 - **Узнай:** beside `fractions`, a part with nothing more, and `patterns`.
 
 ### `ratio-sharing` (new)
