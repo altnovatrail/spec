@@ -299,13 +299,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `line`, one row or one ring, the worth of a gap.
 - **Step:** one row or one log is worked out to the end, and only then taken as many times as there are. Technique `one-row-first`.
-- **Riddle:** 6 lamps stand on one side of a street and as many on the other, 2 bushes between every two neighbours: how many bushes? 20.
+- **Riddle:** 6 snowmen stand on one side of a path and as many on the other, 2 lanterns between every two neighbours: how many lanterns? 20.
 - **Key:** a road of 56 metres, a tree every 8 metres on both sides, at both ends too: 1 a hop on each gap of one side, seven; 2 the posts of that side put (state: eight); 3 single choice of one side's trees, 8 (7 the trap `points-for-gaps`); 4 of the trees in all, 16 (15 and 14 the traps).
-- **Fork:** `logs-as-one` — 4 logs are sawn into 20 pieces in all: 19 cuts against 4 × 4 = 16 —, the one log of 20 told in words, one of the four played by its cuts.
-- **Kind:** `line`, posts and cuts. **Lacks:** nothing: the panel holds one row, and the rows are counted in the tutor's panel; a second row drawn would be Сам's.
+- **Fork:** `logs-as-one` — 5 poles are sawn into 40 pieces in all: 39 cuts against 5 × 7 = 35, as 16 is the Key's answer —, the one long pole told in words, one of the five played by its cuts.
+- **Kind:** `line`, posts and cuts, with `rows`, how many rows alike the statement has, and `hops`, a row of posts hopped over. **Lacks:** nothing: the panel draws one row, and the solver counts them all.
 - **Off:** a field with unlike sides.
-- **Сам:** both sides; the same with nothing at the ends; strokes of a bell; the total back to one side.
-- **Узнай:** beside `lengths`, sides with no points, and `motion`.
+- **Сам:** baskets on both sides of a bridge; flashes of a lighthouse; posts on both sides of a road; the pieces of all the logs back to one log, and its cuts paid.
+- **Узнай:** one card of the class beside `lengths`, sides with no points, and `motion`.
 
 ### `nets`
 
