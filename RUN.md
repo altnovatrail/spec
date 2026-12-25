@@ -218,7 +218,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [ ] | T1185 | `widgets`: `cards` — третий круг, части до 1000 | Claude | — | T1101 |
 | [x] | T1186 | `widgets`: `logic` — третий список, две фразы у каждого | Claude | — | — |
 | [x] | T1187 | `widgets`: `balance` — ряд вычесть из ряда | Claude | — | T1101 |
-| [ ] | T1188 | `widgets`: `balance` — взвешивание, которое делает ребёнок | Claude | — | T1187 |
+| [x] | T1188 | `widgets`: `balance` — взвешивание, которое делает ребёнок | Claude | — | T1187 |
 | [x] | T1189 | `widgets`: `bars` — вид, который отнимает | Claude | — | T1101 |
 | [x] | T1190 | `widgets`: `cycle` — двое часов и месяц без первого дня | Claude | — | — |
 | [x] | T1191 | `widgets`: `moves` — лодка и перевороты | Claude | — | T1101 |
@@ -511,10 +511,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1185. `widgets`: `cards` — третий круг, части до 1000
 
 Как T1179: восемь частей, число в части, `suppose`; взять `/workspaces/.epics/e62-wt/tmp/T1101/cards-1000.patch` (`cores/reduced.ts` теперь `kinds/balance/reduced.ts`) и вместе с видом поменять в `spec` `widget-protocol/examples/handles/valid/cards.yaml`. Ждут: T1150.
-
-#### T1188. `widgets`: `balance` — взвешивание, которое делает ребёнок
-
-Как T1179: 3–12 вещей, одна легче или тяжелее; касанием на чаши, «Взвесить», весы отвечают против ребёнка (`cores/games.ts`), журнал; цель — меньше всего верных взвешиваний. Ждут: T1173.
 
 #### T1192. `widgets`: `moves` — поезд со своей длиной
 
