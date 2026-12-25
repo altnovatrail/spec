@@ -1,9 +1,9 @@
 // The module index: every published version of every module, each by the digest of its package,
-// with the tag of the release of modules whose files hold it, the anchor skills it teaches and its
-// withdrawal from publication; and every published version of every course, with its value. A
-// release builds it from the index of the release before it, its own packages and course files, its
-// tag and its withdrawals. A second implementation beside module-kit's, by
-// which spec's CI computes the test vectors of the module index.
+// with the tag of the release of modules whose files hold it, the anchor skills it teaches, its
+// withdrawal from publication and that of its tasks; and every published version of every course,
+// with its value. A release builds it from the index of the release before it, its own packages and
+// course files, its tag and its withdrawals. A second implementation beside module-kit's, by which
+// spec's CI computes the test vectors of the module index.
 
 import { byCodeUnits } from "../shared.mjs";
 import { canonicalText } from "./canonical.mjs";
@@ -28,6 +28,10 @@ export const COURSE_INDEX_RULES = [ONE_COURSE, COURSE_VERSION_ABOVE, COURSE_MODU
 // names no bundles has not.
 export const BUNDLES_NOT_WITHDRAWN = "module-index.bundles-not-withdrawn";
 export const BUNDLE_INDEX_RULES = [BUNDLES_NOT_WITHDRAWN];
+// The rule of the index that the withdrawn tasks of its entries break, which a format whose index
+// withdraws no task has not.
+export const TASKS_NOT_WITHDRAWN = "module-index.tasks-not-withdrawn";
+export const TASK_INDEX_RULES = [TASKS_NOT_WITHDRAWN];
 // The part of their IDs, <part>.<name>.
 export const INDEX_PART = "module-index";
 
@@ -77,13 +81,15 @@ export function unreadablePrevious(previous, version, validate) {
 // previous the index of the release before, or undefined for the first release; packages the
 // release's packages as packageOf builds them; courses the values of its course files; release its
 // tag; withdrawals an object from a module's ID to each version that the release withdraws to the
-// reason; withdrawnBundles the list of withdrawn bundles of widgets, { withdrawn: [{ digest, reason }] },
-// or undefined when the build is given none; validate the schema of the module index of version, which previous must pass. { index, breaches }: breaches lists each rule that the
-// build breaks, { rule, message }, and a build that breaks one is refused. The index is what the
+// reason; taskWithdrawals an object from a module's ID to each version of which the release withdraws
+// tasks to an object from each task's ID to the reason; withdrawnBundles the list of withdrawn
+// bundles of widgets, { withdrawn: [{ digest, reason }] }, or undefined when the build is given none;
+// validate the schema of the module index of version, which previous must pass.
+// { index, breaches }: breaches lists each rule that the build breaks, { rule, message }, and a build that breaks one is refused. The index is what the
 // build gives without what breaks a rule. A previous index that the build cannot read gives
 // { failure }, why, instead: the release fails, and no rule of the index refuses it; so does a new
 // index with a version that pins a bundle, built with no list of withdrawn bundles.
-export function indexOf({ version, previous, packages, courses = [], release, withdrawals = {}, withdrawnBundles, validate }) {
+export function indexOf({ version, previous, packages, courses = [], release, withdrawals = {}, taskWithdrawals = {}, withdrawnBundles, validate }) {
   if (previous !== undefined) {
     const failure = unreadablePrevious(previous, version, validate);
     if (failure) return { failure, breaches: [] };
@@ -128,6 +134,8 @@ export function indexOf({ version, previous, packages, courses = [], release, wi
       }
     }
   }
+  withdrawTasks(modules, packages, taskWithdrawals, breaches);
+  refuseWithdrawnTasks(modules, packages, built, before, breaches);
   const failure = carryBundles(modules, packages, built, before, withdrawnBundles, breaches);
   if (failure) return { failure, breaches: [] };
   const index = { [VERSION_FIELD]: version, modules };
@@ -136,6 +144,46 @@ export function indexOf({ version, previous, packages, courses = [], release, wi
   breaches.push(...courseIndexBreaches(published, modules), ...courseLanguageBreaches(courses, packages));
   return { index, breaches };
 }
+
+// The tasks that the release withdraws, marked in the entries of modules: each names a version that
+// the index names and, where the release builds that version's package, a task of it
+// (module-index.known-withdrawals) — the build has no other version's package at hand —, and one
+// withdrawn already keeps its reason (module-index.entries-kept). Each breach goes to breaches.
+function withdrawTasks(modules, packages, taskWithdrawals, breaches) {
+  for (const id of Object.keys(taskWithdrawals).sort(byCodeUnits)) {
+    for (const version of Object.keys(taskWithdrawals[id]).sort(byCodeUnits)) {
+      const entry = entryAt(modules, id, version);
+      if (entry === undefined) {
+        breaches.push({ rule: KNOWN_WITHDRAWALS, message: `the release withdraws tasks of ${id} ${version}, which the index does not name` });
+        continue;
+      }
+      const pkg = packages.find(({ inventory, digest }) => inventory.id === id && inventory.version === version && digest === entry.package_digest);
+      for (const [task, reason] of Object.entries(taskWithdrawals[id][version])) {
+        const before = Object.hasOwn(entry.withdrawn_tasks ?? {}, task) ? entry.withdrawn_tasks[task] : undefined;
+        if (pkg && !Object.hasOwn(pkg.server.tasks ?? {}, task)) breaches.push({ rule: KNOWN_WITHDRAWALS, message: `the release withdraws the task ${task} of ${id} ${version}, which has no such task` });
+        else if (before === undefined) entry.withdrawn_tasks = { ...entry.withdrawn_tasks, [task]: reason };
+        else if (before !== reason) breaches.push({ rule: ENTRIES_KEPT, message: `the task ${task} of ${id} ${version} is withdrawn for ${before}, and the release withdraws it for ${reason}: a withdrawal keeps its reason` });
+      }
+    }
+  }
+}
+
+// A package new in the release holds no task that an entry of its module names withdrawn, whichever
+// version and release withdrew it (module-index.tasks-not-withdrawn): a mended task has a new ID.
+// built and before are as carryBundles takes them. Each breach goes to breaches.
+function refuseWithdrawnTasks(modules, packages, built, before, breaches) {
+  for (const pkg of packages) {
+    const { id, version } = pkg.inventory;
+    if (!isNew(pkg, built, before)) continue;
+    const withdrawn = new Set(Object.values(modules[id]).flatMap((entry) => Object.keys(entry.withdrawn_tasks ?? {})));
+    const held = Object.keys(pkg.server.tasks ?? {}).filter((task) => withdrawn.has(task)).sort(byCodeUnits);
+    if (held.length) breaches.push({ rule: TASKS_NOT_WITHDRAWN, message: `${id} ${version} is new in the release, and holds the withdrawn task ${held.join(", ")}: a mended task takes a new ID` });
+  }
+}
+
+// Whether pkg gets a new entry in the release: before, the entries of the previous index, does not
+// name its version, and built, the digest of each package of the release by "<id> <version>", has it.
+const isNew = ({ inventory: { id, version }, digest }, built, before) => entryAt(before, id, version) === undefined && built.get(`${id} ${version}`) === digest;
 
 // The withdrawn bundles carried to the entries of modules: no package new in the release pins one
 // (module-index.bundles-not-withdrawn), and every entry not withdrawn that pins one is withdrawn for
@@ -149,7 +197,7 @@ function carryBundles(modules, packages, built, before, withdrawnBundles, breach
   for (const { digest, reason } of withdrawnBundles.withdrawn) if (!reasons.has(digest)) reasons.set(digest, reason);
   for (const pkg of packages) {
     const { id, version } = pkg.inventory;
-    if (entryAt(before, id, version) !== undefined || built.get(`${id} ${version}`) !== pkg.digest) continue;
+    if (!isNew(pkg, built, before)) continue;
     const withdrawn = bundlesOf(pkg.device).filter((digest) => reasons.has(digest));
     if (withdrawn.length) breaches.push({ rule: BUNDLES_NOT_WITHDRAWN, message: `${id} ${version} is new in the release, and pins the withdrawn bundle ${withdrawn.join(", ")}` });
   }

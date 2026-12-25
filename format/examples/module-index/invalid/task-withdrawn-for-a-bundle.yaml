@@ -1,0 +1,13 @@
+# error: enum at #/modules/example~1times-tables/0.2.0/withdrawn_tasks/seven-by-eight
+# A bundle is withdrawn with the versions that pin it, not with a task that stands on it: a task has
+# no reason dangerous_bundle.
+module_format_version: "0.12"
+modules:
+  example/times-tables:
+    "0.2.0":
+      module_format_version: "0.12"
+      package_digest: sha256:94c7cf56d1494cd49b0457684b79ccb019a7902eb9a2341e9b6e9566ff645c8c
+      release: v0.2.0
+      teaches: [core.multiplication-table]
+      withdrawn_tasks:
+        seven-by-eight: dangerous_bundle

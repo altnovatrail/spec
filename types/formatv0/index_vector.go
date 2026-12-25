@@ -7,10 +7,11 @@ import "encoding/json"
 // IndexVector is the type of index-vector.schema.json.
 //
 // A release of modules that a test vector of the module index gives, index.yaml beside the modules/
-// it releases: the index of the release before it, the release's tag, its withdrawals, the
-// withdrawn bundles of widgets and its course files, and either the index that the release builds
-// or the rule of the index by which the build is refused. An implementation builds the package of
-// each module and the index, and gets exactly these, whatever the order of keys.
+// it releases: the index of the release before it, the release's tag, its withdrawals of versions
+// and of tasks, the withdrawn bundles of widgets and its course files, and either the index that
+// the release builds or the rule of the index by which the build is refused. An implementation
+// builds the package of each module and the index, and gets exactly these, whatever the order of
+// keys.
 type IndexVector struct {
 	// The index of the release before this one. The first release of modules has none, and leaves
 	// this field out.
@@ -20,6 +21,9 @@ type IndexVector struct {
 	// The versions that the release withdraws from publication, by module ID and version. A release
 	// that withdraws none leaves this field out.
 	Withdrawals Withdrawals `json:"withdrawals,omitzero"`
+	// The tasks that the release withdraws, by module ID and version. A release that withdraws no
+	// task leaves this field out.
+	WithdrawnTasks TaskWithdrawals `json:"withdrawn_tasks,omitzero"`
 	// The list of withdrawn bundles, withdrawn-bundles.json, of the release of widgets whose
 	// bundles the modules pin, valid against withdrawn-bundles.schema.json of the widget protocol:
 	// JSON by a schema that the format does not hold. A release whose new index pins no bundle MAY
@@ -53,4 +57,5 @@ const (
 	IndexVectorRefusalModuleIndexCourseID            IndexVectorRefusal = "module-index.course-id"
 	IndexVectorRefusalModuleIndexBundlesNotWithdrawn IndexVectorRefusal = "module-index.bundles-not-withdrawn"
 	IndexVectorRefusalModuleIndexCourseLanguages     IndexVectorRefusal = "module-index.course-languages"
+	IndexVectorRefusalModuleIndexTasksNotWithdrawn   IndexVectorRefusal = "module-index.tasks-not-withdrawn"
 )

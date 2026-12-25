@@ -1,0 +1,19 @@
+# A task with nothing wrong in it.
+id: six-by-nine
+statement:
+  - text: Write the product.
+canvas:
+  kind: handwriting_sheet
+items:
+  - text: "6 × 9 = ?"
+    answer_slots:
+      - binding: anywhere
+        check:
+          kind: number
+          key: "54"
+solution:
+  - text: "6 × 9 = 54."
+skills:
+  primary: [products]
+band: grade-3
+difficulty: 1

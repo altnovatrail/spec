@@ -1,0 +1,51 @@
+# A release that publishes no new version and withdraws tasks. The missing factor of 0.2.0 was
+# withdrawn by the release before, and is named again for the same reason, which changes nothing; it
+# is a template, withdrawn whole. The task seven-by-eight is withdrawn now, in each version that holds
+# it: in 0.2.0, whose package the release builds and holds the task, and in 0.1.0, written in an
+# earlier version of the format, whose package the release has not. 0.1.0 is withdrawn whole too, and
+# its task is marked all the same. The task six-by-nine stays, and so do both entries as they were.
+previous:
+  module_format_version: "0.12"
+  modules:
+    example/times-tables:
+      "0.1.0":
+        module_format_version: "0.11"
+        package_digest: sha256:be5f0535d2be36bc063092baabbeca59f4a8cc6709dc4e0c0cd127d87582a087
+        release: v0.1.0
+        teaches: [core.multiplication-table]
+        withdrawn: answer_leak
+      "0.2.0":
+        module_format_version: "0.12"
+        package_digest: sha256:94c7cf56d1494cd49b0457684b79ccb019a7902eb9a2341e9b6e9566ff645c8c
+        release: v0.2.0
+        teaches: [core.multiplication-table]
+        withdrawn_tasks:
+          missing-factor: unsuitable_content
+release: v0.3.0
+withdrawn_tasks:
+  example/times-tables:
+    "0.1.0":
+      seven-by-eight: wrong_key
+    "0.2.0":
+      missing-factor: unsuitable_content
+      seven-by-eight: wrong_key
+index:
+  module_format_version: "0.12"
+  modules:
+    example/times-tables:
+      "0.1.0":
+        module_format_version: "0.11"
+        package_digest: sha256:be5f0535d2be36bc063092baabbeca59f4a8cc6709dc4e0c0cd127d87582a087
+        release: v0.1.0
+        teaches: [core.multiplication-table]
+        withdrawn: answer_leak
+        withdrawn_tasks:
+          seven-by-eight: wrong_key
+      "0.2.0":
+        module_format_version: "0.12"
+        package_digest: sha256:94c7cf56d1494cd49b0457684b79ccb019a7902eb9a2341e9b6e9566ff645c8c
+        release: v0.2.0
+        teaches: [core.multiplication-table]
+        withdrawn_tasks:
+          missing-factor: unsuitable_content
+          seven-by-eight: wrong_key

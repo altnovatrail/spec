@@ -1,0 +1,15 @@
+# The task seven-by-eight is withdrawn in 0.2.0, and the release publishes 0.3.0, which holds it still:
+# the new version would give the wrong task again.
+previous:
+  module_format_version: "0.12"
+  modules:
+    example/times-tables:
+      "0.2.0":
+        module_format_version: "0.12"
+        package_digest: sha256:94c7cf56d1494cd49b0457684b79ccb019a7902eb9a2341e9b6e9566ff645c8c
+        release: v0.2.0
+        teaches: [core.multiplication-table]
+        withdrawn_tasks:
+          seven-by-eight: wrong_key
+release: v0.4.0
+refusal: module-index.tasks-not-withdrawn

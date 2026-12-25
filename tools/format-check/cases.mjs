@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { markdownTree } from "../docs-check/markdown.mjs";
 import { byCodeUnits } from "../shared.mjs";
-import { BUNDLE_INDEX_RULES, COURSE_INDEX_RULES, INDEX_PART, INDEX_RULES, indexFormProblems, indexOf } from "./index.mjs";
+import { BUNDLE_INDEX_RULES, COURSE_INDEX_RULES, INDEX_PART, INDEX_RULES, TASK_INDEX_RULES, indexFormProblems, indexOf } from "./index.mjs";
 import { COURSE_PART, COURSE_RULES, courseBreaches } from "./course.mjs";
 import { REFERENCE_RULES, referenceBreaches } from "./references.mjs";
 import { READING_LIST_FILE_RULES, READING_LIST_PART, READING_LIST_RULES, readingListBreaches } from "./readinglist.mjs";
@@ -49,7 +49,7 @@ export const SCENE_VECTORS_RULES = [SCENE_VECTORS_RULE, "task.state-predicate"];
 const IMPLEMENTED_RULES = [...TASK_RULES, ...LESSON_RULES, LESSON_LEAKS, SCENE_VECTORS_RULE, ...READING_LIST_RULES, ...REFERENCE_RULES];
 
 // Every rule that format-check holds a module, a course or a build to.
-export const HELD_RULES = [...YAML_RULES, ...MODULE_RULES, VERSION_RULE, ...IMPLEMENTED_RULES, ...COURSE_RULES, ...INDEX_RULES, ...COURSE_INDEX_RULES, ...BUNDLE_INDEX_RULES, ...VERSION_RULES];
+export const HELD_RULES = [...YAML_RULES, ...MODULE_RULES, VERSION_RULE, ...IMPLEMENTED_RULES, ...COURSE_RULES, ...INDEX_RULES, ...COURSE_INDEX_RULES, ...BUNDLE_INDEX_RULES, ...TASK_INDEX_RULES, ...VERSION_RULES];
 
 // The rules, from the rows of each table whose first column is headed ID, and the module layout, from
 // the one table headed Path; other tables are neither, whatever their first cells look like.
@@ -106,17 +106,17 @@ export function partOf(rule) {
 }
 
 // The rules format-check checks against those the text lists, both ways: the YAML rules, the
-// whole-module rules, the index rules when hasIndex — those of its courses too when hasCourses, and
-// of its bundles when hasBundles —,
+// whole-module rules, the index rules when hasIndex — those of its courses too when hasCourses, of
+// its bundles when hasBundles and of its withdrawn tasks when hasTaskWithdrawals —,
 // the rules of a course when hasCourses and the version rules when hasVersions; and
 // manifest.format-version, whose cases it tells apart by the version they name. Problems at the
 // rules' lines in README.md, or at line 0.
-export function compareOwnRules(rules, hasIndex = false, hasVersions = false, hasCourses = false, hasBundles = false) {
+export function compareOwnRules(rules, hasIndex = false, hasVersions = false, hasCourses = false, hasBundles = false, hasTaskWithdrawals = false) {
   const problems = [];
   for (const [part, own, file] of [
     ["yaml", YAML_RULES, "yaml.mjs"],
     ["module", MODULE_RULES, "module.mjs"],
-    [INDEX_PART, [...INDEX_RULES, ...(hasCourses ? COURSE_INDEX_RULES : []), ...(hasBundles ? BUNDLE_INDEX_RULES : [])], "index.mjs"],
+    [INDEX_PART, [...INDEX_RULES, ...(hasCourses ? COURSE_INDEX_RULES : []), ...(hasBundles ? BUNDLE_INDEX_RULES : []), ...(hasTaskWithdrawals ? TASK_INDEX_RULES : [])], "index.mjs"],
     [COURSE_PART, COURSE_RULES, "course.mjs"],
     [VERSION_PART, VERSION_RULES, "versions.mjs"],
   ]) {
@@ -363,7 +363,7 @@ export function checkIndexVector(folder, { layout, validatorOf, version, forms, 
       return { problems, refusal: value.refusal };
     }
   }
-  const { index, breaches, failure } = indexOf({ version, previous: value.previous, packages, courses: value.courses, release: value.release, withdrawals: value.withdrawals, withdrawnBundles: value.withdrawn_bundles });
+  const { index, breaches, failure } = indexOf({ version, previous: value.previous, packages, courses: value.courses, release: value.release, withdrawals: value.withdrawals, taskWithdrawals: value.withdrawn_tasks, withdrawnBundles: value.withdrawn_bundles });
   if (failure) return { problems: [{ file: INDEX_FILE, line: 0, message: `the release fails, as no vector does: ${failure}` }], refusal: value.refusal };
   problems.push(...refusalProblems(breaches, value.refusal, INDEX_FILE, "the build"));
   const at = breaches.length || value.refusal !== undefined ? null : differenceOf(index, value.index);
