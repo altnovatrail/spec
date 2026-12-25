@@ -84,7 +84,7 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 
 Nothing of `widgets`: the kind holds the goal `move-two`, `suppose` of two sticks with one added and every scene of the lesson, as its vectors `matchsticks-4-*` and those of the four tasks. The lesson is `lessons/matchsticks.yaml` of `olympiad-tasks-4`.
 
-**Of `modules`:** the Russian of the technique `spare-stick-first`, of the traps `sign-forgotten` and `wrong-number-moved` and of the topic's line of the skill graph must say «палочка», as the lesson and the tasks of the topic do; and the technique may take the example of the mockup's card, which the catalog has not.
+**Of `modules`:** the Russian of the technique `spare-stick-first`, of the traps `sign-forgotten` and `wrong-number-moved` and of the topic's line of the skill graph must say «палочка», as the lesson and the tasks of the topic do; the technique's example is its own, an eight that gives its middle stick to a minus, not the mockup's card.
 
 To look at on the stand: in Сам on a phone a text of eight symbols is drawn small, each digit 20 wide and 40 high, and no stick there takes a tap.
 

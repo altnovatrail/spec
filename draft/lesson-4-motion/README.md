@@ -77,7 +77,6 @@ The sheet, the tool bar, «Проверить», the verdicts, the tutor's panel
 
 ## What this lesson needs that is not there yet
 
-- **The solutions of the four tasks of Сам** name points of the picture their pool task draws beside its solution, which the twin has not: by the rule a twin keeps every text of its task, and its solution has no picture. A picture part in the solution, the pool's own file, would close it without another word.
 - **The widget's Russian** says «туннель» and «сошёл», where the module's dictionary and the tasks say «тоннель» and «съехал»: a word to change in `widgets`.
 - **After a break** the log begins at the second it was left at, the row Д109 of `widgets`; the state, and so the verdict, is whole.
 - **In Сам** a touch on the panel goes to the pen until `app` gives it to the widget, by Д360; the answer needs no touch of the panel.
