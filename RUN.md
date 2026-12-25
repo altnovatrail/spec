@@ -184,7 +184,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1112 | `spec`: бриф и макет урока 4 класса `views` | Claude | — | T1103, T1084 |
 | [ ] | T1113 | `spec`: бриф и макет урока 4 класса `paths` | Claude | — | T1103, T1084 |
 | [x] | T1114 | `spec`: бриф и макет урока 4 класса `attributes` | Claude | — | T1103, T1084 |
-| [ ] | T1115 | `spec`: бриф и макет урока 4 класса `number-puzzles` | Claude | — | T1103, T1084 |
+| [x] | T1115 | `spec`: бриф и макет урока 4 класса `number-puzzles` | Claude | — | T1103, T1084 |
 | [ ] | T1116 | `spec`: бриф и макет урока 4 класса `ordering` | Claude | — | T1103, T1084 |
 | [ ] | T1117 | `spec`: бриф и макет урока 4 класса `shape-sums` | Claude | — | T1103, T1084 |
 | [ ] | T1118 | `spec`: бриф и макет урока 4 класса `fractions` | Claude | — | T1103, T1084 |
@@ -304,10 +304,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1113. `spec`: бриф и макет урока 4 класса `paths`
 
 Как T1104: тема `paths`.
-
-#### T1115. `spec`: бриф и макет урока 4 класса `number-puzzles`
-
-Как T1104: тема `number-puzzles`.
 
 #### T1116. `spec`: бриф и макет урока 4 класса `ordering`
 
