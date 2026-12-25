@@ -175,7 +175,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1103 | `spec`: карта уроков 4 класса — шаг каждой темы, вид `widgets`, чего нет | Claude | — | T1087 |
 | [x] | T1104 | `spec`: бриф и макет урока 4 класса `digits` | Claude | — | T1103, T1084 |
 | [x] | T1105 | `spec`: бриф и макет урока 4 класса `patterns` | Claude | — | T1103, T1084 |
-| [ ] | T1106 | `spec`: бриф и макет урока 4 класса `compare-groups` | Claude | — | T1103, T1084 |
+| [x] | T1106 | `spec`: бриф и макет урока 4 класса `compare-groups` | Claude | — | T1103, T1084 |
 | [ ] | T1107 | `spec`: бриф и макет урока 4 класса `lengths` | Claude | — | T1103, T1084 |
 | [ ] | T1108 | `spec`: бриф и макет урока 4 класса `cutting` | Claude | — | T1103, T1084 |
 | [ ] | T1109 | `spec`: бриф и макет урока 4 класса `area` | Claude | — | T1103, T1084 |
@@ -300,10 +300,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 - **Сделать:** сборка; отчёт картинок и трудностей по темам; проверка и `diff` `module-kit`; README и документы; карточка `modules` в `spec` — 4 класс больше не заглушка.
 - **Как проверить:** `just modules-check`; две сборки байт в байт; `/code-review high`.
 - **Разделы:** R181; T967 — образец.
-
-#### T1106. `spec`: бриф и макет урока 4 класса `compare-groups`
-
-Как T1104: тема `compare-groups`.
 
 #### T1107. `spec`: бриф и макет урока 4 класса `lengths`
 
