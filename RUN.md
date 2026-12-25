@@ -162,7 +162,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1090 | `modules`: эталонные задачи тем 4 класса | Claude | — | T1089 |
 | [x] | T1091 | `modules`: пулы 4 класса — темы 1–6 | Claude | — | T1090 |
 | [x] | T1092 | `modules`: пулы 4 класса — темы 7–12 | Claude | — | T1090 |
-| [ ] | T1093 | `modules`: пулы 4 класса — темы 13–18 | Claude | — | T1090 |
+| [x] | T1093 | `modules`: пулы 4 класса — темы 13–18 | Claude | — | T1090 |
 | [ ] | T1094 | `modules`: пулы 4 класса — темы 19–24 | Claude | — | T1090 |
 | [ ] | T1095 | `modules`: пулы 4 класса — темы 25–30 | Claude | — | T1090 |
 | [ ] | T1096 | `modules`: пулы 4 класса — темы 31–36 | Claude | — | T1090 |
@@ -293,10 +293,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 - **Сделать:** новый лист скрыт, пока виджет не сказал размер, не дольше 400 мс; атрибут `canvas`, его тип и использование.
 - **Как проверить:** счёт сдвигов T1083; `/code-review high`.
 - **Разделы:** Д90.
-
-#### T1093. `modules`: пулы 4 класса — темы 13–18
-
-Как T1091: темы `ordering`, `shape-sums`, `fractions`, `working-backwards`, `ratio-sharing`, `rows-and-columns`.
 
 #### T1094. `modules`: пулы 4 класса — темы 19–24
 
