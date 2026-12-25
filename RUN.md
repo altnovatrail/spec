@@ -250,7 +250,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [ ] | T1162 | `widgets` + `modules`: урок 4 класса `nets` | Claude | — | T1126, T1184 |
 | [ ] | T1163 | `widgets` + `modules`: урок 4 класса `matchsticks` | Claude | — | T1127, T1181 |
 | [ ] | T1164 | `widgets` + `modules`: урок 4 класса `enumeration` | Claude | — | T1128, T1102 |
-| [ ] | T1165 | `widgets` + `modules`: урок 4 класса `divisibility` | Claude | — | T1129, T1179 |
+| [x] | T1165 | `widgets` + `modules`: урок 4 класса `divisibility` | Claude | — | T1129, T1179 |
 | [ ] | T1166 | `widgets` + `modules`: урок 4 класса `remainders` | Claude | — | T1130, T1180 |
 | [ ] | T1167 | `widgets` + `modules`: урок 4 класса `legs-and-ears` | Claude | — | T1131, T1189 |
 | [x] | T1168 | `widgets` + `modules`: урок 4 класса `motion` | Claude | — | T1132, T1192 |
@@ -306,10 +306,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1164. `widgets` + `modules`: урок 4 класса `enumeration`
 
 Как T1140: тема `enumeration`, бриф T1128.
-
-#### T1165. `widgets` + `modules`: урок 4 класса `divisibility`
-
-Как T1140: тема `divisibility`, бриф T1129.
 
 #### T1166. `widgets` + `modules`: урок 4 класса `remainders`
 

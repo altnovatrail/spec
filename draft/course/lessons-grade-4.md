@@ -352,13 +352,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** none.
 - **Step:** the last digit tells for 2, 5 and 10, the sum of the digits for 3 and 9; two tests are put one after another. Technique `last-digit-first`, beside `add-the-digits`.
-- **Riddle:** three children share one jar of 214, 325, 441 or 512 beads with none left: 441.
-- **Key:** the digit that ends 53★ so that 2 and 3 share the number: 1 cross out the digits that fail the test of 2, the odd ones; 2 single choice of the digits known added, 8; 3 pick those of 0, 2, 4, 6 and 8 that make a sum 3 can share, 4 alone; 4 the digit laid (state: 534).
-- **Fork:** `ones-digit-decides` — 4★3 shared by 9, "it ends in 3, so any will do" —, beside `half-checked`, 453, which 3 shares and 9 does not: each played by `suppose` of the digit, its sum written; then 2.
+- **Riddle:** 2?5 buttons, which three children share with none left; the middle digit is 1, 3, 6 or 8: 8.
+- **Key:** the digit that ends 53★ so that 2 and 3 share the number: 1 cross out the digits that fail the test of 2, the odd ones; 2 single choice, in words, of what is put aside when 9 of each ten and 99 of each hundred are given out, 8, the digits known added; 3 pick those of 0, 2, 4, 6 and 8 that make a sum 3 can share, 4 alone; 4 the digit laid (state: 534).
+- **Fork:** `ones-digit-decides` — 4★3 shared by 9, "it ends in 3, so any will do" —, beside `half-checked`, 453, which 3 shares and 9 does not: each played by `suppose` of the digit, its sum written; then 2, and why no digit makes 18.
 - **Kind:** `sums`, the figure number.
-- **Lacks:** Key — digits given in their places, the tests by 2, 3, 5, 9 and 10, one or two, and the sum of the digits written beside.
+- **Lacks:** nothing. Сам — no condition that all the digits are different: the box leaves out the digits given.
 - **Off:** numbers up to a bound that pass a test, two circles of tests; rows of 4 and of 6.
-- **Сам:** a last digit by two tests; a middle digit by 9; the largest number of cards that 3 shares; the smallest by 2 and 9.
+- **Сам:** a last digit by 9; the largest number that starts with 5, by 9; the smallest of three of five cards that 6 shares; the first and the last digit of four by 5 and 9.
 - **Узнай:** beside `remainders`, where something is left over, and `digits`.
 
 ### `remainders`
