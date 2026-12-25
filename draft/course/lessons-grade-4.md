@@ -35,12 +35,12 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** `sums`, three places filled from the front; a condition changes the choice as late as it can.
 - **Step:** a rule for the end speaks first: try each digit that may stand last, build the best number for each from the front, compare the two. Technique `last-digit-first`.
 - **Riddle:** the smallest even number of 0, 3, 4 and 7: 3074, where the smallest of all, 3047, is odd.
-- **Key:** the smallest even number of the cards 2, 5, 8, 9: 1 pick the cards that may stand last, 2 and 8; 2 with 2 last, the rest laid from the front (state: 5892); 3 with 8 last (state: 2598); 4 single choice of the smaller, 2598.
-- **Fork:** `missed-case` — the largest odd number of 2, 5, 7, 8: 8527 with the 7 last, never tried with the 5 —, beside `ignored-condition`, 8752: each played by `suppose` of the last card; then the number, 8725.
+- **Key:** the smallest even number of the cards 2, 5, 9, 8: 1 pick the cards that may stand last, 2 and 8; 2 with 2 last, single choice of the first card, each `suppose` laying the rest: 5892; 3 with 8 last (state: 2598); 4 single choice of the smaller, 2598.
+- **Fork:** `missed-case` — the largest odd number of 2, 5, 7, 8: 8527 with the 7 last, never tried with the 5 —, beside `ignored-condition`, 8752: each played by `suppose` of the last card, 8725 with the 5; then the card of the hundreds, 7, which says why.
 - **Kind:** `sums`, the figure number.
-- **Lacks:** nothing. Сам — a test of sharing by 5 or 10, which `divisibility` brings.
+- **Lacks:** nothing.
 - **Off:** cards struck out of a row, beads on rods, a sum of digits, how many digits are written.
-- **Сам:** the largest even with one even card; the smallest odd of four; four of five cards; the smallest that 5 shares.
+- **Сам:** the smallest odd of four with one odd card; the smallest that 10 shares; the largest even with two cards alike; the largest that 5 shares, four of five cards.
 - **Узнай:** beside `divisibility`, whose test is the sum of the digits, and `enumeration`, which asks how many numbers.
 
 ### `patterns`

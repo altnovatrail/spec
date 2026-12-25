@@ -225,7 +225,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1192 | `widgets`: `moves` — поезд со своей длиной | Claude | — | T1191 |
 | [x] | T1193 | `widgets`: `tree` — таблица способов заплатить | Claude | — | — |
 | [x] | T1194 | `widgets`: новый вид `games` — игра с соперником | Claude | — | — |
-| [ ] | T1140 | `widgets` + `modules`: урок 4 класса `digits` | Claude | — | T1104, T1102 |
+| [x] | T1140 | `widgets` + `modules`: урок 4 класса `digits` | Claude | — | T1104, T1102 |
 | [ ] | T1141 | `widgets` + `modules`: урок 4 класса `patterns` | Claude | — | T1105, T1180 |
 | [ ] | T1142 | `widgets` + `modules`: урок 4 класса `compare-groups` | Claude | — | T1106, T1102 |
 | [ ] | T1143 | `widgets` + `modules`: урок 4 класса `lengths` | Claude | — | T1107, T1181 |
@@ -300,13 +300,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 - **Сделать:** сборка; отчёт картинок и трудностей по темам; проверка и `diff` `module-kit`; README и документы; карточка `modules` в `spec` — 4 класс больше не заглушка.
 - **Как проверить:** `just modules-check`; две сборки байт в байт; `/code-review high`.
 - **Разделы:** R181; T967 — образец.
-
-#### T1140. `widgets` + `modules`: урок 4 класса `digits`
-
-- **Цель:** урок стоит в модуле на двух языках и проходится от загадки до Шкатулки.
-- **Сделать:** тема `digits`, бриф T1104: сцены этапов и четырёх Сам — векторы вида в `widgets`; `lessons/digits.yaml` и перевод в `modules`.
-- **Как проверить:** ключи доказаны; проверки модуля; T1083 по этому уроку — ничего не спрятано на телефоне и iPad на двух языках; `/code-review high`.
-- **Разделы:** бриф; T982 — образец; `modules` — уроки.
 
 #### T1141. `widgets` + `modules`: урок 4 класса `patterns`
 
