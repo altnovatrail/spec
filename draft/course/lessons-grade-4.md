@@ -47,13 +47,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `line`, a row that grows by one step or by a growing one, a far stage.
 - **Step:** a long row is added up by pairs from its ends: every pair makes the same, so one pair times the pairs. Technique `pair-the-ends`.
-- **Riddle:** shelves with 6, 10, 14, 18, 22 and 26 books: 96 in all, 3 pairs of 32.
-- **Key:** eight numbers, 4, 7, 10 and on to 25: 1 the first and the last joined (move `pair`), single choice of what they make, 29; 2 the second and the last but one joined, 29 again; 3 the rest joined (state: four pairs); 4 single choice of the pairs, 4 (8 the trap); 5 single choice of the sum, 116.
+- **Riddle:** six buckets with 6, 10, 14, 18, 22 and 26 balls: 96 in all, 3 pairs of 32.
+- **Key:** eight numbers, 4, 7, 10 and on to 25: 1 single choice of what the first and the last make, 29, before their arc; 2 the same of the second and the last but one, 29 again; 3 the rest joined (move `pair`, state: four pairs); 4 single choice of the pairs, 4 (8 the trap); 5 single choice of the sum, 116 (232 the trap).
 - **Fork:** `middle-unpaired` — 5, 8, 11, 14, 17: 66 with three pairs, 44 with the middle left out, 55 with it added alone —, each played by `suppose` as its pairs.
 - **Kind:** `line`, number cards on places, the goal `pattern`.
 - **Lacks:** Key — two places joined as a pair, and the goal of the row's sum. Сам — a row that doubles or trebles, and the first place above a bound.
 - **Off:** figures of matches; the largest stage that so many tiles build, whose stages the panel does not hold.
-- **Сам:** a sum by pairs told by the first, the step and the count; the middle number from the sum; a row that doubles, the first above a bound; two rows by turns, a far place.
+- **Сам:** four sums by pairs: the last number found first; a row that falls; an odd count, its middle alone; forty numbers, too many to write out.
 - **Узнай:** beside `remainders`, a row that repeats, and `working-backwards`, a chain of steps.
 
 ### `compare-groups`

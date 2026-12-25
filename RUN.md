@@ -226,7 +226,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1193 | `widgets`: `tree` — таблица способов заплатить | Claude | — | — |
 | [x] | T1194 | `widgets`: новый вид `games` — игра с соперником | Claude | — | — |
 | [x] | T1140 | `widgets` + `modules`: урок 4 класса `digits` | Claude | — | T1104, T1102 |
-| [ ] | T1141 | `widgets` + `modules`: урок 4 класса `patterns` | Claude | — | T1105, T1180 |
+| [x] | T1141 | `widgets` + `modules`: урок 4 класса `patterns` | Claude | — | T1105, T1180 |
 | [x] | T1142 | `widgets` + `modules`: урок 4 класса `compare-groups` | Claude | — | T1106, T1102 |
 | [ ] | T1143 | `widgets` + `modules`: урок 4 класса `lengths` | Claude | — | T1107, T1181 |
 | [ ] | T1144 | `widgets` + `modules`: урок 4 класса `cutting` | Claude | — | T1108, T1102 |
@@ -300,10 +300,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 - **Сделать:** сборка; отчёт картинок и трудностей по темам; проверка и `diff` `module-kit`; README и документы; карточка `modules` в `spec` — 4 класс больше не заглушка.
 - **Как проверить:** `just modules-check`; две сборки байт в байт; `/code-review high`.
 - **Разделы:** R181; T967 — образец.
-
-#### T1141. `widgets` + `modules`: урок 4 класса `patterns`
-
-Как T1140: тема `patterns`, бриф T1105.
 
 #### T1143. `widgets` + `modules`: урок 4 класса `lengths`
 
