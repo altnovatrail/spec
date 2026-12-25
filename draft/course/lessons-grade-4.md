@@ -313,10 +313,10 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** `solids`, a net folded square by square, what lies across.
 - **Step:** a die rolled from square to square: four faces go round, two stay; the die is written anew after every roll, and opposite faces make 7. Technique `faces-in-twos`.
 - **Riddle:** a die with 1 on top, 2 in front and 3 on the right rolls once to the right: what is on top? 4.
-- **Key:** the same die rolls right, right and away: 1 pick the two faces that stay in a roll to the right, the front and the back; 2 rolled once (state), single choice of the lowest face, 3; 3 rolled again (state), single choice of the top, 6, "top and bottom have changed places"; 4 single choice of the faces that stay in a roll away, left and right; 5 rolled (state), single choice of the top, 2.
-- **Fork:** `wrong-way-turn` — the first roll gives 3 on top, the die turned the other way —, beside `opposite-for-next`, 6: each laid by `suppose` as the die it makes.
-- **Kind:** `solids`, a new mode, the die on a track. It is truly needed: today a die stands still.
-- **Lacks:** Key — the track, the roll and the goals of a face on a square. Сам — a tower of dice.
+- **Key:** the same die rolls right, right and away: 1 roll it once (state), to square 2; 2 pick the two faces that stayed, the front and the back; 3 single choice of the lowest face, 3; 4 single choice of the top after one more roll, 6, "the top and the bottom have changed places"; 5 single choice of the top after the roll away, 2, the left and the right staying. The right pick rolls the die.
+- **Fork:** another die, 6 on top, 2 in front and 4 on the right, rolls towards the child and then to the right: the top after each roll, 5 and 3. `wrong-way-turn` — 2, then 4, the die turned the other way —, beside `opposite-for-next`, 1, then 2: each laid by `suppose` as the die it makes.
+- **Kind:** `solids`, the die on a track.
+- **Lacks:** nothing: `solids` has the track, the roll, the goals of a face on a square and the tower of dice.
 - **Off:** paper for a box; the sixth square of a net; dice glued side by side.
 - **Сам:** the top at the end; the face printed on a square; the prints added; a tower by sevens.
 - **Узнай:** beside `views`, painted cubes, and `mirror-and-turn`.
