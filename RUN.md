@@ -258,7 +258,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [ ] | T1170 | `widgets` + `modules`: урок 4 класса `coins` | Claude | — | T1134, T1193 |
 | [ ] | T1171 | `widgets` + `modules`: урок 4 класса `true-and-false` | Claude | — | T1135, T1186 |
 | [ ] | T1172 | `widgets` + `modules`: урок 4 класса `alternation` | Claude | — | T1136, T1191 |
-| [ ] | T1173 | `widgets` + `modules`: урок 4 класса `weighings` | Claude | — | T1137, T1188 |
+| [x] | T1173 | `widgets` + `modules`: урок 4 класса `weighings` | Claude | — | T1137, T1188 |
 | [ ] | T1174 | `widgets` + `modules`: урок 4 класса `pouring` | Claude | — | T1138, T1191 |
 | [ ] | T1175 | `widgets` + `modules`: урок 4 класса `games` | Claude | — | T1139, T1194 |
 | [ ] | T1176 | Стенд: обход 4 класса на двух языках, правка найденного | Claude | — | T1100, T1140–T1175 |
@@ -431,10 +431,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1172. `widgets` + `modules`: урок 4 класса `alternation`
 
 Как T1140: тема `alternation`, бриф T1136.
-
-#### T1173. `widgets` + `modules`: урок 4 класса `weighings`
-
-Как T1140: тема `weighings`, бриф T1137.
 
 #### T1174. `widgets` + `modules`: урок 4 класса `pouring`
 

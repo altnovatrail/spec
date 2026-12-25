@@ -463,7 +463,7 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Kind:** `balance`, a new mode, the learner's own weighing. It is truly needed: today the weighings are given and read. The answer against the learner is the core of games', which `boxes` shares.
 - **Lacks:** Key — the mode. Сам — weights on both pans.
 - **Off:** how many weights weigh how many masses; more than 12 things one by one.
-- **Сам:** two weighings given, who is it; how many weighings for so many; how many rings two weighings serve; a thing with a weight on its own pan.
+- **Сам:** the fewest weighings for 4 and for 7 things, on the panel; for 20, on the sheet, past what the panel holds; two weighings given, who is it, on the sheet with the task's picture.
 - **Узнай:** beside `shape-sums`, what a thing weighs, and `games`.
 
 ### `pouring`
