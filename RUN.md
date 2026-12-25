@@ -244,7 +244,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1156 | `widgets` + `modules`: урок 4 класса `ratio-sharing` | Claude | — | T1120, T1102 |
 | [ ] | T1157 | `widgets` + `modules`: урок 4 класса `rows-and-columns` | Claude | — | T1121, T1179 |
 | [ ] | T1158 | `widgets` + `modules`: урок 4 класса `calendar` | Claude | — | T1122, T1190 |
-| [ ] | T1159 | `widgets` + `modules`: урок 4 класса `ages` | Claude | — | T1123, T1102 |
+| [x] | T1159 | `widgets` + `modules`: урок 4 класса `ages` | Claude | — | T1123, T1102 |
 | [ ] | T1160 | `widgets` + `modules`: урок 4 класса `clocks` | Claude | — | T1124, T1190 |
 | [ ] | T1161 | `widgets` + `modules`: урок 4 класса `posts-and-gaps` | Claude | — | T1125, T1102 |
 | [ ] | T1162 | `widgets` + `modules`: урок 4 класса `nets` | Claude | — | T1126, T1184 |
@@ -294,10 +294,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1158. `widgets` + `modules`: урок 4 класса `calendar`
 
 Как T1140: тема `calendar`, бриф T1122.
-
-#### T1159. `widgets` + `modules`: урок 4 класса `ages`
-
-Как T1140: тема `ages`, бриф T1123.
 
 #### T1160. `widgets` + `modules`: урок 4 класса `clocks`
 

@@ -276,12 +276,12 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** none in the course; grade 2 kept the gap.
 - **Step:** the gap never changes, so in the year asked it is so many bars of the younger. Technique `gap-stays`.
-- **Riddle:** Mum is 31 and Tim is 7: how old is Mum when Tim is 15? 39.
-- **Key:** Mum is 33 and Sam 6; in how many years is she 4 times as old? 1 single choice of the gap, 27; 2 pick what it is that year, "still 27"; 3 ring the bars that are the gap, three; 4 the number written in every bar (state: 9); 5 single choice of the years, 3 (9 the trap `now-for-then`).
-- **Fork:** `parts-miscounted` — the gap is 30, Dad is 3 times as old: 30 ÷ 3 = 10 against 30 ÷ 2 = 15 —, beside `gap-changes`: each played by `suppose` of the unit, the brace of the gap breaks.
+- **Riddle:** Mum is 32 and Tim 6: in how many years is she twice as old? 20; the gap is just one part.
+- **Key:** Gran is 57 and Sam 9; in how many years is she 4 times as old? 1 the gap chosen (state: 48); 2 pick what it is that year, "still 48"; 3 ring the parts that are the gap, three; 4 the number written in every part (state: 16; 12 the trap `parts-miscounted`, 19 `now-for-then`); 5 single choice of the years, 7 (16 the trap `now-for-then`).
+- **Fork:** `parts-miscounted` — Dad is 51 and Nina 21; how many years ago was he 3 times as old: 30 ÷ 3 = 10 against 30 ÷ 2 = 15 —, beside `now-for-then`, 51 ÷ 3 = 17: each played by `suppose` of the unit, the brace of the gap breaks.
 - **Kind:** `bars`, strips: a scene of now, and one of then with the gap on its brace. **Lacks:** nothing.
 - **Off:** the talk of "when I was as old as you are"; a child not yet born.
-- **Сам:** in how many years; how many years ago; a sum of ages some years on; the gap told by "when she was born".
+- **Сам:** an age some years on; how many years ago; the gap told by "when she was born", the sum of two ages asked; three ages from their sum.
 - **Узнай:** beside `compare-groups`, amounts that do not grow, and `calendar`.
 
 ### `clocks`

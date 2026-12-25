@@ -383,7 +383,7 @@ var STATEMENT = {
   riddle: { en: 'Mum is 32 years old, and Tim is 6. In how many years will Mum be twice as old as Tim?', ru: 'Маме 32 года, а Тиму 6. Через сколько лет мама будет вдвое старше Тима?' },
   key: { en: 'Gran is 57 years old, and Sam is 9. In how many years will Gran be 4 times as old as Sam?', ru: 'Бабушке 57 лет, а Сэму 9. Через сколько лет бабушка будет в 4 раза старше Сэма?' },
   fork: { en: 'Dad is 51 years old, and his daughter Nina is 21. How many years ago was Dad 3 times as old as Nina?', ru: 'Папе 51 год, а его дочери Нине 21. Сколько лет назад папа был в 3 раза старше Нины?' },
-  solo: { en: 'Kenji was 30 years old when his daughter Aiko was born. Three years ago he was 7 times as old as Aiko. What do their two ages add up to now?', ru: 'Кэндзи было 30 лет, когда родилась его дочь Айко. Три года назад он был в 7 раз старше Айко. Сколько лет им сейчас вместе?' }
+  solo: { en: 'Kenji was 30 years old when his daughter Aiko was born. Three years ago he was 7 times as old as Aiko. What do their two ages add up to now?', ru: 'Кэндзи было 30 лет, когда родилась его дочь Айко. Три года назад он был в 7 раз старше Айко. Сколько лет им вместе сейчас?' }
 };
 STATEMENT.box = STATEMENT.riddle;
 
@@ -404,11 +404,11 @@ var STEPS = {
       cue: { en: 'The bars are their ages now. The bracket shows the gap between them. How big is the gap?', ru: 'Полоски — это их возраст сейчас. Скобка показывает разницу. Какая она?' },
       hint: { en: 'The gap is what Gran has and Sam has not. Take Sam’s years off hers.', ru: 'Разница — это то, что у бабушки сверх лет Сэма. Отними его годы.' },
       praise: { en: '57 − 9 = 48. Now Gran is 48 years older.', ru: '57 − 9 = 48. Сейчас бабушка старше на 48 лет.' },
-      marks: { tap: 'loop', one: true, parts: ['48', '52', '57', '66'].map(optPart), places: each(['option-48'], 'loop'),
+      state: { start: { chosen: null }, right: { chosen: '48' }, empty: { en: 'Tap one of the numbers under the bars.', ru: 'Нажми одно из чисел под полосками.' },
         wrong: [
-          { place: 'option-57', mark: 'loop', text: { en: '57 is how old Gran is. How many years older than Sam is she?', ru: '57 — это возраст бабушки. А на сколько лет она старше Сэма?' } },
-          { place: 'option-66', mark: 'loop', text: { en: '66 is both ages together. The gap is only the part past Sam’s bar.', ru: '66 — это оба возраста вместе. Разница — только то, что дальше полоски Сэма.' } },
-          { place: 'option-52', mark: 'loop', text: { en: '9 and 52 make 61. They must make 57.', ru: '9 и 52 — это 61. А должно быть 57.' } }
+          { state: { chosen: '57' }, text: { en: '57 is how old Gran is. How many years older than Sam is she?', ru: '57 — это возраст бабушки. А на сколько лет она старше Сэма?' } },
+          { state: { chosen: '66' }, text: { en: '66 is both ages together. The gap is only what is past Sam’s bar.', ru: '66 — это оба возраста вместе. Разница — только то, что дальше полоски Сэма.' } },
+          { state: { chosen: '52' }, text: { en: '9 and 52 make 61. They must make 57.', ru: '9 и 52 — это 61. А должно быть 57.' } }
         ],
         otherwise: { en: 'Find how much longer Gran’s bar is.', ru: 'Найди, на сколько длиннее полоска бабушки.' } } },
     { scene: 'key', hidden: ['brace-1', 'brace-2'].concat([12, 16, 19, 48].map(numPart)), role: 1, point: ['sam', 'gran'],
@@ -425,7 +425,7 @@ var STEPS = {
       cue: { en: 'The gap of 48 years is in this picture too. Tap each part of it.', ru: 'Разница в 48 лет есть и на этом рисунке. Нажми каждую её часть.' },
       hint: { en: 'Put Sam’s bar on Gran’s. Which parts stick out?', ru: 'Приложи полоску Сэма к полоске бабушки. Какие части торчат?' },
       praise: { en: 'Yes! Gran is 4 parts, but the gap is only 3 of them.', ru: 'Да! Бабушка — это 4 части, а разница — только 3 из них.' },
-      marks: { tap: 'loop', joined: true, others: 'ignored', parts: ['sam-1'].concat(ids('gran', 1, 4)), places: KEY_RINGS,
+      marks: { tap: 'loop', joined: true, parts: ['sam-1'].concat(ids('gran', 1, 4)), places: KEY_RINGS,
         wrong: [
           { place: 'gran-1', mark: 'loop', text: { en: 'Sam has a part like that one too. The gap is only what is past it.', ru: 'Такая часть есть и у Сэма. Разница — только то, что дальше.' } },
           { place: 'sam-1', mark: 'loop', text: { en: 'That is Sam’s own age. Look for the gap on Gran’s bar.', ru: 'Это возраст Сэма. Разницу ищи на полоске бабушки.' } }
@@ -442,7 +442,7 @@ var STEPS = {
           { state: { written: 19 }, trap: true, text: { en: '19 is 57 ÷ 3. But 57 is Gran’s age now, not the gap.', ru: '19 — это 57 ÷ 3. Но 57 — это возраст бабушки сейчас, а не разница.' } },
           { state: { written: 48 }, text: { en: '48 is the 3 parts together, not each of them.', ru: '48 — это 3 части вместе, а не каждая.' } }
         ],
-        otherwise: { en: 'Find the number that makes 48 in 3 parts.', ru: 'Найди число, которое 3 раза даёт 48.' } } },
+        otherwise: { en: 'Find the number that makes 48 in 3 parts.', ru: 'Найди число, которое в 3 частях даёт 48.' } } },
     { scene: 'years', hidden: [], role: 2, point: ['brace-1'],
       instr: { en: 'In how many years is that?', ru: 'Через сколько лет это будет?' },
       cue: { en: 'Sam is 9 now, and 16 in that year. How many years go by?', ru: 'Сейчас Сэму 9, а в тот год — 16. Сколько лет пройдёт?' },
@@ -488,7 +488,7 @@ var STEPS = {
       state: { start: { written: null }, right: { written: 26 }, empty: EVERY_PART,
         wrong: [
           { state: { written: 16 }, trap: true, text: { en: '16 is half of 32. But Mum gets older in those years too.', ru: '16 — это половина от 32. Но мама за эти годы тоже станет старше.' } },
-          { state: { written: 13 }, trap: true, text: { en: '13 is half of the gap. But here the gap is 1 whole part.', ru: '13 — это половина разницы. Но здесь разница — целая часть.' } },
+          { state: { written: 13 }, trap: true, text: { en: '13 is half of the gap. But here the gap is 1 whole part.', ru: '13 — это половина разницы. Но здесь разница — 1 целая часть.' } },
           { state: { written: 52 }, text: { en: '52 is Mum’s 2 parts together, not each of them.', ru: '52 — это 2 части мамы вместе, а не каждая.' } }
         ],
         otherwise: { en: 'Find how many years older Mum is.', ru: 'Найди, на сколько лет мама старше.' } } },
@@ -512,7 +512,7 @@ var STEPS = {
         { text: { en: 'The gap gets smaller every year', ru: 'Разница с каждым годом меньше' }, trap: true, say: { en: 'A year makes both of them one year older. The gap stays 26.', ru: 'За год оба становятся старше на год. Разница — те же 26.' } },
         { text: { en: 'The gap stays, and then it is 1 part', ru: 'Разница та же, и тогда она — 1 часть' }, right: true, say: WHY_RIGHT },
         { text: { en: 'Mum’s 32 years are 2 parts', ru: '32 года мамы — это 2 части' }, say: { en: '32 is her age now. When she is 2 parts, she is 52.', ru: '32 ей сейчас. А когда мама — 2 части, ей 52.' } },
-        { text: { en: 'My grown-up knows why now', ru: 'Взрослый уже знает почему' }, right: true, say: WHY_RIGHT }
+        { text: { en: 'My grown-up knows why already', ru: 'Взрослый уже знает почему' }, right: true, say: WHY_RIGHT }
       ] }
   ]
 };
@@ -696,7 +696,7 @@ class Component extends DCLogic {
       st.fork.forEach(function (o, j) { if (pick < 0 && !o.right === wrong && skip-- <= 0) { pick = j; } });
       return Object.assign(patch, { forkPick: pick });
     }
-    if (st.state) { patch.written = wrong ? st.state.wrong[0].state.written : st.state.right.written; }
+    if (st.state) { Object.assign(patch, wrong ? st.state.wrong[0].state : st.state.right); }
     else {
       var c = st.marks, put = c.places.filter(function (p) { return c.parts.indexOf(p.place) >= 0; }).map(function (p) { return p.place; });
       if (wrong) { put = c.one || !c.joined ? [c.wrong[c.one ? 0 : 1].place] : ids('gran', 1, 4); }
@@ -707,7 +707,7 @@ class Component extends DCLogic {
     return judge || (st.marks && st.marks.one) ? Object.assign(patch, this.judgeStep(Object.assign({}, s, patch))) : patch;
   }
   defaults() {
-    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, written: null, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, boxed: false, tech: null, pop: null, role: null, forkPick: null };
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, written: null, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, chosen: null, tried: [], recog: null, opts: false, hint: false, boxed: false, tech: null, pop: null, role: null, forkPick: null };
   }
   cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
   put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
@@ -775,11 +775,11 @@ class Component extends DCLogic {
     var c = this.stepOf(s).marks;
     return !!c && !s.ok && c.parts.indexOf(id) >= 0;
   }
-  // A tap of the widget: the riddle's option, or a number to write on a step that expects a state.
+  // A tap of the widget: the riddle's option, or an option or a number to write on a step that expects a state.
   takesWidget(s, id) {
     var P = this.panel(s).byId[id];
     if (!P || s.ok && s.stage !== 'riddle') { return false; }
-    return s.stage === 'riddle' ? P.kind === 'option' : P.kind === 'number' && !!this.stepOf(s).state;
+    return s.stage === 'riddle' ? P.kind === 'option' : !!this.stepOf(s).state && (P.kind === 'number' || P.kind === 'option');
   }
   tapPart(id) {
     var s = this.cur();
@@ -787,6 +787,7 @@ class Component extends DCLogic {
     if (!this.takesWidget(s, id)) { return; }
     var P = this.panel(s).byId[id];
     if (s.stage === 'riddle') { this.put({ pick1: P.option === s.pick1 ? null : P.option }); return; }
+    if (P.kind === 'option') { this.put({ chosen: P.option === s.chosen ? null : P.option, verdict: null, rings: [], role: null }); return; }
     this.put({ written: s.written === P.number ? null : P.number, verdict: null, rings: [], role: null });
   }
   // A tap of the step's mark: it goes on a part and a second tap takes it off; a single choice rings the part,
@@ -839,7 +840,7 @@ class Component extends DCLogic {
     } else {
       var w = st.state;
       if (!w) { return {}; }
-      var got = { written: s.written };
+      var got = 'chosen' in w.start ? { chosen: s.chosen } : { written: s.written };
       var named = w.wrong.filter(function (x) { return sameJson(got, x.state); })[0];
       // A step that expects a state is empty while the state is its view's own: its first wrong entry's words.
       if (sameJson(got, w.start)) { return { verdict: { kind: 'info', title: ui.empty, text: tx(w.empty) }, rings: [] }; }
@@ -916,7 +917,7 @@ class Component extends DCLogic {
   cleared(s, stage) {
     var prog = Object.assign({}, s.prog), ink = Object.assign({}, s.ink), hist = Object.assign({}, s.hist);
     delete prog[stage]; delete ink[stage]; delete hist[stage];
-    return { prog: prog, ink: ink, hist: hist, written: null, forkPick: null, boxed: false };
+    return { prog: prog, ink: ink, hist: hist, written: null, chosen: null, forkPick: null, boxed: false };
   }
 
   renderVals() {
@@ -928,9 +929,9 @@ class Component extends DCLogic {
     var ANS = [5, 8, 40, 43, 46], KEY = 46;
     var TRAP = {
       5: { en: 'That is one part. Go on from there.', ru: 'Это одна часть. Считай дальше.' },
-      8: { en: 'That is how old Aiko is now.', ru: 'Столько лет сейчас Айко.' },
-      40: { en: 'That is their sum in the earlier year.', ru: 'Столько им было вместе в тот год.' },
-      43: { en: 'Both of them get older, not one.', ru: 'Старше становятся оба, а не один.' }
+      8: { en: 'That is how old Aiko is now.', ru: 'Столько лет Айко сейчас.' },
+      40: { en: 'That is their sum in the earlier year.', ru: 'Столько лет им было вместе раньше.' },
+      43: { en: 'Both of them get older, not one.', ru: 'Старше стали оба, а не один.' }
     };
     var RUNG = [
       { en: 'What does Kenji’s age in the year when Aiko was born tell about any other year?', ru: 'Что возраст Кэндзи в год, когда родилась Айко, говорит о любом другом годе?' },
@@ -1106,7 +1107,7 @@ class Component extends DCLogic {
 
     if (s.stage === 'recog') {
       v.segs = plain(tx({ en: 'Which task is like today’s?', ru: 'Какая задача похожа на сегодняшнюю?' }));
-      v.instr = tx({ en: 'Tap it. Don’t solve it — just find it.', ru: 'Нажми её — решать не нужно.' });
+      v.instr = tx({ en: 'Tap it. Don’t solve it — just find it.', ru: 'Нажми на неё. Не решай — просто найди.' });
       v.showThumbs = true;
       var TH = [
         { kind: 'books', text: { en: 'Ida has twice as many books as Leo. Zoe has 5 more than Ida. Together they have 55. How many has Leo?', ru: 'У Иды вдвое больше книг, чем у Лео, а у Зои на 5 больше, чем у Иды. Всего 55. Сколько у Лео?' } },
@@ -1119,7 +1120,7 @@ class Component extends DCLogic {
           pressed: on ? 'true' : 'false', ring: on ? (j === 1 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
           pick: function () { set({ recog: j }); } };
       });
-      cue = [tx({ en: 'Which task is like today’s? No need to solve it — just tap it.', ru: 'Какая задача похожа на сегодняшнюю? Решать не нужно — просто нажми её.' })];
+      cue = [tx({ en: 'Which task is like today’s? No need to solve it — just tap it.', ru: 'Какая задача похожа на сегодняшнюю? Решать не нужно — просто нажми.' })];
       nextOff = !s.ok;
       hintText = tx({ en: 'Look for two people who both get older.', ru: 'Ищи двоих, которые оба становятся старше.' });
       if (s.ok) {
@@ -1160,7 +1161,7 @@ class Component extends DCLogic {
           Object.assign(o, { text: P.label, fg: on ? '#FFFFFF' : '#1D1D1F', bg: on ? '#0071E3' : '#EEF0EA', sel: on ? 'none' : 'inset 0 0 0 1.5px #8A948E', pressed: on ? 'true' : 'false',
             aria: (ru ? 'Написать в каждой равной части: ' : 'Write in every equal part: ') + P.label });
         } else {
-          var chosen = s.stage === 'riddle' && s.pick1 === P.option;
+          var chosen = s.stage === 'riddle' ? s.pick1 === P.option : s.chosen === P.option;
           Object.assign(o, { text: P.label, fg: chosen ? '#FFFFFF' : '#1D1D1F', bg: chosen ? '#0071E3' : '#FFFFFF', sel: chosen ? 'none' : 'inset 0 0 0 1.5px #8A948E', pressed: chosen || mark ? 'true' : 'false',
             aria: (ru ? 'Вариант ' : 'Option ') + P.label + marked + (chosen ? (ru ? ' — выбран' : ' — chosen') : '') });
         }
@@ -1229,7 +1230,7 @@ class Component extends DCLogic {
       v.primaryLabel = nextLabel;
       v.primary = function () {
         if (nextOff) { return; }
-        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, written: null, forkPick: null };
+        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, written: null, chosen: null, forkPick: null };
         // A stage entered afresh opens at its first step, with none of its marks from an earlier pass.
         var enter = function (stage) { return Object.assign(fresh, { stage: stage, step: 1 }, self.cleared(s, stage)); };
         // Moving on fixes the stage's marks: they stay drawn, read on every later step of the stage, and take no tap.
