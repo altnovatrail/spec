@@ -243,7 +243,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1155 | `widgets` + `modules`: урок 4 класса `working-backwards` | Claude | — | T1119, T1102 |
 | [x] | T1156 | `widgets` + `modules`: урок 4 класса `ratio-sharing` | Claude | — | T1120, T1102 |
 | [x] | T1157 | `widgets` + `modules`: урок 4 класса `rows-and-columns` | Claude | — | T1121, T1179 |
-| [ ] | T1158 | `widgets` + `modules`: урок 4 класса `calendar` | Claude | — | T1122, T1190 |
+| [x] | T1158 | `widgets` + `modules`: урок 4 класса `calendar` | Claude | — | T1122, T1190 |
 | [x] | T1159 | `widgets` + `modules`: урок 4 класса `ages` | Claude | — | T1123, T1102 |
 | [x] | T1160 | `widgets` + `modules`: урок 4 класса `clocks` | Claude | — | T1124, T1190 |
 | [ ] | T1161 | `widgets` + `modules`: урок 4 класса `posts-and-gaps` | Claude | — | T1125, T1102 |
@@ -264,10 +264,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [ ] | T1176 | Стенд: обход 4 класса на двух языках, правка найденного | Claude | — | T1100, T1140–T1175 |
 | [ ] | T1177 | Стенд: ошибочная задача останавливается сразу | Claude | — | T1069, T1075–T1080 |
 | [ ] | T1178 | Закрытие эпика: гейт, отгрузка, деплой, учёт, замер | Claude | — | T1062, T1076, T1081, T1086, T1101, T1176, T1177 |
-
-#### T1158. `widgets` + `modules`: урок 4 класса `calendar`
-
-Как T1140: тема `calendar`, бриф T1122.
 
 #### T1161. `widgets` + `modules`: урок 4 класса `posts-and-gaps`
 

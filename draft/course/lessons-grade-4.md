@@ -263,13 +263,12 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** `cycle`, dates across the ends of other months than February, by whole weeks.
 - **Step:** four whole weeks give every weekday four times; the days left over, the 29th on, decide which comes a fifth, and they are the weekdays of the 1st, 2nd and 3rd. Technique `whole-parts-off`.
 - **Riddle:** a month of 30 days begins on a Wednesday: which weekdays come five times? Wednesday and Thursday.
-- **Key:** a month of 30 days has five Mondays and four Sundays: 1 single choice of the days in four weeks, 28; 2 ring the dates left, 29 and 30; 3 single choice of how many weekdays come five times, 2; 4 the 1st set under a weekday so that Monday comes five times and Sunday four (state: Monday); 5 single choice of the weekday of the 30th, Tuesday.
-- **Fork:** `four-of-each` — February of a leap year begins on a Friday: four Fridays, "as four weeks have" —, against the 29th, a fifth; beside `leap-day-forgotten`: each played as the page of 28 days and of 29.
-- **Kind:** `cycle`, a month's page.
-- **Lacks:** Key — a page whose 1st the learner sets, and facts of what comes five times.
+- **Key:** a month of 30 days has five Mondays and four Sundays: 1 single choice of the days in four weeks, 28; 2 ring the dates left, 29 and 30; 3 single choice of how many weekdays come five times, 2; 4 the 1st set under a weekday so that Monday comes five times and Sunday four (state: Monday); 5 single choice of the other weekday that comes five times, Tuesday.
+- **Fork:** `four-of-each` — February of a leap year begins on a Friday, which weekdays come five times: none, "as four weeks have" —, against the 29th, a fifth Friday; beside `leap-day-forgotten` and `month-length`, Friday and Saturday: each played as the page of 28 days, of 29 and of 30.
+- **Kind:** `cycle`, a month's page; the Riddle its wheel. **Lacks:** nothing.
 - **Off:** nothing: a weekday a year on, with 29 February between or not, is whole weeks off a year, which the wheel plays for Сам.
-- **Сам:** which come five times; the first day from what comes five times; a weekday a year on; some days over the end of February.
-- **Узнай:** beside `remainders`, a cycle other than the week, and `clocks`.
+- **Сам:** a weekday a year back; the first day from what comes more often; a weekday some days back over the end of February; the first day from two weekdays that make ten.
+- **Узнай:** beside `remainders` and `clocks`.
 
 ### `ages` (new)
 
