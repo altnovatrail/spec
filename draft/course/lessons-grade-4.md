@@ -78,7 +78,7 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Kind:** `dots`, the plane figure.
 - **Lacks:** Key — a part of the figure with its perimeter, told or asked, and a side written as so many short sides.
 - **Off:** a road with two ways that overlap, which is a line; kilometres; squares of different sizes in a rectangle.
-- **Сам:** a square of strips from the whole to the part; four tiles in a big rectangle; a notch in a side; a stair by its box.
+- **Сам:** four tiles in a big rectangle; a notch in a side; a notch in each of two sides; a square of six tiles.
 - **Узнай:** beside `area`, the squares inside, and `posts-and-gaps`, points on a side.
 
 ### `cutting`

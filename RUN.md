@@ -228,7 +228,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1140 | `widgets` + `modules`: урок 4 класса `digits` | Claude | — | T1104, T1102 |
 | [x] | T1141 | `widgets` + `modules`: урок 4 класса `patterns` | Claude | — | T1105, T1180 |
 | [x] | T1142 | `widgets` + `modules`: урок 4 класса `compare-groups` | Claude | — | T1106, T1102 |
-| [ ] | T1143 | `widgets` + `modules`: урок 4 класса `lengths` | Claude | — | T1107, T1181 |
+| [x] | T1143 | `widgets` + `modules`: урок 4 класса `lengths` | Claude | — | T1107, T1181 |
 | [x] | T1144 | `widgets` + `modules`: урок 4 класса `cutting` | Claude | — | T1108, T1102 |
 | [x] | T1145 | `widgets` + `modules`: урок 4 класса `area` | Claude | — | T1109, T1181 |
 | [x] | T1146 | `widgets` + `modules`: урок 4 класса `equal-groups` | Claude | — | T1110, T1102 |
@@ -285,10 +285,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 - **Сделать:** сборка; отчёт картинок и трудностей по темам; проверка и `diff` `module-kit`; README и документы; карточка `modules` в `spec` — 4 класс больше не заглушка.
 - **Как проверить:** `just modules-check`; две сборки байт в байт; `/code-review high`.
 - **Разделы:** R181; T967 — образец.
-
-#### T1143. `widgets` + `modules`: урок 4 класса `lengths`
-
-Как T1140: тема `lengths`, бриф T1107.
 
 #### T1148. `widgets` + `modules`: урок 4 класса `views`
 
