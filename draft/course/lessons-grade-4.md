@@ -444,12 +444,12 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** none; grades 1 and 2 had things in turn and gears on `line`.
 - **Step:** look for what never changes: when two are turned over at a move, the number that stand is always even, so an odd number never comes. Technique `odd-or-even`.
 - **Riddle:** 3 cups stand upside down, two are turned at each move: can all stand? No, never.
-- **Key:** 5 cups upside down, exactly two turned at each move: 1 two turned (state), single choice of how many stand, 2; 2 two more, at will, and the log read: pick the numbers that came, 0, 2 and 4; 3 single choice of what a move can do to the number, 2 more, 2 fewer or the same; 4 single choice of whether 5 can come, never.
-- **Fork:** `few-tries-enough` — 4 cups, three at each move, "tried twice, never" —, against four moves, 0, 3, 2, 1 and 4 standing: each played as its log.
+- **Key:** 5 cups upside down, exactly two turned at each move: 1 two turned (state), 2 stand; 2 two more, so that 4 stand (state); 3 the log of four moves read, 0, 2, 4, 4, 2, and single choice of what a move can do to the number, 2 more, 2 fewer or the same; 4 single choice of whether 5 can come, never.
+- **Fork:** `few-tries-enough` — 4 cups, three at each move, "tried twice, never" —, against four moves, 0, 3, 2, 1 and 4 standing: each played as its log; then single choice of why odd numbers come here too.
 - **Kind:** `moves`, a new mode, things turned over. It is truly needed: `line` turns no thing over, and the verdict "never" is the core of search's.
-- **Lacks:** Key — the mode.
+- **Lacks:** nothing: the kind has the mode.
 - **Off:** sums of odd numbers, swaps of neighbours, rings of gears.
-- **Сам:** two at a move; three at a move; the fewest moves; which number can stand after so many moves.
+- **Сам:** the fewest moves, four at a move and seven; which number can come; which never can.
 - **Узнай:** beside `games`, two players, and `true-and-false`.
 
 ### `weighings` (new)
