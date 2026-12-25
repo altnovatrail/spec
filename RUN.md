@@ -191,7 +191,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1119 | `spec`: бриф и макет урока 4 класса `working-backwards` | Claude | — | T1103, T1084 |
 | [x] | T1120 | `spec`: бриф и макет урока 4 класса `ratio-sharing` | Claude | — | T1103, T1084 |
 | [x] | T1121 | `spec`: бриф и макет урока 4 класса `rows-and-columns` | Claude | — | T1103, T1084 |
-| [ ] | T1122 | `spec`: бриф и макет урока 4 класса `calendar` | Claude | — | T1103, T1084 |
+| [x] | T1122 | `spec`: бриф и макет урока 4 класса `calendar` | Claude | — | T1103, T1084 |
 | [x] | T1123 | `spec`: бриф и макет урока 4 класса `ages` | Claude | — | T1103, T1084 |
 | [x] | T1124 | `spec`: бриф и макет урока 4 класса `clocks` | Claude | — | T1103, T1084 |
 | [x] | T1125 | `spec`: бриф и макет урока 4 класса `posts-and-gaps` | Claude | — | T1103, T1084 |
@@ -304,10 +304,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1113. `spec`: бриф и макет урока 4 класса `paths`
 
 Как T1104: тема `paths`.
-
-#### T1122. `spec`: бриф и макет урока 4 класса `calendar`
-
-Как T1104: тема `calendar`.
 
 #### T1128. `spec`: бриф и макет урока 4 класса `enumeration`
 
