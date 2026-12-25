@@ -5899,7 +5899,7 @@ What a session stops knowing — why and when a decision changed — is in git (
 - **Every version comes by itself,** a major one too: a grade follows its module's current version, one for every learner, with no button and no question, and no profile keeps a version of its own.
 - **Who connects a grade** is the learner, a child too, as any module: the catalog holds only what the deployment allows, and the adult sees the modules in the progress.
 - **A skill of a lower grade** that a grade rests on is named by the course, by a direct link to the skill of the lower grade's module, within one course alone: a module still names no other. The field comes with the hint on Home that offers the lower grade first (run/DEBT.md, Д376).
-- **The first course,** "Olympiad Maths", is six modules, `novatrail/olympiad-tasks-1` to `-6`, in English with a translation into Russian: grades 1 to 3 are written by AI agents from the ideas of their topics, and grades 4 to 6 are a stub task each.
+- **The first course,** "Olympiad Maths", is six modules, `novatrail/olympiad-tasks-1` to `-6`, in English with a translation into Russian: grades 1 to 4 are written by AI agents from the ideas of their topics, and grades 5 and 6 are a stub task each.
 
 — *Why:* the author's word: a clean architecture, the course and the fixed set as data of the format, not as code. A course in `api`'s code would decide content by code and wait for a release of `api` for each change; in the format it is published, versioned and signed as the modules are. One version of the format carries both, so the readers move once.
 
