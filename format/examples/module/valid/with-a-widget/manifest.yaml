@@ -1,7 +1,7 @@
 # A module with tasks on widgets: one answered by a choice among cards, whose key modules' gate maps
 # from the proof of its scene, and one answered by the widget's state, with its scene vectors, which
 # stay out of the package.
-module_format_version: "0.11"
+module_format_version: "0.12"
 id: example/with-a-widget
 version: "0.1.0"
 title: A module with widgets

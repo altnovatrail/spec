@@ -2,7 +2,7 @@
 # bundle's file and its handles file under widgets, by the kind's name, and its scene vectors stay out.
 server_part:
   manifest:
-    module_format_version: "0.11"
+    module_format_version: "0.12"
     id: "example/with-a-widget"
     version: "0.1.0"
     title: "A module with widgets"
@@ -173,13 +173,13 @@ device_part:
         digest: "sha256:ca19e7b895be97d05bf11da4adb77f0edfdf6a1db8a33c7ef101b8e2ba0cec2f"
         size: 293
 inventory:
-  module_format_version: "0.11"
+  module_format_version: "0.12"
   id: "example/with-a-widget"
   version: "0.1.0"
   server_part:
-    digest: "sha256:ed0f563ef92b1636fe0d0e23e54045d61f2e5777a844478da04275f8b814f060"
+    digest: "sha256:bb16a921706dff695ccc071f4df2f73925acdd16ce46fcd748723279e94020ee"
     size: 2536
   device_part:
     digest: "sha256:d3637e3306cfb8c56b45c503b422ead7c680fb7852eb4fa9b8d751b6a3a3cd17"
     size: 785
-digest: "sha256:f7ac1593c4d78780fcb952b627d45918c279baf45e41e2d563944641abdf8c1b"
+digest: "sha256:36fa181cdd56503d4f88ebfc16d28048deba0195cf2051ead64bd293fa22a7af"

@@ -2,7 +2,7 @@
 # only the languages of every module of its grades, so its card over grade 1 would stand in two.
 release: v0.1.0
 courses:
-  - module_format_version: "0.11"
+  - module_format_version: "0.12"
     id: example/times-course
     version: "0.1.0"
     title: Times tables, step by step

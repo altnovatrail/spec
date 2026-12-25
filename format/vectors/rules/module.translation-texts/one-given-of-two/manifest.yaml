@@ -1,5 +1,5 @@
 # The Russian ladder task gives one of the two givens of the base.
-module_format_version: "0.11"
+module_format_version: "0.12"
 id: example/with-translations
 version: "0.1.0"
 title: A module with a translation
