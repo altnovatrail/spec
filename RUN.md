@@ -254,7 +254,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [ ] | T1166 | `widgets` + `modules`: урок 4 класса `remainders` | Claude | — | T1130, T1180 |
 | [x] | T1167 | `widgets` + `modules`: урок 4 класса `legs-and-ears` | Claude | — | T1131, T1189 |
 | [x] | T1168 | `widgets` + `modules`: урок 4 класса `motion` | Claude | — | T1132, T1192 |
-| [ ] | T1169 | `widgets` + `modules`: урок 4 класса `missing-digits` | Claude | — | T1133, T1179 |
+| [x] | T1169 | `widgets` + `modules`: урок 4 класса `missing-digits` | Claude | — | T1133, T1179 |
 | [ ] | T1170 | `widgets` + `modules`: урок 4 класса `coins` | Claude | — | T1134, T1193 |
 | [x] | T1171 | `widgets` + `modules`: урок 4 класса `true-and-false` | Claude | — | T1135, T1186 |
 | [x] | T1172 | `widgets` + `modules`: урок 4 класса `alternation` | Claude | — | T1136, T1191 |
@@ -272,10 +272,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1166. `widgets` + `modules`: урок 4 класса `remainders`
 
 Как T1140: тема `remainders`, бриф T1130.
-
-#### T1169. `widgets` + `modules`: урок 4 класса `missing-digits`
-
-Как T1140: тема `missing-digits`, бриф T1133.
 
 #### T1170. `widgets` + `modules`: урок 4 класса `coins`
 

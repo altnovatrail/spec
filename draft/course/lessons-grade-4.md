@@ -404,10 +404,10 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** `sums`, columns of three places, letters, the ten carried.
 - **Step:** in a product by one digit the last digit names the few digits that can be hidden, and the front decides. Technique `last-digit-first`.
 - **Riddle:** 7 times a digit ends in 1: which digit? 3.
-- **Key:** 3★ × 6 = 2●2: 1 pick the digits that 6 takes to a number ending in 2, 2 and 7; 2 the 2 tried (state), the front comes to 1; 3 the 7 (state: 37), what is carried written, 4; 4 single choice of the front, 22; 5 the product filled (state: 222).
-- **Fork:** `half-checked` — 2★ × 8 = 2●4: 23 gives 184, right at the end and wrong in front, against 28 —, beside `missed-carry`: each played by `suppose` of the digit, the place that breaks ringed.
+- **Key:** 3? × 6 = 2★2: 1 pick the digits that 6 takes to a number ending in 2, 2 and 7; 2 the 2 laid, single choice of 32 × 6, 192: the front comes to 1 (182 the trap `missed-carry`); 3 the 7 and what is carried, 4, written (state); 4 single choice of the tens, 22 (18 the trap `missed-carry`); 5 the column filled (state: 37 × 6 = 222).
+- **Fork:** `half-checked` — 7? × 4 = 3★4: 71 gives 284, right at the end and wrong in front, against 76 —, beside `missed-carry`, neither digit: each digit played by `suppose`, the column that breaks ringed; then a tap on the column that chose, the hundreds.
 - **Kind:** `sums`, the column.
-- **Lacks:** Key — a product by one digit in a column, its carries to 8.
+- **Lacks:** nothing.
 - **Off:** words of four letters and their codes; how many ways the stars can be filled.
 - **Сам:** a hidden digit on top; the hidden factor; a letter three times in a sum; a difference of four places over a 0.
 - **Узнай:** beside `matchsticks`, digits of sticks, and `divisibility`.
