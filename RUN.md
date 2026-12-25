@@ -166,9 +166,9 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1094 | `modules`: пулы 4 класса — темы 19–24 | Claude | — | T1090 |
 | [x] | T1095 | `modules`: пулы 4 класса — темы 25–30 | Claude | — | T1090 |
 | [x] | T1096 | `modules`: пулы 4 класса — темы 31–36 | Claude | — | T1090 |
-| [ ] | T1097 | `modules`: перевод 4 класса — общие части и темы 1–12 | Claude | — | T1091–T1096 |
-| [ ] | T1098 | `modules`: перевод 4 класса — темы 13–24 | Claude | — | T1091–T1096 |
-| [ ] | T1099 | `modules`: перевод 4 класса — темы 25–36 | Claude | — | T1091–T1096 |
+| [x] | T1097 | `modules`: перевод 4 класса — общие части и темы 1–12 | Claude | — | T1091–T1096 |
+| [x] | T1098 | `modules`: перевод 4 класса — темы 13–24 | Claude | — | T1091–T1096 |
+| [x] | T1099 | `modules`: перевод 4 класса — темы 25–36 | Claude | — | T1091–T1096 |
 | [ ] | T1100 | `modules`: сборка 4 класса — картинки на двух языках, доля, версия | Claude | — | T1069, T1097–T1099 |
 | [x] | T1101 | `widgets`: числа до 10 000 в `bars`, `moves`, `expr` и где нужно ещё | Claude | — | T1061 |
 | [x] | T1102 | `widgets`, `modules`: проверка уроков в Chromium — частями | Claude | — | T1061 |
@@ -278,21 +278,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 - **Сделать:** новый лист скрыт, пока виджет не сказал размер, не дольше 400 мс; атрибут `canvas`, его тип и использование.
 - **Как проверить:** счёт сдвигов T1083; `/code-review high`.
 - **Разделы:** Д90.
-
-#### T1097. `modules`: перевод 4 класса — общие части и темы 1–12
-
-- **Цель:** граф, ловушки, приёмы, манифест и задачи тем 1–12 — на русском, на «ты», без рода ребёнка.
-- **Сделать:** агент на тему, после вердикта; второй агент читает; новый термин — в словарь; знаки × и ÷ — как в 3 классе.
-- **Как проверить:** ворота переводов; `just xrepo test modules`.
-- **Разделы:** T1091–T1096; T964 — образец.
-
-#### T1098. `modules`: перевод 4 класса — темы 13–24
-
-Как T1097: темы `ordering`, `shape-sums`, `fractions`, `working-backwards`, `ratio-sharing`, `rows-and-columns`, `calendar`, `ages`, `clocks`, `posts-and-gaps`, `nets`, `matchsticks`.
-
-#### T1099. `modules`: перевод 4 класса — темы 25–36
-
-Как T1097: темы `enumeration`, `divisibility`, `remainders`, `legs-and-ears`, `motion`, `missing-digits`, `coins`, `true-and-false`, `alternation`, `weighings`, `pouring`, `games`.
 
 #### T1100. `modules`: сборка 4 класса — картинки на двух языках, доля, версия
 
