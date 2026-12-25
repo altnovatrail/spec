@@ -1,6 +1,6 @@
 # error: minimum at #/course_grades/0/grade
 # A course has no grade below 1.
-format: 14
+format: 15
 profile_id: "p-1"
 attempts: []
 lessons: []

@@ -1,15 +1,15 @@
-# Exports a file of which its schema refuses, named by the file and the place in it, among them an attempt's ID that would name a work's file outside its folder and a goal set that names a package, as no goal set does.
+# Exports a file of which its schema refuses, named by the file and the place in it, among them an attempt's ID that would name a work's file outside its folder a goal set that names a package, as no goal set does, and a report of a task that holds words.
 
 cases:
   - files:
       manifest.json:
-        format: 14
+        format: 15
         scope: "account"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "14"
+        api_format: "15"
       api/account.json:
-        format: 14
+        format: 15
         account_id: "account-1"
         adult_stated_at: "2026-11-10T09:30:00Z"
         tariff: "invite"
@@ -33,7 +33,7 @@ cases:
             spent_micro_usd: 12000
             reserved_micro_usd: 0
       api/profiles/p-1.json:
-        format: 14
+        format: 15
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -101,6 +101,7 @@ cases:
             closed_at: "2026-11-10T09:40:00Z"
         paper_attempts: []
         sheet_attempts: []
+        stopped_tasks: []
         choices: []
         evidence:
           - seq: 1
@@ -129,6 +130,7 @@ cases:
           modules_release: "0.2.0"
           format_window: "0.4"
           last_seq: 1
+          stops: 0
           modules:
             - module_id: "example/number-puzzles"
               module_version: "0.2.0"
@@ -151,7 +153,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 14
+        format: 15
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -173,12 +175,12 @@ cases:
       - "api/profiles/p-1.json#age_category"
   - files:
       manifest.json:
-        format: 14
+        format: 15
         scope: "account"
         app_version: "0.1.0"
-        api_format: "14"
+        api_format: "15"
       api/account.json:
-        format: 14
+        format: 15
         account_id: "account-1"
         adult_stated_at: "2026-11-10T09:30:00Z"
         tariff: "invite"
@@ -202,7 +204,7 @@ cases:
             spent_micro_usd: 12000
             reserved_micro_usd: 0
       api/profiles/p-1.json:
-        format: 14
+        format: 15
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -270,6 +272,7 @@ cases:
             closed_at: "2026-11-10T09:40:00Z"
         paper_attempts: []
         sheet_attempts: []
+        stopped_tasks: []
         choices: []
         evidence:
           - seq: 1
@@ -298,6 +301,7 @@ cases:
           modules_release: "0.2.0"
           format_window: "0.4"
           last_seq: 1
+          stops: 0
           modules:
             - module_id: "example/number-puzzles"
               module_version: "0.2.0"
@@ -320,7 +324,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 14
+        format: 15
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -342,13 +346,13 @@ cases:
       - "manifest.json#built_at"
   - files:
       manifest.json:
-        format: 14
+        format: 15
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "14"
+        api_format: "15"
       api/profiles/p-1.json:
-        format: 14
+        format: 15
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -416,6 +420,7 @@ cases:
             closed_at: "2026-11-10T09:40:00Z"
         paper_attempts: []
         sheet_attempts: []
+        stopped_tasks: []
         choices: []
         evidence:
           - seq: 1
@@ -444,6 +449,7 @@ cases:
           modules_release: "0.2.0"
           format_window: "0.4"
           last_seq: 1
+          stops: 0
           modules:
             - module_id: "example/number-puzzles"
               module_version: "0.2.0"
@@ -475,7 +481,7 @@ cases:
 
         syntax = \"proto3\";\n"
       device/p-1.json:
-        format: 14
+        format: 15
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"
@@ -497,13 +503,13 @@ cases:
       - "api/profiles/p-1.json#works.0.attempt_id"
   - files:
       manifest.json:
-        format: 14
+        format: 15
         scope: "profile"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "14"
+        api_format: "15"
       api/profiles/p-2.json:
-        format: 14
+        format: 15
         profile_id: "p-2"
         owner: false
         pseudonym: "Orbit"
@@ -537,6 +543,7 @@ cases:
         attempts: []
         paper_attempts: []
         sheet_attempts: []
+        stopped_tasks: []
         choices: []
         evidence:
           - seq: 1
@@ -550,6 +557,7 @@ cases:
           modules_release: "modules_release"
           format_window: "format_window"
           last_seq: 1
+          stops: 0
           modules: []
         works: []
         storage_consents: []
@@ -567,3 +575,219 @@ cases:
     refused_by: "schema"
     names:
       - "api/profiles/p-2.json#evidence.0"
+  - files:
+      manifest.json:
+        format: 15
+        scope: "profile"
+        built_at: "2026-11-10T10:30:00Z"
+        app_version: "0.1.0"
+        api_format: "15"
+      api/profiles/p-1.json:
+        format: 15
+        profile_id: "p-1"
+        owner: false
+        pseudonym: "Comet"
+        avatar: "fox"
+        age_category: "under_13"
+        country: "US"
+        presentation_style:
+          voicing:
+            enabled: false
+            speed: "normal"
+        hint_mode: "show_where"
+        answer_by_tap: false
+        active_on: "2026-11-10"
+        consent:
+          consent_id: "consent-1"
+          giver: "parent"
+          state: "confirmed"
+          age_category: "under_13"
+          country: "US"
+          requested_at: "2026-11-10T09:30:00Z"
+          texts:
+            - id: "parent-consent"
+              version: 1
+          method: "owner_statement"
+          confirmed_at: "2026-11-10T10:00:00Z"
+        goal_ends: []
+        connected_modules:
+          - module_id: "example/number-puzzles"
+            connected_at: "2026-11-10T09:00:00Z"
+            task_skill: "example/number-puzzles/skill/addition"
+        lesson_runs: []
+        attempts:
+          - attempt_id: "attempt-1"
+            package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+            module_id: "example/number-puzzles"
+            module_version: "0.2.0"
+            module_format_version: "0.4"
+            module_kit_version: "0.3.0"
+            task: "example/number-puzzles/sum-of-two"
+            begun_at: "2026-11-10T09:30:00Z"
+            last_action_at: "2026-11-10T09:30:00Z"
+            wrong_answers: 0
+            rungs_raised: 0
+            requested_technique_ids: []
+            traps: []
+            rungs: []
+            correct_answer_words_given: false
+            submissions:
+              - number: 1
+                submitted_at: "2026-11-10T09:30:00Z"
+                text_language: "en"
+                items:
+                  - verdict: "correct"
+                    answer_slots:
+                      - answer_slot:
+                          item: 1
+                          slot: 1
+                        verdict: "correct"
+                        value: "12"
+                tapped_choices: []
+                wrong_answers: 0
+                observation:
+                  answer_slots:
+                    - answer_slot:
+                        item: 1
+                        slot: 1
+                      value: "12"
+            close_reason: "correct"
+            closed_at: "2026-11-10T09:40:00Z"
+          - attempt_id: "attempt-2"
+            package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+            module_id: "example/number-puzzles"
+            module_version: "0.2.0"
+            module_format_version: "0.4"
+            module_kit_version: "0.3.0"
+            task: "example/number-puzzles/sum-of-two"
+            previous_attempt_id: "attempt-1"
+            begun_at: "2026-11-10T09:50:00Z"
+            last_action_at: "2026-11-10T09:52:00Z"
+            close_reason: "task_stopped"
+            closed_at: "2026-11-10T10:15:00Z"
+            wrong_answers: 0
+            rungs_raised: 0
+            requested_technique_ids: []
+            traps: []
+            rungs: []
+            correct_answer_words_given: false
+            submissions: []
+        paper_attempts: []
+        sheet_attempts: []
+        stopped_tasks:
+          - number: 1
+            module_id: "example/number-puzzles"
+            module_version: "0.2.0"
+            task: "example/number-puzzles/sum-of-two"
+            reason: "wrong_key"
+            stopped_at: "2026-11-10T10:15:00Z"
+        choices:
+          - choice_id: "choice-1"
+            kind: "task"
+            chosen_at: "2026-11-10T09:29:00Z"
+            task: "example/number-puzzles/sum-of-two"
+            reason_code: "skill_chosen"
+            engine_version: "0.1.8"
+            learner_model_version: "0.1.4"
+            package_digests:
+              - package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+                engine_module: true
+            modules_release: "0.2.0"
+            last_evidence_seq: 0
+            stops: 0
+            pool_without_ai: false
+            skill: "example/number-puzzles/skill/addition"
+            module_id: "example/number-puzzles"
+            age_category: "under_13"
+          - choice_id: "choice-2"
+            kind: "lesson"
+            chosen_at: "2026-11-10T10:20:00Z"
+            lesson: "example/number-puzzles/lesson/addition-1"
+            reason_code: "lesson_chosen"
+            engine_version: "0.1.8"
+            learner_model_version: "0.1.4"
+            package_digests:
+              - package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+                engine_module: true
+            modules_release: "0.2.0"
+            last_evidence_seq: 1
+            stops: 1
+            pool_without_ai: false
+            module_id: "example/number-puzzles"
+            age_category: "under_13"
+        evidence:
+          - seq: 1
+            attempt_id: "attempt-1"
+            package_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+            module_id: "example/number-puzzles"
+            recorded_at: "2026-11-10T09:30:00Z"
+            evidence:
+              kind: 1
+              task_id: "sum-of-two"
+              difficulty: 2
+              primary_skills:
+                - "addition"
+              outcome: "OUTCOME_CORRECT"
+              practice_time: "1762767000"
+        state:
+          state:
+            kind: 1
+            modules:
+              - module_id: "example/number-puzzles"
+                level: 0.4
+                skills: []
+          learner_model_version: "0.1.4"
+          modules_release: "0.2.0"
+          format_window: "0.4"
+          last_seq: 1
+          stops: 1
+          modules:
+            - module_id: "example/number-puzzles"
+              module_version: "0.2.0"
+        works: []
+        storage_consents:
+          - giver: "parent"
+            given_at: "2026-11-10T10:20:00Z"
+            withdrawn_at: "2026-11-10T11:00:00Z"
+            texts:
+              - id: "storage-consent"
+                version: 1
+        problem_reports:
+          - report_id: "report-1"
+            attempt_id: "attempt-1"
+            reply: "rung"
+            rung: 1
+            words: "Look again at how many apples are left after two are eaten."
+            kind: "unclear"
+            text: "The words speak of apples, and the task is about pears."
+            reported_at: "2026-11-10T10:05:00Z"
+            review_by: "2026-11-13T10:05:00Z"
+            reviewed_at: "2026-11-11T08:00:00Z"
+          - report_id: "report-2"
+            attempt_id: "attempt-1"
+            reply: "task"
+            module_version: "0.2.0"
+            task: "example/number-puzzles/sum-of-two"
+            words: "Look at it again."
+            kind: "wrong_verdict"
+            text: "The answer is 13, and 12 was judged right."
+            reported_at: "2026-11-10T09:45:00Z"
+            review_by: "2026-11-13T09:45:00Z"
+        quota_counters: []
+        age_stated_on: "2026-11-10"
+        consent_age: 13
+      api/proto/novatrail/learnermodel/v1/common.proto: "// A stand-in for novatrail/learnermodel/v1/common.proto, as the export carries it.
+
+        syntax = \"proto3\";\n"
+      api/proto/novatrail/learnermodel/v1/evidence.proto: "// A stand-in for novatrail/learnermodel/v1/evidence.proto, as the export carries it.
+
+        syntax = \"proto3\";\n"
+      api/proto/novatrail/learnermodel/v1/state.proto: "// A stand-in for novatrail/learnermodel/v1/state.proto, as the export carries it.
+
+        syntax = \"proto3\";\n"
+      api/proto/novatrail/observation/v1/observation.proto: "// A stand-in for novatrail/observation/v1/observation.proto, as the export carries it.
+
+        syntax = \"proto3\";\n"
+    refused_by: "schema"
+    names:
+      - "api/profiles/p-1.json#problem_reports.1"

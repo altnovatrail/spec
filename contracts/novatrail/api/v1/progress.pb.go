@@ -38,7 +38,8 @@ const (
 	// Tasks that suit the learner are there, but only the tutor's AI can check them, and it is not
 	// admitted for the profile.
 	NoTasksReason_NO_TASKS_REASON_NEEDS_AI NoTasksReason = 1
-	// The module's current version has no task of the skill for the profile's age category.
+	// The module's current version has no task of the skill for the profile's age category, or each
+	// that it has is stopped.
 	NoTasksReason_NO_TASKS_REASON_NONE_FITS NoTasksReason = 2
 )
 
@@ -403,11 +404,11 @@ type GetSkillMapResponse struct {
 	// When an adult last set the module's level by `SetModuleLevel`: absent when no adult has. The
 	// learner sees it, whoever gave the consent.
 	LevelSetAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=level_set_at,json=levelSetAt,proto3" json:"level_set_at,omitempty"`
-	// How many tasks the pools of the module's skills hold together, each task once: the tasks of
-	// the module's current version where a skill of `skills` is primary that the deployment can give
-	// the profile's age category, a template being one task whatever its instance. A task primary to
-	// two skills is in both their `SkillState.pool_tasks` and counts here once, so their sum is no
-	// count of the module's tasks. 0 when every pool is empty.
+	// How many tasks the pools of the module's skills hold together, each task once: the tasks of the
+	// module's current version where a skill of `skills` is primary that the deployment can give the
+	// profile's age category, but those that are stopped, a template being one task whatever its
+	// instance. A task primary to two skills is in both their `SkillState.pool_tasks` and counts here
+	// once, so their sum is no count of the module's tasks. 0 when every pool is empty.
 	PoolTasks int32 `protobuf:"varint,6,opt,name=pool_tasks,json=poolTasks,proto3" json:"pool_tasks,omitempty"`
 	// How many tasks of `pool_tasks` the learner has solved, each once: a task solved, by the rule
 	// of `SkillState.solved_tasks`, on any of its skills of `skills`. It is from 0 to `pool_tasks`.
@@ -542,33 +543,37 @@ type SkillState struct {
 	// does not hold even without forgetting. False beside a skill mastered by its tasks alone.
 	ReviewDue bool `protobuf:"varint,10,opt,name=review_due,json=reviewDue,proto3" json:"review_due,omitempty"`
 	// The skill's tasks are passed: each task of its pool — the tasks of the module's current version
-	// where the skill is primary that the deployment can give the profile's age category — has had
-	// an attempt, a template being one task whatever its instance, and at more than half of them the
-	// first attempt gave each item where the skill is primary the first verdict "correct". `api`
-	// counts it from its attempts, not `learner-model`. A prerequisite counts for the skills after
-	// it when it is mastered, its tasks are passed or it has no tasks, by the same count the engine
-	// reads; a version that adds tasks to the skill can make it false again. False when the pool is
-	// empty.
+	// where the skill is primary that the deployment can give the profile's age category, but those
+	// that are stopped — has had an attempt, a template being one task whatever its instance, and at
+	// more than half of them the first attempt gave each item where the skill is primary the first
+	// verdict "correct". `api` counts it from its attempts, not `learner-model`, and leaves out those
+	// whose verdicts a wrong key made: on a version withdrawn `wrong_key`, or of a task stopped for
+	// it in the version the attempt went on. A prerequisite counts for the skills after it when it is
+	// mastered, its tasks are passed or it has no tasks, by the same count the engine reads; a
+	// version that adds tasks to the skill can make it false again, and a task stopped can make it
+	// true. False when the pool is empty.
 	TasksPassed bool `protobuf:"varint,11,opt,name=tasks_passed,json=tasksPassed,proto3" json:"tasks_passed,omitempty"`
 	// The skill has no tasks for the profile: its pool, as `tasks_passed` counts it, is empty — the
 	// deployment can give the profile's age category none of the tasks of the module's current
-	// version where the skill is primary. `api` counts it by the same pool; `tasks_passed` is then
-	// false. Such a prerequisite counts for the skills after it, and the skill itself, mastered or
-	// not, is not offered for a module's tasks; why the pool is empty, the field does not say.
+	// version where the skill is primary, or each of them is stopped. `api` counts it by the same
+	// pool; `tasks_passed` is then false. Such a prerequisite counts for the skills after it, and the
+	// skill itself, mastered or not, is not offered for a module's tasks; why the pool is empty, the
+	// field does not say.
 	NoTasks bool `protobuf:"varint,12,opt,name=no_tasks,json=noTasks,proto3" json:"no_tasks,omitempty"`
 	// How many tasks the skill's pool holds, as `tasks_passed` counts it: the tasks of the module's
 	// current version where the skill is primary that the deployment can give the profile's age
-	// category, a template being one task whatever its instance. 0 when the pool is empty, and
-	// `no_tasks` is then true. In the history of the cognitive map it is the same pool in every
-	// week, that of the current version at the request. An empty pool masters no skill by its
-	// tasks.
+	// category, but those that are stopped, a template being one task whatever its instance. 0 when
+	// the pool is empty, and `no_tasks` is then true. In the history of the cognitive map it is the
+	// same pool in every week, that of the current version at the request. An empty pool masters no
+	// skill by its tasks.
 	PoolTasks int32 `protobuf:"varint,13,opt,name=pool_tasks,json=poolTasks,proto3" json:"pool_tasks,omitempty"`
 	// How many tasks of the pool the learner has solved. A task is solved once an attempt of it was
 	// closed `CLOSE_REASON_CORRECT` — at the first submission, or after wrong answers and hints —
 	// with no act of grown-up mode on it. No other attempt solves it: not one closed with the
 	// solution shown, left, abandoned, with its answers used up, unchecked or ended with its lesson
 	// run as not suitable, and not one still open; so a task opened and left, or answered wrong and
-	// no more, is not solved.
+	// no more, is not solved. Nor does one whose verdicts a wrong key made, as `tasks_passed` leaves
+	// it out.
 	// A task counts once, however many of its attempts solved it, a template being one task whatever
 	// its instance. It is from 0 to `pool_tasks`; 0 when the pool is empty. `api` counts it from
 	// its closed attempts, on the pool that `tasks_passed` counts and by a rule of its own:
@@ -2563,9 +2568,9 @@ type IndicatorCounts struct {
 	DueForReview int32 `protobuf:"varint,2,opt,name=due_for_review,json=dueForReview,proto3" json:"due_for_review,omitempty"`
 	// The attempts that count for the answers: those of tasks of a module, of any module, begun in
 	// the period by the time zone and closed, whose evidence the learner model reads, but not one
-	// whose outcome is "unchecked". Not among them is one
-	// left with no wrong answer, one grown-up mode acted on, or one of a task
-	// from paper or of a module on the sheet.
+	// whose outcome is "unchecked" or whose task was stopped while it was open. Not among them is one
+	// left with no wrong answer, one grown-up mode acted on, or one of a task from paper or of a
+	// module on the sheet.
 	AnsweredAttempts int32 `protobuf:"varint,3,opt,name=answered_attempts,json=answeredAttempts,proto3" json:"answered_attempts,omitempty"`
 	// Of `answered_attempts`, those right at the first try: closed `CLOSE_REASON_CORRECT` with no
 	// wrong answer, and with none of the help that `hinted_attempts` counts, so that no attempt is in
@@ -3043,7 +3048,13 @@ type AttemptRecord struct {
 	// Whether grown-up mode acted on the attempt: its work may be the grown-up's, so it gives no
 	// evidence and moves no skill, however it closed, and `app` marks it so. When it did, the export
 	// says, and nothing else of the grown-up's request is kept.
-	GrownUp       bool `protobuf:"varint,13,opt,name=grown_up,json=grownUp,proto3" json:"grown_up,omitempty"`
+	GrownUp bool `protobuf:"varint,13,opt,name=grown_up,json=grownUp,proto3" json:"grown_up,omitempty"`
+	// Whether the attempt does not count since its task was stopped: the attempt was open then and
+	// was closed `CLOSE_REASON_TASK_STOPPED`, whatever the task was stopped for, or the task is
+	// stopped for a wrong key in the version the attempt went on, and its verdicts may be wrong. It
+	// gives no evidence and moves no skill, and `app` marks it so. False for an attempt closed before
+	// its task was stopped for another reason, which counts as before.
+	TaskStopped   bool `protobuf:"varint,14,opt,name=task_stopped,json=taskStopped,proto3" json:"task_stopped,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3169,6 +3180,13 @@ func (x *AttemptRecord) GetGrownUp() bool {
 	return false
 }
 
+func (x *AttemptRecord) GetTaskStopped() bool {
+	if x != nil {
+		return x.TaskStopped
+	}
+	return false
+}
+
 // A submission of an essay in the progress of a profile: no longer used, as
 // `AttemptRecord.essay_submissions`.
 type EssayRecord struct {
@@ -3235,8 +3253,8 @@ func (x *EssayRecord) GetCriterionMarks() []CriterionMark {
 }
 
 // A trap that repeats: one that the program found in two closed attempts of the profile or more,
-// counted by its full ID. An attempt on a version withdrawn `wrong_key` counts no trap: its
-// verdicts are wrong.
+// counted by its full ID. An attempt on a version withdrawn `wrong_key`, or of a task stopped for a
+// wrong key in the version the attempt went on, counts no trap: its verdicts are wrong.
 type RepeatingTrap struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The full ID of the trap, "example/number-puzzles/trap/off-by-one".
@@ -3537,7 +3555,7 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"\n" +
 	"level_band\x18\x01 \x01(\tR\tlevelBand\x12<\n" +
 	"\flevel_set_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"levelSetAt\"\xde\x04\n" +
+	"levelSetAt\"\x81\x05\n" +
 	"\rAttemptRecord\x12\x12\n" +
 	"\x04task\x18\x01 \x01(\tR\x04task\x12%\n" +
 	"\x0emodule_version\x18\x02 \x01(\tR\rmoduleVersion\x12\x16\n" +
@@ -3553,7 +3571,8 @@ const file_novatrail_api_v1_progress_proto_rawDesc = "" +
 	"reasonCode\x12!\n" +
 	"\flesson_title\x18\v \x01(\tR\vlessonTitle\x12!\n" +
 	"\fskill_titles\x18\f \x03(\tR\vskillTitles\x12\x19\n" +
-	"\bgrown_up\x18\r \x01(\bR\agrownUp\"\xc9\x01\n" +
+	"\bgrown_up\x18\r \x01(\bR\agrownUp\x12!\n" +
+	"\ftask_stopped\x18\x0e \x01(\bR\vtaskStopped\"\xc9\x01\n" +
 	"\vEssayRecord\x12=\n" +
 	"\fsubmitted_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\vsubmittedAt\x121\n" +
 	"\x03end\x18\x02 \x01(\x0e2\x1f.novatrail.api.v1.SubmissionEndR\x03end\x12H\n" +

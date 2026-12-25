@@ -605,9 +605,9 @@ type ConnectedModule struct {
 	TaskSkill string `protobuf:"bytes,5,opt,name=task_skill,json=taskSkill,proto3" json:"task_skill,omitempty"`
 	// For a module on the sheet, one for each task its page holds for the learner now, in the order
 	// of the page, as `PaperService.BeginPaperAttempts` with its ID would begin them: whether the
-	// learner has solved the task, an attempt of it closed correct, on any version. Their number is
-	// the number of the page's tasks, which Home names before the page is begun. Empty for every
-	// other module and for one with no current version.
+	// learner has solved the task, an attempt of it closed correct, on any version. A task that is
+	// stopped is not on the page. Their number is the number of the page's tasks, which Home names
+	// before the page is begun. Empty for every other module and for one with no current version.
 	SheetSolved   []bool `protobuf:"varint,6,rep,packed,name=sheet_solved,json=sheetSolved,proto3" json:"sheet_solved,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

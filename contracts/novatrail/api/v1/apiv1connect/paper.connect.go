@@ -73,13 +73,14 @@ type PaperServiceClient interface {
 	// `CLOSE_REASON_LEFT`, and none of the same page, and leaves the open attempt of a task of a
 	// module as it is. With `module_id`, the page is a module that is a page of tasks from paper
 	// (`ConnectedModule.on_sheet`): its tasks are those of the package of the module's current
-	// version, in its order, at most 20, and the answer gives the open view of each, which `app`
-	// draws as the statement in place of a crop. Refusals: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` and
-	// `CAUSE_NOT_ADMITTED`, on platform AI, as `LearningService.BeginAttempt` meets them;
-	// `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; with
-	// `module_id`, `CAUSE_NOT_FOUND`, a module not connected to the profile, and
-	// `CAUSE_NO_CURRENT_VERSION`, one with no current version for the learner. A repeat with the same
-	// idempotency key gets the same attempts.
+	// version, in its order, at most 20, but those that are stopped, and the answer gives the open
+	// view of each, which `app` draws as the statement in place of a crop. Refusals: `CAUSE_QUOTA`,
+	// `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED`, on platform AI, as
+	// `LearningService.BeginAttempt` meets them; `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; with `module_id`, `CAUSE_NOT_FOUND`, a module
+	// not connected to the profile, and `CAUSE_NO_CURRENT_VERSION`, one with no current version for
+	// the learner; and with `renews` of an attempt whose task is stopped, `CAUSE_NO_CURRENT_VERSION`
+	// too. A repeat with the same idempotency key gets the same attempts.
 	BeginPaperAttempts(context.Context, *v1.BeginPaperAttemptsRequest) (*v1.BeginPaperAttemptsResponse, error)
 }
 
@@ -109,13 +110,14 @@ type PaperServiceHandler interface {
 	// `CLOSE_REASON_LEFT`, and none of the same page, and leaves the open attempt of a task of a
 	// module as it is. With `module_id`, the page is a module that is a page of tasks from paper
 	// (`ConnectedModule.on_sheet`): its tasks are those of the package of the module's current
-	// version, in its order, at most 20, and the answer gives the open view of each, which `app`
-	// draws as the statement in place of a crop. Refusals: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` and
-	// `CAUSE_NOT_ADMITTED`, on platform AI, as `LearningService.BeginAttempt` meets them;
-	// `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; with
-	// `module_id`, `CAUSE_NOT_FOUND`, a module not connected to the profile, and
-	// `CAUSE_NO_CURRENT_VERSION`, one with no current version for the learner. A repeat with the same
-	// idempotency key gets the same attempts.
+	// version, in its order, at most 20, but those that are stopped, and the answer gives the open
+	// view of each, which `app` draws as the statement in place of a crop. Refusals: `CAUSE_QUOTA`,
+	// `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED`, on platform AI, as
+	// `LearningService.BeginAttempt` meets them; `CAUSE_KEY_NOT_FOR_PROFILE`,
+	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; with `module_id`, `CAUSE_NOT_FOUND`, a module
+	// not connected to the profile, and `CAUSE_NO_CURRENT_VERSION`, one with no current version for
+	// the learner; and with `renews` of an attempt whose task is stopped, `CAUSE_NO_CURRENT_VERSION`
+	// too. A repeat with the same idempotency key gets the same attempts.
 	BeginPaperAttempts(context.Context, *v1.BeginPaperAttemptsRequest) (*v1.BeginPaperAttemptsResponse, error)
 }
 

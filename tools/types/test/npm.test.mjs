@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAR } from "../../shared.mjs";
-import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, EXPORT_V13_LINE, EXPORT_V14_LINE, DEPLOYMENT_V2_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, LEGAL_V4_LINE, FIRST_PAGE_LINE, NO_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, FIRST_ICONS_LINE, FIRST_CHECKS_LINE, FIRST_ANCHOR_TITLES_LINE, FIRST_RANDOM_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
+import { EXPORT_V2_LINE, EXPORT_V3_LINE, EXPORT_V4_LINE, EXPORT_V5_LINE, EXPORT_V6_LINE, EXPORT_V7_LINE, EXPORT_V8_LINE, EXPORT_V9_LINE, EXPORT_V10_LINE, EXPORT_V11_LINE, EXPORT_V12_LINE, EXPORT_V13_LINE, EXPORT_V14_LINE, EXPORT_V15_LINE, DEPLOYMENT_V2_LINE, FIRST_ADMISSION_LINE, FIRST_CANVAS_LINE, FIRST_CONSENT_AGE_LINE, FIRST_DEPLOYMENT_LINE, FIRST_EXPORT_LINE, FIRST_LEGAL_LINE, LEGAL_V2_LINE, LEGAL_V3_LINE, LEGAL_V4_LINE, FIRST_PAGE_LINE, NO_PAGE_LINE, FIRST_AREAS_LINE, FIRST_WIDGET_PROTOCOL_LINE, FIRST_MARKS_LINE, FIRST_ICONS_LINE, FIRST_CHECKS_LINE, FIRST_ANCHOR_TITLES_LINE, FIRST_RANDOM_LINE, NAME, archiveOf, checkArchive, filesOf, manifestOf, packOf, writePackage } from "../npm.mjs";
 import { treeOf } from "../../npm-package.mjs";
 import { compareLines } from "../../release/version.mjs";
 import { scratchRepository, writeFile } from "../../release/test/repository.mjs";
@@ -46,6 +46,7 @@ const deploymentOfLine = (version) => (compareLines(version.split(".").slice(0, 
 
 const exportOfLine = (version) => {
   const line = version.split(".").slice(0, 2).join(".");
+  if (compareLines(line, EXPORT_V15_LINE) >= 0) return "exportv15";
   if (compareLines(line, EXPORT_V14_LINE) >= 0) return "exportv14";
   if (compareLines(line, EXPORT_V13_LINE) >= 0) return "exportv13";
   if (compareLines(line, EXPORT_V12_LINE) >= 0) return "exportv12";
@@ -264,7 +265,7 @@ test("from the line 0.17 on, the package holds and exports the types of the lega
   }
 });
 
-test("from the line 0.17 on, the package holds and exports the types of the export's version 2, exportv2, in place of exportv1, from the line 0.18 on exportv3 in place of both, from the line 0.19 on exportv4 in place of all three, from the line 0.20 on exportv5 in place of all four, from the line 0.22 on exportv6 in place of all five, from the line 0.23 on exportv7 in place of all six, from the line 0.25 on exportv8 in place of all seven, from the line 0.27 on exportv9 in place of all eight, from the line 0.28 on exportv10 in place of all nine, from the line 0.30 on exportv11 in place of all ten, from the line 0.31 on exportv12 in place of all eleven, from the line 0.35 on exportv13 in place of all twelve, and from the line 0.37 on exportv14 in place of all thirteen", () => {
+test("from the line 0.17 on, the package holds and exports the types of the export's version 2, exportv2, in place of exportv1, from the line 0.18 on exportv3 in place of both, from the line 0.19 on exportv4 in place of all three, from the line 0.20 on exportv5 in place of all four, from the line 0.22 on exportv6 in place of all five, from the line 0.23 on exportv7 in place of all six, from the line 0.25 on exportv8 in place of all seven, from the line 0.27 on exportv9 in place of all eight, from the line 0.28 on exportv10 in place of all nine, from the line 0.30 on exportv11 in place of all ten, from the line 0.31 on exportv12 in place of all eleven, from the line 0.35 on exportv13 in place of all twelve, from the line 0.37 on exportv14 in place of all thirteen, and from the line 0.38 on exportv15 in place of all fourteen", () => {
   assert.equal(EXPORT_V2_LINE, "0.17");
   assert.equal(EXPORT_V3_LINE, "0.18");
   assert.equal(EXPORT_V4_LINE, "0.19");
@@ -278,15 +279,16 @@ test("from the line 0.17 on, the package holds and exports the types of the expo
   assert.equal(EXPORT_V12_LINE, "0.31");
   assert.equal(EXPORT_V13_LINE, "0.35");
   assert.equal(EXPORT_V14_LINE, "0.37");
+  assert.equal(EXPORT_V15_LINE, "0.38");
   const tree = treeOf(spec);
-  for (const version of ["0.17.0", "0.18.0", "0.19.0", "0.20.0", "0.22.0", "0.23.0", "0.25.0", "0.27.0", "0.28.0", "0.30.0", "0.31.0", "0.35.0", "0.37.0", "1.0.0"]) {
+  for (const version of ["0.17.0", "0.18.0", "0.19.0", "0.20.0", "0.22.0", "0.23.0", "0.25.0", "0.27.0", "0.28.0", "0.30.0", "0.31.0", "0.35.0", "0.37.0", "0.38.0", "1.0.0"]) {
     const name = exportOfLine(version);
     const files = filesOf(version, tree).filter(({ file }) => !file.startsWith("widget-protocol/"));
     assert.deepEqual(files.at(-1), { file: `${name}/index.d.ts`, from: `types/${name}/index.d.ts` }, version);
     assert.equal(files.filter(({ file }) => file.startsWith("export")).length, 1, version);
     const manifest = manifestOf(version);
     assert.deepEqual(manifest.exports[`./${name}`], { types: `./${name}/index.d.ts` });
-    for (const other of ["exportv1", "exportv2", "exportv3", "exportv4", "exportv5", "exportv6", "exportv7", "exportv8", "exportv9", "exportv10", "exportv11", "exportv12", "exportv13", "exportv14"].filter((each) => each !== name)) assert.equal(manifest.exports[`./${other}`], undefined, version);
+    for (const other of ["exportv1", "exportv2", "exportv3", "exportv4", "exportv5", "exportv6", "exportv7", "exportv8", "exportv9", "exportv10", "exportv11", "exportv12", "exportv13", "exportv14", "exportv15"].filter((each) => each !== name)) assert.equal(manifest.exports[`./${other}`], undefined, version);
   }
   // A release of the line 0.16 built again must get the same package: exportv1.
   assert.equal(exportOfLine("0.16.9"), "exportv1");

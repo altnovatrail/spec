@@ -347,15 +347,18 @@ type AttemptServiceClient interface {
 	// it and answers `unimplemented`.
 	ShowSolution(context.Context, *v1.ShowSolutionRequest) (*v1.ShowSolutionResponse, error)
 	// Reports a problem with the tutor's words of the attempt, from the screen of the task: a
-	// learning request with the right `can_learn`, on an open attempt or a closed one. `app` shows
-	// it to an adult alone, behind the PIN in a minor's profile. Or with the profile's portrait's
-	// letter, "Something is wrong here", which names no attempt: by an action of an adult with the
-	// right `can_view`, at every profile of the account, or by a learning action with `can_learn` at
-	// a profile of the category
-	// `adult`, the adult learner's own. A learning action at a profile of another category gets the
-	// code `permission_denied` with no `Refusal`: a child reads the letter and tells their grown-up
-	// of one that seems wrong, and the adult reports it. A profile with no letter gets
-	// `CAUSE_NOT_FOUND`. `api` keeps the report until the operator reviews it, within 3 days, and
+	// learning request with the right `can_learn`, on an open attempt or a closed one. `app` shows it
+	// to an adult alone, behind the PIN in a minor's profile. Or with the profile's portrait's
+	// letter, "Something is wrong here", which names no attempt, or with the task itself of an
+	// attempt, open or closed, `TUTOR_REPLY_TASK`: either by an action of an adult with the right
+	// `can_view`, at every profile of the account, or by a learning action with `can_learn` at a
+	// profile of the category `adult`, the adult learner's own. A learning action at a profile of
+	// another category gets the code `permission_denied` with no `Refusal`: a child tells their
+	// grown-up of a letter or a task that seems wrong, and the adult reports it. A profile with no
+	// letter gets `CAUSE_NOT_FOUND`, and so does an attempt the profile does not have. Beside the
+	// task `api` takes the module, its version and the task from the attempt and keeps them with the
+	// report, and nothing of the learner's work or answers; it takes a report of a task that is
+	// stopped already too. `api` keeps the report until the operator reviews it, within 3 days, and
 	// for a year after, by its own clock, and the operator follows the path of escalation. Neither
 	// `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. The report keeps the words and the text
 	// as they were written, so `app` asks the person to write no name in it.
@@ -530,15 +533,18 @@ type AttemptServiceHandler interface {
 	// it and answers `unimplemented`.
 	ShowSolution(context.Context, *v1.ShowSolutionRequest) (*v1.ShowSolutionResponse, error)
 	// Reports a problem with the tutor's words of the attempt, from the screen of the task: a
-	// learning request with the right `can_learn`, on an open attempt or a closed one. `app` shows
-	// it to an adult alone, behind the PIN in a minor's profile. Or with the profile's portrait's
-	// letter, "Something is wrong here", which names no attempt: by an action of an adult with the
-	// right `can_view`, at every profile of the account, or by a learning action with `can_learn` at
-	// a profile of the category
-	// `adult`, the adult learner's own. A learning action at a profile of another category gets the
-	// code `permission_denied` with no `Refusal`: a child reads the letter and tells their grown-up
-	// of one that seems wrong, and the adult reports it. A profile with no letter gets
-	// `CAUSE_NOT_FOUND`. `api` keeps the report until the operator reviews it, within 3 days, and
+	// learning request with the right `can_learn`, on an open attempt or a closed one. `app` shows it
+	// to an adult alone, behind the PIN in a minor's profile. Or with the profile's portrait's
+	// letter, "Something is wrong here", which names no attempt, or with the task itself of an
+	// attempt, open or closed, `TUTOR_REPLY_TASK`: either by an action of an adult with the right
+	// `can_view`, at every profile of the account, or by a learning action with `can_learn` at a
+	// profile of the category `adult`, the adult learner's own. A learning action at a profile of
+	// another category gets the code `permission_denied` with no `Refusal`: a child tells their
+	// grown-up of a letter or a task that seems wrong, and the adult reports it. A profile with no
+	// letter gets `CAUSE_NOT_FOUND`, and so does an attempt the profile does not have. Beside the
+	// task `api` takes the module, its version and the task from the attempt and keeps them with the
+	// report, and nothing of the learner's work or answers; it takes a report of a task that is
+	// stopped already too. `api` keeps the report until the operator reviews it, within 3 days, and
 	// for a year after, by its own clock, and the operator follows the path of escalation. Neither
 	// `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. The report keeps the words and the text
 	// as they were written, so `app` asks the person to write no name in it.

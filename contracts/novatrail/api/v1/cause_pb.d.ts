@@ -89,7 +89,7 @@ export declare type Refusal = Message<"novatrail.api.v1.Refusal"> & {
   } | {
     /**
      * Beside `CAUSE_SEGMENTS_NOT_ENDED` and `CAUSE_SEGMENT_UNAVAILABLE`: the task segments of the
-     * lesson run that have ended.
+     * lesson run that have ended, and those whose task is stopped.
      *
      * @generated from field: novatrail.api.v1.EndedSegments ended_segments = 8;
      */
@@ -415,17 +415,25 @@ export declare type RunEnd = Message<"novatrail.api.v1.RunEnd"> & {
 export declare const RunEndSchema: GenMessage<RunEnd>;
 
 /**
- * The task segments of a lesson run that have ended.
+ * The task segments of a lesson run that have ended, and those whose task is stopped.
  *
  * @generated from message novatrail.api.v1.EndedSegments
  */
 export declare type EndedSegments = Message<"novatrail.api.v1.EndedSegments"> & {
   /**
-   * Their places among the segments of the lesson, from 1, in order.
+   * The places of those that have ended among the segments of the lesson, from 1, in order.
    *
    * @generated from field: repeated int32 places = 1;
    */
   places: number[];
+
+  /**
+   * The places of those that have not ended and whose task is stopped, in order, as
+   * `LessonRun.stopped_segments` gives them: the lesson goes past them.
+   *
+   * @generated from field: repeated int32 stopped_places = 2;
+   */
+  stoppedPlaces: number[];
 };
 
 /**
@@ -732,8 +740,8 @@ export enum Cause {
 
   /**
    * The module has no current version for the learner — none at all, or one whose audience the
-   * learner is not in — or its current version has no lesson or task by the ID named. Code
-   * `failed_precondition`.
+   * learner is not in — or its current version has no lesson or task by the ID named, or the task
+   * is stopped. Code `failed_precondition`.
    *
    * @generated from enum value: CAUSE_NO_CURRENT_VERSION = 34;
    */
@@ -756,8 +764,9 @@ export enum Cause {
   RUN_ENDED = 36,
 
   /**
-   * "Lesson done" while a task segment of the lesson has not ended. The refusal holds the places
-   * of the task segments that have ended. Code `failed_precondition`.
+   * "Lesson done" while a task segment of the lesson has not ended and its task is not stopped. The
+   * refusal holds the places of the task segments that have ended, and of those whose task is
+   * stopped. Code `failed_precondition`.
    *
    * @generated from enum value: CAUSE_SEGMENTS_NOT_ENDED = 37;
    */
@@ -765,8 +774,8 @@ export enum Cause {
 
   /**
    * An attempt asked for on a segment out of order: a task segment before it has not ended, or it
-   * has ended itself. The refusal holds the places of the task segments that have ended. Code
-   * `failed_precondition`.
+   * has ended itself, or its task is stopped. The refusal holds the places of the task segments
+   * that have ended, and of those whose task is stopped. Code `failed_precondition`.
    *
    * @generated from enum value: CAUSE_SEGMENT_UNAVAILABLE = 38;
    */
@@ -1044,6 +1053,16 @@ export enum CloseReason {
    * @generated from enum value: CLOSE_REASON_ANSWERS_USED_UP = 8;
    */
   ANSWERS_USED_UP = 8,
+
+  /**
+   * The attempt's task was stopped while the attempt was open, by the operator of `api` or by the
+   * module index: something is wrong in the task, not in the learner's work. The attempt gives no
+   * verdict and no evidence. Its version of the module is still given, and the run of a lesson the
+   * attempt was in goes on, its segment ended.
+   *
+   * @generated from enum value: CLOSE_REASON_TASK_STOPPED = 9;
+   */
+  TASK_STOPPED = 9,
 }
 
 /**
@@ -1280,7 +1299,8 @@ export enum RunEndReason {
 
   /**
    * Unchecked: the run's version of the module is no longer given, withdrawn or out of the window
-   * of formats that `api` reads, or an attempt of the run was closed `CLOSE_REASON_UNCHECKED`.
+   * of formats that `api` reads, or an attempt of the run was closed `CLOSE_REASON_UNCHECKED`. An
+   * attempt closed `CLOSE_REASON_TASK_STOPPED` ends no run.
    *
    * @generated from enum value: RUN_END_REASON_UNCHECKED = 2;
    */

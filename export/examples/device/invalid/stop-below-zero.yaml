@@ -1,6 +1,6 @@
 # error: minimum at #/lessons/0/stop
 # The stops of a lesson by stages are counted from 0.
-format: 14
+format: 15
 profile_id: "p-1"
 attempts: []
 lessons:

@@ -309,8 +309,9 @@ type BeginPaperAttemptsRequest struct {
 	ModuleId string `protobuf:"bytes,6,opt,name=module_id,json=moduleId,proto3" json:"module_id,omitempty"`
 	// With `tasks` 1 and no module: the attempt, of the profile and from paper, that this one begins
 	// anew. An attempt of a task of a module on the sheet passes its task to the new one, so that a
-	// later correct answer counts for that task; one of a page from paper passes nothing. Empty for
-	// a first attempt. An ID that is no attempt of the profile from paper is `invalid_argument`.
+	// later correct answer counts for that task, unless the task is stopped, which gets
+	// `CAUSE_NO_CURRENT_VERSION`; one of a page from paper passes nothing. Empty for a first attempt.
+	// An ID that is no attempt of the profile from paper is `invalid_argument`.
 	Renews string `protobuf:"bytes,7,opt,name=renews,proto3" json:"renews,omitempty"`
 	// With `module_id`, the language of the learner's screen, a tag of BCP 47: the profile's
 	// interface language. The open view of each task is in the text language it finds among the

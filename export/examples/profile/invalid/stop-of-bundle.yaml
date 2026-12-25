@@ -1,0 +1,53 @@
+# error: enum at #/stopped_tasks/0/reason
+# A bundle is withdrawn by its versions, not as a task.
+format: 15
+profile_id: "p-2"
+owner: false
+pseudonym: "Orbit"
+avatar: "owl"
+age_category: "under_13"
+country: "US"
+presentation_style:
+  voicing:
+    enabled: false
+    speed: "normal"
+hint_mode: "show_where"
+answer_by_tap: false
+active_on: "2026-11-10"
+consent:
+  consent_id: "consent-1"
+  giver: "parent"
+  state: "waiting"
+  age_category: "under_13"
+  country: "US"
+  requested_at: "2026-11-10T09:30:00Z"
+  texts:
+    - id: "parent-consent"
+      version: 1
+goal_ends: []
+connected_modules: []
+lesson_runs: []
+attempts: []
+paper_attempts: []
+sheet_attempts: []
+stopped_tasks:
+  - number: 1
+    module_id: "example/number-puzzles"
+    module_version: "0.2.0"
+    task: "example/number-puzzles/sum-of-two"
+    reason: "dangerous_bundle"
+    stopped_at: "2026-11-10T10:15:00Z"
+choices: []
+evidence: []
+state:
+  state: {}
+  learner_model_version: "0.1.0"
+  modules_release: "modules_release"
+  format_window: "format_window"
+  last_seq: 0
+  stops: 0
+  modules: []
+works: []
+storage_consents: []
+problem_reports: []
+quota_counters: []

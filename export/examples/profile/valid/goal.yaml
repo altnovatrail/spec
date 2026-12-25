@@ -5,7 +5,7 @@
 # goal held one area; and the goal sets in the evidence log — that goal's, its removal at the
 # change, each of the two goals before and its end, and the goal —, of no module and no package,
 # whose fields are those of learner-model's evidence.proto.
-format: 14
+format: 15
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -47,6 +47,7 @@ lesson_runs: []
 attempts: []
 paper_attempts: []
 sheet_attempts: []
+stopped_tasks: []
 choices:
   - choice_id: "choice-1"
     kind: "task"
@@ -115,6 +116,7 @@ state:
   modules_release: "modules_release"
   format_window: "format_window"
   last_seq: 7
+  stops: 0
   modules: []
 works: []
 storage_consents: []

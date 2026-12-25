@@ -3,13 +3,13 @@
 cases:
   - files:
       manifest.json:
-        format: 14
+        format: 15
         scope: "account"
         built_at: "2026-11-10T09:30:00Z"
         app_version: "0.1.0"
-        api_format: "14"
+        api_format: "15"
       api/account.json:
-        format: 14
+        format: 15
         account_id: "account-1"
         adult_stated_at: "2026-11-10T09:30:00Z"
         tariff: "invite"
@@ -33,7 +33,7 @@ cases:
             spent_micro_usd: 12000
             reserved_micro_usd: 0
       api/profiles/p-1.json:
-        format: 14
+        format: 15
         profile_id: "p-1"
         owner: false
         pseudonym: "Comet"
@@ -101,6 +101,7 @@ cases:
             closed_at: "2026-11-10T09:40:00Z"
         paper_attempts: []
         sheet_attempts: []
+        stopped_tasks: []
         choices: []
         evidence:
           - seq: 1
@@ -129,6 +130,7 @@ cases:
           modules_release: "0.2.0"
           format_window: "0.4"
           last_seq: 1
+          stops: 0
           modules:
             - module_id: "example/number-puzzles"
               module_version: "0.2.0"
@@ -139,7 +141,7 @@ cases:
         age_stated_on: "2026-11-10"
         consent_age: 13
       device/p-1.json:
-        format: 14
+        format: 15
         profile_id: "p-1"
         attempts:
           - attempt_id: "attempt-2"

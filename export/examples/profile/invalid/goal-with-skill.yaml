@@ -1,6 +1,6 @@
 # error: unevaluatedProperties at #/goal
 # A goal for the tutor is one area, never a skill.
-format: 14
+format: 15
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -40,6 +40,7 @@ lesson_runs: []
 attempts: []
 paper_attempts: []
 sheet_attempts: []
+stopped_tasks: []
 choices:
   - choice_id: "choice-1"
     kind: "task"
@@ -92,6 +93,7 @@ state:
   modules_release: "modules_release"
   format_window: "format_window"
   last_seq: 3
+  stops: 0
   modules: []
 works: []
 storage_consents: []

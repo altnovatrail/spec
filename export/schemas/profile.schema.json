@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/export/14/profile.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/export/15/profile.schema.json",
   "title": "Profile",
   "description": "A profile and every record of it, api/profiles/<id>.json.",
   "type": "object",
   "properties": {
     "format": {
-      "const": 14,
+      "const": 15,
       "description": "The version of the part, the integer in export/VERSION."
     },
     "profile_id": {
@@ -154,6 +154,15 @@
       },
       "description": "The profile's attempts of the tasks of modules on the sheet, open and closed, by when they began: api keeps of each its module and task, and after it closes how it closed, so that Home shows which tasks of such a module are solved; never its page, crop or work."
     },
+    "stopped_tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stopped_task",
+        "unevaluatedProperties": false,
+        "description": "A stop of a task: one of them."
+      },
+      "description": "The stops of tasks that api keeps, by their numbers: the whole list of the deployment, the same for every profile, by which a reader sees which of the profile's attempts do not count and computes its state and a choice again. It names no learner. A task that the module index of a release withdrew is in that index, not here."
+    },
     "choices": {
       "type": "array",
       "items": {
@@ -207,7 +216,7 @@
         "unevaluatedProperties": false,
         "description": "A report of a problem: one of them."
       },
-      "description": "The reports of a problem with the tutor's words of the profile's attempts, or with its portrait's letter, that api keeps: until the operator reviewed them, and for a year after."
+      "description": "The reports of a problem with the tutor's words of the profile's attempts, with the task of one, or with its portrait's letter, that api keeps: until the operator reviewed them, and for a year after."
     },
     "quota_counters": {
       "type": "array",
@@ -238,6 +247,7 @@
     "attempts",
     "paper_attempts",
     "sheet_attempts",
+    "stopped_tasks",
     "choices",
     "evidence",
     "state",
@@ -702,9 +712,10 @@
             "unchecked",
             "not_suitable",
             "done",
-            "answers_used_up"
+            "answers_used_up",
+            "task_stopped"
           ],
-          "description": "Why the attempt was closed; absent while it is open."
+          "description": "Why the attempt was closed; absent while it is open. task_stopped: its task was stopped while it was open, so it does not count."
         },
         "closed_at": {
           "$ref": "common.schema.json#/$defs/time",
@@ -823,9 +834,10 @@
             "correct",
             "left",
             "abandoned",
-            "unchecked"
+            "unchecked",
+            "task_stopped"
           ],
-          "description": "Why the attempt was closed; absent while it is open."
+          "description": "Why the attempt was closed; absent while it is open. task_stopped: its task was stopped while it was open, so it does not count."
         },
         "closed_at": {
           "$ref": "common.schema.json#/$defs/time",
@@ -839,6 +851,51 @@
         "begun_at"
       ],
       "description": "An attempt of a task of a module on the sheet: its module and task, and how it closed."
+    },
+    "stopped_task": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The number of the stop: it grows with each stop, may leave a gap, and is what stops of a choice and of the state names."
+        },
+        "module_id": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "The module's ID."
+        },
+        "module_version": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "The version of the module, X.Y.Z, whose attempts of the task the stop is of; the task itself is given in no version."
+        },
+        "task": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "The task's full ID; a template's own, with every instance."
+        },
+        "reason": {
+          "enum": [
+            "wrong_key",
+            "answer_leak",
+            "unsuitable_content"
+          ],
+          "description": "Why it was stopped: a wrong key, which takes the evidence of its attempts on the version away, an answer given away, or content that does not suit."
+        },
+        "stopped_at": {
+          "$ref": "common.schema.json#/$defs/time",
+          "description": "When it was stopped."
+        }
+      },
+      "required": [
+        "number",
+        "module_id",
+        "module_version",
+        "task",
+        "reason",
+        "stopped_at"
+      ]
     },
     "paper_attempt": {
       "type": "object",
@@ -1182,6 +1239,11 @@
           "type": "integer",
           "description": "The number of the last evidence of the log the choice was made by."
         },
+        "stops": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The stops of tasks the choice was made by: the greatest number of stopped_tasks then, 0 when there was none; a later stop it did not know. Absent from a choice made before api kept the list."
+        },
         "grade": {
           "type": "integer",
           "description": "The grade by which the model took the starting point of modules without evidence."
@@ -1393,6 +1455,11 @@
           "type": "integer",
           "description": "The number of the last evidence counted."
         },
+        "stops": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The stops of tasks of the cache's mark: the greatest number of stopped_tasks the state was computed by, 0 when there was none."
+        },
         "modules": {
           "type": "array",
           "items": {
@@ -1409,6 +1476,7 @@
         "modules_release",
         "format_window",
         "last_seq",
+        "stops",
         "modules"
       ]
     },
@@ -1518,7 +1586,7 @@
         },
         "attempt_id": {
           "$ref": "common.schema.json#/$defs/id",
-          "description": "The attempt whose tutor's words it is about; absent from a report of the portrait's letter, which is of no attempt."
+          "description": "The attempt whose tutor's words, or whose task, it is about; absent from a report of the portrait's letter, which is of no attempt."
         },
         "reply": {
           "enum": [
@@ -1528,9 +1596,10 @@
             "opening",
             "answer",
             "check",
-            "portrait_letter"
+            "portrait_letter",
+            "task"
           ],
-          "description": "The answer that brought the words: a rung's, explain differently, after a correct answer, the opening question of a task from paper, the tutor's answer to the learner's question, the words of a Check of a task from paper, or the portrait's letter."
+          "description": "What the report is about: the tutor's words, by the answer that brought them — a rung's, explain differently, after a correct answer, the opening question of a task from paper, the tutor's answer to the learner's question, the words of a Check of a task from paper, or the portrait's letter —, or the task itself."
         },
         "rung": {
           "type": "integer",
@@ -1538,11 +1607,21 @@
           "maximum": 3,
           "description": "Beside a rung and explain differently: the rung."
         },
+        "module_version": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "Beside the task, and beside it alone: the version of its module, X.Y.Z, which the attempt went on."
+        },
+        "task": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "Beside the task, and beside it alone: the task's full ID."
+        },
         "words": {
           "type": "string",
           "minLength": 1,
           "maxLength": 8000,
-          "description": "The tutor's words as app showed them, up to 4000 characters; of the portrait's letter, its paragraphs and books, up to 8000."
+          "description": "The tutor's words as app showed them, up to 4000 characters; of the portrait's letter, its paragraphs and books, up to 8000. Absent beside the task, which has none."
         },
         "kind": {
           "enum": [
@@ -1551,9 +1630,10 @@
             "not_for_age",
             "harmful",
             "personal",
-            "other"
+            "other",
+            "wrong_verdict"
           ],
-          "description": "The word of the closed set the person picked."
+          "description": "The word of the closed set the person picked. wrong_verdict, a right answer judged wrong or a wrong one right, is of the task alone."
         },
         "text": {
           "type": "string",
@@ -1576,7 +1656,6 @@
       "required": [
         "report_id",
         "reply",
-        "words",
         "kind",
         "text",
         "reported_at",
@@ -1585,7 +1664,7 @@
       "if": {
         "properties": {
           "reply": {
-            "const": "portrait_letter"
+            "const": "task"
           }
         },
         "required": [
@@ -1593,11 +1672,16 @@
         ]
       },
       "then": {
+        "required": [
+          "attempt_id",
+          "module_version",
+          "task"
+        ],
         "not": {
           "anyOf": [
             {
               "required": [
-                "attempt_id"
+                "words"
               ]
             },
             {
@@ -1610,12 +1694,67 @@
       },
       "else": {
         "required": [
-          "attempt_id"
+          "words"
         ],
-        "properties": {
-          "words": {
-            "maxLength": 4000,
-            "description": "Of an attempt, up to 4000 characters."
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "module_version"
+              ]
+            },
+            {
+              "required": [
+                "task"
+              ]
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "wrong_verdict"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          ]
+        },
+        "if": {
+          "properties": {
+            "reply": {
+              "const": "portrait_letter"
+            }
+          },
+          "required": [
+            "reply"
+          ]
+        },
+        "then": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "attempt_id"
+                ]
+              },
+              {
+                "required": [
+                  "rung"
+                ]
+              }
+            ]
+          }
+        },
+        "else": {
+          "required": [
+            "attempt_id"
+          ],
+          "properties": {
+            "words": {
+              "maxLength": 4000,
+              "description": "Of an attempt, up to 4000 characters."
+            }
           }
         }
       }

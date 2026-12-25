@@ -151,11 +151,11 @@ message GetSkillMapResponse {
   // When an adult last set the module's level by `SetModuleLevel`: absent when no adult has. The
   // learner sees it, whoever gave the consent.
   google.protobuf.Timestamp level_set_at = 5;
-  // How many tasks the pools of the module's skills hold together, each task once: the tasks of
-  // the module's current version where a skill of `skills` is primary that the deployment can give
-  // the profile's age category, a template being one task whatever its instance. A task primary to
-  // two skills is in both their `SkillState.pool_tasks` and counts here once, so their sum is no
-  // count of the module's tasks. 0 when every pool is empty.
+  // How many tasks the pools of the module's skills hold together, each task once: the tasks of the
+  // module's current version where a skill of `skills` is primary that the deployment can give the
+  // profile's age category, but those that are stopped, a template being one task whatever its
+  // instance. A task primary to two skills is in both their `SkillState.pool_tasks` and counts here
+  // once, so their sum is no count of the module's tasks. 0 when every pool is empty.
   int32 pool_tasks = 6;
   // How many tasks of `pool_tasks` the learner has solved, each once: a task solved, by the rule
   // of `SkillState.solved_tasks`, on any of its skills of `skills`. It is from 0 to `pool_tasks`.
@@ -208,33 +208,37 @@ message SkillState {
   // does not hold even without forgetting. False beside a skill mastered by its tasks alone.
   bool review_due = 10;
   // The skill's tasks are passed: each task of its pool — the tasks of the module's current version
-  // where the skill is primary that the deployment can give the profile's age category — has had
-  // an attempt, a template being one task whatever its instance, and at more than half of them the
-  // first attempt gave each item where the skill is primary the first verdict "correct". `api`
-  // counts it from its attempts, not `learner-model`. A prerequisite counts for the skills after
-  // it when it is mastered, its tasks are passed or it has no tasks, by the same count the engine
-  // reads; a version that adds tasks to the skill can make it false again. False when the pool is
-  // empty.
+  // where the skill is primary that the deployment can give the profile's age category, but those
+  // that are stopped — has had an attempt, a template being one task whatever its instance, and at
+  // more than half of them the first attempt gave each item where the skill is primary the first
+  // verdict "correct". `api` counts it from its attempts, not `learner-model`, and leaves out those
+  // whose verdicts a wrong key made: on a version withdrawn `wrong_key`, or of a task stopped for
+  // it in the version the attempt went on. A prerequisite counts for the skills after it when it is
+  // mastered, its tasks are passed or it has no tasks, by the same count the engine reads; a
+  // version that adds tasks to the skill can make it false again, and a task stopped can make it
+  // true. False when the pool is empty.
   bool tasks_passed = 11;
   // The skill has no tasks for the profile: its pool, as `tasks_passed` counts it, is empty — the
   // deployment can give the profile's age category none of the tasks of the module's current
-  // version where the skill is primary. `api` counts it by the same pool; `tasks_passed` is then
-  // false. Such a prerequisite counts for the skills after it, and the skill itself, mastered or
-  // not, is not offered for a module's tasks; why the pool is empty, the field does not say.
+  // version where the skill is primary, or each of them is stopped. `api` counts it by the same
+  // pool; `tasks_passed` is then false. Such a prerequisite counts for the skills after it, and the
+  // skill itself, mastered or not, is not offered for a module's tasks; why the pool is empty, the
+  // field does not say.
   bool no_tasks = 12;
   // How many tasks the skill's pool holds, as `tasks_passed` counts it: the tasks of the module's
   // current version where the skill is primary that the deployment can give the profile's age
-  // category, a template being one task whatever its instance. 0 when the pool is empty, and
-  // `no_tasks` is then true. In the history of the cognitive map it is the same pool in every
-  // week, that of the current version at the request. An empty pool masters no skill by its
-  // tasks.
+  // category, but those that are stopped, a template being one task whatever its instance. 0 when
+  // the pool is empty, and `no_tasks` is then true. In the history of the cognitive map it is the
+  // same pool in every week, that of the current version at the request. An empty pool masters no
+  // skill by its tasks.
   int32 pool_tasks = 13;
   // How many tasks of the pool the learner has solved. A task is solved once an attempt of it was
   // closed `CLOSE_REASON_CORRECT` — at the first submission, or after wrong answers and hints —
   // with no act of grown-up mode on it. No other attempt solves it: not one closed with the
   // solution shown, left, abandoned, with its answers used up, unchecked or ended with its lesson
   // run as not suitable, and not one still open; so a task opened and left, or answered wrong and
-  // no more, is not solved.
+  // no more, is not solved. Nor does one whose verdicts a wrong key made, as `tasks_passed` leaves
+  // it out.
   // A task counts once, however many of its attempts solved it, a template being one task whatever
   // its instance. It is from 0 to `pool_tasks`; 0 when the pool is empty. `api` counts it from
   // its closed attempts, on the pool that `tasks_passed` counts and by a rule of its own:
@@ -255,7 +259,8 @@ enum NoTasksReason {
   // Tasks that suit the learner are there, but only the tutor's AI can check them, and it is not
   // admitted for the profile.
   NO_TASKS_REASON_NEEDS_AI = 1;
-  // The module's current version has no task of the skill for the profile's age category.
+  // The module's current version has no task of the skill for the profile's age category, or each
+  // that it has is stopped.
   NO_TASKS_REASON_NONE_FITS = 2;
 }
 
@@ -726,9 +731,9 @@ message IndicatorCounts {
   int32 due_for_review = 2;
   // The attempts that count for the answers: those of tasks of a module, of any module, begun in
   // the period by the time zone and closed, whose evidence the learner model reads, but not one
-  // whose outcome is "unchecked". Not among them is one
-  // left with no wrong answer, one grown-up mode acted on, or one of a task
-  // from paper or of a module on the sheet.
+  // whose outcome is "unchecked" or whose task was stopped while it was open. Not among them is one
+  // left with no wrong answer, one grown-up mode acted on, or one of a task from paper or of a
+  // module on the sheet.
   int32 answered_attempts = 3;
   // Of `answered_attempts`, those right at the first try: closed `CLOSE_REASON_CORRECT` with no
   // wrong answer, and with none of the help that `hinted_attempts` counts, so that no attempt is in
@@ -855,6 +860,12 @@ message AttemptRecord {
   // evidence and moves no skill, however it closed, and `app` marks it so. When it did, the export
   // says, and nothing else of the grown-up's request is kept.
   bool grown_up = 13;
+  // Whether the attempt does not count since its task was stopped: the attempt was open then and
+  // was closed `CLOSE_REASON_TASK_STOPPED`, whatever the task was stopped for, or the task is
+  // stopped for a wrong key in the version the attempt went on, and its verdicts may be wrong. It
+  // gives no evidence and moves no skill, and `app` marks it so. False for an attempt closed before
+  // its task was stopped for another reason, which counts as before.
+  bool task_stopped = 14;
 }
 
 // A submission of an essay in the progress of a profile: no longer used, as
@@ -881,8 +892,8 @@ enum CriterionMark {
 }
 
 // A trap that repeats: one that the program found in two closed attempts of the profile or more,
-// counted by its full ID. An attempt on a version withdrawn `wrong_key` counts no trap: its
-// verdicts are wrong.
+// counted by its full ID. An attempt on a version withdrawn `wrong_key`, or of a task stopped for a
+// wrong key in the version the attempt went on, counts no trap: its verdicts are wrong.
 message RepeatingTrap {
   // The full ID of the trap, "example/number-puzzles/trap/off-by-one".
   string trap = 1;

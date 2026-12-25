@@ -1,5 +1,5 @@
 # Synthetic: no learner's data. IDs, times and values are made up.
-format: 14
+format: 15
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -29,6 +29,7 @@ lesson_runs: []
 attempts: []
 paper_attempts: []
 sheet_attempts: []
+stopped_tasks: []
 choices: []
 evidence: []
 state:
@@ -37,6 +38,7 @@ state:
   modules_release: "modules_release"
   format_window: "format_window"
   last_seq: 0
+  stops: 0
   modules: []
 works: []
 storage_consents: []

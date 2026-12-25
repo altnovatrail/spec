@@ -235,8 +235,9 @@ export declare type BeginPaperAttemptsRequest = Message<"novatrail.api.v1.BeginP
   /**
    * With `tasks` 1 and no module: the attempt, of the profile and from paper, that this one begins
    * anew. An attempt of a task of a module on the sheet passes its task to the new one, so that a
-   * later correct answer counts for that task; one of a page from paper passes nothing. Empty for
-   * a first attempt. An ID that is no attempt of the profile from paper is `invalid_argument`.
+   * later correct answer counts for that task, unless the task is stopped, which gets
+   * `CAUSE_NO_CURRENT_VERSION`; one of a page from paper passes nothing. Empty for a first attempt.
+   * An ID that is no attempt of the profile from paper is `invalid_argument`.
    *
    * @generated from field: string renews = 7;
    */
@@ -347,13 +348,14 @@ export declare const PaperService: GenService<{
    * `CLOSE_REASON_LEFT`, and none of the same page, and leaves the open attempt of a task of a
    * module as it is. With `module_id`, the page is a module that is a page of tasks from paper
    * (`ConnectedModule.on_sheet`): its tasks are those of the package of the module's current
-   * version, in its order, at most 20, and the answer gives the open view of each, which `app`
-   * draws as the statement in place of a crop. Refusals: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT` and
-   * `CAUSE_NOT_ADMITTED`, on platform AI, as `LearningService.BeginAttempt` meets them;
-   * `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; with
-   * `module_id`, `CAUSE_NOT_FOUND`, a module not connected to the profile, and
-   * `CAUSE_NO_CURRENT_VERSION`, one with no current version for the learner. A repeat with the same
-   * idempotency key gets the same attempts.
+   * version, in its order, at most 20, but those that are stopped, and the answer gives the open
+   * view of each, which `app` draws as the statement in place of a crop. Refusals: `CAUSE_QUOTA`,
+   * `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED`, on platform AI, as
+   * `LearningService.BeginAttempt` meets them; `CAUSE_KEY_NOT_FOR_PROFILE`,
+   * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`; with `module_id`, `CAUSE_NOT_FOUND`, a module
+   * not connected to the profile, and `CAUSE_NO_CURRENT_VERSION`, one with no current version for
+   * the learner; and with `renews` of an attempt whose task is stopped, `CAUSE_NO_CURRENT_VERSION`
+   * too. A repeat with the same idempotency key gets the same attempts.
    *
    * @generated from rpc novatrail.api.v1.PaperService.BeginPaperAttempts
    */

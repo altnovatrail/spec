@@ -134,8 +134,8 @@ enum Cause {
   // and a repeat reaches the new image. Code `unavailable`.
   CAUSE_PACKAGE_UNKNOWN = 33;
   // The module has no current version for the learner — none at all, or one whose audience the
-  // learner is not in — or its current version has no lesson or task by the ID named. Code
-  // `failed_precondition`.
+  // learner is not in — or its current version has no lesson or task by the ID named, or the task
+  // is stopped. Code `failed_precondition`.
   CAUSE_NO_CURRENT_VERSION = 34;
   // The lesson, one of its tasks, or the task does not suit the age category of the profile. Code
   // `failed_precondition`.
@@ -143,12 +143,13 @@ enum Cause {
   // The lesson run has ended. The refusal holds how it ended, and the engine's choice when this
   // request ended it. Code `failed_precondition`.
   CAUSE_RUN_ENDED = 36;
-  // "Lesson done" while a task segment of the lesson has not ended. The refusal holds the places
-  // of the task segments that have ended. Code `failed_precondition`.
+  // "Lesson done" while a task segment of the lesson has not ended and its task is not stopped. The
+  // refusal holds the places of the task segments that have ended, and of those whose task is
+  // stopped. Code `failed_precondition`.
   CAUSE_SEGMENTS_NOT_ENDED = 37;
   // An attempt asked for on a segment out of order: a task segment before it has not ended, or it
-  // has ended itself. The refusal holds the places of the task segments that have ended. Code
-  // `failed_precondition`.
+  // has ended itself, or its task is stopped. The refusal holds the places of the task segments
+  // that have ended, and of those whose task is stopped. Code `failed_precondition`.
   CAUSE_SEGMENT_UNAVAILABLE = 38;
   // The account has three children, the most it may have: the children's profiles, deactivated
   // ones among them, and the consents without a profile, the owner's profile not counted. A child's
@@ -242,7 +243,7 @@ message Refusal {
     // ended it.
     RunEnd run_end = 7;
     // Beside `CAUSE_SEGMENTS_NOT_ENDED` and `CAUSE_SEGMENT_UNAVAILABLE`: the task segments of the
-    // lesson run that have ended.
+    // lesson run that have ended, and those whose task is stopped.
     EndedSegments ended_segments = 8;
     // Beside `CAUSE_KEY_CHECKS_EXHAUSTED`: when the next check of an own key opens.
     google.protobuf.Timestamp next_key_check = 9;
@@ -321,6 +322,11 @@ enum CloseReason {
   // which the first wrong option tapped gave, or that first wrong option itself when it would
   // leave a single option. No key goes to the device.
   CLOSE_REASON_ANSWERS_USED_UP = 8;
+  // The attempt's task was stopped while the attempt was open, by the operator of `api` or by the
+  // module index: something is wrong in the task, not in the learner's work. The attempt gives no
+  // verdict and no evidence. Its version of the module is still given, and the run of a lesson the
+  // attempt was in goes on, its segment ended.
+  CLOSE_REASON_TASK_STOPPED = 9;
 }
 
 // The engine's choice: what the learner is given next — a lesson, or a task outside a lesson — or
@@ -503,7 +509,8 @@ enum RunEndReason {
   // The lesson is done: "lesson done" came once every task segment had ended.
   RUN_END_REASON_PASSED = 1;
   // Unchecked: the run's version of the module is no longer given, withdrawn or out of the window
-  // of formats that `api` reads, or an attempt of the run was closed `CLOSE_REASON_UNCHECKED`.
+  // of formats that `api` reads, or an attempt of the run was closed `CLOSE_REASON_UNCHECKED`. An
+  // attempt closed `CLOSE_REASON_TASK_STOPPED` ends no run.
   RUN_END_REASON_UNCHECKED = 2;
   // Not suitable: the module is no longer connected or has no current version for the learner, or
   // the lesson or one of its tasks no longer suits the age category of the profile.
@@ -512,8 +519,11 @@ enum RunEndReason {
   RUN_END_REASON_ABANDONED = 4;
 }
 
-// The task segments of a lesson run that have ended.
+// The task segments of a lesson run that have ended, and those whose task is stopped.
 message EndedSegments {
-  // Their places among the segments of the lesson, from 1, in order.
+  // The places of those that have ended among the segments of the lesson, from 1, in order.
   repeated int32 places = 1;
+  // The places of those that have not ended and whose task is stopped, in order, as
+  // `LessonRun.stopped_segments` gives them: the lesson goes past them.
+  repeated int32 stopped_places = 2;
 }
