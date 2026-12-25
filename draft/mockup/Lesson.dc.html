@@ -798,7 +798,7 @@ class Component extends DCLogic {
   dev() { return DEV[this.phone() ? 'phone' : 'ipad']; }
   step(at) { return STEPS[at || this.state.at] || {}; }
   layout(at) {
-    const L = this.dev(), step = this.step(at), P = paperOf(L, step, step.stage === 'key' ? ORDER.filter((k) => k.startsWith('key-')).map((k) => STEPS[k]) : null), W = step.scene ? widgetOf(L, step, P.y + P.h + L.gap) : null;
+    const L = this.dev(), step = this.step(at), asks = step.stage === 'box' && this.state.ok, P = paperOf(L, asks ? { ...step, statement: [], instruction: '' } : step, step.stage === 'key' ? ORDER.filter((k) => k.startsWith('key-')).map((k) => STEPS[k]) : null), W = step.scene ? widgetOf(L, step, P.y + P.h + L.gap) : null;
     return { L, step, P, W };
   }
   // The places of the step open now, each { id, box } in the sheet's units: the words of its
@@ -1134,7 +1134,10 @@ class Component extends DCLogic {
       nextLabel = 'Put it in the box';
       nextOff = !(whyOpt && whyOpt.right);
     }
-    if (s.hint && step.leading_question && !ok) lines.push(step.leading_question);
+    // On a phone what the tutor answers, a verdict, a reason's words or the hint's question, stands in the place of the step's words, so that the plaque leaves the card its room: what to do stands on the paper. Why, asked in the words alone, keeps them till it is right.
+    const asked = s.hint && step.leading_question && !ok;
+    if (phone && !solo && !isEnd && (why ? whyOpt && whyOpt.right : verdict || asked)) lines = why ? [whyOpt.feedback] : [];
+    if (asked) lines.push(step.leading_question);
     v.bubbles = lines.map((text) => ({ text }));
 
     const VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
