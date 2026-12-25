@@ -219,7 +219,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1186 | `widgets`: `logic` — третий список, две фразы у каждого | Claude | — | — |
 | [x] | T1187 | `widgets`: `balance` — ряд вычесть из ряда | Claude | — | T1101 |
 | [ ] | T1188 | `widgets`: `balance` — взвешивание, которое делает ребёнок | Claude | — | T1187 |
-| [ ] | T1189 | `widgets`: `bars` — вид, который отнимает | Claude | — | T1101 |
+| [x] | T1189 | `widgets`: `bars` — вид, который отнимает | Claude | — | T1101 |
 | [x] | T1190 | `widgets`: `cycle` — двое часов и месяц без первого дня | Claude | — | — |
 | [x] | T1191 | `widgets`: `moves` — лодка и перевороты | Claude | — | T1101 |
 | [ ] | T1192 | `widgets`: `moves` — поезд со своей длиной | Claude | — | T1191 |
@@ -523,10 +523,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1188. `widgets`: `balance` — взвешивание, которое делает ребёнок
 
 Как T1179: 3–12 вещей, одна легче или тяжелее; касанием на чаши, «Взвесить», весы отвечают против ребёнка (`cores/games.ts`), журнал; цель — меньше всего верных взвешиваний. Ждут: T1173.
-
-#### T1189. `widgets`: `bars` — вид, который отнимает
-
-Как T1179: головы с очками `worth` от −9 до 9, ход `swap`, сумма рядом; цель — сколько каких. Ждут: T1167.
 
 #### T1192. `widgets`: `moves` — поезд со своей длиной
 
