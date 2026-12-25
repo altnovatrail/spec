@@ -195,7 +195,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1123 | `spec`: бриф и макет урока 4 класса `ages` | Claude | — | T1103, T1084 |
 | [x] | T1124 | `spec`: бриф и макет урока 4 класса `clocks` | Claude | — | T1103, T1084 |
 | [ ] | T1125 | `spec`: бриф и макет урока 4 класса `posts-and-gaps` | Claude | — | T1103, T1084 |
-| [ ] | T1126 | `spec`: бриф и макет урока 4 класса `nets` | Claude | — | T1103, T1084 |
+| [x] | T1126 | `spec`: бриф и макет урока 4 класса `nets` | Claude | — | T1103, T1084 |
 | [x] | T1127 | `spec`: бриф и макет урока 4 класса `matchsticks` | Claude | — | T1103, T1084 |
 | [ ] | T1128 | `spec`: бриф и макет урока 4 класса `enumeration` | Claude | — | T1103, T1084 |
 | [ ] | T1129 | `spec`: бриф и макет урока 4 класса `divisibility` | Claude | — | T1103, T1084 |
@@ -316,10 +316,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1125. `spec`: бриф и макет урока 4 класса `posts-and-gaps`
 
 Как T1104: тема `posts-and-gaps`.
-
-#### T1126. `spec`: бриф и макет урока 4 класса `nets`
-
-Как T1104: тема `nets`.
 
 #### T1128. `spec`: бриф и макет урока 4 класса `enumeration`
 
