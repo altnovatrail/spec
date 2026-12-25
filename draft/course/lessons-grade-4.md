@@ -326,12 +326,12 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** `dots`, one stick moved, a sign among those that give or take.
 - **Step:** two sticks move: first which can be spared, a sign among them, only then where they go. Technique `spare-stick-first`.
 - **Riddle:** 1 + 1 = 0: two sticks moved make it true. 7 − 1 = 6.
-- **Key:** 3 + 4 = 3, two sticks moved: 1 pick the signs and digits that can give one stick and still be read, the plus; 2 tap where its stick can go, the first 3, a 9; 3 single choice of what 9 − 4 must be, 5; 4 the last 3 with a stick moved inside, a 5; 5 the sum laid (state: 9 − 4 = 5, two moves). It has no other answer, and none with one stick.
-- **Fork:** `sign-forgotten` — 3 + 3 = 2: sticks moved in the digits alone, the plus never touched —, beside `wrong-number-moved`, 3 + 3 = 6, which adds a stick: each `suppose` laying its two sticks; then 3 − 3 = 0.
+- **Key:** 3 + 4 = 3, two sticks moved: 1 tap what can give one stick and still be read, the plus; 2 tap the digit its stick goes to, the first 3, a 9; 3 single choice of what the last 3 must become, 5; 4 both sticks moved by hand (state: 9 − 4 = 5, two moves). It has no other answer, and none with one stick.
+- **Fork:** `sign-forgotten` — 3 + 3 = 2: sticks moved in the digits alone, the plus never touched —, beside `wrong-number-moved`, 3 + 3 = 6, which adds a stick: each `suppose` laying its two sticks; then 3 − 3 = 0; and the true sum these sticks cannot lay, 3 + 3 = 6.
 - **Kind:** `dots`, digits and signs.
-- **Lacks:** Key — the goal and the move of two sticks across the text.
+- **Lacks:** nothing: the goal `move-two` is built.
 - **Off:** the largest number by two sticks; squares and triangles counted; boards with sticks taken away.
-- **Сам:** four sums of one-digit numbers mended by two sticks, two of them through the sign.
+- **Сам:** four sums of two-digit numbers mended by two sticks, two of them through the sign.
 - **Узнай:** beside `missing-digits`, letters for digits, and `digits`.
 
 ## Tier 3 — hard problems
