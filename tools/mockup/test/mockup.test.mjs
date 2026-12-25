@@ -399,7 +399,7 @@ test("deactivation: a child's profile behind the PIN, its muted card, the accoun
   const page = await drawState("settings-child-off", "ipad");
   let comp = page.app.find("Main")[0].comp, v = () => page.app.vals("Main");
   assert.deepEqual(kid(comp, "Comet").off, { at: "December 17, 2026", due: "December 17, 2027" });
-  assert.deepEqual([v().st.page.sub, v().st.page.save, v().st.addRow.off], ["Learner · deactivated", false, true], "no settings to save, and the place kept");
+  assert.deepEqual([v().st.page.sub, v().st.page.groups.some((g) => g.head === "Hints"), v().st.addRow.off], ["Learner · deactivated", false, true], "no settings, and the place kept");
   v().st.page.groups[1].rows[0].go();
   assert.equal(v().aq.pinLine, "To reactivate Comet’s profile.");
   for (const k of "1234") v().aq.keys.find((x) => x.label === k).go();
@@ -416,17 +416,16 @@ test("deactivation: a child's profile behind the PIN, its muted card, the accoun
   assert.equal(v().aq.on, false);
   await close(page.doc);
 
+  // No Save and no question on the way out: what was chosen is kept, on this profile alone.
   const edits = await drawState("settings-child", "ipad");
   comp = edits.app.find("Main")[0].comp;
   const ev = () => edits.app.vals("Main");
+  const hints = () => ev().st.page.groups.find((g) => g.head === "Hints").rows.map((r) => r.on);
   ev().st.page.groups.find((g) => g.head === "Hints").rows[0].go();
-  assert.equal(ev().st.saveOff, false, "a change not saved");
-  ev().st.page.groups.at(-2).rows[0].go();
-  ev().aq.yes();
-  for (const k of "1234") ev().aq.keys.find((x) => x.label === k).go();
-  edits.app.settle();
+  assert.deepEqual([hints(), comp.state.hintMode], [[true, false], "where"], "the child's hints, not the owner's");
+  assert.ok(![...edits.frame.querySelectorAll("button")].some((b) => b.textContent.trim() === "Save"), "no Save");
   ev().st.close();
-  assert.deepEqual([comp.state.stAsk, comp.state.screen, comp.state.stForm.comet], [null, "home", {}], "a deactivated profile drops what was not saved, and asks nothing");
+  assert.deepEqual([comp.state.screen, comp.state.stSaved.comet], ["home", { hints: "questions" }]);
   await close(edits.doc);
 
   for (const device of ["ipad", "phone"]) {
@@ -566,18 +565,15 @@ test("a module's languages on its card and page, and its explanation language wh
   assert.deepEqual([info(course)["Explanation language"], info(course).Translations], ["English", "Russian"]);
 });
 
-// A profile's language is a setting of its page, saved with the rest, and each language is named in itself; the language of the
+// A profile's language is a setting of its page, saved at once as the rest, and each language is named in itself; the language of the
 // device is Settings' own, for the screens before a learner is chosen and for Settings.
-test("the language of a profile: on its page in Settings, each language in its own tongue, saved by Save", async () => {
+test("the language of a profile: on its page in Settings, each language in its own tongue, saved at once", async () => {
   const d = await drawState("settings-language", "ipad");
   const comp = d.app.find("Main")[0].comp, v = () => d.app.vals("Main");
   const group = () => v().st.page.groups.find((g) => g.head === "Language");
   assert.deepEqual(group().rows.map((r) => [r.label, r.on, r.lang]), [["English", false, "en"], ["Русский", true, "ru"]]);
   assert.ok(d.frame.querySelector("[role=radio][aria-checked=true] [lang=ru]"), "Русский ticked, in its own language");
-  assert.equal(v().st.saveOff, false, "Save lit");
-  v().st.save();
-  assert.equal(comp.state.stSaved.comet.lang, "ru", "saved with the profile's settings");
-  assert.equal(v().st.saveOff, true);
+  assert.equal(comp.state.stSaved.comet.lang, "ru", "saved by the press itself");
   v().st.sideGroups[0].rows[1].open();
   assert.match(v().st.page.groups[0].foot, /A learner’s screens are in the language of their profile/);
   const owner = await drawState("settings-profile", "ipad");

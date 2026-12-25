@@ -720,7 +720,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .st-bar h2{font-size:17px;font-weight:600}
 .st-back{position:absolute;left:8px;height:44px;display:flex;align-items:center;gap:2px;padding:0 8px;color:#0071E3;font-size:17px}
 .st-back svg{font-size:22px}
-.st-save{position:absolute;right:12px;height:44px;padding:0 10px;font-size:17px;font-weight:600}
 .st-col{box-sizing:border-box;max-width:640px;margin:0 auto;padding:12px 24px 40px}
 .st-hero{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 26px}
 .st-hero-name{margin-top:8px;font-size:24px;font-weight:700}
@@ -3658,15 +3657,12 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 
   <sc-if value="{{st.detail}}" hint-placeholder-val="{{ true }}">
   <main class="st-page" role="region" aria-label="{{st.page.title}}" aria-busy="{{st.kid.busy}}" tabindex="{{scrollTab}}">
-    <!-- The page's bar: the way back on the phone, its title, and Save on a profile's page, which sends only what changed. -->
+    <!-- The page's bar: the way back on the phone, and its title. A profile's page has no Save: each change is saved by itself, at once. -->
     <header class="st-bar">
       <sc-if value="{{st.back}}" hint-placeholder-val="{{ false }}">
         <button class="st-back" onClick="{{st.toRoot}}"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>{{st.backCap}}</button>
       </sc-if>
       <h2>{{st.page.title}}</h2>
-      <sc-if value="{{st.page.save}}" hint-placeholder-val="{{ false }}">
-        <button class="st-save" onClick="{{st.save}}" disabled="{{st.saveOff}}" style="color: {{st.saveFg}}">{{st.saveCap}}</button>
-      </sc-if>
     </header>
     <div class="st-col">
       <sc-if value="{{st.page.isProfile}}" hint-placeholder-val="{{ true }}">
@@ -3765,18 +3761,6 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       </sc-if>
     </div>
   </main>
-  </sc-if>
-  <!-- Leaving a profile's page with changes not saved — by its close, the way back or another row of the list — asks first: Save sends them and goes on, Don't Save drops them and goes on, Cancel stays. -->
-  <sc-if value="{{st.ask.on}}" hint-placeholder-val="{{ false }}">
-  <div style="position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px">
-    <div role="alertdialog" aria-modal="true" aria-labelledby="st-ask-title" aria-describedby="st-ask-line" style="box-sizing: border-box; width: 320px; max-width: 100%; padding: 22px 20px 16px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: stretch; text-align: center">
-      <h2 id="st-ask-title" style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; color: #1D1D1F">Save changes?</h2>
-      <p id="st-ask-line" style="margin: 6px 0 18px; font-size: 13px; line-height: 1.35; color: #6E6E73">{{st.ask.line}}</p>
-      <button onClick="{{st.ask.save}}" style="height: 44px; border-radius: 22px; background: #0071E3; color: #FFFFFF; font-size: 15px; font-weight: 600">Save</button>
-      <button onClick="{{st.ask.drop}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #C93400; font-size: 15px; font-weight: 600">Don’t Save</button>
-      <button onClick="{{st.ask.cancel}}" style="margin-top: 8px; height: 44px; border-radius: 22px; background: rgba(120,120,128,0.12); color: #1D1D1F; font-size: 15px; font-weight: 500">Cancel</button>
-    </div>
-  </div>
   </sc-if>
   <!-- The window of a mistake that repeats: the module's words of it and what helps. -->
   <sc-if value="{{st.kidWin.on}}" hint-placeholder-val="{{ false }}">
@@ -3930,7 +3914,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 </div>
 </sc-if>
 <!-- Start of the cognitive map's Next, or Review of its letter, while a task begun there is open: the choice closes it for good,
-     so first this question over the dimmed screen, as Settings asks "Save changes?" — Start goes on and closes it, Cancel stays. -->
+     so first this question over the dimmed screen — Start goes on and closes it, Cancel stays. -->
 <sc-if value="{{askShow}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 60; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px">
   <div role="alertdialog" aria-modal="true" aria-labelledby="cog-ask-title" aria-describedby="cog-ask-line" style="box-sizing: border-box; width: 320px; max-width: 100%; padding: 22px 20px 16px; border-radius: 28px; background: #FAF9F6; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: stretch; text-align: center">
@@ -5621,7 +5605,7 @@ class Component extends DCLogic {
   deleteKid(id, words) {
     const drop = (m) => Object.fromEntries(Object.entries(m || {}).filter(([k]) => k !== id));
     this.acctReq(words || 'Deleting the profile…', (s) => ({ kids: (s.kids || []).filter((k) => k.id !== id), stDel: null, stPage: 'profile', stWho: 'owner', stRoot: true,
-      stSaved: drop(s.stSaved), stForm: drop(s.stForm),
+      stSaved: drop(s.stSaved),
       learner: s.learner === id ? 'owner' : s.learner,
       // A teen who withdrew where the app asked them, before their home or instead of it: their profile is gone with it.
       ...((s.learner === id || s.screen === 'renew') && !['who', 'off', 'settings'].includes(s.screen) ? { ...HOME_SHUT, screen: 'who' } : {}) }));
@@ -5701,9 +5685,7 @@ class Component extends DCLogic {
   }
   // A child's profile, behind the PIN: DeactivateProfile keeps its data and its place among the three, ReactivateProfile returns it.
   offKid(id, off) {
-    // Changes of its page not saved are dropped: a deactivated profile takes none.
     this.acctReq(off ? 'Deactivating the profile…' : 'Reactivating the profile…', (s) => ({ kids: (s.kids || []).map((k) => (k.id === id ? { ...k, off } : k)), stDel: null,
-      stForm: { ...(s.stForm || {}), [id]: {} },
       learner: off && s.learner === id ? 'owner' : s.learner }));
   }
   // The account, by a fresh sign-in: DeactivateAccount, its screen in place of "Who's learning?", and ReactivateAccount, back to it. A
@@ -5713,9 +5695,9 @@ class Component extends DCLogic {
   }
   // DeleteAccount, by a fresh sign-in: everything of the account goes, on the device too, and the sign-in comes back.
   deleteAccount() {
-    this.acctReq('Deleting the account…', () => ({ ...this.signedOut(), kids: [], pinSet: false, acctOff: false, stSaved: {}, stForm: {}, learner: 'owner',
+    this.acctReq('Deleting the account…', () => ({ ...this.signedOut(), kids: [], pinSet: false, acctOff: false, stSaved: {}, learner: 'owner',
       ownerName: '', ownerAvatar: null, ownerCountry: null,
-      stPage: 'profile', stWho: 'owner', stRoot: true, stDone: false, stKeyOn: false, stKeyText: '', stKeyKeep: false, pinKid: null }));
+      stPage: 'profile', stWho: 'owner', stRoot: true, stKeyOn: false, stKeyText: '', stKeyKeep: false, pinKid: null }));
   }
   // Signing in to a deactivated account opens its screen, not the invite code.
   signIn = () => { this.setState({ auth: 'signing' }); this.later(() => this.setState(this.state.acctOff ? { screen: 'off', auth: 'welcome' } : { auth: 'invite' }), 1100); };
@@ -7250,7 +7232,7 @@ class Component extends DCLogic {
       menuName: { help: helpWords(s, kidHere).title, pin: 'For grown-ups' }[s.menuView] || 'Profile',
       menuMain: !s.menuView || s.menuView === 'main', menuSub: !!s.menuView && s.menuView !== 'main', menuBackTo: s.menuView === 'help' ? helpWords(s, kidHere).back : 'Profile',
       menuHelp: s.menuView === 'help', menuPin: s.menuView === 'pin',
-      menuBack: () => this.setState({ menuView: 'main', gPin: '', pinWhy: null, pinThen: null }), openSettings: () => (pinNeeded ? this.setState({ menuView: 'pin', gPin: '', pinWhy: null, pinThen: null }) : this.setState({ ...SHUT, screen: 'settings', stFrom: s.screen, stRoot: true, stPage: 'profile', stWho: s.learner, stDone: false })),
+      menuBack: () => this.setState({ menuView: 'main', gPin: '', pinWhy: null, pinThen: null }), openSettings: () => (pinNeeded ? this.setState({ menuView: 'pin', gPin: '', pinWhy: null, pinThen: null }) : this.setState({ ...SHUT, screen: 'settings', stFrom: s.screen, stRoot: true, stPage: 'profile', stWho: s.learner })),
       settingsName: pinNeeded ? 'Settings, behind the PIN' : 'Settings',
       openHelp: () => this.setState({ menuView: 'help' }),
 
@@ -7269,7 +7251,7 @@ class Component extends DCLogic {
             this.setState({ ...SHUT, gPin: '' });
             return s.pinThen();
           }
-          this.setState(next.length >= 4 ? { gPin: '', gOk: true, ...SHUT, screen: 'settings', stFrom: s.screen, stRoot: true, stPage: 'profile', stWho: s.learner, stDone: false } : { gPin: next });
+          this.setState(next.length >= 4 ? { gPin: '', gOk: true, ...SHUT, screen: 'settings', stFrom: s.screen, stRoot: true, stPage: 'profile', stWho: s.learner } : { gPin: next });
         } })),
       // Behind the PIN the grown-up sets a child's hint mode too.
       hm: { q: lay(s.hintMode === 'questions'), w: lay(s.hintMode === 'where') },
@@ -7278,7 +7260,7 @@ class Component extends DCLogic {
   }
 
   // Settings, the section for adults (RUN.md, T305): the page chosen — a profile's, This device, Language, the own key, Privacy and legal —,
-  // on the phone the list until a row is pressed, and a profile's choices as the form holds them until Save sends what changed.
+  // on the phone the list until a row is pressed, and a profile's choices, each saved by itself at once.
   // The steps of "Add a learner", each on the dark card of the owner's profile over the sky.
   addVals(s) {
     const a = s.add || { step: 'name', pop: null, buf: '', err: '', mark: false, id: null, d: { name: '', avatar: null, lang: 'en', age: null, country: 'US' } };
@@ -7337,14 +7319,12 @@ class Component extends DCLogic {
     // The owner first, as the section lists the profiles.
     const all = this.profilesNow().slice().sort((a, b) => (b.owner ? 1 : 0) - (a.owner ? 1 : 0)), mine = all[0];
     const sp = s.stPage || 'profile', who = all.find((p) => p.id === s.stWho) || mine;
-    const saved = { ...ST_FORM, lang: who.lang || ST_FORM.lang, ...(s.stSaved || {})[who.id] }, form = { ...saved, ...(s.stForm || {})[who.id] };
-    const dirty = Object.keys(form).some((k) => form[k] !== saved[k]);
-    const set = (k, v) => () => this.setState({ stForm: { ...(this.state.stForm || {}), [who.id]: { ...(this.state.stForm || {})[who.id], [k]: v } }, stDone: false });
-    // Where a press leads: the page of a row, the list on the phone, or out of the section; with a profile's changes not saved, the question first.
-    const goTo = (to) => this.setState(to.kind === 'close' ? { screen: this.state.stFrom || 'home', stRoot: true, stAsk: null }
-      : to.kind === 'root' ? { stRoot: true, stAsk: null } : { stPage: to.page, stWho: to.id || this.state.stWho, stRoot: false, stDone: false, stAsk: null });
-    const leave = (to) => () => (dirty && sp === 'profile' && !who.off && !(to.kind === 'open' && to.page === 'profile' && (to.id || who.id) === who.id) ? this.setState({ stAsk: to }) : goTo(to));
-    const open = (page, id) => leave({ kind: 'open', page, id });
+    const form = { ...ST_FORM, lang: who.lang || ST_FORM.lang, ...(s.stSaved || {})[who.id] };
+    const set = (k, v) => () => this.setState({ stSaved: { ...(this.state.stSaved || {}), [who.id]: { ...(this.state.stSaved || {})[who.id], [k]: v } }, ...(k === 'hints' && who.id === mine.id ? { hintMode: v } : {}) });
+    // Where a press leads: the page of a row, the list on the phone, or out of the section.
+    const goTo = (to) => () => this.setState(to.kind === 'close' ? { screen: this.state.stFrom || 'home', stRoot: true }
+      : to.kind === 'root' ? { stRoot: true } : { stPage: to.page, stWho: to.id || this.state.stWho, stRoot: false });
+    const open = (page, id) => goTo({ kind: 'open', page, id });
     const sel = (on) => (PH || !on ? { bg: '#FFFFFF', fg: '#1D1D1F', valFg: '#6E6E73', chevFg: '#C4C4C7', subFg: '#6E6E73', cur: undefined }
       : { bg: '#0071E3', fg: '#FFFFFF', valFg: 'rgba(255,255,255,0.85)', chevFg: 'rgba(255,255,255,0.7)', subFg: 'rgba(255,255,255,0.85)', cur: 'page' });
     const dev = this.devName();
@@ -7365,7 +7345,7 @@ class Component extends DCLogic {
     // ExportProfile, the file put together on this device: on every profile's page, the owner's and a deactivated child's too.
     const exportGroup = g('', [act('Export the profile', '#0071E3', () => this.exportIt(who.id))], who.owner ? 'Your data and works in one file, to keep.' : 'Its data and works in one file, to keep.');
     // A deactivated child's page: when, until when, and what is left open to it — the return behind the PIN, the export, the deletion.
-    const offPage = who.off && { title: who.name, isProfile: true, save: false, name: who.name, grad: AV(who.avatar).grad, glyph: AV(who.avatar).glyph, sub: kidSub(who),
+    const offPage = who.off && { title: who.name, isProfile: true, name: who.name, grad: AV(who.avatar).grad, glyph: AV(who.avatar).glyph, sub: kidSub(who),
       groups: [
         g('', [info('Deactivated on ' + who.off.at, who.name + ' doesn’t learn and the tutor is off, on every device. Unless you reactivate it, it is deleted on ' + who.off.due + '.', ST_ICON.pause, '#8E8E93')]),
         g('', [act('Reactivate profile', '#0071E3', ask('react', 'pin'))], 'With the PIN. ' + who.name + ' learns again, with everything kept.'),
@@ -7373,7 +7353,7 @@ class Component extends DCLogic {
         delGroup] };
     const kids = s.kids || [], full = kids.length >= MAX_CHILDREN;
     const pages = {
-      profile: { title: who.name, isProfile: true, save: true, name: who.name, grad: AV(who.avatar).grad, glyph: AV(who.avatar).glyph,
+      profile: { title: who.name, isProfile: true, name: who.name, grad: AV(who.avatar).grad, glyph: AV(who.avatar).glyph,
         sub: who.owner ? 'Your profile · grown-up' : kidSub(who),
         groups: [
           g('', [nav('Name', form.name || who.name)]),
@@ -7450,15 +7430,11 @@ class Component extends DCLogic {
     const kid = this.kidPage(s, sp, who), inner = kid.page.on, kidSide = kid.words.side;
     if (inner) pages[sp] = { title: kid.title, groups: [] };
     if (child) pages.profile.groups.splice(1, 0, g(kid.words.group, kid.rows.map(([l, v, id]) => nav(l, v, open(id))), kid.foot));
-    const page = { save: false, isProfile: false, name: '', sub: '', grad: '', glyph: '', ...(sp === 'profile' && offPage ? offPage : pages[sp] || pages.profile) }, root = PH && s.stRoot !== false;
+    const page = { isProfile: false, name: '', sub: '', grad: '', glyph: '', ...(sp === 'profile' && offPage ? offPage : pages[sp] || pages.profile) }, root = PH && s.stRoot !== false;
     return {
       on: s.screen === 'settings', side: !PH || root, detail: !root, back: PH || inner, backCap: inner ? kid.back : kidSide.title, w: kidSide, kid: kid.page, kidWin: kid.win,
-      close: leave({ kind: 'close' }),
-      toRoot: inner ? open('profile') : leave({ kind: 'root' }),
-      ask: { on: !!s.stAsk, line: 'The changes to ' + (who.owner ? 'your profile' : who.name + '’s profile') + ' are not saved yet.',
-        save: () => { this.setState({ stSaved: { ...(this.state.stSaved || {}), [who.id]: form }, stForm: { ...(this.state.stForm || {}), [who.id]: {} }, hintMode: who.id === mine.id ? form.hints : this.state.hintMode }); goTo(this.state.stAsk); },
-        drop: () => { this.setState({ stForm: { ...(this.state.stForm || {}), [who.id]: {} } }); goTo(this.state.stAsk); },
-        cancel: () => this.setState({ stAsk: null }) },
+      close: goTo({ kind: 'close' }),
+      toRoot: inner ? open('profile') : goTo({ kind: 'root' }),
       privacy: () => this.setState({ legal: 'privacy' }),
       // "Add a learner" under the profiles; at three children shut, with the count's line.
       addRow: { off: full, sub: full ? kidSide.full : kidSide.kids, fg: full ? '#8E8E93' : '#0071E3', tile: full ? '#AEAEB2' : '#0071E3',
@@ -7470,8 +7446,7 @@ class Component extends DCLogic {
           .map(([id, label, value, icon, tile]) => ({ label, value, icon, tile, open: open(id), ...sel(sp === id) })) },
         { rows: [{ label: kidSide.account, value: '', icon: ST_ICON.person, tile: '#5856D6', open: open('account'), ...sel(sp === 'account') }] }
       ],
-      page, saveOff: !dirty, saveFg: dirty ? '#0071E3' : '#AEAEB2', saveCap: s.stDone && !dirty ? 'Saved' : 'Save',
-      save: () => { if (dirty) this.setState({ stSaved: { ...(this.state.stSaved || {}), [who.id]: form }, stForm: { ...(this.state.stForm || {}), [who.id]: {} }, stDone: true, hintMode: who.id === mine.id ? form.hints : this.state.hintMode }); }
+      page
     };
   }
 
