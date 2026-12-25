@@ -908,7 +908,7 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | version in force («действующая версия») | version in force | a version of a text or of a set with the status `in_force` and the date when the author approved it; it does not change by a single byte, and the current one is the version in force with the highest number. A draft, `draft`, is shown to no one |
 | child sample session («сеанс образца ребёнка») | child sample session | a session on the samples page that an adult leads and a child writes in; only under a signed form of a parent or guardian (П-10) |
 | consent withdrawal («отзыв согласия») | consent withdrawal | giving up a consent given to samples or data; a consent withdrawal for a learner deletes the learner's profile |
-| problem report («сообщение о проблеме») | problem report | what an adult sends about the tutor's words in an attempt, or about the portrait's letter: which answer, the words themselves, a word of a closed set and their own text; the operator reviews it within 3 days, and `api` keeps it for a year after the review |
+| problem report («сообщение о проблеме») | problem report | what an adult sends about the tutor's words in an attempt, about the portrait's letter or about a module's task itself: which answer and the words themselves, or the task with its module and version, a word of a closed set and their own text; the operator reviews it within 3 days, and `api` keeps it for a year after the review |
 
 ## 16. Appendix: illustrations
 
