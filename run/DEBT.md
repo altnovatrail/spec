@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д401.
+Numbers are not reused: next — Д402.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -58,3 +58,4 @@ Numbers are not reused: next — Д401.
 | Д398 | `parent-consent` 3 says «Your child solves tasks from the modules you connect», and a new profile starts with modules connected: the next version says «the modules connected to the profile, some of them from the start», in every language of the texts | T1045 | Small: the text names less than what is; the data and the purpose are the same, and a version for this sentence alone would ask every parent nothing new | With the next version of `parent-consent`, before the first child outside the author's family at the latest |
 | Д399 | Three entries of `tutor`'s list stand by the author's word, which ends 2027-01-17 (R07): the Check and the words after a correct answer, which did not meet their rules on the run of 2026-12-24, and the words of a task from paper, not run (measurements 3.37 tutor; what each needs is Д33 `tutor`). Opus 5.6 is a Covered Model: it keeps content at least 30 days, is not given under zero data retention without Anthropic's authorization (sources 2.9), and the privacy policy in force says "within 30 days" | T1046, the author's word 2026-12-24 | From 2027-01-18 `TestAdmitted` fails and `tutor` gives no release; a child's work may reach no Opus 5.6 | The runs: before 2027-01-17 or the first learner but the author, within a ceiling the author gives; their ceiling is the author's to set. The retention: before the first child — Opus 5.5 in its place or Anthropic's authorization; before another adult — the policy's sentence read against the Covered Models |
 | Д400 | A withdrawal of a task, by the operator's command or by the module index, reaches tasks alone: an interactive segment of a lesson, a Key or a Fork with a wrong key, cannot be withdrawn apart from its version | T1063 | A wrong step of a lesson stays in front of a learner until the next release of `modules`, or takes its whole version with it | With the first wrong step found in a released lesson, or with the next minor version of the format |
+| Д401 | `teen-consent` 3, in what remains after a deletion, and `teen-notice` 2 name only the reports of the tutor's words and of the letter, not of a task | T1065 | A teenager's consent does not list a report that outlives the profile | With their next versions, before the first teenager outside the author's family |
