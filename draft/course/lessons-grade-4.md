@@ -110,13 +110,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `bars`, one group from several, boxes to fill and what is left.
 - **Step:** when nobody tells the price of a group alone, the difference of two purchases is so many things: find one from it. Technique `one-first`.
-- **Riddle:** 6 notebooks cost 90; what do 4 cost? 60.
-- **Key:** 7 boxes of pegs hold 45 more than 4 such boxes: 1 ring the boxes that make the 45, three; 2 single choice of what one box holds, 15; 3 the number written in every part (move `write`, state: 15); 4 single choice of the 7 boxes, 105.
+- **Riddle:** 6 notebooks cost 50 more than 4 such notebooks; what do the 4 cost? 100.
+- **Key:** 7 boxes of pegs hold 42 more than 4 such boxes: 1 ring the boxes that make the 42, three; 2 a pick of what gives one box, 42 ÷ 3 (42 ÷ 7 the trap `wrong-operation`); 3 the number written in every part (move `write`, state: 14); 4 single choice of the 7 boxes, 98 (42 `stopped-early`).
 - **Fork:** `added-for-scaled` — 5 cups cost 120, so 8 cost 123 —, beside `stopped-early`, 24: each played by `suppose` at the "?"; then 192.
-- **Kind:** `bars`, strips. **Lacks:** nothing. Сам — the same unknown piece in two strips, a parcel paid for twice.
+- **Kind:** `bars`, strips. **Lacks:** nothing.
 - **Off:** packs of two sizes and the cheapest way; workers and hours, two things that change.
-- **Сам:** the price of one, then of nine; how many a sum buys and what is left; two purchases of one thing; kilograms turned into grams once.
-- **Узнай:** beside `shape-sums`, two kinds in both purchases, and `ratio-sharing`.
+- **Сам:** some of several equal groups; metres turned into centimetres once; the difference of two purchases, and one is asked; the difference, one, then the larger number.
+- **Узнай:** beside `shape-sums`, two kinds of things, and `ratio-sharing`; two of the four cards are of the class.
 
 ### `mirror-and-turn`
 

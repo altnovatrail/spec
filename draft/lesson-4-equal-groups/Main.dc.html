@@ -307,7 +307,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"lang":{"editor":"enum","options":["en","ru"],"default":"en"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-1-hint","key-1-right","key-2","key-2-trap","key-2-hint","key-2-right","key-3","key-3-trap","key-3-right","key-4","key-4-trap","key-4-right","fork","fork-trap","fork-stop","fork-hint","fork-right","fork-2","fork-2-trap","fork-2-right","solo","solo-wrong","solo-right","recog","recog-one","recog-wrong","recog-right","box","box-trap","box-right","box-2","box-2-trap","box-2-right","box-why","box-why-wrong","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"lang":{"editor":"enum","options":["en","ru"],"default":"en"},"at":{"editor":"enum","options":["riddle","riddle-picked","stages","key-1","key-1-wrong","key-1-hint","key-1-right","key-2","key-2-trap","key-2-hint","key-2-right","key-3","key-3-trap","key-3-right","key-4","key-4-trap","key-4-right","fork","fork-trap","fork-stop","fork-hint","fork-right","fork-2","fork-2-trap","fork-2-right","solo","solo-wrong","solo-right","recog","recog-wrong","recog-right","box","box-trap","box-right","box-2","box-2-trap","box-2-right","box-why","box-why-wrong","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
 // The pen's stroke as a smooth path: quadratic curves through the midpoints of the points.
 function toD(pts) {
   var f = function (n) { return Math.round(n * 10) / 10; };
@@ -630,7 +630,7 @@ class Component extends DCLogic {
     var A = {
       'riddle-picked': { stage: 'riddle', pick1: '50' },
       'solo': { stage: 'solo' }, 'solo-wrong': { stage: 'solo' }, 'solo-right': { stage: 'solo' },
-      'recog': { stage: 'recog' }, 'recog-one': { stage: 'recog', recog: [1], judged: true }, 'recog-wrong': { stage: 'recog', recog: [0, 1], judged: true }, 'recog-right': { stage: 'recog', recog: [1, 3], judged: true },
+      'recog': { stage: 'recog' }, 'recog-wrong': { stage: 'recog', recog: [0] }, 'recog-right': { stage: 'recog', recog: [1] },
       'end': { stage: 'end' }, 'end-stages': { stage: 'end', pop: 'stages' }, 'end-adult': { stage: 'end', pop: 'adult' }
     };
     return Object.assign({ pick1: '50' }, A[at] || { stage: 'riddle', pick1: null });
@@ -669,7 +669,7 @@ class Component extends DCLogic {
     return judge || (st.marks && st.marks.one) ? Object.assign(patch, this.judgeStep(Object.assign({}, s, patch))) : patch;
   }
   defaults() {
-    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, written: null, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: [], judged: false, opts: false, hint: false, boxed: false, tech: null, pop: null, role: null, forkPick: null };
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, hist: {}, prog: {}, written: null, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: [], opts: false, hint: false, boxed: false, tech: null, pop: null, role: null, forkPick: null };
   }
   cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
   put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
@@ -911,12 +911,14 @@ class Component extends DCLogic {
       s.verdict = s.ok ? { kind: 'keep', title: ui.kept, text: ui.keptLine(s.pick1) } : null;
     }
     if (s.stage === 'recog') {
-      // Two of the four are of today's class: the cards are picked, then judged at «Проверить», as the widget's state.
-      var pk = s.recog.slice().sort(), RW1 = { en: 'Not the one with a star and moons: it has two kinds of things. It is “Shapes for numbers”.', ru: 'Не та, где звезда и луны: там вещи двух видов. Это «Фигуры вместо чисел».' }, RW2 = { en: 'Not the one with beads: it shares in parts, 2 to 3. It is “Sharing in parts”.', ru: 'Не та, где бусины: там делят частями, 2 и 3. Это «Делёж частями».' };
-      s.ok = s.judged && pk.join() === '1,3';
-      s.verdict = !s.judged ? null : (s.ok ? { kind: 'ok', title: ui.correct, text: tx({ en: 'Yes! In both, all the things are alike. Find one, and you can find any number of them.', ru: 'Да! В обеих все предметы одинаковые. Найди один — и найдёшь, сколько угодно.' }) }
-        : !pk.length ? { kind: 'info', title: ui.empty, text: tx({ en: 'Tap the two tasks that are like today’s.', ru: 'Нажми две задачи, похожие на сегодняшние.' }) }
-          : { kind: 'no', title: ui.notYet, text: tx(pk.indexOf(0) >= 0 ? RW1 : (pk.indexOf(2) >= 0 ? RW2 : { en: 'Yes, this one is. Find one more: all its things are alike too.', ru: 'Да, эта подходит. Найди ещё одну: в ней тоже все предметы одинаковые.' })) });
+      // Two of the four are of today's class, and one tap on either answers: a single choice, judged at the tap.
+      var pk = s.recog[0], RW = {
+        0: { en: 'A star and a moon are two kinds of things. It is “Two rows, two shapes”.', ru: 'Звезда и луна — вещи двух видов. Это «Два ряда, две фигуры».' },
+        2: { en: 'The beads are shared in parts, 2 to 3. It is “Sharing in parts”.', ru: 'Бусины здесь делят частями, 2 и 3. Это «Делёж частями».' }
+      };
+      s.ok = pk === 1 || pk === 3;
+      s.verdict = pk === undefined ? null : (s.ok ? { kind: 'ok', title: ui.correct, text: tx({ en: 'Yes! All its things are alike, so one of them tells the rest. There is one more like it here.', ru: 'Да! Все предметы в ней одинаковые: один подскажет остальные. Здесь есть ещё одна такая задача.' }) }
+        : { kind: 'no', title: ui.notYet, text: tx(RW[pk]) });
     }
     if (s.stage === 'solo') {
       var wrongs = tried.filter(function (x) { return x !== KEY; });
@@ -1078,22 +1080,22 @@ class Component extends DCLogic {
     }
 
     if (s.stage === 'recog') {
-      v.segs = plain(tx({ en: 'Which two tasks are like today’s?', ru: 'Какие две задачи похожи на сегодняшние?' }));
-      v.instr = tx({ en: 'Tap them — no need to solve.', ru: 'Нажми их — решать не нужно.' });
+      v.segs = plain(tx({ en: 'Which task is like today’s?', ru: 'Какая задача похожа на сегодняшнюю?' }));
+      v.instr = tx({ en: 'Tap one. Don’t solve it — just find it.', ru: 'Нажми одну. Решать не нужно — только найди.' });
       v.showThumbs = true;
       var TH = [
         { en: 'A star is worth 3 moons. A star and 2 moons make 50 together. What is a moon worth?', ru: 'Звезда стоит столько же, сколько 3 луны. Звезда и 2 луны вместе — 50. Сколько стоит луна?' },
         { en: '3 jars of honey cost 150 coins. How many coins do 7 such jars cost?', ru: '3 банки мёда стоят 150 монет. Сколько монет стоят 7 таких банок?' },
         { en: 'For every 2 red beads there are 3 blue ones. There are 40 beads in all. How many are red?', ru: 'На каждые 2 красные бусины — 3 синие. Всего бусин 40. Сколько красных?' },
-        { en: '9 bags of flour weigh 20 kilograms more than 5 such bags. How much do 5 bags weigh?', ru: '9 мешков муки на 20 килограммов тяжелее, чем 5 таких мешков. Сколько весят 5 мешков?' }
+        { en: '9 bags of flour weigh 20 kilograms more than 5 such bags. How much do 5 bags weigh?', ru: '9 пакетов муки на 20 килограммов тяжелее, чем 5 таких пакетов. Сколько весят 5 пакетов?' }
       ];
       v.thumbs = TH.map(function (t, j) {
         var on = s.recog.indexOf(j) >= 0;
-        return { hit: 'th' + j, text: tx(t), pressed: on ? 'true' : 'false', ring: on ? (s.ok ? '0 0 0 3px #34C759' : '0 0 0 3px #0071E3') : '0 0 0 0.5px rgba(0,0,0,0.06)',
-          pick: function () { if (s.ok) { return; } set({ recog: on ? s.recog.filter(function (x) { return x !== j; }) : s.recog.concat([j]), judged: false }); } };
+        return { hit: 'th' + j, text: tx(t), pressed: on ? 'true' : 'false', ring: on ? (s.ok ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9500') : '0 0 0 0.5px rgba(0,0,0,0.06)',
+          pick: function () { if (s.ok) { return; } set({ recog: [j], wrongN: (s.wrongN || 0) + (j === 0 || j === 2 ? 1 : 0) }); } };
       });
-      cue = [tx({ en: 'Two of these tasks are like today’s. No need to solve them — just tap them.', ru: 'Две из этих задач похожи на сегодняшние. Решать не нужно — просто нажми их.' })];
-      hintText = tx({ en: 'Look for tasks where all the things are alike, so one of them tells the rest.', ru: 'Ищи задачи, где все предметы одинаковые: один подскажет остальные.' });
+      cue = [tx({ en: 'Which task is like today’s? No need to solve it — just tap one.', ru: 'Какая задача похожа на сегодняшнюю? Решать не нужно — просто нажми её.' })];
+      hintText = tx({ en: 'Look for a task where all the things are alike, so one of them tells the rest.', ru: 'Ищи задачу, где все предметы одинаковые: один подскажет остальные.' });
       if (s.ok) {
         v.showSigns = true;
         v.signs = [{ en: '“such jars”: all alike', ru: '«таких банок»: все одинаковые' }, { en: 'what several cost', ru: 'сколько стоят несколько' }, { en: 'how much more some weigh', ru: 'на сколько больше' }, { en: 'another number is asked', ru: 'спрашивают про другое число' }].map(function (x) { return { text: tx(x) }; });
@@ -1185,19 +1187,19 @@ class Component extends DCLogic {
     v.trapAlone = s.role === 'trap' && s.stage !== 'key';
 
     // Check judges a step of taps that is no single choice, and a step that expects a state; a single choice is judged at its tap.
-    var canCheck = !s.ok && (s.stage === 'recog' || drawStage && s.stage !== 'solo' && (tapNow ? !tapNow.one : !!stateNow));
+    var canCheck = !s.ok && (drawStage && s.stage !== 'solo' && (tapNow ? !tapNow.one : !!stateNow));
     v.showHint = !isEnd && !s.ok && !s.hint && !!hintText;
     // On a phone the options themselves are what a mouse picks: the mockup's own row gives them its room.
     v.showDemo = drawStage && !s.ok && !(phone && step.fork);
     v.askHint = function () { set({ hint: true }); };
     if (canCheck) {
       v.primaryLabel = ui.check;
-      v.primary = s.stage === 'recog' ? function () { set({ judged: true, wrongN: (s.wrongN || 0) + 1 }); } : function () { self.check(); };
+      v.primary = function () { self.check(); };
       nextOff = false;
     } else if (isEnd) {
       v.primaryLabel = ui.nextLesson; v.primary = v.restart; nextOff = false;
     } else {
-      if ((step.fork || tapNow) && !s.boxed && !s.ok) { nextOff = true; }
+      if ((step.fork || tapNow || s.stage === 'recog') && !s.boxed && !s.ok) { nextOff = true; }
       v.primaryLabel = nextLabel;
       v.primary = function () {
         if (nextOff) { return; }
@@ -1238,7 +1240,7 @@ class Component extends DCLogic {
         dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
         dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
         dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: shut ? function () { set({ pop: null }); } : function () { set(Object.assign({ stage: x.key, step: 1, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, boxed: false, tried: [], recog: [], judged: false, opts: false, forkPick: null }, self.cleared(s, x.key))); }
+        jump: shut ? function () { set({ pop: null }); } : function () { set(Object.assign({ stage: x.key, step: 1, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, boxed: false, tried: [], recog: [], opts: false, forkPick: null }, self.cleared(s, x.key))); }
       };
     });
     var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
