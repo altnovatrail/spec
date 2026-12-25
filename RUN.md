@@ -212,7 +212,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1179 | `widgets`: `sums` — сетка без названной суммы, признаки делимости, умножение столбиком | Claude | — | T1101 |
 | [x] | T1180 | `widgets`: `line` — пары в ряду чисел и два списка | Claude | — | T1101 |
 | [x] | T1181 | `widgets`: `dots` — периметр части, площадь по длинам, две палочки | Claude | — | T1101 |
-| [ ] | T1182 | `widgets`: `dots` — фигура одним росчерком | Claude | — | T1181 |
+| [x] | T1182 | `widgets`: `dots` — фигура одним росчерком | Claude | — | T1181 |
 | [x] | T1183 | `widgets`: `cells` — сгиб листа наискось | Claude | — | — |
 | [x] | T1184 | `widgets`: `solids` — крашеный брус распилен, кубик катится | Claude | — | — |
 | [x] | T1185 | `widgets`: `cards` — третий круг, части до 1000 | Claude | — | T1101 |
@@ -489,10 +489,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1139. `spec`: бриф и макет урока 4 класса `games`
 
 Как T1104: тема `games`.
-
-#### T1182. `widgets`: `dots` — фигура одним росчерком
-
-Как T1179: ход — линия от точки к соседней, дважды нельзя; цели — обвести всё, где начать и кончить, меньше всего росчерков (по нечётным точкам). Ждут: T1149.
 
 #### T1140. `widgets` + `modules`: урок 4 класса `digits`
 
