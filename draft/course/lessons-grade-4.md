@@ -122,13 +122,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `cells`, paper folded along straight lines and opened one fold at a time.
 - **Step:** across a slanting fold a hole goes straight at the line and as many squares beyond it: row and column change places. Technique `square-by-square`.
-- **Riddle:** a napkin of 6 by 6 folded corner onto corner, a hole in row 5, column 2: where is the other? Row 2, column 5.
-- **Key:** a sheet of 6 by 6 folded along both slanting lines, one hole through four layers: 1 ring the last fold; 2 a hop from the hole straight at it and beyond; 3 the last fold opened with its two holes (state); 4 the first fold opened (state: four holes); 5 single choice of the holes, 4 (2 the trap `one-fold-only`).
+- **Riddle:** a square of 4 by 4 folded corner onto corner, a hole in row 3, column 1: which of three open sheets? The other hole in row 1, column 3.
+- **Key:** a sheet of 6 by 6 folded along both slanting lines, one hole through four layers: 1 single choice of the last fold among the sides of the small triangle; 2 ring the square where the second hole will come; 3 the last fold opened, the hole inside the ring (state); 4 single choice of the holes there will be, 4 (2 the trap `one-fold-only`); 5 the first fold opened (state: four holes).
 - **Fork:** `slanted-as-straight` — the hole copied along its row, as over an upright line —, against row and column changed: each laid by `suppose` as the open sheet it makes.
 - **Kind:** `cells`, paper that opens fold by fold.
-- **Lacks:** Key — a fold along a slanting line of a square sheet, alone and after another.
+- **Lacks:** nothing.
 - **Off:** a snipped tip of the triangle; the order of a mirror and a turn, which grade 3's card played; a pile seen from behind.
-- **Сам:** one slanting fold and two holes; a slanting and a straight fold; two slanting folds; which hole was punched, back from the open sheet.
+- **Сам:** one slanting fold and two holes; a straight fold and a slanting one; two slanting folds, with two holes and with one.
 - **Узнай:** beside `cutting`, pieces turned over, and `nets`, a solid that is folded.
 
 ### `views`
@@ -523,7 +523,7 @@ What the lessons ask of each kind, the topics after it. «Key» is required, «�
 ### `cells`
 
 - **Key** — `mirror-and-turn`. Scene: `paper` that opens fold by fold, with the lines `d1`, from the top left corner, and `d2`, from the top right, beside `v` and `h`, on a square sheet alone. Folded along one the paper is a triangle, along both a smaller one with four layers; a second slanting line only after the first, along the triangle's own middle. A punch goes through every layer; one on the fold's own squares is refused, as it is half a square. The child opens the last fold, then the next. Verdict as now: the holes of the open sheet, by which square lies on which; `suppose` lays an option's open sheet with the wrong holes ringed.
-- **Сам:** a slanting fold with a straight one — `mirror-and-turn`. A snipped tip, squares with crooked blocks and piles from behind wait.
+- **Сам:** a slanting fold with a straight one, the paper laid folded and punched from the start, a square hole and a cross — `mirror-and-turn`. A snipped tip, squares with crooked blocks and piles from behind wait.
 - **Words:** "Unfold" stands; "slanting fold" — «сгиб наискось».
 - `cutting` asks nothing.
 
