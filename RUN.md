@@ -206,7 +206,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [ ] | T1134 | `spec`: бриф и макет урока 4 класса `coins` | Claude | — | T1103, T1084 |
 | [ ] | T1135 | `spec`: бриф и макет урока 4 класса `true-and-false` | Claude | — | T1103, T1084 |
 | [ ] | T1136 | `spec`: бриф и макет урока 4 класса `alternation` | Claude | — | T1103, T1084 |
-| [ ] | T1137 | `spec`: бриф и макет урока 4 класса `weighings` | Claude | — | T1103, T1084 |
+| [x] | T1137 | `spec`: бриф и макет урока 4 класса `weighings` | Claude | — | T1103, T1084 |
 | [ ] | T1138 | `spec`: бриф и макет урока 4 класса `pouring` | Claude | — | T1103, T1084 |
 | [ ] | T1139 | `spec`: бриф и макет урока 4 класса `games` | Claude | — | T1103, T1084 |
 | [x] | T1179 | `widgets`: `sums` — сетка без названной суммы, признаки делимости, умножение столбиком | Claude | — | T1101 |
@@ -473,10 +473,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1136. `spec`: бриф и макет урока 4 класса `alternation`
 
 Как T1104: тема `alternation`.
-
-#### T1137. `spec`: бриф и макет урока 4 класса `weighings`
-
-Как T1104: тема `weighings`.
 
 #### T1138. `spec`: бриф и макет урока 4 класса `pouring`
 
