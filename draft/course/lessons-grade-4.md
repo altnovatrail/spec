@@ -136,13 +136,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** `solids`, a block counted by layers, with corners off and tunnels through it.
 - **Step:** a painted block sawn apart: the place of a cube — corner, edge, middle of a face, inside — says how many of its faces are painted. Technique `sort-by-place`.
 - **Riddle:** a cube of 3 by 3 by 3, painted all over and sawn: how many small cubes have no paint? 1.
-- **Key:** a block of 4 by 3 by 3 painted all over: 1 tap a corner cube, single choice of its painted faces, 3; 2 pick the cubes along one long edge between its corners, two; 3 single choice of all with two painted faces, 16 (24 the trap `edge-with-corners`); 4 the block sawn apart (state), single choice of those with none, 2; 5 the check: 8, 16, 10 and 2 make 36.
+- **Key:** a block of 4 by 3 by 3 painted all over: 1 a corner cube in a frame, single choice of its painted faces, 3; 2 pick the cubes along one long edge between its corners, two; 3 single choice of all with two painted faces, 16 (24 the trap `edge-with-corners`); 4 the block sawn apart (state); 5 single choice of those with none, 2, and the sum told: 8, 16, 10 and 2 make 36.
 - **Fork:** `ignored-condition` — the cube of 3 by 3 by 3 stands on a table and its bottom has no paint; how many have exactly one painted face? 6 as if painted all over, 9 —, `suppose` colouring the cubes each counts.
 - **Kind:** `solids`, the block.
-- **Lacks:** Key — paint on the block, on all faces or all but some; the block sawn apart; the goal how many cubes have so many painted faces. Сам — the fewest cubes three pictures allow.
+- **Lacks:** nothing. The fewest cubes three pictures allow has no goal, and Сам does not ask it.
 - **Off:** shapes glued of cubes and their faces.
-- **Сам:** exactly three; exactly two; none; the bottom without paint.
-- **Узнай:** beside `nets`, a cube unfolded, and `area`, the squares of one face.
+- **Сам:** exactly three, the bottom plain; exactly one; none; exactly two, the bottom plain.
+- **Узнай:** beside `nets`, a die that rolls, and `area`, a frame round a photo.
 
 ### `paths`
 
