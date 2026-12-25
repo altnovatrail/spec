@@ -2,7 +2,7 @@
 
 A brief and a mockup for an interactive lesson of the course "Olympiad Maths", grade 4: the topic `coins` of `olympiad-tasks-4`, "Coins: how many ways". Its form is that of grade 3's lesson of the topic, [lesson-3-coins/](../lesson-3-coins/README.md) — six stages on the sheet, every complex component one panel of a standard widget kind — and so is the rule of lessons: each step is deterministic, the child taking coins to the tray by the widget's own taps or tapping a number, and the program giving the verdict on the device at once, with no AI, at «Проверить» or, for a single choice, at the tap; the pen draws on the sheet, and nothing reads it. Grade 3 looked for the shortest payment. Here the child finds every payment and is sure that none is missing: by the largest coin, as many as go, then one fewer each time, down to none. Where the brief differs from the documents, the documents win until a task changes them.
 
-What a lesson on the sheet is, in any kind, is the decision log's entry on the lesson on the sheet; what every widget kind must give a lesson is the entry on `widgets`; how a step's marks are put and judged is the format's check `marks`. Where the mockup differs from this brief, the brief wins. Which topic of grade 4 stands on which kind is [the map of the lessons of grade 4](../course/lessons-grade-4.md).
+What a lesson on the sheet is, in any kind, is the decision log's entry on the lesson on the sheet; what every widget kind must give a lesson is the entry on `widgets`; how a step's marks are put and judged is the format's check `marks`. The lesson is built: `lessons/coins.yaml` of `modules`' `olympiad-tasks-4`, and where a text differs, it wins. Where the mockup differs from this brief, the brief wins: the mockup keeps the longer lines of the Fork. Which topic of grade 4 stands on which kind is [the map of the lessons of grade 4](../course/lessons-grade-4.md).
 
 ## The files
 
@@ -51,15 +51,15 @@ The rings of step 1 and 2 stay to the end of the stage, and a part that holds on
 
 "A postcard costs 30. Rita pays the exact price with coins from this purse. She may use one kind or both. How many different ways are there?" — «Открытка стоит 30. Рита платит без сдачи монетами из этого кошелька. Можно взять один вид или оба. Сколько есть разных способов?» One scene for both steps: `{"coins": {"holders": [{"id": "purse", "look": "purse", "coins": [10, 10, 10, 5, 5, 5]}], "tray": 6, "table": 5}, "moves": ["take", "keep", "suppose"], "goal": {"coins": {"ask": "ways", "price": 30}}}` with the options 1, 2, 3 and 4, the key 2.
 
-- Step 1 hides the options and is a fork of moves, "How do you count the ways now?", each option one `suppose`, a line laid on the tray whether or not the purse has it; a coin the purse lacks is dashed:
-  - "Count every line down to no 10, as before" — the trap `ignored-condition`, `{"suppose": [1, 4]}`: "Look at the line with one 10. It needs four 5s, and the purse has three. The dashed 5 is not there!";
-  - "Count 10, 10, 5, 5 and 5, 5, 10, 10 as two ways" — `double-count`, `{"suppose": [2, 2]}`: "The tray holds two 10s and two 5s either way. Another order is not a new way.";
-  - "The same lines, but only those the purse can pay" — right, `{"suppose": [3, 0]}`: "Yes! Go down the same lines, and check the purse each time. Three 10s are there: the first line stays."
+- Step 1 hides the options and is a fork of moves, "How do you count now? Choose in the panel.", «Как теперь считать? Выбери на панели.», each option of one line on a phone, for longer ones take the paper's room, and each one `suppose`, a line laid on the tray whether or not the purse has it; a coin the purse lacks is dashed:
+  - "Count every line, as before", «Считать все строки, как раньше», — the trap `ignored-condition`, `{"suppose": [1, 4]}`: "Look at the line with one 10. It needs four 5s, and the purse has three. The dashed 5 is not there!";
+  - "10, 10, 5, 5 and 5, 5, 10, 10 both count", «10, 10, 5, 5 и 5, 5, 10, 10 — разные», — `double-count`, `{"suppose": [2, 2]}`: "The tray holds two 10s and two 5s either way. Another order is not a new way.";
+  - "Only the lines the purse can pay", «Строки, где хватит монет в кошельке», — right, `{"suppose": [3, 0]}`: "Yes! Go down the same lines, and check the purse each time. Three 10s are there: the first line stays."
 - Step 2 is a single choice at the tap, the line 3 and 0 kept by the view; no coin moves there, so the tutor says to go on "in your head or with the pen": 2 right; 4 — the trap `ignored-condition`: "That is with plenty of 5s. One 10 needs four of them, and no 10 needs six."; 1 — `missed-case`: "One line is in the table. Can the purse pay with two 10s and some 5s?"; 3: "One of your lines cannot be paid. How many 5s does one 10 need beside it?"
 
 ### Сам
 
-Four tasks of the class, each the twin of a task of the topic, its statement, key, options and order, traps, techniques, leading question, simpler case and leak phrases kept, its scene `tree` in the mode of coins, its slot `choice`. The keys stand fourth, first, third and fourth:
+Four tasks of the class, each the twin of a task of the topic, its statement, key, options and order, traps, techniques, leading question, simpler case, solution with its picture and leak phrases kept — the radio's with "7 ways", «7 способов», besides, since the key of a tapped choice is never searched for —, its scene `tree` in the mode of coins, its slot `choice`. The keys stand fourth, first, third and fourth:
 
 | Task | Twin of | Difficulty | The scene | Key |
 |---|---|---|---|---|
@@ -72,7 +72,7 @@ The scenes that ask the ways have no tray — it would have to hold every way's 
 
 Off the lesson, on the handwriting sheet: the tasks of difficulty 4 of the pool, whose notes are of 1000 and more, over the kind's largest number, or which ask what the kind does not — the amounts a few coins make, a price no coins pay; sacks, which the kind would draw as coins, the debt row Д126 `widgets`.
 
-No line of the lesson writes a leak phrase of these four tasks, nor, but for "two ways", of any other of the topic as the pool has them now, in English, in digits or in words; the Russian phrases come with the translation of the pool, and the leak check of the lesson reads both.
+No line of the lesson writes a leak phrase of these four tasks, nor, but for "two ways", of any other of the topic as the pool has them now, in English or in Russian, in digits or in words.
 
 ### Узнай
 
@@ -82,7 +82,7 @@ Three cards of tasks of `cards`, the class the third; one tap answers, as in eve
 - "In a game a hit brings 10 and a miss takes 5 away. After 12 throws you have 75. How many were hits?" — "There a miss takes away, and only one answer fits — it is “Gives and takes away”.";
 - "24 eggs go into full boxes of 6 and of 4. How many ways are there to choose the boxes?" — the class: "Yes! The boxes are like coins: two sizes, one whole, and “how many ways?”"
 
-Two cards show coins and are not of the class, and the one of the class has none: the things do not give it away. The two titles are those of the briefs of `enumeration` and `legs-and-ears` of grade 4, «Каждый с каждым» and «Даёт и отнимает», and each card asks its lesson's own thought: whoever builds the lesson reads the titles again in `lessons/*.yaml`. The tap on the class shows its signs: coins, boxes or boards of two or three sizes; one whole to make exactly; how many different ways; plenty of coins, or only those in the purse; the smallest number of coins from a purse; which price can never be paid.
+Two cards show coins and are not of the class, and the one of the class has none: the things do not give it away. The two titles are those of the lessons `enumeration` and `legs-and-ears` of grade 4, «Каждый с каждым» and «Даёт и отнимает», and each card asks its lesson's own thought. The tap on the class shows its signs: coins, boxes or boards of two or three sizes; one whole to make exactly; how many different ways; plenty of coins, or only those in the purse; the smallest number of coins from a purse; which price can never be paid.
 
 ### Загадка and Шкатулка
 
@@ -94,7 +94,7 @@ Two cards show coins and are not of the class, and the one of the class has none
 2. How many ways, a single choice: 3 right; 2 — the trap `missed-case`: "Look at the last line. No 20 at all, and it still pays 50. It counts too!"; 4: "Count the lines with numbers. Another order of the coins is not a new way."; 5: "Not every line is filled. Count only the lines with numbers."
 3. Why, a pick of four: "2: with no 20 it is not a way" — the trap `missed-case`; "3: two 20s, one or none, and 10s pay the rest", right; "4: 20 first and 20 last are two ways" — `double-count`; "My grown-up knows why already", «Взрослый уже знает почему», right, with the second's words.
 
-Then the card of the trick, "one more for your box", with the Key's five lines written across: 10: 4 3 2 1 0, and under it 5: 1 3 5 7 9.
+Then the card of the trick, "one more for your box", as the catalog has it, with its picture of rows of coins and without an example: the catalog holds no numbers, and the Key's lines written across stand in the grown-up's card alone.
 
 ## The numbers, checked
 
@@ -117,19 +117,16 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 - **Hints** show a part by `highlight`, never the answer: the riddle `tag-magnet`; Ключ's steps `strip-10`, `tray`, `ways` and `ways`; Развилка `holder-purse` on both steps; Шкатулка `ways` on both. The words are in the mockup.
 - **The phone**, 390 × 844: the panel 298 wide, a coin 32, an option 44 × 36, the button 160 × 36: no target is under 32. The panel is 181 high on Загадка, 318 on Ключ with its options and 272 without, 300 and 346 on Развилка, 243 and 289 on Шкатулка, 228 on Сам; the purse stands in two lines there. The coins, the tray, the table and the options stand in sight together on every step, the last lines of the statement and its instruction above them; the statement scrolls. On an iPad the panel is 630 wide and at most 448 high, and nothing scrolls.
 
-## What this lesson needs that is not there yet
+## What is still open
 
-- **Nothing of the kind `tree`** holds the lesson up: the table, `keep`, `suppose` and the goal `ways` are built. Its vector `coins-4-key` has the map's 40; the scenes above are to stand beside it: the Key's three, the fork, the box, and those of Сам, among them the first ways scene with a table and no tray.
-- **Wishes for the kind, which do not hold the lesson**: a goal for a payment with a given number of the largest coin, or for a table filled in part, with which the map's five steps could be kept as states; notes over 999, for a twin of difficulty 4; a coin drawn as a sack or a box, Д126 `widgets`.
-- **A kept ring whose part the scene of a later step does not have**, as in grade 3's lesson: the rings of steps 1 and 2 of Ключ. `app` draws nothing for such a ring; to be looked at in the lesson itself.
+- **Wishes for the kind, which do not hold the lesson**: a goal for a payment with a given number of the largest coin, or for a table filled in part, with which the map's five steps could be kept as states; notes over 999, for a twin of difficulty 4; a bench or a play drawn as itself and not as a coin, Д126 `widgets`.
 - **A touch in Сам**, the debt row Д360: the lantern's scene plays `take`, and `app` gives a touch on the sheet to the pen there; the answer's buttons are enough, and the pen rings coins and writes in the table.
 
-## Where the work falls
+## Where it is built
 
-- **`widgets`**: the vectors and the lesson's walk in the browser.
-- **`modules`**: `lessons/coins.yaml` of `olympiad-tasks-4`, the class `pay-with-coins` of grade 4 with its description and signals, the technique `largest-coin-first` of the catalog, the four tasks of Сам and the Russian.
-- **The format, `canvas` and `app`**: nothing new.
-- **To look at in the lesson itself**: on a phone the four reasons of "why" do not all fit in the tutor's panel, and what a pick of the fork says pushes the first options out of sight, as in the younger lessons.
+- **`widgets`**: the vectors `coins-4-riddle`, `coins-4-key`, `coins-4-key-next`, `coins-4-key-lines`, `coins-4-fork`, `coins-4-box` and the four `coins-4-own-*` of the kind `tree`, which has everything the lesson asks, and the lesson's walk in the browser.
+- **`modules`**: `lessons/coins.yaml` of `olympiad-tasks-4`, the class `pay-with-coins` of grade 4 with its description and signals, the four tasks of Сам and the Russian; the technique `largest-coin-first` came with the topic.
+- **The format, `canvas` and `app`**: nothing new. The rings of steps 1 and 2 of Ключ do not show on steps 3 and 4, whose scene lacks or hides their parts.
 
 ## The adult's card
 

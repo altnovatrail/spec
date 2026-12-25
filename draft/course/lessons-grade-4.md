@@ -417,12 +417,12 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** `tree`, the fewest coins, the largest first.
 - **Step:** the ways to pay are counted by the largest coin: as many as go, one fewer each time, down to none. Technique `largest-coin-first`.
 - **Riddle:** 50 in coins of 20 and 10: how many ways? 3.
-- **Key:** 40 in coins of 10 and 5: 1 single choice of the most tens, 4; 2 that way paid and kept in the table (state); 3 one ten fewer, paid and kept (state: 3 and 2); 4 the rest, down to no ten (state: five lines); 5 single choice of the ways, 5 (4 the trap `missed-case`, no ten left out).
+- **Key:** 45 in coins of 10 and 5, as the pool asks the ways to make 40: 1 single choice of the most tens, 4; 2 that way kept by the view and three tens laid, single choice of the fives, 3; 3 the rest of the table, down to no ten (state: five lines); 4 single choice of the ways, 5 (4 the trap `missed-case`, no ten left out).
 - **Fork:** `ignored-condition` — 30 from a purse of three tens and three fives: 4 lines, of which one ten with four fives and no ten with six cannot be paid —, beside `double-count`: each played as its line on the tray; then 2.
 - **Kind:** `tree`, coins.
-- **Lacks:** Key — the payments kept as lines of a table, and the goal how many ways.
+- **Lacks:** nothing: the table and the goal how many ways are built.
 - **Off:** darts; prices no coins make; the amounts a few coins make.
-- **Сам:** two kinds, plenty of both; a purse that runs out; sacks where the rest does not come out; the fewest coins of a purse, which grade 3's goal proves.
+- **Сам:** two kinds, plenty of both; a purse that runs out; the fewest coins of a purse, which grade 3's goal proves; three kinds, plenty of each.
 - **Узнай:** beside `enumeration`, orders and pairs, and `legs-and-ears`.
 
 ### `true-and-false`
