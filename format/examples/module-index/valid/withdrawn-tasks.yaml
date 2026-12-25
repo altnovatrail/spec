@@ -1,0 +1,22 @@
+# An index with tasks withdrawn, as the vector of the module index task-withdrawal gives it: the
+# version 0.2.0 stays, with its other tasks, while 0.1.0, of an earlier version of the format, is
+# withdrawn whole and names the wrong task all the same, since evidence on it counted until then.
+module_format_version: "0.12"
+modules:
+  example/times-tables:
+    "0.1.0":
+      module_format_version: "0.11"
+      package_digest: sha256:be5f0535d2be36bc063092baabbeca59f4a8cc6709dc4e0c0cd127d87582a087
+      release: v0.1.0
+      teaches: [core.multiplication-table]
+      withdrawn: answer_leak
+      withdrawn_tasks:
+        seven-by-eight: wrong_key
+    "0.2.0":
+      module_format_version: "0.12"
+      package_digest: sha256:94c7cf56d1494cd49b0457684b79ccb019a7902eb9a2341e9b6e9566ff645c8c
+      release: v0.2.0
+      teaches: [core.multiplication-table]
+      withdrawn_tasks:
+        missing-factor: unsuitable_content
+        seven-by-eight: wrong_key

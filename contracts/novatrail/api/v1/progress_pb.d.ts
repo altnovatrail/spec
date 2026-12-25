@@ -105,11 +105,11 @@ export declare type GetSkillMapResponse = Message<"novatrail.api.v1.GetSkillMapR
   levelSetAt?: Timestamp | undefined;
 
   /**
-   * How many tasks the pools of the module's skills hold together, each task once: the tasks of
-   * the module's current version where a skill of `skills` is primary that the deployment can give
-   * the profile's age category, a template being one task whatever its instance. A task primary to
-   * two skills is in both their `SkillState.pool_tasks` and counts here once, so their sum is no
-   * count of the module's tasks. 0 when every pool is empty.
+   * How many tasks the pools of the module's skills hold together, each task once: the tasks of the
+   * module's current version where a skill of `skills` is primary that the deployment can give the
+   * profile's age category, but those that are stopped, a template being one task whatever its
+   * instance. A task primary to two skills is in both their `SkillState.pool_tasks` and counts here
+   * once, so their sum is no count of the module's tasks. 0 when every pool is empty.
    *
    * @generated from field: int32 pool_tasks = 6;
    */
@@ -231,13 +231,15 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
 
   /**
    * The skill's tasks are passed: each task of its pool — the tasks of the module's current version
-   * where the skill is primary that the deployment can give the profile's age category — has had
-   * an attempt, a template being one task whatever its instance, and at more than half of them the
-   * first attempt gave each item where the skill is primary the first verdict "correct". `api`
-   * counts it from its attempts, not `learner-model`. A prerequisite counts for the skills after
-   * it when it is mastered, its tasks are passed or it has no tasks, by the same count the engine
-   * reads; a version that adds tasks to the skill can make it false again. False when the pool is
-   * empty.
+   * where the skill is primary that the deployment can give the profile's age category, but those
+   * that are stopped — has had an attempt, a template being one task whatever its instance, and at
+   * more than half of them the first attempt gave each item where the skill is primary the first
+   * verdict "correct". `api` counts it from its attempts, not `learner-model`, and leaves out those
+   * whose verdicts a wrong key made: on a version withdrawn `wrong_key`, or of a task stopped for
+   * it in the version the attempt went on. A prerequisite counts for the skills after it when it is
+   * mastered, its tasks are passed or it has no tasks, by the same count the engine reads; a
+   * version that adds tasks to the skill can make it false again, and a task stopped can make it
+   * true. False when the pool is empty.
    *
    * @generated from field: bool tasks_passed = 11;
    */
@@ -246,9 +248,10 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
   /**
    * The skill has no tasks for the profile: its pool, as `tasks_passed` counts it, is empty — the
    * deployment can give the profile's age category none of the tasks of the module's current
-   * version where the skill is primary. `api` counts it by the same pool; `tasks_passed` is then
-   * false. Such a prerequisite counts for the skills after it, and the skill itself, mastered or
-   * not, is not offered for a module's tasks; why the pool is empty, the field does not say.
+   * version where the skill is primary, or each of them is stopped. `api` counts it by the same
+   * pool; `tasks_passed` is then false. Such a prerequisite counts for the skills after it, and the
+   * skill itself, mastered or not, is not offered for a module's tasks; why the pool is empty, the
+   * field does not say.
    *
    * @generated from field: bool no_tasks = 12;
    */
@@ -257,10 +260,10 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
   /**
    * How many tasks the skill's pool holds, as `tasks_passed` counts it: the tasks of the module's
    * current version where the skill is primary that the deployment can give the profile's age
-   * category, a template being one task whatever its instance. 0 when the pool is empty, and
-   * `no_tasks` is then true. In the history of the cognitive map it is the same pool in every
-   * week, that of the current version at the request. An empty pool masters no skill by its
-   * tasks.
+   * category, but those that are stopped, a template being one task whatever its instance. 0 when
+   * the pool is empty, and `no_tasks` is then true. In the history of the cognitive map it is the
+   * same pool in every week, that of the current version at the request. An empty pool masters no
+   * skill by its tasks.
    *
    * @generated from field: int32 pool_tasks = 13;
    */
@@ -272,7 +275,8 @@ export declare type SkillState = Message<"novatrail.api.v1.SkillState"> & {
    * with no act of grown-up mode on it. No other attempt solves it: not one closed with the
    * solution shown, left, abandoned, with its answers used up, unchecked or ended with its lesson
    * run as not suitable, and not one still open; so a task opened and left, or answered wrong and
-   * no more, is not solved.
+   * no more, is not solved. Nor does one whose verdicts a wrong key made, as `tasks_passed` leaves
+   * it out.
    * A task counts once, however many of its attempts solved it, a template being one task whatever
    * its instance. It is from 0 to `pool_tasks`; 0 when the pool is empty. `api` counts it from
    * its closed attempts, on the pool that `tasks_passed` counts and by a rule of its own:
@@ -1403,9 +1407,9 @@ export declare type IndicatorCounts = Message<"novatrail.api.v1.IndicatorCounts"
   /**
    * The attempts that count for the answers: those of tasks of a module, of any module, begun in
    * the period by the time zone and closed, whose evidence the learner model reads, but not one
-   * whose outcome is "unchecked". Not among them is one
-   * left with no wrong answer, one grown-up mode acted on, or one of a task
-   * from paper or of a module on the sheet.
+   * whose outcome is "unchecked" or whose task was stopped while it was open. Not among them is one
+   * left with no wrong answer, one grown-up mode acted on, or one of a task from paper or of a
+   * module on the sheet.
    *
    * @generated from field: int32 answered_attempts = 3;
    */
@@ -1749,6 +1753,17 @@ export declare type AttemptRecord = Message<"novatrail.api.v1.AttemptRecord"> & 
    * @generated from field: bool grown_up = 13;
    */
   grownUp: boolean;
+
+  /**
+   * Whether the attempt does not count since its task was stopped: the attempt was open then and
+   * was closed `CLOSE_REASON_TASK_STOPPED`, whatever the task was stopped for, or the task is
+   * stopped for a wrong key in the version the attempt went on, and its verdicts may be wrong. It
+   * gives no evidence and moves no skill, and `app` marks it so. False for an attempt closed before
+   * its task was stopped for another reason, which counts as before.
+   *
+   * @generated from field: bool task_stopped = 14;
+   */
+  taskStopped: boolean;
 };
 
 /**
@@ -1794,8 +1809,8 @@ export declare const EssayRecordSchema: GenMessage<EssayRecord>;
 
 /**
  * A trap that repeats: one that the program found in two closed attempts of the profile or more,
- * counted by its full ID. An attempt on a version withdrawn `wrong_key` counts no trap: its
- * verdicts are wrong.
+ * counted by its full ID. An attempt on a version withdrawn `wrong_key`, or of a task stopped for a
+ * wrong key in the version the attempt went on, counts no trap: its verdicts are wrong.
  *
  * @generated from message novatrail.api.v1.RepeatingTrap
  */
@@ -1865,7 +1880,8 @@ export enum NoTasksReason {
   NEEDS_AI = 1,
 
   /**
-   * The module's current version has no task of the skill for the profile's age category.
+   * The module's current version has no task of the skill for the profile's age category, or each
+   * that it has is stopped.
    *
    * @generated from enum value: NO_TASKS_REASON_NONE_FITS = 2;
    */

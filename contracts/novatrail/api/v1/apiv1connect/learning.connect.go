@@ -149,15 +149,18 @@ type LearningServiceClient interface {
 	// begins one attempt: once it has, another request by it gets `CAUSE_ALREADY_EXISTS`, and `app`
 	// reads the open attempt of the profile; a choice of a lesson gets `invalid_argument`. An attempt
 	// on a segment of a run whose package the image no longer gives ends the run
-	// `RUN_END_REASON_UNCHECKED` and gets `CAUSE_RUN_ENDED`, and `app` then asks `CheckPackages`. The
-	// answer is the attempt with the open view of its task, of an instance when the task is a
-	// template; the seed of the attempt never goes to the device. Refusals: `CAUSE_QUOTA`,
-	// `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED`, when platform AI checks the task, and a lesson
-	// run stays open on them; `CAUSE_NOT_SUITABLE`, `CAUSE_NO_CURRENT_VERSION`,
-	// `CAUSE_PACKAGE_UNKNOWN`, `CAUSE_RUN_ENDED`, `CAUSE_SEGMENT_UNAVAILABLE`,
-	// `CAUSE_ALREADY_EXISTS`, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_NOT_FOUND`,
-	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
-	// the same attempt and its open view.
+	// `RUN_END_REASON_UNCHECKED` and gets `CAUSE_RUN_ENDED`, and `app` then asks `CheckPackages`. A
+	// task that is stopped is begun by nobody, in any version of its module: a choice of it made
+	// before, or the same task again, gets `CAUSE_NO_CURRENT_VERSION`, and `app` asks `ChooseNext`; a
+	// segment with it gets `CAUSE_SEGMENT_UNAVAILABLE`, and the lesson goes past it. The answer is
+	// the attempt with the open view of its task, of an instance when the task is a template; the
+	// seed of the attempt never goes to the device. Refusals: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT`
+	// and `CAUSE_NOT_ADMITTED`, when platform AI checks the task, and a lesson run stays open on
+	// them; `CAUSE_NOT_SUITABLE`, `CAUSE_NO_CURRENT_VERSION`, `CAUSE_PACKAGE_UNKNOWN`,
+	// `CAUSE_RUN_ENDED`, `CAUSE_SEGMENT_UNAVAILABLE`, `CAUSE_ALREADY_EXISTS`,
+	// `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_NOT_FOUND`, `CAUSE_KEY_ALREADY_USED` and
+	// `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets the same attempt and its open
+	// view.
 	BeginAttempt(context.Context, *v1.BeginAttemptRequest) (*v1.BeginAttemptResponse, error)
 	// The open attempt, by which the learner goes on with it, on another device too, with a clean
 	// sheet: the strokes stay on the device that wrote them, but for a work another device put by
@@ -197,10 +200,11 @@ type LearningServiceClient interface {
 	GetLessonRun(context.Context, *v1.GetLessonRunRequest) (*v1.GetLessonRunResponse, error)
 	// "Lesson done": `app` sends it when the learner presses "Continue" on the last segment, and
 	// repeats it until `api` answers. It ends the run `RUN_END_REASON_PASSED` once every task segment
-	// has ended, and the answer holds the engine's choice; a repeat on a run that ended so gets the
-	// same answer. Refusals: `CAUSE_SEGMENTS_NOT_ENDED`, with the places of the task segments that
-	// have ended, `CAUSE_RUN_ENDED` with another reason, `CAUSE_KEY_NOT_FOR_PROFILE` and
-	// `CAUSE_NOT_FOUND`. It carries no idempotency key: it repeats by the state of the run.
+	// has ended, one whose task is stopped counting as ended, and the answer holds the engine's
+	// choice; a repeat on a run that ended so gets the same answer. Refusals:
+	// `CAUSE_SEGMENTS_NOT_ENDED`, with the places of the task segments that have ended,
+	// `CAUSE_RUN_ENDED` with another reason, `CAUSE_KEY_NOT_FOR_PROFILE` and `CAUSE_NOT_FOUND`. It
+	// carries no idempotency key: it repeats by the state of the run.
 	CompleteLesson(context.Context, *v1.CompleteLessonRequest) (*v1.CompleteLessonResponse, error)
 }
 
@@ -247,15 +251,18 @@ type LearningServiceHandler interface {
 	// begins one attempt: once it has, another request by it gets `CAUSE_ALREADY_EXISTS`, and `app`
 	// reads the open attempt of the profile; a choice of a lesson gets `invalid_argument`. An attempt
 	// on a segment of a run whose package the image no longer gives ends the run
-	// `RUN_END_REASON_UNCHECKED` and gets `CAUSE_RUN_ENDED`, and `app` then asks `CheckPackages`. The
-	// answer is the attempt with the open view of its task, of an instance when the task is a
-	// template; the seed of the attempt never goes to the device. Refusals: `CAUSE_QUOTA`,
-	// `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED`, when platform AI checks the task, and a lesson
-	// run stays open on them; `CAUSE_NOT_SUITABLE`, `CAUSE_NO_CURRENT_VERSION`,
-	// `CAUSE_PACKAGE_UNKNOWN`, `CAUSE_RUN_ENDED`, `CAUSE_SEGMENT_UNAVAILABLE`,
-	// `CAUSE_ALREADY_EXISTS`, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_NOT_FOUND`,
-	// `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
-	// the same attempt and its open view.
+	// `RUN_END_REASON_UNCHECKED` and gets `CAUSE_RUN_ENDED`, and `app` then asks `CheckPackages`. A
+	// task that is stopped is begun by nobody, in any version of its module: a choice of it made
+	// before, or the same task again, gets `CAUSE_NO_CURRENT_VERSION`, and `app` asks `ChooseNext`; a
+	// segment with it gets `CAUSE_SEGMENT_UNAVAILABLE`, and the lesson goes past it. The answer is
+	// the attempt with the open view of its task, of an instance when the task is a template; the
+	// seed of the attempt never goes to the device. Refusals: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT`
+	// and `CAUSE_NOT_ADMITTED`, when platform AI checks the task, and a lesson run stays open on
+	// them; `CAUSE_NOT_SUITABLE`, `CAUSE_NO_CURRENT_VERSION`, `CAUSE_PACKAGE_UNKNOWN`,
+	// `CAUSE_RUN_ENDED`, `CAUSE_SEGMENT_UNAVAILABLE`, `CAUSE_ALREADY_EXISTS`,
+	// `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_NOT_FOUND`, `CAUSE_KEY_ALREADY_USED` and
+	// `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets the same attempt and its open
+	// view.
 	BeginAttempt(context.Context, *v1.BeginAttemptRequest) (*v1.BeginAttemptResponse, error)
 	// The open attempt, by which the learner goes on with it, on another device too, with a clean
 	// sheet: the strokes stay on the device that wrote them, but for a work another device put by
@@ -295,10 +302,11 @@ type LearningServiceHandler interface {
 	GetLessonRun(context.Context, *v1.GetLessonRunRequest) (*v1.GetLessonRunResponse, error)
 	// "Lesson done": `app` sends it when the learner presses "Continue" on the last segment, and
 	// repeats it until `api` answers. It ends the run `RUN_END_REASON_PASSED` once every task segment
-	// has ended, and the answer holds the engine's choice; a repeat on a run that ended so gets the
-	// same answer. Refusals: `CAUSE_SEGMENTS_NOT_ENDED`, with the places of the task segments that
-	// have ended, `CAUSE_RUN_ENDED` with another reason, `CAUSE_KEY_NOT_FOR_PROFILE` and
-	// `CAUSE_NOT_FOUND`. It carries no idempotency key: it repeats by the state of the run.
+	// has ended, one whose task is stopped counting as ended, and the answer holds the engine's
+	// choice; a repeat on a run that ended so gets the same answer. Refusals:
+	// `CAUSE_SEGMENTS_NOT_ENDED`, with the places of the task segments that have ended,
+	// `CAUSE_RUN_ENDED` with another reason, `CAUSE_KEY_NOT_FOR_PROFILE` and `CAUSE_NOT_FOUND`. It
+	// carries no idempotency key: it repeats by the state of the run.
 	CompleteLesson(context.Context, *v1.CompleteLessonRequest) (*v1.CompleteLessonResponse, error)
 }
 

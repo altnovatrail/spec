@@ -155,8 +155,8 @@ const (
 	// and a repeat reaches the new image. Code `unavailable`.
 	Cause_CAUSE_PACKAGE_UNKNOWN Cause = 33
 	// The module has no current version for the learner — none at all, or one whose audience the
-	// learner is not in — or its current version has no lesson or task by the ID named. Code
-	// `failed_precondition`.
+	// learner is not in — or its current version has no lesson or task by the ID named, or the task
+	// is stopped. Code `failed_precondition`.
 	Cause_CAUSE_NO_CURRENT_VERSION Cause = 34
 	// The lesson, one of its tasks, or the task does not suit the age category of the profile. Code
 	// `failed_precondition`.
@@ -164,12 +164,13 @@ const (
 	// The lesson run has ended. The refusal holds how it ended, and the engine's choice when this
 	// request ended it. Code `failed_precondition`.
 	Cause_CAUSE_RUN_ENDED Cause = 36
-	// "Lesson done" while a task segment of the lesson has not ended. The refusal holds the places
-	// of the task segments that have ended. Code `failed_precondition`.
+	// "Lesson done" while a task segment of the lesson has not ended and its task is not stopped. The
+	// refusal holds the places of the task segments that have ended, and of those whose task is
+	// stopped. Code `failed_precondition`.
 	Cause_CAUSE_SEGMENTS_NOT_ENDED Cause = 37
 	// An attempt asked for on a segment out of order: a task segment before it has not ended, or it
-	// has ended itself. The refusal holds the places of the task segments that have ended. Code
-	// `failed_precondition`.
+	// has ended itself, or its task is stopped. The refusal holds the places of the task segments
+	// that have ended, and of those whose task is stopped. Code `failed_precondition`.
 	Cause_CAUSE_SEGMENT_UNAVAILABLE Cause = 38
 	// The account has three children, the most it may have: the children's profiles, deactivated
 	// ones among them, and the consents without a profile, the owner's profile not counted. A child's
@@ -475,6 +476,11 @@ const (
 	// which the first wrong option tapped gave, or that first wrong option itself when it would
 	// leave a single option. No key goes to the device.
 	CloseReason_CLOSE_REASON_ANSWERS_USED_UP CloseReason = 8
+	// The attempt's task was stopped while the attempt was open, by the operator of `api` or by the
+	// module index: something is wrong in the task, not in the learner's work. The attempt gives no
+	// verdict and no evidence. Its version of the module is still given, and the run of a lesson the
+	// attempt was in goes on, its segment ended.
+	CloseReason_CLOSE_REASON_TASK_STOPPED CloseReason = 9
 )
 
 // Enum value maps for CloseReason.
@@ -489,6 +495,7 @@ var (
 		6: "CLOSE_REASON_NOT_SUITABLE",
 		7: "CLOSE_REASON_DONE",
 		8: "CLOSE_REASON_ANSWERS_USED_UP",
+		9: "CLOSE_REASON_TASK_STOPPED",
 	}
 	CloseReason_value = map[string]int32{
 		"CLOSE_REASON_UNSPECIFIED":     0,
@@ -500,6 +507,7 @@ var (
 		"CLOSE_REASON_NOT_SUITABLE":    6,
 		"CLOSE_REASON_DONE":            7,
 		"CLOSE_REASON_ANSWERS_USED_UP": 8,
+		"CLOSE_REASON_TASK_STOPPED":    9,
 	}
 )
 
@@ -770,7 +778,8 @@ const (
 	// The lesson is done: "lesson done" came once every task segment had ended.
 	RunEndReason_RUN_END_REASON_PASSED RunEndReason = 1
 	// Unchecked: the run's version of the module is no longer given, withdrawn or out of the window
-	// of formats that `api` reads, or an attempt of the run was closed `CLOSE_REASON_UNCHECKED`.
+	// of formats that `api` reads, or an attempt of the run was closed `CLOSE_REASON_UNCHECKED`. An
+	// attempt closed `CLOSE_REASON_TASK_STOPPED` ends no run.
 	RunEndReason_RUN_END_REASON_UNCHECKED RunEndReason = 2
 	// Not suitable: the module is no longer connected or has no current version for the learner, or
 	// the lesson or one of its tasks no longer suits the age category of the profile.
@@ -1009,7 +1018,7 @@ type Refusal_RunEnd struct {
 
 type Refusal_EndedSegments struct {
 	// Beside `CAUSE_SEGMENTS_NOT_ENDED` and `CAUSE_SEGMENT_UNAVAILABLE`: the task segments of the
-	// lesson run that have ended.
+	// lesson run that have ended, and those whose task is stopped.
 	EndedSegments *EndedSegments `protobuf:"bytes,8,opt,name=ended_segments,json=endedSegments,proto3,oneof"`
 }
 
@@ -1566,11 +1575,14 @@ func (x *RunEnd) GetChoice() *EngineChoice {
 	return nil
 }
 
-// The task segments of a lesson run that have ended.
+// The task segments of a lesson run that have ended, and those whose task is stopped.
 type EndedSegments struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Their places among the segments of the lesson, from 1, in order.
-	Places        []int32 `protobuf:"varint,1,rep,packed,name=places,proto3" json:"places,omitempty"`
+	// The places of those that have ended among the segments of the lesson, from 1, in order.
+	Places []int32 `protobuf:"varint,1,rep,packed,name=places,proto3" json:"places,omitempty"`
+	// The places of those that have not ended and whose task is stopped, in order, as
+	// `LessonRun.stopped_segments` gives them: the lesson goes past them.
+	StoppedPlaces []int32 `protobuf:"varint,2,rep,packed,name=stopped_places,json=stoppedPlaces,proto3" json:"stopped_places,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1608,6 +1620,13 @@ func (*EndedSegments) Descriptor() ([]byte, []int) {
 func (x *EndedSegments) GetPlaces() []int32 {
 	if x != nil {
 		return x.Places
+	}
+	return nil
+}
+
+func (x *EndedSegments) GetStoppedPlaces() []int32 {
+	if x != nil {
+		return x.StoppedPlaces
 	}
 	return nil
 }
@@ -1657,9 +1676,10 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\bended_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendedAt\"x\n" +
 	"\x06RunEnd\x126\n" +
 	"\x06reason\x18\x01 \x01(\x0e2\x1e.novatrail.api.v1.RunEndReasonR\x06reason\x126\n" +
-	"\x06choice\x18\x02 \x01(\v2\x1e.novatrail.api.v1.EngineChoiceR\x06choice\"'\n" +
+	"\x06choice\x18\x02 \x01(\v2\x1e.novatrail.api.v1.EngineChoiceR\x06choice\"N\n" +
 	"\rEndedSegments\x12\x16\n" +
-	"\x06places\x18\x01 \x03(\x05R\x06places*\xcb\n" +
+	"\x06places\x18\x01 \x03(\x05R\x06places\x12%\n" +
+	"\x0estopped_places\x18\x02 \x03(\x05R\rstoppedPlaces*\xcb\n" +
 	"\n" +
 	"\x05Cause\x12\x15\n" +
 	"\x11CAUSE_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -1723,7 +1743,7 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x11LIMIT_CAUSE_LIMIT\x10\x01\x12\x14\n" +
 	"\x10LIMIT_CAUSE_TIER\x10\x02\x12\x17\n" +
 	"\x13LIMIT_CAUSE_BALANCE\x10\x03\x12\x17\n" +
-	"\x13LIMIT_CAUSE_PAYMENT\x10\x04*\x8d\x02\n" +
+	"\x13LIMIT_CAUSE_PAYMENT\x10\x04*\xac\x02\n" +
 	"\vCloseReason\x12\x1c\n" +
 	"\x18CLOSE_REASON_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14CLOSE_REASON_CORRECT\x10\x01\x12\x1f\n" +
@@ -1733,7 +1753,8 @@ const file_novatrail_api_v1_cause_proto_rawDesc = "" +
 	"\x16CLOSE_REASON_UNCHECKED\x10\x05\x12\x1d\n" +
 	"\x19CLOSE_REASON_NOT_SUITABLE\x10\x06\x12\x15\n" +
 	"\x11CLOSE_REASON_DONE\x10\a\x12 \n" +
-	"\x1cCLOSE_REASON_ANSWERS_USED_UP\x10\b*\xac\x01\n" +
+	"\x1cCLOSE_REASON_ANSWERS_USED_UP\x10\b\x12\x1d\n" +
+	"\x19CLOSE_REASON_TASK_STOPPED\x10\t*\xac\x01\n" +
 	"\rGoalEndReason\x12\x1f\n" +
 	"\x1bGOAL_END_REASON_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17GOAL_END_REASON_REACHED\x10\x01\x12\x1e\n" +

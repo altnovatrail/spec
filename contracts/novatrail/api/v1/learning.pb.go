@@ -1401,7 +1401,8 @@ type ModuleLesson struct {
 	// Its state for the profile.
 	State LessonState `protobuf:"varint,5,opt,name=state,proto3,enum=novatrail.api.v1.LessonState" json:"state,omitempty"`
 	// The places of the task segments of its open run that have ended, in order: beside
-	// `LESSON_STATE_OPEN` alone.
+	// `LESSON_STATE_OPEN` alone. A segment that has not ended and whose task is stopped is not among
+	// them: the run goes past it only once the learner comes to it.
 	EndedSegments []int32 `protobuf:"varint,6,rep,packed,name=ended_segments,json=endedSegments,proto3" json:"ended_segments,omitempty"`
 	// The tier of the lesson in its module's skill graph, from 1: the least of the tiers of its
 	// skills, as `skill_tiers` of `GetSkillGraph` numbers them, so that the cells of the lessons
@@ -1674,13 +1675,20 @@ type LessonRun struct {
 	Lesson *OpenView `protobuf:"bytes,2,opt,name=lesson,proto3" json:"lesson,omitempty"`
 	// The digest of the package the run goes on.
 	PackageDigest string `protobuf:"bytes,3,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
-	// The places of the task segments that have ended, in order.
+	// The places of the task segments that have ended, in order: that of an attempt closed
+	// `CLOSE_REASON_TASK_STOPPED` among them.
 	EndedSegments []int32 `protobuf:"varint,4,rep,packed,name=ended_segments,json=endedSegments,proto3" json:"ended_segments,omitempty"`
 	// The open attempt of a segment of the run, when there is one: `app` opens the lesson at the
 	// later of it and the place it keeps.
-	OpenAttempt   *OpenAttemptRef `protobuf:"bytes,5,opt,name=open_attempt,json=openAttempt,proto3" json:"open_attempt,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	OpenAttempt *OpenAttemptRef `protobuf:"bytes,5,opt,name=open_attempt,json=openAttempt,proto3" json:"open_attempt,omitempty"`
+	// The places of the task segments that have not ended and whose task is stopped, in order. Each
+	// counts as ended for the segments after it and for "lesson done", and no attempt of it begins:
+	// `app` goes past it when the learner comes to it. They are apart from `ended_segments`, since a
+	// lesson opens after the last segment that has ended, and what stands before a stopped task the
+	// learner may not have seen.
+	StoppedSegments []int32 `protobuf:"varint,6,rep,packed,name=stopped_segments,json=stoppedSegments,proto3" json:"stopped_segments,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *LessonRun) Reset() {
@@ -1744,6 +1752,13 @@ func (x *LessonRun) GetEndedSegments() []int32 {
 func (x *LessonRun) GetOpenAttempt() *OpenAttemptRef {
 	if x != nil {
 		return x.OpenAttempt
+	}
+	return nil
+}
+
+func (x *LessonRun) GetStoppedSegments() []int32 {
+	if x != nil {
+		return x.StoppedSegments
 	}
 	return nil
 }
@@ -2097,13 +2112,14 @@ const file_novatrail_api_v1_learning_proto_rawDesc = "" +
 	"\x10own_key_provider\x18\x03 \x01(\tR\x0eownKeyProvider\x12'\n" +
 	"\x0fscreen_language\x18\x04 \x01(\tR\x0escreenLanguage\"E\n" +
 	"\x14GetLessonRunResponse\x12-\n" +
-	"\x03run\x18\x01 \x01(\v2\x1b.novatrail.api.v1.LessonRunR\x03run\"\xf6\x01\n" +
+	"\x03run\x18\x01 \x01(\v2\x1b.novatrail.api.v1.LessonRunR\x03run\"\xa1\x02\n" +
 	"\tLessonRun\x12\"\n" +
 	"\rlesson_run_id\x18\x01 \x01(\tR\vlessonRunId\x122\n" +
 	"\x06lesson\x18\x02 \x01(\v2\x1a.novatrail.api.v1.OpenViewR\x06lesson\x12%\n" +
 	"\x0epackage_digest\x18\x03 \x01(\tR\rpackageDigest\x12%\n" +
 	"\x0eended_segments\x18\x04 \x03(\x05R\rendedSegments\x12C\n" +
-	"\fopen_attempt\x18\x05 \x01(\v2 .novatrail.api.v1.OpenAttemptRefR\vopenAttempt\"\x84\x01\n" +
+	"\fopen_attempt\x18\x05 \x01(\v2 .novatrail.api.v1.OpenAttemptRefR\vopenAttempt\x12)\n" +
+	"\x10stopped_segments\x18\x06 \x03(\x05R\x0fstoppedSegments\"\x84\x01\n" +
 	"\x15CompleteLessonRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\"\n" +

@@ -6,12 +6,13 @@ package formatv0
 //
 // The module index, module-index.json, a file of each release of modules: every published version
 // of every module, each by the digest of its package, with the release whose files hold it, the
-// anchor skills it teaches, the widget bundles its package pins and, when it has been withdrawn
-// from publication, why; and every published version of every course, with its value. A release
-// builds it from the index of the release before it, and the release workflow of .github signs it.
-// Its members and those of an entry keep their places and meanings in every version of the format,
-// so that the index carries the entries of every version; a reader of another version reads them by
-// their places, not by this schema.
+// anchor skills it teaches, the widget bundles its package pins, the tasks of it that have been
+// withdrawn and why, and, when the whole version has been withdrawn from publication, why; and
+// every published version of every course, with its value. A release builds it from the index of
+// the release before it, and the release workflow of .github signs it. Its members and those of an
+// entry keep their places and meanings in every version of the format, so that the index carries
+// the entries of every version; a reader of another version reads them by their places, not by this
+// schema.
 type ModuleIndex struct {
 	// The format version by which the index was built. It stands at the root of the index in every
 	// version of the format, as it does in a manifest and an inventory.
@@ -47,6 +48,10 @@ type Entry struct {
 	// When a release has withdrawn the version from publication, the reason of the withdrawal: its
 	// own, or that of a bundle it pins. It stays in every later index, with the same reason.
 	Withdrawn *WithdrawalReason `json:"withdrawn,omitzero"`
+	// The tasks of the version that a release has withdrawn, each under its ID with the reason,
+	// while the version's other tasks stay. Each stays in every later index, with the same reason.
+	// A version of which no task has been withdrawn leaves this field out.
+	WithdrawnTasks WithdrawnTasks `json:"withdrawn_tasks,omitzero"`
 }
 
 // Release is the type of module-index.schema.json#/$defs/release.
@@ -78,6 +83,29 @@ const (
 	WithdrawalReasonDangerousBundle   WithdrawalReason = "dangerous_bundle"
 )
 
+// WithdrawnTasks is the type of module-index.schema.json#/$defs/withdrawn_tasks.
+//
+// Withdrawn tasks of one version of a module, each under its local ID. A template is withdrawn
+// whole, under its own ID: no instance of it is withdrawn alone.
+type WithdrawnTasks map[TaskID]TaskWithdrawalReason
+
+// TaskWithdrawalReason is the type of module-index.schema.json#/$defs/task_withdrawal_reason.
+//
+// Why a task was withdrawn: wrong_key, its verdicts are wrong, by a key or a predicate of it, or by
+// a statement or a picture that is wrong or can be read in two ways; answer_leak, a text or a
+// picture that the learner sees gives its answer away; unsuitable_content, it holds content that
+// does not suit the learners it may reach. A task whose verdicts are wrong is withdrawn for
+// wrong_key, whatever else is wrong with it. A reader takes a task as withdrawn whatever the
+// reason, also one that a later version of the format adds.
+type TaskWithdrawalReason string
+
+// The values of TaskWithdrawalReason.
+const (
+	TaskWithdrawalReasonWrongKey          TaskWithdrawalReason = "wrong_key"
+	TaskWithdrawalReasonAnswerLeak        TaskWithdrawalReason = "answer_leak"
+	TaskWithdrawalReasonUnsuitableContent TaskWithdrawalReason = "unsuitable_content"
+)
+
 // CourseEntry is the type of module-index.schema.json#/$defs/course_entry.
 //
 // What the index says of one published version of a course.
@@ -99,3 +127,11 @@ type CourseEntry struct {
 // of its own, and a test vector of the index in its member withdrawals. A release that withdraws
 // none has no withdrawals, rather than an empty object.
 type Withdrawals map[ModuleID]map[ModuleVersion]WithdrawalReason
+
+// TaskWithdrawals is the type of module-index.schema.json#/$defs/task_withdrawals.
+//
+// The withdrawals of tasks of a release of modules, which the build of its index marks: under each
+// module's ID, under each version that holds the fault, the tasks it withdraws with their reasons.
+// modules keeps them in a file of its own, and a test vector of the index in its member
+// withdrawn_tasks. A release that withdraws no task has none, rather than an empty object.
+type TaskWithdrawals map[ModuleID]map[ModuleVersion]WithdrawnTasks

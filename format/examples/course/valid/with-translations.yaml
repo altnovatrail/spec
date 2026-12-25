@@ -1,6 +1,6 @@
 # A course in English with its title and description in Russian: every module of its grades has
 # a translation into Russian, which the build of the index asks.
-module_format_version: "0.11"
+module_format_version: "0.12"
 id: example/with-translations
 version: "0.1.0"
 title: Olympiad tasks

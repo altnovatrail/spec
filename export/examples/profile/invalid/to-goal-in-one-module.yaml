@@ -1,6 +1,6 @@
 # error: not at #/choices/0
 # A choice toward the goal is among all the modules connected: it names no module.
-format: 14
+format: 15
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -36,6 +36,7 @@ lesson_runs: []
 attempts: []
 paper_attempts: []
 sheet_attempts: []
+stopped_tasks: []
 choices:
   - choice_id: "choice-1"
     kind: "task"
@@ -65,6 +66,7 @@ state:
   modules_release: "modules_release"
   format_window: "format_window"
   last_seq: 1
+  stops: 0
   modules: []
 works: []
 storage_consents: []

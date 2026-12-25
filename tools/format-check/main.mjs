@@ -183,8 +183,8 @@ function readVersion(root, report) {
 }
 
 // The schemas, checked and compiled: { has(term), validatorOf(term), forms, openView, checkKinds,
-// enums, indexPinsBundles }. A term whose schema did not compile has no validator, and its files go
-// unchecked, as is said once. forms holds isLocalId(name) and isMediaPath(path), the forms of
+// enums, indexPinsBundles, indexWithdrawsTasks }. A term whose schema did not compile has no
+// validator, and its files go unchecked, as is said once. forms holds isLocalId(name) and isMediaPath(path), the forms of
 // common's local_id and media_path, by which the layout's <id> and module.media read names, or null
 // when common has no such definition that compiled: then they go unchecked; describedOnly(value,
 // term), the values of a part that JSON by a schema the format does not hold fills, which
@@ -220,6 +220,8 @@ function readSchemas(root, names, version, report) {
     anchors,
     // An index whose entries name the bundles they pin has the rule that refuses a withdrawn one.
     indexPinsBundles: Boolean(byTerm.get(INDEX_PART)?.json?.$defs?.entry?.properties?.bundles),
+    // And one whose entries name their withdrawn tasks has the rule that refuses a version with one.
+    indexWithdrawsTasks: Boolean(byTerm.get(INDEX_PART)?.json?.$defs?.entry?.properties?.withdrawn_tasks),
     enums: { area: enumOf("area"), subject: enumOf("subject"), glyph: enumOf("glyph"), colour: enumOf("colour") },
     forms: {
       isLocalId: localId ? (name) => localId(name) : null,
@@ -271,7 +273,7 @@ function readFormatText(root, schemas, report) {
     return { rules: null, layout: null };
   }
   const text = readText(fs.readFileSync(path.join(root, README), "utf8"));
-  for (const { line, message } of [...text.problems, ...compareOwnRules(text.rules, schemas.has(INDEX_PART), schemas.has(VERSION_VECTOR), schemas.has(COURSE_PART), schemas.indexPinsBundles)]) report(README, line, message);
+  for (const { line, message } of [...text.problems, ...compareOwnRules(text.rules, schemas.has(INDEX_PART), schemas.has(VERSION_VECTOR), schemas.has(COURSE_PART), schemas.indexPinsBundles, schemas.indexWithdrawsTasks)]) report(README, line, message);
   if (!text.layoutRows) return { rules: text.rules, layout: null };
   const { layout, problems } = readLayout(text.layoutRows);
   for (const { line, message } of problems) report(README, line, message);

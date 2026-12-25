@@ -1,6 +1,6 @@
 # Synthetic: no learner's data. IDs, times and values are made up. A child's profile deactivated on
 # its own, with an attempt grown-up mode acted on, which gives no evidence.
-format: 14
+format: 15
 profile_id: "p-1"
 owner: false
 pseudonym: "Comet"
@@ -87,6 +87,7 @@ attempts:
     closed_at: "2026-11-10T09:40:00Z"
 paper_attempts: []
 sheet_attempts: []
+stopped_tasks: []
 choices:
   - choice_id: "choice-1"
     kind: "task"
@@ -126,6 +127,7 @@ state:
   modules_release: "0.2.0"
   format_window: "0.4"
   last_seq: 0
+  stops: 0
   modules: []
 works: []
 storage_consents:

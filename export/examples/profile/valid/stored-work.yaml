@@ -1,5 +1,5 @@
 # Synthetic: no learner's data. IDs, times and values are made up.
-format: 14
+format: 15
 profile_id: "p-1"
 owner: false
 pseudonym: "Comet"
@@ -67,6 +67,7 @@ attempts:
     closed_at: "2026-11-10T09:40:00Z"
 paper_attempts: []
 sheet_attempts: []
+stopped_tasks: []
 choices: []
 evidence:
   - seq: 1
@@ -95,6 +96,7 @@ state:
   modules_release: "0.2.0"
   format_window: "0.4"
   last_seq: 1
+  stops: 0
   modules:
     - module_id: "example/number-puzzles"
       module_version: "0.2.0"

@@ -1,0 +1,25 @@
+# A template: a withdrawal names it by its own ID, and withdraws every instance of it.
+id: missing-factor
+template:
+  parameters:
+    first: {from: 2, to: 9}
+    second: {from: 2, to: 9}
+  derived:
+    product: first * second
+statement:
+  - text: Write the missing number.
+canvas:
+  kind: handwriting_sheet
+items:
+  - text: "{first} × ? = {product}"
+    answer_slots:
+      - binding: anywhere
+        check:
+          kind: number
+          key: "{second}"
+solution:
+  - text: "{first} × {second} = {product}, so the missing number is {second}."
+skills:
+  primary: [products]
+band: grade-3
+difficulty: 2

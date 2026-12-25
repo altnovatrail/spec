@@ -49,9 +49,7 @@
       "R189": 15
     },
     "section": 24,
-    "sections": {
-      "concepts 15": 96
-    },
+    "sections": {},
     "rows": {
       "RUN.md": 4,
       "run/EPICS.md": 4,

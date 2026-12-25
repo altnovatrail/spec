@@ -1,0 +1,17 @@
+# A release that withdraws the task nine-by-nine of the times tables 0.2.0, whose package it builds:
+# the version has no such task.
+previous:
+  module_format_version: "0.12"
+  modules:
+    example/times-tables:
+      "0.2.0":
+        module_format_version: "0.12"
+        package_digest: sha256:94c7cf56d1494cd49b0457684b79ccb019a7902eb9a2341e9b6e9566ff645c8c
+        release: v0.2.0
+        teaches: [core.multiplication-table]
+release: v0.3.0
+withdrawn_tasks:
+  example/times-tables:
+    "0.2.0":
+      nine-by-nine: wrong_key
+refusal: module-index.known-withdrawals

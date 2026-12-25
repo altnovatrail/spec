@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Урок · Check both ends</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: {{L.w}}px; height: {{L.h}}px; overflow: hidden; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; font-size: 14px; line-height: 1.4">
+
+<div style="position: absolute; left: 16px; top: 14px; height: 48px; max-width: {{L.barW}}px; box-sizing: border-box; display: flex; align-items: center; gap: 2px; padding: 0 14px 0 2px; border-radius: 24px; background: rgba(255,255,255,0.76); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); z-index: 5">
+<button type="button" aria-label="{{U.back}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center; color: #1D1D1F; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<button type="button" onClick="{{v.toggleStages}}" aria-haspopup="dialog" aria-expanded="{{v.stagesOpen}}" style="min-width: 0; height: 44px; border: 0; background: transparent; padding: 0 4px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer; font-family: inherit; text-align: left">
+<span style="font-size: 14px; font-weight: 600; line-height: 17px; color: #1D1D1F; white-space: nowrap">{{v.title}}</span>
+<span style="display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; line-height: 16px; color: #0066CC; white-space: nowrap">{{v.stageLine}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
+</button>
+<div style="display: flex; gap: 4px; margin-left: 8px" aria-hidden="true">
+<sc-for list="{{v.dots}}" as="d" hint-placeholder-count="6"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for>
+</div>
+</div>
+
+<sc-if value="{{v.canDraw}}" hint-placeholder-val="{{ true }}">
+
+<div style="position: absolute; left: {{L.toolX}}px; top: {{L.toolY}}px; width: 52px; box-sizing: border-box; padding: 4px; display: flex; flex-direction: column; gap: 4px; border-radius: 26px; background: rgba(255,255,255,0.76); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); z-index: 4">
+<button type="button" onClick="{{v.pen}}" aria-label="{{U.pen}}" aria-pressed="{{v.penOn}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{v.penBg}}; color: {{v.penFg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path><path d="M13.5 6.5l3.5 3.5"></path></svg></button>
+<button type="button" onClick="{{v.eraser}}" aria-label="{{U.eraser}}" aria-pressed="{{v.eraserOn}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{v.eraserBg}}; color: {{v.eraserFg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12"></path><path d="M5.5 15.5l8-8 5 5-6.5 6.5h-3.5z"></path></svg></button>
+<button type="button" onClick="{{v.undo}}" aria-label="{{U.undo}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: #1D1D1F; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></button>
+</div>
+</sc-if>
+
+<div data-sheet="1" style="position: absolute; left: {{L.sheetX}}px; top: {{L.sheetY}}px; width: {{L.sheetW}}px; height: {{L.sheetH}}px; box-sizing: border-box; padding: {{L.pad}}px; border-radius: 18px; background-color: #FFFFFF; background-image: radial-gradient(circle, #C5CEDB 1px, transparent 1.4px); background-size: {{L.dot}}; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: {{L.gap}}px; overflow-x: hidden; overflow-y: {{L.sheetScroll}}">
+
+<sc-if value="{{v.showPaper}}" hint-placeholder-val="{{ true }}">
+<div style="flex: none; display: flex; flex-direction: column; gap: {{L.paperGap}}px; padding: {{L.paperPad}}; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: {{v.chip.bg}}; color: {{v.chip.fg}}">{{v.chip.text}}</span>
+<sc-if value="{{v.showLadder}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #3A3A3C">{{v.ladderText}}<span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{v.ladder}}" as="t" hint-placeholder-count="4"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.bg}}; box-shadow: {{t.ring}}"></span></sc-for></span></span>
+</sc-if>
+</div>
+<div style="font-size: {{L.stmt}}px; line-height: 1.25; font-weight: 700; letter-spacing: -0.3px"><sc-for list="{{v.segs}}" as="sg" hint-placeholder-count="1"><span data-hit="{{sg.hit}}" style="border-radius: 5px; background: {{sg.bg}}; box-shadow: {{sg.ring}}">{{sg.t}}</span></sc-for></div>
+<sc-if value="{{v.hasInstr}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 7px; align-items: flex-start; min-height: {{L.instrMin}}px; font-size: {{L.instr}}px; line-height: 1.35; font-weight: 600; color: #0066CC"><svg style="flex: none; margin-top: 2px" width="{{L.instrIcon}}" height="{{L.instrIcon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path></svg><span>{{v.instr}}</span></div>
+</sc-if>
+</div>
+</sc-if>
+
+
+<sc-if value="{{v.showFigure}}" hint-placeholder-val="{{ true }}">
+<div data-widget="sums" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">{{U.widgetBadge}}</span>
+<sc-for list="{{G.cols}}" as="cl" hint-placeholder-count="2">
+<button type="button" data-hit="{{cl.id}}" onClick="{{cl.tap}}" aria-label="{{cl.aria}}" aria-pressed="{{cl.pressed}}" tabindex="{{cl.tab}}" style="position: absolute; left: {{cl.x}}px; top: {{cl.y}}px; width: {{cl.w}}px; height: {{cl.h}}px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: {{cl.bg}}; cursor: {{cl.cursor}}"></button>
+</sc-for>
+<svg width="{{G.W}}" height="{{G.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none" aria-hidden="true"><sc-for list="{{G.lines}}" as="ln" hint-placeholder-count="1"><path d="{{ln.d}}" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"></path></sc-for></svg>
+<span aria-hidden="true" style="position: absolute; left: {{G.signX}}px; top: {{G.signY}}px; width: {{G.signW}}px; height: {{G.signH}}px; display: flex; align-items: center; justify-content: center; font-size: {{G.num}}px; font-weight: 600; line-height: 1; color: #1D1D1F">{{G.sign}}</span>
+<sc-for list="{{G.places}}" as="p" hint-placeholder-count="6">
+<button type="button" data-hit="{{p.id}}" onClick="{{p.tap}}" aria-label="{{p.aria}}" aria-pressed="{{p.pressed}}" tabindex="{{p.tab}}" style="position: absolute; left: {{p.x}}px; top: {{p.y}}px; width: {{p.w}}px; height: {{p.h}}px; box-sizing: border-box; margin: 0; padding: 0; border: {{p.border}}; border-radius: {{p.r}}; background: {{p.bg}}; box-shadow: {{p.ring}}; font-family: inherit; font-size: {{p.fs}}px; font-weight: 700; line-height: 1; color: {{p.fg}}; cursor: {{p.cursor}}"><sc-if value="{{p.hasLetter}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: 4px; top: 3px; font-size: {{G.small}}px; line-height: 1; color: #0058B8">{{p.letter}}</span></sc-if><span style="opacity: {{p.op}}">{{p.text}}</span></button>
+</sc-for>
+<sc-if value="{{G.hasBox}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: absolute; left: {{G.sepX}}px; top: {{G.sepY}}px; width: {{G.sepW}}px; height: {{G.sepH}}px; background: #E5E5EA"></div>
+<sc-for list="{{G.cells}}" as="c" hint-placeholder-count="10">
+<sc-if value="{{c.hasSep}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: absolute; left: {{c.x}}px; top: {{c.sepY}}px; width: 1px; height: {{c.sepH}}px; background: #E5E5EA"></div></sc-if>
+<button type="button" data-hit="{{c.id}}" onClick="{{c.tap}}" aria-label="{{c.aria}}" aria-pressed="{{c.pressed}}" tabindex="{{c.tab}}" style="position: absolute; left: {{c.x}}px; top: {{c.y}}px; width: {{c.w}}px; height: {{c.h}}px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; font-family: inherit; color: #1D1D1F; cursor: {{c.cursor}}">
+<span style="position: absolute; left: {{c.dx}}px; top: {{c.dy}}px; width: {{c.d}}px; height: {{c.d}}px; border-radius: 50%; background: {{c.disc}}"></span>
+<span style="position: absolute; left: {{c.kx}}px; top: {{c.ky}}px; width: {{c.k}}px; height: {{c.k}}px; box-sizing: border-box; border-radius: 7px; background: #FFFFFF; box-shadow: 0 0 0 1px #C7CDD6, 0 1px 2px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; font-size: {{G.cardNum}}px; font-weight: 700; color: #1D1D1F; opacity: {{c.op}}">{{c.n}}</span>
+</button>
+</sc-for>
+</sc-if>
+<svg width="{{G.W}}" height="{{G.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true"><sc-for list="{{G.marks}}" as="mk" hint-placeholder-count="0"><path d="{{mk.d}}" fill="none" stroke="{{mk.stroke}}" stroke-width="{{mk.sw}}" stroke-dasharray="{{mk.dash}}" stroke-linejoin="round"></path></sc-for></svg>
+<sc-for list="{{G.tags}}" as="tg" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{tg.x}}px; top: {{tg.y}}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 14px; padding: 2px 7px; border-radius: 999px; background: {{tg.bg}}; color: #FFFFFF; pointer-events: none; z-index: 1">{{tg.text}}</span></sc-for>
+<sc-if value="{{G.hasSay}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 12px; right: 12px; bottom: 6px; font-size: 12px; font-weight: 600; line-height: 15px; text-align: center; color: #6E3CBC">{{G.say}}</span></sc-if>
+<span role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{G.say}}</span>
+</div>
+</sc-if>
+<sc-if value="{{v.answersRoom}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="flex: none; height: {{L.answersH}}px"></div></sc-if>
+<sc-if value="{{v.showThumbs}}" hint-placeholder-val="{{ false }}">
+<div data-widget="cards" role="group" aria-label="{{U.cardsAria}}" style="position: relative; flex: none; display: flex; flex-direction: column; gap: {{L.wGap}}px; padding: {{L.wPad}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<span aria-hidden="true" style="position: absolute; top: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap">{{U.cardsBadge}}</span>
+<div style="flex: none; display: flex; gap: {{L.thumbGap}}px">
+<sc-for list="{{v.thumbs}}" as="t" hint-placeholder-count="3">
+<button type="button" data-hit="{{t.hit}}" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: {{L.thumbPad}}px; border: 0; border-radius: 16px; background: #F5F5F7; box-shadow: {{t.ring}}; font-family: inherit; color: #1D1D1F; text-align: left; cursor: pointer">
+<span style="display: flex; justify-content: center; align-items: center; height: {{L.thumbPic}}px; border-radius: 12px; background: #FFFFFF">
+<sc-if value="{{t.isColumn}}" hint-placeholder-val="{{ false }}"><svg width="{{L.picW}}" height="{{L.picH}}" viewBox="0 0 84 64" aria-hidden="true"><text x="47" y="16" font-size="12" font-weight="700" fill="#1D1D1F" text-anchor="middle">6</text><rect x="55.5" y="4.5" width="13" height="15" rx="2.5" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.2" stroke-dasharray="3 2"></rect><text x="62" y="15" font-size="9" font-weight="700" fill="#6E6E73" text-anchor="middle">★</text><text x="20" y="25" font-size="12" font-weight="700" fill="#1D1D1F" text-anchor="middle">×</text><text x="62" y="33" font-size="12" font-weight="700" fill="#1D1D1F" text-anchor="middle">7</text><path d="M14 40H70" stroke="#1D1D1F" stroke-width="1.5"></path><text x="32" y="56" font-size="12" font-weight="700" fill="#1D1D1F" text-anchor="middle">4</text><rect x="40.5" y="44.5" width="13" height="15" rx="2.5" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.2" stroke-dasharray="3 2"></rect><text x="47" y="55" font-size="9" font-weight="700" fill="#6E6E73" text-anchor="middle">★</text><text x="62" y="56" font-size="12" font-weight="700" fill="#1D1D1F" text-anchor="middle">4</text></svg></sc-if>
+<sc-if value="{{t.isSticks}}" hint-placeholder-val="{{ false }}"><svg width="{{L.picW}}" height="{{L.picH}}" viewBox="0 0 84 64" aria-hidden="true"><path d="M33 8L51 8" stroke="#D9A860" stroke-width="3.4" stroke-linecap="round"></path><circle cx="51" cy="8" r="2.6" fill="#C0392B"></circle><path d="M31 11L31 29" stroke="#D9A860" stroke-width="3.4" stroke-linecap="round"></path><circle cx="31" cy="11" r="2.6" fill="#C0392B"></circle><path d="M33 32L51 32" stroke="#D9A860" stroke-width="3.4" stroke-linecap="round"></path><circle cx="51" cy="32" r="2.6" fill="#C0392B"></circle><path d="M53 35L53 53" stroke="#D9A860" stroke-width="3.4" stroke-linecap="round"></path><circle cx="53" cy="35" r="2.6" fill="#C0392B"></circle><path d="M33 56L51 56" stroke="#D9A860" stroke-width="3.4" stroke-linecap="round"></path><circle cx="51" cy="56" r="2.6" fill="#C0392B"></circle></svg></sc-if>
+<sc-if value="{{t.isShare}}" hint-placeholder-val="{{ false }}"><svg width="{{L.picW}}" height="{{L.picH}}" viewBox="0 0 84 64" aria-hidden="true"><text x="28" y="36" font-size="12" font-weight="700" fill="#1D1D1F" text-anchor="middle">5</text><text x="42" y="36" font-size="12" font-weight="700" fill="#1D1D1F" text-anchor="middle">2</text><rect x="49.5" y="24.5" width="13" height="15" rx="2.5" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.2" stroke-dasharray="3 2"></rect><text x="56" y="35" font-size="9" font-weight="700" fill="#6E6E73" text-anchor="middle">★</text></svg></sc-if>
+</span>
+<span style="font-size: {{L.thumbFont}}px; font-weight: 600; line-height: 1.3">{{t.text}}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">{{v.signsTitle}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{v.showTrick}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: center; margin: auto 0; width: {{L.trickW}}px; max-width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: {{L.trickPad}}px; border-radius: 22px; background: #F7F2FE; box-shadow: 0 0 0 1px #D9C8F5, 0 12px 32px rgba(103,61,201,0.14)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: #5B2FB0; color: #FFFFFF; white-space: nowrap">{{U.newTech}}</span>
+<span style="font-size: 12.5px; font-weight: 600; color: #5B2FB0">{{U.intoBox}}</span>
+</div>
+<div style="font-size: {{L.trickTitle}}px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15">{{v.trick.title}}</div>
+<div style="font-size: 15px; line-height: 1.4; color: #3A3A3C">{{v.trick.desc}}</div>
+<div style="align-self: flex-start; max-width: 100%; box-sizing: border-box; display: flex; align-items: flex-end; gap: 10px; padding: 6px 14px 8px; border-radius: 10px; background-color: #FFFDF6; background-image: linear-gradient(#DCE6F2 1px, transparent 1px), linear-gradient(90deg, #DCE6F2 1px, transparent 1px); background-size: 18px 18px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.12); font-family: 'Caveat', 'Comic Sans MS', cursive; font-size: {{L.trickHand}}px; font-weight: 700; line-height: 1.05; color: #23308C; white-space: nowrap">
+<span style="display: grid; grid-template-columns: auto 1ch 1ch 1ch; column-gap: 4px; text-align: center"><span></span><span style="font-size: 0.6em; color: #1F7A35">2</span><span style="font-size: 0.6em; color: #1F7A35">4</span><span></span><span></span><span></span><span>3</span><span style="color: #1F7A35">7</span><span>×</span><span></span><span></span><span>6</span><span></span><span style="border-top: 2px solid #23308C">2</span><span style="border-top: 2px solid #23308C; color: #1F7A35">2</span><span style="border-top: 2px solid #23308C">2</span></span>
+<span style="padding-bottom: 2px; font-size: 0.8em; color: #1F7A35; display: flex; flex-direction: column"><span>6 × 7 = 42</span><span>18 + 4 = 22</span></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">{{U.whenHelps}}</span>
+<span style="font-size: 14.5px; line-height: 1.4">{{v.trick.when}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">{{U.example}}</span>
+<span style="font-size: 14.5px; line-height: 1.4">{{v.trick.example}}</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{v.isEnd}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 0">
+<div style="width: {{L.endCircle}}px; height: {{L.endCircle}}px; border-radius: 50%; background: #E3F5E8; color: #248A3D; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+<h1 style="margin: {{L.endTitleMt}}px 0 0; height: {{L.endTitleH}}px; font-size: {{L.endTitleF}}px; line-height: {{L.endTitleH}}px; font-weight: 700; letter-spacing: -0.6px">{{U.lessonDone}}</h1>
+<div style="margin-top: 4px; height: 20px; font-size: 15px; line-height: 20px; color: #6E6E73">{{v.endSub}}</div>
+<div style="margin-top: {{L.endGap}}px; display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{v.doneChips}}" as="dc" hint-placeholder-count="6"><span style="display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 13px; font-weight: 600; background: #F5F5F7; color: #3A3A3C"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#248A3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{dc.text}}</span></sc-for>
+</div>
+<div style="margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #F7F2FE">
+<span style="flex: none; width: 36px; height: 36px; border-radius: 10px; background: #5B2FB0; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<span style="font-size: 14.5px; line-height: 1.35">{{U.endNew}} <b>{{v.trick.title}}</b></span>
+</div>
+<div style="margin-top: auto; display: flex; gap: 10px">
+<button type="button" style="flex: 1; height: 52px; border: 0; border-radius: 14px; background: rgba(118,118,128,0.12); color: #1D1D1F; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{U.home}}</button>
+<button type="button" onClick="{{v.restart}}" style="flex: 1; height: 52px; border: 0; border-radius: 14px; background: #0071E3; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{U.nextLesson}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-for list="{{v.paths}}" as="p" hint-placeholder-count="0">
+<svg width="{{L.sheetW}}" height="{{L.sheetH}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true"><path d="{{p.d}}" style="fill: none; stroke: #1D1D1F; stroke-width: {{L.inkW}}px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+</sc-for>
+<sc-if value="{{v.hasLive}}" hint-placeholder-val="{{ false }}">
+<svg width="{{L.sheetW}}" height="{{L.sheetH}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true"><path d="{{v.live}}" style="fill: none; stroke: #1D1D1F; stroke-width: {{L.inkW}}px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+</sc-if>
+
+<sc-if value="{{v.canDraw}}" hint-placeholder-val="{{ true }}">
+<div data-ink="1" data-w="{{L.sheetW}}" onPointerDown="{{inkDown}}" onPointerMove="{{inkMove}}" onPointerUp="{{inkUp}}" onPointerCancel="{{inkUp}}" aria-label="{{v.inkAria}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; cursor: {{v.cursor}}"></div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{v.showOpts}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: {{L.sheetX}}px; top: {{L.sheetY}}px; width: {{L.sheetW}}px; height: {{L.sheetH}}px; pointer-events: none">
+<sc-if value="{{v.optsOpen}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="{{U.options}}" style="position: absolute; right: {{L.optsRight}}px; bottom: 14px; width: {{L.optsW}}px; display: flex; flex-direction: column; gap: {{L.optGap}}px; padding: 6px; border-radius: 20px; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.10); z-index: 2; pointer-events: auto">
+<sc-for list="{{v.opts}}" as="o" hint-placeholder-count="5">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" aria-disabled="{{o.off}}" style="min-height: {{L.optSize}}px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 14px; background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.25; text-align: left; text-decoration: {{o.strike}}; cursor: {{o.cursor}}">{{o.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<button type="button" onClick="{{v.toggleOpts}}" aria-label="{{U.options}}" aria-expanded="{{v.optsOpenAttr}}" style="position: absolute; right: 14px; bottom: 14px; width: 52px; height: 52px; border: 0; border-radius: 26px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,113,227,0.35); cursor: pointer; z-index: 2; pointer-events: auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle></svg></button>
+</div>
+</sc-if>
+
+
+<div style="position: absolute; left: {{L.panelX}}px; top: {{L.panelY}}px; width: {{L.panelW}}px; height: {{L.panelH}}px; box-sizing: border-box; padding: {{L.panelPad}}px; border-radius: {{L.panelRadius}}; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 12px; z-index: 3">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">{{U.tutor}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
+</div>
+<button type="button" aria-label="{{U.readAloud}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
+</div>
+
+<div data-talk="1" style="position: relative; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{v.showSteps}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 12.5px; font-weight: 600; color: #3A3A3C">{{v.stepText}}</span>
+<span style="display: flex; gap: 3px" aria-hidden="true"><sc-for list="{{v.stepBars}}" as="sb" hint-placeholder-count="4"><span style="width: 22px; height: 5px; border-radius: 3px; background: {{sb.bg}}"></span></sc-for></span>
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 3px 9px; border-radius: 999px; background: {{v.roleBg}}; color: {{v.roleFg}}">{{v.role}}</span>
+</div>
+</sc-if>
+
+<sc-for list="{{v.bubbles}}" as="b" hint-placeholder-count="2">
+<div data-say="1" style="align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 4px 18px 18px 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06); font-size: {{L.bubbleFont}}px; line-height: 1.4; color: #1D1D1F">{{b.text}}</div>
+</sc-for>
+
+<sc-if value="{{v.verdict.show}}" hint-placeholder-val="{{ false }}">
+<div data-say="1" style="display: flex; flex-direction: column; gap: 6px; padding: 11px 14px; border-radius: 14px; background: {{v.verdict.bg}}">
+<span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: {{v.verdict.fg}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{v.verdict.fg}}"></span>{{v.verdict.title}}</span>
+<span style="font-size: 15px; line-height: 1.4; color: #1D1D1F">{{v.verdict.text}}</span>
+<sc-if value="{{v.verdict.hasRung}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 1.4; color: #1D1D1F"><span style="flex: none; margin-top: 1px; font-size: 11.5px; font-weight: 700; line-height: 16px; padding: 1px 7px; border-radius: 999px; background: rgba(255,204,0,0.20); color: #9A5B00">{{v.verdict.rungLabel}}</span>{{v.verdict.rung}}</span>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{v.callAdult}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: #FBE5EC; color: #8A1F43; font-size: 15px; font-weight: 600; line-height: 1.35"><svg style="flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3"></circle><path d="M3.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"></path><circle cx="17" cy="10" r="2.2"></circle><path d="M15 20c0-2.4 1-4.2 2.5-4.9 2.1.4 3.5 2.4 3.5 4.9"></path></svg>{{U.callAdult}}</div>
+</sc-if>
+
+<sc-if value="{{v.hasChoices}}" hint-placeholder-val="{{ false }}">
+<div data-choices="1" style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px">
+<span style="font-size: 12.5px; font-weight: 600; color: #6E6E73">{{v.choicesCaption}}</span>
+<div style="display: flex; flex-direction: {{v.choicesDir}}; gap: 8px">
+<sc-for list="{{v.choices}}" as="ch" hint-placeholder-count="3">
+<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="flex: {{v.choiceFlex}}; min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: {{v.choiceAlign}}; cursor: pointer">{{ch.text}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{v.hasTold}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{v.tell}}" aria-pressed="{{v.toldPressed}}" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: {{v.toldBg}}; color: {{v.toldFg}}; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8z"></path></svg>{{v.toldText}}</button>
+</sc-if>
+</div>
+
+<sc-if value="{{v.pointing}}" hint-placeholder-val="{{ false }}">
+<span style="align-self: flex-start; max-width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: 14px; background: rgba(118,118,128,0.10); font-size: 11.5px; font-weight: 600; line-height: 14px; color: #8E8E93"><span style="flex: none; width: 7px; height: 7px; border-radius: 4px; background: #0071E3"></span>{{v.pointText}}</span>
+</sc-if>
+<sc-if value="{{v.showDemo}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 4px; align-self: flex-start; padding: 3px; border-radius: 16px; background: rgba(118,118,128,0.10)">
+<span style="font-size: 11.5px; font-weight: 600; color: #8E8E93; padding: 0 4px 0 8px">{{U.demo}}</span>
+<button type="button" onClick="{{v.demoWrong}}" style="height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: #FFFFFF; color: #C93400; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">{{U.demoWrong}}</button>
+<button type="button" onClick="{{v.demoRight}}" style="height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: #FFFFFF; color: #1F7A35; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">{{U.demoRight}}</button>
+</div>
+</sc-if>
+<div style="display: flex; gap: 10px">
+<sc-if value="{{v.showHint}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{v.askHint}}" style="flex: none; height: 52px; padding: 0 16px; border: 0; border-radius: 14px; background: rgba(255,204,0,0.20); color: #9A5B00; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{U.hint}}</button>
+</sc-if>
+<button type="button" onClick="{{v.primary}}" aria-disabled="{{v.primaryOff}}" style="flex: 1; min-width: 0; height: 52px; border: 0; border-radius: 14px; background: {{v.primaryBg}}; color: {{v.primaryFg}}; font-family: inherit; font-size: 16px; font-weight: 600; cursor: {{v.primaryCursor}}">{{v.primaryLabel}}</button>
+</div>
+</div>
+
+<sc-if value="{{v.popOpen}}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="{{U.close}}" onClick="{{v.closePop}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; padding: 0; background: {{L.scrim}}; z-index: 20; cursor: default"></button>
+<div role="dialog" aria-label="{{v.popTitle}}" style="{{v.popStyle}} box-sizing: border-box; overflow-y: auto; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 18px 48px rgba(0,0,0,0.18); z-index: 21; display: flex; flex-direction: column; gap: 12px; padding: 18px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 17px; font-weight: 700; line-height: 22px">{{v.popTitle}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.popSub}}</span>
+</div>
+<button type="button" aria-label="{{U.close}}" onClick="{{v.closePop}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(118,118,128,0.12); color: #6E6E73; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+
+<sc-if value="{{v.popIsStages}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{v.notEnd}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{v.stageItems}}" as="si" hint-placeholder-count="6">
+<button type="button" onClick="{{si.jump}}" aria-current="{{si.current}}" aria-disabled="{{si.shut}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 12px; background: {{si.bg}}; font-family: inherit; text-align: left; cursor: {{si.cursor}}; color: #1D1D1F">
+<span style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: {{si.dotBg}}; color: {{si.dotFg}}; box-shadow: {{si.dotRing}}"><sc-if value="{{si.isShut}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if><sc-if value="{{si.notShut}}" hint-placeholder-val="{{ true }}">{{si.mark}}</sc-if></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; line-height: 19px; color: {{si.nameFg}}">{{si.name}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{si.desc}}</span>
+</span>
+<span style="flex: none; font-size: 12.5px; color: #6E6E73">{{si.mins}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{v.isEnd}}" hint-placeholder-val="{{ false }}">
+<ul aria-label="{{U.stagesAllAria}}" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{v.stageItems}}" as="si" hint-placeholder-count="6">
+<li style="box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; color: #1D1D1F">
+<span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: #34C759; color: #FFFFFF">✓</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; line-height: 19px">{{si.name}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{si.desc}}</span>
+</span>
+<span style="flex: none; font-size: 12.5px; color: #6E6E73">{{si.mins}}</span>
+</li>
+</sc-for>
+</ul>
+<span style="padding: 0 10px; font-size: 13px; line-height: 18px; color: #6E6E73">{{U.again}}</span>
+</sc-if>
+<button type="button" onClick="{{v.openAdult}}" aria-haspopup="dialog" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 10px; border: 0; border-top: 0.5px solid rgba(60,60,67,0.18); border-radius: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; color: #1D1D1F">
+<span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #FCE8EF; color: #B3305A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3"></circle><circle cx="17" cy="10" r="2.2"></circle><path d="M3.5 19.5c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5"></path><path d="M15 15.2c.6-.3 1.3-.5 2-.5 2.1 0 3.6 1.5 4 4.3"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; line-height: 19px">{{U.adult}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{U.adultSub}}</span>
+</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-if>
+
+<sc-if value="{{v.popIsAdult}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{v.adult}}" as="sec" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 13px; font-weight: 700; line-height: 16px; color: #B3305A">{{sec.title}}</span>
+<sc-if value="{{sec.hasText}}" hint-placeholder-val="{{ true }}"><span style="font-size: 14.5px; line-height: 1.45">{{sec.text}}</span></sc-if>
+<sc-if value="{{sec.hasDrawing}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: flex-start; display: flex; align-items: flex-end; gap: 12px; padding: 4px 12px 6px; border-radius: 8px; background-color: #FFFDF6; background-image: linear-gradient(#DCE6F2 1px, transparent 1px), linear-gradient(90deg, #DCE6F2 1px, transparent 1px); background-size: 16px 16px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.12); font-family: 'Caveat', 'Comic Sans MS', cursive; font-size: 21px; font-weight: 700; line-height: 1.05; color: #23308C; white-space: nowrap"><span style="display: grid; grid-template-columns: auto 1ch 1ch 1ch; column-gap: 4px; text-align: center"><span></span><span style="font-size: 0.6em; color: #1F7A35">2</span><span style="font-size: 0.6em; color: #1F7A35">4</span><span></span><span></span><span></span><span>3</span><span style="color: #1F7A35">7</span><span>×</span><span></span><span></span><span>6</span><span></span><span style="border-top: 2px solid #23308C">2</span><span style="border-top: 2px solid #23308C; color: #1F7A35">2</span><span style="border-top: 2px solid #23308C">2</span></span><span style="padding-bottom: 2px; font-size: 0.8em; display: flex; flex-direction: column"><span>6 × 7 = 42</span><span>18 + 4 = 22</span></span></div>
+</sc-if>
+<sc-if value="{{sec.hasItems}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{sec.items}}" as="it" hint-placeholder-count="3"><span style="display: flex; gap: 8px; font-size: 14.5px; line-height: 1.45"><span style="flex: none; color: #B3305A" aria-hidden="true">•</span><span>{{it.text}}</span></span></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<a href="#" style="font-size: 14.5px; font-weight: 600; color: #0066CC; text-decoration: none">{{U.memo}}</a>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"lang":{"editor":"enum","options":["en","ru"],"default":"en"},"at":{"editor":"enum","options":["riddle","riddle-picked","riddle-hint","stages","key-1","key-1-wrong","key-1-trap","key-1-hint","key-1-right","key-2","key-2-wrong","key-2-trap","key-2-hint","key-2-right","key-3","key-3-wrong","key-3-hint","key-3-right","key-4","key-4-trap","key-4-hint","key-4-right","key-5","key-5-wrong","key-5-hint","key-5-right","fork","fork-trap","fork-over","fork-hint","fork-right","fork-2","fork-2-wrong","fork-2-hint","fork-2-right","solo","solo-wrong","solo-right","recog","recog-wrong","recog-right","box","box-trap","box-hint","box-right","box-why","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
+// The pen's stroke as a smooth path: quadratic curves through the midpoints of the points.
+function toD(pts) {
+  var f = function (n) { return Math.round(n * 10) / 10; };
+  if (pts.length === 1) { return 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]) + ' l0.1 0'; }
+  var d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+  for (var i = 1; i < pts.length - 1; i++) {
+    var a = pts[i], b = pts[i + 1];
+    d += ' Q' + f(a[0]) + ' ' + f(a[1]) + ' ' + f((a[0] + b[0]) / 2) + ' ' + f((a[1] + b[1]) / 2);
+  }
+  var l = pts[pts.length - 1];
+  return d + ' L' + f(l[0]) + ' ' + f(l[1]);
+}
+function mk(pts) {
+  var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+  var bb = [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
+  return { d: toD(pts), pts: pts, bb: bb };
+}
+
+var each = function (ids, mark) { return ids.map(function (id) { return { place: id, mark: mark }; }); };
+var isCard = function (id) { return /^box-/.test(id); };
+var isColumn = function (id) { return /^column-/.test(id); };
+var cardNum = function (id) { return Number(id.split('-')[1]); };
+var r1 = function (x) { return Math.round(x * 10) / 10; };
+var DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+var BOX = DIGITS.map(function (n) { return 'box-' + n; });
+
+// The scenes of the column of `sums`, written short: each row a string of cells from the left — a digit, "_" empty,
+// "?" the one asked, "*" a digit washed out, a star —, the operands, then the result; beside every column the box of digits 0–9. The
+// key's scene takes no choice of a digit, "choose": false, so steps 3 and 5 expect states that hold none.
+var SCENES = {
+  riddle: { op: '×', rows: ['?', '7'], result: '*1' },
+  key: { op: '×', rows: ['3?', '6'], result: '2*2', noChoose: true },
+  fork: { op: '×', rows: ['7?', '4'], result: '3*4' },
+  solo: { op: '×', rows: ['7_', '8'], result: '6_4' }
+};
+// The key of the task Сам shows.
+var SOLO = '78';
+function sceneOf(s) {
+  if (s.stage === 'riddle' || (s.stage === 'box' && !s.boxed)) { return SCENES.riddle; }
+  return SCENES[s.stage] || null;
+}
+// The parts by the widget's own names: a cell by its row from the top, the result's the last, and its column from the
+// right, the ones 1; a carry place over every column but the ones, filled, never given; a column by its place.
+var COLS = ['ones', 'tens', 'hundreds'];
+function columnsOf(sc) { return Math.max.apply(null, sc.rows.concat([sc.result]).map(function (r) { return r.length; })); }
+function placesOf(sc) {
+  var n = columnsOf(sc), out = [];
+  var cells = function (str, row) {
+    str.split('').forEach(function (ch, j) {
+      var k = str.length - 1 - j;
+      var v = ch === '_' ? null : (/[?*A-Z]/.test(ch) ? ch : Number(ch));
+      out.push({ id: 'cell-' + row + '-' + (k + 1), kind: 'cell', v: v, col: k, ci: n - 1 - k, ri: row - 1, row: row === sc.rows.length + 1 ? 'result' : row });
+    });
+  };
+  for (var k = n - 1; k >= 1; k--) { out.push({ id: 'carry-' + (k + 1), kind: 'carry', v: null, col: k, ci: n - 1 - k, ri: -1, row: 'carry' }); }
+  sc.rows.concat([sc.result]).forEach(function (r, i) { cells(r, i + 1); });
+  return out;
+}
+var isLetter = function (v) { return typeof v === 'string' && /^[A-Z]$/.test(v); };
+var fillable = function (p) { return typeof p.v !== 'number'; };
+// The places a digit goes into and comes out of together: every cell of a letter; any other place alone.
+function together(sc, id) {
+  var at = placesOf(sc).filter(function (p) { return p.id === id; })[0];
+  return at && isLetter(at.v) ? placesOf(sc).filter(function (p) { return p.v === at.v; }).map(function (p) { return p.id; }) : [id];
+}
+
+// Each step of marks is its check, as the module would write it: `tap`, the mark a tap puts; `parts`, the step's tap_on in
+// their order; `one`, a single choice judged at the tap. The marks of earlier steps of a stage stay, so a later step
+// expects them again.
+// The lesson's words, in the module's English and as its Russian translation gives them. A number table of a step's
+// wrong digits is written by the program from the times table, so no digit of the box goes without its own words.
+var TABLE = {
+  en: function (by, end) { return function (d) { return by + ' × ' + d + ' = ' + by * d + '. That ends in ' + (by * d) % 10 + ', and we need ' + end + '.'; }; },
+  ru: function (by, end) { return function (d) { return by + ' × ' + d + ' = ' + by * d + '. В конце ' + (by * d) % 10 + ', а нужно ' + end + '.'; }; }
+};
+var WORDS = {
+  en: {
+    title: 'Check both ends', classTitle: 'Tasks on missing digits and letters', tech: 'Last digit first',
+    riddle: 'Vera multiplies on a foggy window. Drops wash out two digits. Which digit stood at the question mark?',
+    riddleInstr: 'Tap the digit in the box that you think stood there.',
+    riddleCue: 'Only the end of the answer is left: 1. Which digit was multiplied by 7? Just guess — there is no score for this one.',
+    riddleHint: 'Go through the sevens: 7, 14 and on. Which number ends in 1?',
+    kept: function (n) { return 'You chose ' + n + '. Now let’s find out together.'; },
+    key: 'Vera writes a new multiplication. Drops wash out two digits again. Which digit stood at the question mark?',
+    keySteps: [
+      { instr: 'Tap every digit that gives 2 at the end. Then press Check.', cue: 'Start from the end: 6 times the hidden digit ends in 2. Which digits can it be? Find them all.', hint: 'Go through the sixes: 6, 12, 18 and on. Which numbers end in 2?' },
+      { instr: 'How much is 32 × 6? Pick it in the tutor’s panel.', cue: 'Try 2 first. 6 × 2 = 12: we write 2 and carry 1. What does 32 × 6 make?', hint: 'Now the tens: first 6 × 3, then the small 1.' },
+      { instr: 'Fill the question mark, then the small square over the tens.', cue: 'With 2 the front is wrong. Tap the question mark, then 7. What goes over to the tens? Write that small on top.', hint: 'How much is 6 × 7? Its end is under the line already. Its tens go on top.' },
+      { instr: 'How many tens are 6 × 3 and the small 4? Pick in the tutor’s panel.', cue: 'Now the front: 6 times the 3, and the small 4. How many tens is that?', hint: 'The small 4 is tens too. First multiply, then add it.' },
+      { instr: 'Fill the star, then the small square over the hundreds.', cue: 'There are 22 tens, and the front fits! Now write in the washed-out digit and what goes over.', hint: 'How many hundreds are there in 22 tens? And how many tens are left?' }
+    ],
+    k1: { praise: 'Yes, 2 and 7! 6 × 2 = 12 and 6 × 7 = 42 both end in 2. Now the front has to choose.', only2: '2 fits: 6 × 2 = 12. Is there one more? Go on through the sixes.', only7: '7 fits: 6 × 7 = 42. Is there one more, a smaller one?', digit: TABLE.en(6, 2), otherwise: 'Which digits times 6 end in 2?' },
+    k2: [['192', '192! The end is right, but the front is 1, and Vera’s front is 2. Of your two ringed digits, 7 is left.'], ['182', 'That leaves out the small 1. 6 × 3 is 18 tens, and there is 1 more.'], ['242', 'First multiply: 6 × 3 = 18. Only then add the small 1.']],
+    k3: {
+      empty: 'Tap the question mark, then 7. To take a digit out, tap its square, then the same digit again.', praise: 'Yes: 6 × 7 = 42. The 2 is at the end, and the 4 goes over the tens.',
+      noCarry: 'The 7 is in. 6 × 7 = 42: write its 4 small over the tens.', carryOnly: 'The small 4 is right. Now tap the question mark, then 7.', swapped: 'You found both! But the 7 goes at the question mark, and the 4 over the tens.',
+      two: 'With 2 the answer came to 192, so 2 is out. Try 7.', carryTwo: 'That 2 is the end of 42, and it is under the line already. How many tens are in 42?',
+      early: 'The ones are right! The rest comes later. To empty a square, tap it, then the same digit again.', otherwise: 'Put 7 at the question mark. Then write the tens of 6 × 7 small over the tens.'
+    },
+    k4: [['18', 'That is 6 × 3 alone. Add the small 4 too.'], ['42', 'First multiply: 6 × 3 = 18. Only then add the small 4.'], ['22', 'Yes, 22 tens! They put 2 in front, as in Vera’s answer. Both ends fit.']],
+    k5: { empty: 'Tap the star, then a digit. Then the small square over the hundreds, and its digit.', praise: 'It holds! 37 × 6 = 222. The end fits, and the front fits, so 7 stood there.', noCarry: 'The star is right. And the hundreds? Write them small on top.', carryOnly: 'The hundreds are right. Now the star: how many of the 22 tens are left?', digit: 'There are 22 tens. 2 hundreds go over. How many tens are left?', otherwise: 'Go through the tens again: 6 × 3 and 4 make 22. Which digit stays, and which goes over?' },
+    fork: 'Two digits are washed out here too. Which digit stood at the question mark?',
+    fork1: { instr: 'Which digit fits both ends? Pick it in the tutor’s panel.', cue: '4 × 1 = 4 and 4 × 6 = 24: both end in 4. Which digit fits the front too?', hint: 'The answer starts with 3. How does it start with 1? And with 6?' },
+    forkText: ['1', '6', 'Neither'],
+    forkSay: [
+      '71 × 4 = 284. The end fits, but 2 stands in front, and we need 3.',
+      '76 × 4 = 304! 28 tens and 2 more make 30, so 3 stands in front. Both ends fit.',
+      '4 × 7 = 28 does put 2 in front. But with one of the digits the ones carry something too.'
+    ],
+    fork2: { instr: 'Tap the column that shows 1 does not fit.', cue: '1 and 6 both gave 4 at the end. Which column told us that 1 is out?', hint: 'With 1 the answer is 284, and with 6 it is 304. Which digits of Vera’s answer can we compare?' },
+    f2: { praise: 'Yes, the hundreds! With 1 there are only 2 hundreds, and Vera’s answer has 3.', ones: '1 and 6 both give 4 there. The ones cannot choose.', tens: 'That digit is washed out, so there is nothing to compare. Look where a digit is left.', otherwise: 'Look where a digit is left.' },
+    solo: 'A label in the shed tells how many bags of flower bulbs there are and how many bulbs in all. Each bag holds 8 bulbs. Paint has dripped on the label. The number of bags has two digits, and only the first one, 7, can be read. The number of bulbs in all has three digits. It starts with 6 and ends in 4. How many bags are there?',
+    soloInstr: 'Your digits and strokes are notes: the answer goes in the blue button.',
+    soloCue: 'Your turn. Start from the end, then check the front. The answer goes in the blue button.',
+    soloHint: 'Trick: Last digit first — which digits times 8 end in 4?',
+    soloRight: '78! 8 × 8 = 64 and 78 × 8 = 624. It starts with 6 and ends in 4.',
+    soloTraps: { 8: 'That digit is only part of the number.', 73: 'The end fits. Now check the front.', 77: 'Say the eight times table once more.', 83: 'Which digit can be read on the label?' },
+    rungs: ['If you knew the number of bags, how would you find the number of bulbs in all?', '8 × 3 = 24 and 8 × 8 = 64 both end in 4. Check both digits from the front.', 'Suri thinks of a number from 10 to 19. Six times her number ends in 4 and is more than 100. What is her number?'],
+    techs: [['last-digit-first', 'Last digit first'], ['try', 'Try and check'], ['work-backwards', 'Work backwards']],
+    techAfter: 'Good. That trick goes with you to the next task.',
+    recog: 'Which task is like today’s?', recogInstr: 'Tap it. Don’t solve it — just find it.', recogCue: 'Which task is like today’s? No need to solve it — just tap it.', recogHint: 'Look for a multiplication that hides some of its digits.',
+    thumbs: ['The digit 5 is made of matchsticks. Move two sticks to make another digit. Which one?', 'Each star hides a digit: 6★ × 7 = 4★4. What is the whole number on top?', 'Which digit in place of the star lets 52★ be shared by 5 and by 3 with none left?'],
+    recogRight: 'Yes! A multiplication hides its digits, and both ends help to find them.',
+    recogWhy: ['There a digit is built of sticks, and nothing is multiplied. It is Two sticks at once.', '', 'There a number has to be shared with none left, and no answer is given. It is Divisibility.'],
+    signs: ['a sum, a take-away or a multiplication in a column, and some digits are hidden', 'the end of the answer leaves one digit or two that can stand there', 'a letter in place of a digit: same letter — same digit, different letters — different digits', 'which digit is hidden? · which number is hidden?', 'a secret note: each sign is a letter'],
+    box: { instr: 'Tap the digit that stood at the question mark.', cue: 'The riddle’s window again! This time there is no need to guess: start from the end.', hint: 'Go through the sevens: 7, 14 and on. Which number ends in 1?' },
+    b1: { praise: '3! 7 × 3 = 21, so the other digit was 2.', digit: TABLE.en(7, 1), otherwise: 'Which digit times 7 ends in 1?' },
+    whyInstr: 'Why 3 and no other digit? Pick the reason in the tutor’s panel.',
+    why: 'Why 3 and no other digit? Tell your grown-up — or choose the reason.',
+    reasons: [['3 fits the end, so I look no further', 'wrong'], ['The front of the answer shows it', 'wrong'], ['In the seven times table, only 21 ends in 1', 'right'], ['My grown-up already knows why', 'right']],
+    reasonSay: ['3 does fit. But with 6 there were two digits with one end! Look for all of them, then choose.', 'The front is washed out here. It is the end that tells.', 'That’s it: the end names the digits that can stand there. If there are two, the front chooses.', 'That’s it: the end names the digits that can stand there. If there are two, the front chooses.'],
+    boxTitle: 'Your trick box',
+    trickCue: '“Last digit first” helped again: find every digit that gives the end, then try each one and check the front.',
+    trick: { desc: 'Ask first which digits may stand in the last place, since it tells whether a number is even or comes from counting in tens. Then fill the other places.', when: 'a digit washed out of a multiplication · a hidden number when the end of the answer is known', example: '3? × 6 = 2★2: 6 × 2 and 6 × 7 both end in 2. 32 × 6 = 192, and 37 × 6 = 222. So it is 7.' },
+    endCue: 'Well done! You look for every digit that gives the end, and then the front chooses.',
+    adult: {
+      idea: 'The last digit of a product comes from the ones alone, so it names the digits that can be hidden there: one, two or a few. Then multiply with each, do not forget what is carried, and look at the front of the answer. Only one digit fits both ends.',
+      drawing: 'Write 3? × 6 = 2★2 in a column. The ones: 6 × 2 = 12 and 6 × 7 = 42 both end in 2, so write 2 and 7 at the side. With 2 the answer is 192: the front is wrong. With 7 write a small 4 over the tens: 18 + 4 = 22, so the answer is 222.',
+      ask: ['“Which digits give this end?”', '“Is there one more?”', '“How does the answer start?”'],
+      mistakes: ['Finds one digit that fits the end and stops — “Is there another digit with this end?”', 'Leaves out what is carried: 6 × 3 = 18 tens, not 22 — “What did the ones send on?”', 'Adds before multiplying: 3 + 4 = 7, then 6 × 7 — “What do we do first?”', 'Slips in the times table: 6 × 8 for 42 — “Count on in sixes.”'],
+      avoid: ['name the second digit for the child', 'write the small 4 for the child', 'say the answer'],
+      game: 'Multiply a number of two digits by one digit on paper. Cover the last digit of the top number and one digit in the middle of the answer with scraps of paper. The child finds them, starting from the end. Then swap. If two digits fit, both are right.',
+      praise: 'The way, not the answer — “You found every digit that could be there, and then you checked the front.”'
+    },
+    stageDesc: ['tap a digit, as you think — no score', 'every digit for the end, both tried, the front chooses', 'the end fits, and the front does not', 'tasks on the sheet, with the hint ladder', 'tap the task of today’s kind — no solving', 'the riddle’s window: which digit, and why']
+  },
+  ru: {
+    title: 'Проверь оба конца', classTitle: 'Задачи на пропущенные цифры и ребусы', tech: 'Сначала последняя цифра',
+    riddle: 'Вера умножает на запотевшем окне. Капли смыли две цифры. Какая цифра стояла на месте знака вопроса?',
+    riddleInstr: 'Нажми в ящике на цифру, которая, по-твоему, там стояла.',
+    riddleCue: 'От ответа остался только конец: 1. Какую цифру умножили на 7? Просто угадай — за это нет оценки.',
+    riddleHint: 'Считай по семь: 7, 14 и дальше. Какое число кончается на 1?',
+    kept: function (n) { return 'Выбор — ' + n + '. Теперь разберёмся вместе.'; },
+    key: 'Вера умножает снова, и капли опять смыли две цифры. Какая цифра стояла на месте знака вопроса?',
+    keySteps: [
+      { instr: 'Нажми на все цифры, с которыми в конце 2. Потом — «Проверить».', cue: 'Начни с конца: 6 умножили на цифру, и в конце вышло 2. Какие цифры подходят? Найди все.', hint: 'Считай по шесть: 6, 12, 18 и дальше. Какие числа кончаются на 2?' },
+      { instr: 'Сколько будет 32 × 6? Выбери ответ в панели наставника.', cue: 'Сначала попробуем 2. 6 × 2 = 12: 2 пишем, 1 переходит. Сколько будет 32 × 6?', hint: 'Теперь десятки: сначала 6 × 3, потом маленькая 1.' },
+      { instr: 'Заполни знак вопроса, потом маленькую клеточку над десятками.', cue: 'С 2 начало неверное. Нажми на знак вопроса, потом на 7. Что переходит к десяткам? Запиши это маленьким сверху.', hint: 'Сколько будет 6 × 7? Конец уже стоит под чертой. А десятки идут наверх.' },
+      { instr: 'Сколько десятков: 6 × 3 и ещё 4? Выбери в панели наставника.', cue: 'Теперь начало: 6 умножаем на 3 и прибавляем маленькую 4. Сколько это десятков?', hint: 'Маленькая 4 — тоже десятки. Сначала умножь, потом прибавь её.' },
+      { instr: 'Заполни звёздочку, потом маленькую клеточку над сотнями.', cue: 'Вышло 22 десятка, и начало сходится! Теперь впиши смытую цифру и то, что переходит.', hint: 'Сколько сотен в 22 десятках? А сколько десятков останется?' }
+    ],
+    k1: { praise: 'Да, 2 и 7! 6 × 2 = 12 и 6 × 7 = 42 — в конце у обоих 2. Теперь выбирать будет начало.', only2: '2 подходит: 6 × 2 = 12. Есть ли ещё одна цифра? Считай по шесть дальше.', only7: '7 подходит: 6 × 7 = 42. Есть ли ещё одна цифра, поменьше?', digit: TABLE.ru(6, 2), otherwise: 'На какие цифры умножить 6, чтобы в конце было 2?' },
+    k2: [['192', '192! Конец верный, но в начале 1, а у Веры 2. Из двух обведённых цифр остаётся 7.'], ['182', 'Забыта маленькая 1. 6 × 3 — это 18 десятков, и ещё 1.'], ['242', 'Сначала умножь: 6 × 3 = 18. И только потом прибавь маленькую 1.']],
+    k3: {
+      empty: 'Нажми на знак вопроса, потом на 7. Чтобы убрать цифру, нажми на её клеточку и ещё раз на ту же цифру.', praise: 'Да: 6 × 7 = 42. 2 стоит в конце, а 4 переходит к десяткам.',
+      noCarry: '7 на месте. 6 × 7 = 42: запиши 4 маленькой над десятками.', carryOnly: 'Маленькая 4 верна. Теперь нажми на знак вопроса, потом на 7.', swapped: 'Найдено и то и другое! Но 7 идёт на место знака вопроса, а 4 — над десятками.',
+      two: 'С 2 вышло 192, поэтому 2 не подходит. Попробуй 7.', carryTwo: 'Эта 2 — конец числа 42, и она уже стоит под чертой. А сколько в 42 десятков?',
+      early: 'Единицы верны! Остальное — дальше. Чтобы очистить клеточку, нажми на неё, потом ещё раз на ту же цифру.', otherwise: 'Поставь 7 на место знака вопроса. Потом запиши десятки из 6 × 7 маленькими над десятками.'
+    },
+    k4: [['18', 'Это только 6 × 3. Прибавь ещё и маленькую 4.'], ['42', 'Сначала умножь: 6 × 3 = 18. И только потом прибавь маленькую 4.'], ['22', 'Да, 22 десятка! В начале встанет 2, как у Веры. Сходятся оба конца.']],
+    k5: { empty: 'Нажми на звёздочку, потом на цифру. Потом на маленькую клеточку над сотнями и на её цифру.', praise: 'Сходится! 37 × 6 = 222. Верен и конец, и начало, поэтому стояла 7.', noCarry: 'Звёздочка верна. А сотни? Запиши их маленькими сверху.', carryOnly: 'Сотни верны. Теперь звёздочка: сколько десятков осталось из 22?', digit: 'Десятков 22. 2 сотни переходят. Сколько десятков осталось?', otherwise: 'Проверь десятки ещё раз: 6 × 3 и 4 — это 22. Какая цифра остаётся, а какая переходит?' },
+    fork: 'Здесь тоже смыты две цифры. Какая цифра стояла на месте знака вопроса?',
+    fork1: { instr: 'С какой цифрой сходятся оба конца? Выбери у наставника.', cue: '4 × 1 = 4 и 4 × 6 = 24: в конце у обоих 4. С какой цифрой сойдётся и начало?', hint: 'Ответ начинается с 3. С чего он начнётся, если взять 1? А если 6?' },
+    forkText: ['1', '6', 'Ни одна'],
+    forkSay: [
+      '71 × 4 = 284. Конец сходится, но в начале 2, а нужно 3.',
+      '76 × 4 = 304! 28 десятков и ещё 2 — это 30, и в начале 3. Сходятся оба конца.',
+      '4 × 7 = 28 и правда даёт в начале 2. Но с одной из цифр единицы тоже что-то передают.'
+    ],
+    fork2: { instr: 'Нажми на столбец, где видно, что 1 не подходит.', cue: 'И 1, и 6 дали в конце 4. По какому столбцу видно, что 1 не подходит?', hint: 'С 1 выходит 284, а с 6 — 304. Какие цифры в ответе Веры можно сравнить?' },
+    f2: { praise: 'Да, сотни! С 1 выходит только 2 сотни, а в ответе у Веры — 3.', ones: 'Там и с 1, и с 6 выходит 4. Единицы выбрать не могут.', tens: 'Эта цифра смыта, и сравнить не с чем. Посмотри там, где цифра осталась.', otherwise: 'Посмотри там, где цифра осталась.' },
+    solo: 'На этикетке в сарае написано, сколько там мешков с луковицами цветов и сколько всего луковиц. В каждом мешке 8 луковиц. На этикетку капнула краска. В числе мешков две цифры, и прочитать можно только первую, 7. В числе всех луковиц три цифры. Оно начинается с 6 и кончается на 4. Сколько там мешков?',
+    soloInstr: 'Твои цифры и штрихи — черновик, а ответ — в синей кнопке.',
+    soloCue: 'Твоя очередь. Начни с конца, потом проверь начало. Ответ — в синей кнопке.',
+    soloHint: 'Приём: Сначала последняя цифра — на какие цифры умножить 8, чтобы в конце было 4?',
+    soloRight: '78! 8 × 8 = 64, и 78 × 8 = 624. Начинается с 6 и кончается на 4.',
+    soloTraps: { 8: 'Эта цифра — только часть числа.', 73: 'Конец подходит. Теперь проверь начало.', 77: 'Вспомни ещё раз таблицу на 8.', 83: 'Какую цифру видно на этикетке?' },
+    rungs: ['Если бы число мешков было известно, как найти, сколько всего луковиц?', '8 × 3 = 24 и 8 × 8 = 64 — в конце у обоих 4. Проверь обе цифры по началу ответа.', 'Сури задумала число от 10 до 19. Если умножить его на 6, в конце будет 4, и выйдет больше 100. Какое это число?'],
+    techs: [['last-digit-first', 'Сначала последняя цифра'], ['try', 'Попробуй и проверь'], ['work-backwards', 'Иди с конца']],
+    techAfter: 'Хорошо. Этот приём пойдёт с тобой к следующей задаче.',
+    recog: 'Какая задача похожа на сегодняшнюю?', recogInstr: 'Нажми на неё. Не решай — просто найди.', recogCue: 'Какая задача похожа на сегодняшнюю? Решать не нужно — просто нажми.', recogHint: 'Ищи умножение, в котором спрятаны цифры.',
+    thumbs: ['Цифра 5 сложена из спичек. Переложи две спички, чтобы вышла другая цифра. Какая?', 'Каждая звёздочка прячет цифру: 6★ × 7 = 4★4. Какое число стоит сверху?', 'Какую цифру поставить вместо звёздочки, чтобы 52★ делилось и на 5, и на 3?'],
+    recogRight: 'Да! В умножении спрятаны цифры, и найти их помогают оба конца.',
+    recogWhy: ['Там цифра сложена из спичек, и ничего не умножают. Это «Две палочки сразу».', '', 'Там число должно разделиться без остатка, а ответа не видно. Это «Делимость».'],
+    signs: ['сумма, разность или умножение столбиком, и часть цифр спрятана', 'конец ответа оставляет одну или две цифры, которые могут там стоять', 'буква вместо цифры: одинаковые буквы — одинаковые цифры, разные — разные', 'какая цифра спрятана? · какое число спрятано?', 'секретная записка: каждый знак — буква'],
+    box: { instr: 'Нажми на цифру, которая стояла на месте знака вопроса.', cue: 'Снова окно из загадки! Теперь гадать не нужно: начни с конца.', hint: 'Считай по семь: 7, 14 и дальше. Какое число кончается на 1?' },
+    b1: { praise: '3! 7 × 3 = 21, а вторая смытая цифра — 2.', digit: TABLE.ru(7, 1), otherwise: 'На какую цифру умножить 7, чтобы в конце была 1?' },
+    whyInstr: 'Почему 3? Выбери причину в панели наставника.',
+    why: 'Почему 3, а не другая цифра? Расскажи взрослому — или выбери причину.',
+    reasons: [['3 подходит — дальше можно не искать', 'wrong'], ['Это видно по началу ответа', 'wrong'], ['В таблице на 7 только 21 кончается на 1', 'right'], ['Взрослый уже знает почему', 'right']],
+    reasonSay: ['3 и правда подходит. Но при умножении на 6 подходили две цифры! Сначала найди все, потом выбирай.', 'Начало здесь смыто. Цифру подсказывает конец.', 'Верно: конец называет цифры, которые могут там стоять. Если их две, выбирает начало.', 'Верно: конец называет цифры, которые могут там стоять. Если их две, выбирает начало.'],
+    boxTitle: 'Твоя шкатулка приёмов',
+    trickCue: 'Приём «Сначала последняя цифра» снова помог: найди все цифры, с которыми сходится конец, попробуй каждую и проверь начало.',
+    trick: { desc: 'Сначала спроси, какие цифры могут стоять на последнем месте: по ней видно, чётное ли число и получается ли оно счётом десятками. Потом заполни остальные места.', when: 'в умножении не хватает цифры · спрятано число, а конец ответа известен', example: '3? × 6 = 2★2: 6 × 2 и 6 × 7 кончаются на 2. 32 × 6 = 192, а 37 × 6 = 222. Значит, 7.' },
+    endCue: 'Молодец! Ты ищешь все цифры, с которыми сходится конец, а потом выбирает начало.',
+    adult: {
+      idea: 'Последнюю цифру произведения дают одни единицы, поэтому она называет цифры, которые могут быть спрятаны: одну, две или несколько. Потом умножают на каждую, не забывая то, что переходит, и смотрят на начало ответа. Оба конца сходятся только с одной цифрой.',
+      drawing: 'Запишите 3? × 6 = 2★2 столбиком. Единицы: 6 × 2 = 12 и 6 × 7 = 42 кончаются на 2, запишите сбоку 2 и 7. С 2 выходит 192: начало неверное. С 7 напишите маленькую 4 над десятками: 18 + 4 = 22, в ответе 222.',
+      ask: ['«С какими цифрами выйдет такой конец?»', '«Есть ли ещё одна?»', '«С чего начинается ответ?»'],
+      mistakes: ['Находит одну цифру для конца и останавливается — «А есть другая цифра с таким концом?»', 'Забывает то, что переходит: 6 × 3 = 18 десятков, а не 22 — «Что передали единицы?»', 'Складывает раньше, чем умножает: 3 + 4 = 7, потом 6 × 7 — «Что делаем сначала?»', 'Ошибается в таблице: 6 × 8 вместо 42 — «Посчитай по шесть».'],
+      avoid: ['называть вторую цифру за ребёнка', 'писать маленькую 4 за ребёнка', 'говорить ответ'],
+      game: 'Умножьте на бумаге двузначное число на однозначное. Закройте бумажками последнюю цифру верхнего числа и одну цифру в середине ответа. Ребёнок находит их, начиная с конца. Потом поменяйтесь. Если подходят две цифры, верны обе.',
+      praise: 'Способ, а не ответ — «Найдены все цифры, которые могли там стоять, и проверено начало».'
+    },
+    stageDesc: ['нажми на цифру, как думаешь — без оценки', 'все цифры для конца, проба обеих, выбирает начало', 'конец сходится, а начало — нет', 'задачи на листе, лесенка подсказок', 'найди похожую задачу, не решая', 'окно из загадки: какая цифра и почему']
+  }
+};
+
+// The interface's own labels: app's, in the language of the interface, which is the lesson's here.
+var UI = {
+  ru: {
+    back: 'Назад', pen: 'Ручка', eraser: 'Ластик', undo: 'Отменить', tutor: 'Наставник', readAloud: 'Прочитать вслух',
+    leads: 'ведёт урок · ', lessonDoneSub: 'урок пройден', step: function (n, m) { return 'Шаг ' + n + ' из ' + m; },
+    hint: 'Подсказка', check: 'Проверить', next: 'Дальше', nextStep: 'Следующий шаг', toFork: 'К развилке', toTasks: 'К задачам', toBox: 'К шкатулке',
+    ok: 'Верно', no: 'Пока нет', empty: 'Лист пуст', keep: 'Запомнено', emptyTap: 'Сначала нажми на картинку: нажатие ставит отметку на часть, второе её снимает.',
+    choice: 'Выбор', whichTech: 'Какой приём помог?', taskOf: function (n, m) { return 'Задача ' + n + ' из ' + m; }, removed: 'Убран ответ: ', rung: function (n) { return 'Подсказка ' + n; },
+    options: 'Варианты ответа', callAdult: 'Позови взрослого — решите эту задачу вместе.',
+    stagesTitle: 'Этапы урока', stagesSub: 'около 15 минут · пройденные можно повторить', stagesSubEnd: 'около 15 минут · все пройдены', stagesAllAria: 'Этапы урока, все пройдены',
+    again: 'Чтобы пройти этап снова, повтори урок со страницы уроков модуля.', adult: 'Для взрослого', adultSub: 'Как помочь с этим уроком · 2 минуты чтения', adultPopSub: ' · 2 минуты чтения',
+    memo: 'Памятка: как помогать с любой задачей ›', close: 'Закрыть',
+    secs: ['Идея урока', 'Как нарисовать на бумаге', 'Как узнать такую задачу', 'Спрашивать, а не подсказывать', 'Частые ошибки и что сказать', 'Не стоит', 'Игра на 5 минут без экрана', 'Как хвалить'],
+    signs: 'Как узнать: ', newTech: 'Приём урока', intoBox: 'уже в шкатулке', whenHelps: 'Когда пригодится', example: 'Пример',
+    lessonDone: 'Урок пройден', allStages: ' · все 6 этапов', of6: function (n) { return n + ' из 6'; }, endNew: 'Снова помог приём:', home: 'На главную', nextLesson: 'Следующий урок',
+    demo: 'макет · нажать за ребёнка', demoWrong: 'с ошибкой', demoRight: 'верно',
+    widgetBadge: 'макет · виджет «Числовая фигура» · MCP', cardsBadge: 'макет · виджет «Карточки» · MCP', cardsAria: 'Виджет «Карточки»: карточки задач',
+    widgetAria: 'Виджет «Числовая фигура»: пример в столбик, ящик цифр',
+    say: 'Сначала нажми на место, потом на цифру.',
+    colNames: { ones: 'единицы', tens: 'десятки', hundreds: 'сотни' }, column: function (c) { return 'Столбец: ' + c; }, carry: 'Перенос над разрядом: ', borrow: 'Заём из разряда: ', rowName: function (r) { return r === 'result' ? 'Результат' : 'Строка ' + r; }, letter: 'буква ', star: 'звёздочка',
+    emptyCell: 'пусто', trying: ', пробуем', chosen: ', выбрано', ringed: ', в кольце', digit: 'Цифра ', hintTag: 'Подсказка',
+    inkTap: 'Лист: перо — черновик; нажатие на часть ставит кольцо', inkFill: 'Лист: перо — черновик; нажми место, потом цифру в ящике', ink: 'Лист: перо — черновик',
+    pointing: 'макет · наставник вызвал у виджета highlight(', roles: ['Заметить', 'Проба', 'Проба', 'Вывод', 'Запись'], trap: 'Ловушка',
+    stages: ['Загадка', 'Ключ', 'Развилка', 'Сам', 'Узнай', 'Шкатулка'], mins: [2, 5, 2, 4, 1, 1].map(function (m) { return m + ' мин'; })
+  },
+  en: {
+    back: 'Back', pen: 'Pen', eraser: 'Eraser', undo: 'Undo', tutor: 'Tutor', readAloud: 'Read aloud',
+    leads: 'leads the lesson · ', lessonDoneSub: 'lesson complete', step: function (n, m) { return 'Step ' + n + ' of ' + m; },
+    hint: 'Hint', check: 'Check', next: 'Next', nextStep: 'Next step', toFork: 'To the fork', toTasks: 'To the tasks', toBox: 'To the box',
+    ok: 'Correct', no: 'Not yet', empty: 'The sheet is empty', keep: 'Kept', emptyTap: 'First tap the picture: a tap puts a mark on a part, and a second takes it off.',
+    choice: 'Choice', whichTech: 'Which technique helped?', taskOf: function (n, m) { return 'Task ' + n + ' of ' + m; }, removed: 'Answer removed: ', rung: function (n) { return 'Hint ' + n; },
+    options: 'Answer options', callAdult: 'Call a grown-up — solve this task together.',
+    stagesTitle: 'The stages of the lesson', stagesSub: 'about 15 minutes · go back to any passed', stagesSubEnd: 'about 15 minutes · all passed', stagesAllAria: 'The stages of the lesson, all passed',
+    again: 'To pass a stage again, repeat the lesson from the module’s page of lessons.', adult: 'For the grown-up', adultSub: 'How to help with this lesson · a 2-minute read', adultPopSub: ' · a 2-minute read',
+    memo: 'The memo: how to help with any task ›', close: 'Close',
+    secs: ['Today’s idea', 'How to draw it on paper', 'How to spot such a task', 'Ask, don’t tell', 'Frequent mistakes, and what to say', 'Please don’t', 'A game for 5 minutes, no screen', 'How to praise'],
+    signs: 'How to spot it: ', newTech: 'The lesson’s technique', intoBox: 'already in your box', whenHelps: 'When it helps', example: 'Example',
+    lessonDone: 'Lesson complete', allStages: ' · all 6 stages', of6: function (n) { return n + ' of 6'; }, endNew: 'A technique that helped again:', home: 'Back to Home', nextLesson: 'Next lesson',
+    demo: 'mockup · tap for the child', demoWrong: 'with a mistake', demoRight: 'right',
+    widgetBadge: 'mockup · widget “Number figure” · MCP', cardsBadge: 'mockup · widget “Cards” · MCP', cardsAria: 'Widget “Cards”: task cards',
+    widgetAria: 'Widget “Number figure”: a calculation in columns, the box of digits',
+    say: 'Tap a place first, then a digit.',
+    colNames: { ones: 'ones', tens: 'tens', hundreds: 'hundreds' }, column: function (c) { return 'The ' + c + ' column'; }, carry: 'Carry over the ', borrow: 'Borrow from the ', rowName: function (r) { return r === 'result' ? 'Result' : 'Row ' + r; }, letter: 'letter ', star: 'star',
+    emptyCell: 'empty', trying: ', trying', chosen: ', chosen', ringed: ', ringed', digit: 'Digit ', hintTag: 'Hint',
+    inkTap: 'Sheet: the pen is for notes; a tap on a part puts a ring', inkFill: 'Sheet: the pen is for notes; tap a place, then a digit in the box', ink: 'Sheet: the pen is for notes',
+    pointing: 'mockup · the tutor called highlight(', roles: ['Notice', 'Try', 'Try', 'Conclude', 'Record'], trap: 'Trap',
+    stages: ['Riddle', 'Key', 'Fork', 'On your own', 'Recognize', 'Box'], mins: [2, 5, 2, 4, 1, 1].map(function (m) { return m + ' min'; })
+  }
+};
+
+// Steps 3 and 5 of Ключ expect the widget's state, the column filled: the 7 and the 4 carried, then the washed-out digit
+// and the hundreds carried. Step 2 opens with the 2 tried, laid by the step's view.
+var TWO = { 'cell-1-1': 2, 'carry-2': 1 };
+var ONES = { 'cell-1-1': 7, 'carry-2': 4 };
+var FULL = Object.assign({ 'carry-3': 2, 'cell-3-2': 2 }, ONES);
+// What a supposition lays, as the kind's solver forces it, and its red ring; "Neither" is words alone and lays nothing.
+var FORKLAY = [
+  { lay: { 'cell-1-1': 1, 'carry-2': 0, 'cell-3-2': 8, 'carry-3': 2 }, ring: 'column-3', right: false, trap: true },
+  { lay: { 'cell-1-1': 6, 'carry-2': 2, 'cell-3-2': 0, 'carry-3': 3 }, ring: null, right: true, trap: false },
+  { lay: {}, ring: null, right: false, trap: true }
+];
+var KEY1 = each(['box-2', 'box-7'], 'loop');
+var COLUMNS = ['column-3', 'column-2', 'column-1'];
+
+// The checks and the states of the lesson, in its language.
+function lessonOf(lang) {
+  var w = WORDS[lang];
+  // A wrong digit of the box gets its own line of the times table; the slips to the fact next to the right one are traps.
+  var digits = function (right, slips, say) {
+    return DIGITS.filter(function (d) { return right.indexOf(d) < 0; }).map(function (d) { return { place: 'box-' + d, mark: 'loop', trap: slips.indexOf(d) >= 0, text: say(d) }; });
+  };
+  var CHECK = {
+    'key-1': { tap: 'loop', parts: BOX, places: KEY1, praise: w.k1.praise,
+      wrong: digits([2, 7], [6, 8], w.k1.digit).concat([{ place: 'box-7', mark: 'none', text: w.k1.only2 }, { place: 'box-2', mark: 'none', text: w.k1.only7 }]), otherwise: w.k1.otherwise },
+    'fork-2': { tap: 'loop', one: true, parts: COLUMNS, places: each(['column-3'], 'loop'), praise: w.f2.praise,
+      wrong: [{ place: 'column-1', mark: 'loop', text: w.f2.ones }, { place: 'column-2', mark: 'loop', text: w.f2.tens }], otherwise: w.f2.otherwise },
+    'box-1': { tap: 'loop', one: true, parts: BOX, places: each(['box-3'], 'loop'), praise: w.b1.praise, wrong: digits([3], [2, 4], w.b1.digit), otherwise: w.b1.otherwise }
+  };
+  // A choice made in the tutor's panel: which option is right and which is the step's trap.
+  var told = function (list, right, trap) { return list.map(function (o, j) { return { text: o[0], say: o[1], right: j === right, trap: j === trap }; }); };
+  var CHOICE = { 'key-2': told(w.k2, 0, 1), 'key-4': told(w.k4, 2, 0) };
+  var f = function () { return Object.assign.apply(null, [{}].concat([].slice.call(arguments))); };
+  var HUNDREDS = { 'carry-3': 2 };
+  var star = function (n) { return { 'cell-3-2': n }; };
+  // A digit at the star over the ones right, with the hundreds carried and without them, an entry for each.
+  var starAs = function (ns, text) { return ns.reduce(function (out, n) { return out.concat([{ fills: f(ONES, star(n)), text: text }, { fills: f(ONES, HUNDREDS, star(n)), text: text }]); }, []); };
+  // A wrong state the module names gets its words; the state the step's view laid is «Лист пуст», with the words
+  // of its own entry of wrong.
+  var STATES = {
+    'key-3': { start: {}, want: ONES, empty: w.k3.empty, praise: w.k3.praise,
+      wrong: [
+        { fills: { 'cell-1-1': 7 }, text: w.k3.noCarry },
+        { fills: { 'carry-2': 4 }, text: w.k3.carryOnly },
+        { fills: { 'cell-1-1': 4, 'carry-2': 7 }, text: w.k3.swapped },
+        { fills: { 'cell-1-1': 2 }, text: w.k3.two },
+        { fills: TWO, text: w.k3.two },
+        { fills: { 'cell-1-1': 7, 'carry-2': 2 }, text: w.k3.carryTwo },
+        { fills: f(ONES, HUNDREDS), text: w.k3.early }
+      ].concat(starAs(DIGITS, w.k3.early)), otherwise: w.k3.otherwise },
+    'key-5': { start: ONES, want: FULL, empty: w.k5.empty, praise: w.k5.praise,
+      wrong: [
+        { fills: f(ONES, star(2)), text: w.k5.noCarry },
+        { fills: f(ONES, HUNDREDS), text: w.k5.carryOnly }
+      ].concat(starAs([0, 1, 3, 4, 5, 6, 7, 8, 9], w.k5.digit)), otherwise: w.k5.otherwise }
+  };
+  var FORKS = FORKLAY.map(function (f, j) { return Object.assign({ text: w.forkText[j], say: w.forkSay[j] }, f); });
+  return { w: w, CHECK: CHECK, CHOICE: CHOICE, STATES: STATES, FORKS: FORKS };
+}
+var LESSON = { en: lessonOf('en'), ru: lessonOf('ru') };
+var sameFills = function (a, b) {
+  var ka = Object.keys(a || {}).sort(), kb = Object.keys(b || {}).sort();
+  return ka.length === kb.length && ka.every(function (k, i) { return k === kb[i] && a[k] === b[k]; });
+};
+
+// The check marks of a step, as the format gives it: each place named holds its mark and no other, and no
+// other place holds one. The first entry of wrong that matches a wrong place gives the words; a ring goes
+// round a place that holds a wrong mark, none round one that only lacks its own, as it would show the answer.
+function judgeMarks(check, got) {
+  var held = {};
+  got.forEach(function (m) { (held[m.place] = held[m.place] || []).push(m.mark); });
+  var named = {}, wrong = [];
+  check.places.forEach(function (e) {
+    named[e.place] = true;
+    var marks = held[e.place] || [];
+    if (marks.indexOf(e.mark) < 0) { wrong.push({ at: e.place, mark: 'none' }); }
+    marks.forEach(function (m) { if (m !== e.mark) { wrong.push({ at: e.place, mark: m }); } });
+  });
+  got.forEach(function (m) { if (!named[m.place]) { wrong.push({ at: m.place, mark: m.mark }); } });
+  if (!wrong.length) { return { right: true }; }
+  var entry = (check.wrong || []).filter(function (e) {
+    return wrong.some(function (w) { return w.at === e.place && (e.mark === undefined || e.mark === w.mark); });
+  })[0];
+  var rings = [];
+  wrong.forEach(function (w) { if (w.mark !== 'none' && rings.indexOf(w.at) < 0) { rings.push(w.at); } });
+  return { right: false, text: entry ? entry.text : check.otherwise, trap: !!(entry && entry.trap), rings: rings };
+}
+
+// The sizes of the widget's own drawing of the column, in CSS px: cells of 40 by 44 on a phone and 56 by 60 on an iPad,
+// a carry place of 34 by 26 and 44 by 32 over its column; the box of digits in cells of 42 by 38 and 56 by 48, a card 30
+// and 40 — on a phone beside the column, two to a line, on an iPad one line of ten under it.
+var SZ = {
+  phone: { W: 298, beside: true, cw: 40, ch: 44, gap: 6, carryW: 34, carryH: 26, rowGap: 6, sign: 30, rule: 14, top: 12, num: 24, carryNum: 14, small: 11, cell: 42, cellH: 38, card: 30, perLine: 2, sepGap: 12, boxGap: 8, edge: 12, bottom: 12, tagRoom: 26, cardNum: 15, say: 20 },
+  ipad: { W: 630, beside: false, cw: 56, ch: 60, gap: 8, carryW: 44, carryH: 32, rowGap: 8, sign: 44, rule: 16, top: 16, num: 32, carryNum: 18, small: 13, cell: 56, cellH: 48, card: 40, perLine: 10, sepGap: 34, boxGap: 12, edge: 14, bottom: 18, tagRoom: 0, cardNum: 18, say: 22 }
+};
+var rrect = function (x, y, w, h, r) {
+  return 'M' + r1(x + r) + ' ' + r1(y) + 'H' + r1(x + w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + r1(x + w) + ' ' + r1(y + r) + 'V' + r1(y + h - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + r1(x + w - r) + ' ' + r1(y + h) +
+    'H' + r1(x + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + r1(x) + ' ' + r1(y + h - r) + 'V' + r1(y + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + r1(x + r) + ' ' + r1(y) + 'Z';
+};
+
+// Where every part of the panel stands, in the panel's own units: what the widget reports to the host.
+// A column's box runs from its carry place to its cell of the answer and meets its neighbour's halfway across the gap,
+// so a tap anywhere over the column lands on it. The box of digits stands under the column on an iPad and beside it on
+// a phone, where under it would push the digits below the sheet's fold.
+function geom(sc, phone) {
+  var S = phone ? SZ.phone : SZ.ipad, W = S.W, n = columnsOf(sc), nr = sc.rows.length;
+  var g = { W: W, S: S, places: [], cols: [], cells: [], box: {}, lines: [] };
+  var lines = Math.ceil(DIGITS.length / S.perLine), boxW = S.perLine * S.cell;
+  var gridW = S.sign + n * S.cw + (n - 1) * S.gap;
+  var area = S.beside ? W - S.edge - boxW - S.sepGap : W;
+  var x0 = (area - gridW) / 2 + S.sign;
+  var colX = function (ci) { return x0 + ci * (S.cw + S.gap); };
+  var rowY = function (ri) { return S.top + S.carryH + S.rowGap + ri * (S.ch + S.rowGap); };
+  var ruleY = rowY(nr) - S.rowGap + S.rule / 2, resY = rowY(nr) - S.rowGap + S.rule;
+  placesOf(sc).forEach(function (p) {
+    var x, y, w, h;
+    if (p.kind === 'carry') { w = S.carryW; h = S.carryH; x = colX(p.ci) + (S.cw - w) / 2; y = S.top; }
+    else { w = S.cw; h = S.ch; x = colX(p.ci); y = p.row === 'result' ? resY : rowY(p.ri); }
+    g.places.push({ id: p.id, kind: p.kind, v: p.v, col: p.col, row: p.row, x: x, y: y, w: w, h: h });
+    g.box[p.id] = { x: x, y: y, w: w, h: h };
+  });
+  for (var k = 0; k < n; k++) {
+    var ci = n - 1 - k, id = 'column-' + (k + 1);
+    var cb = { x: colX(ci) - S.gap / 2, y: S.top - 4, w: S.cw + S.gap, h: resY + S.ch + 4 - (S.top - 4) };
+    g.cols.push({ id: id, col: k, x: cb.x, y: cb.y, w: cb.w, h: cb.h });
+    g.box[id] = cb;
+  }
+  g.sign = { x: x0 - S.sign, y: (rowY(0) + rowY(nr - 1)) / 2, w: S.sign - 4, h: S.ch };
+  g.lines = [{ d: 'M' + r1(x0 - S.sign + 4) + ' ' + r1(ruleY) + 'H' + r1(colX(n - 1) + S.cw) }];
+  g.gridRight = colX(n - 1) + S.cw; g.gridLeft = x0 - S.sign; g.resY = resY; g.areaRight = S.beside ? area : W;
+  var bottomY = resY + S.ch + 4, bx, cellsY;
+  if (S.beside) {
+    bx = W - S.edge - boxW; cellsY = S.top;
+    g.sep = { x: bx - S.sepGap / 2, y: S.top, w: 1, h: Math.max(bottomY, cellsY + lines * S.cellH) - S.top };
+  } else {
+    var sepY = bottomY + S.sepGap;
+    bx = (W - boxW) / 2; cellsY = sepY + S.boxGap;
+    g.sep = { x: 12, y: sepY, w: W - 24, h: 1 };
+  }
+  // The digits in order, a line of perLine each.
+  DIGITS.forEach(function (d, q) {
+    var c = q % S.perLine, ln = Math.floor(q / S.perLine), id2 = 'box-' + d, cx = bx + c * S.cell, cy = cellsY + ln * S.cellH;
+    g.cells.push({ id: id2, n: d, x: cx, y: cy, first: c === 0 });
+    g.box[id2] = { x: cx, y: cy, w: S.cell, h: S.cellH };
+  });
+  // On a phone a hint's tag under the column needs room above the widget's badge at the panel's foot.
+  g.bottomY = bottomY;
+  g.H = Math.max(bottomY + S.tagRoom, cellsY + lines * S.cellH) + S.bottom;
+  return g;
+}
+
+// The tutor's panel brings its newest words into sight: on a phone it is too low for the lesson's line and an answer.
+function newest() {
+  if (typeof document === 'undefined') { return; }
+  document.querySelectorAll('[data-talk]').forEach(function (box) {
+    var says = box.querySelectorAll('[data-say]'), last = says[says.length - 1];
+    // Options to pick stand under the words, so the panel goes to its foot, but never past the newest words' first line.
+    box.scrollTop = box.querySelector('[data-choices]') ? Math.min(box.scrollHeight - box.clientHeight, last ? last.offsetTop : 0) : (says.length > 1 ? last.offsetTop : 0);
+  });
+}
+
+class Component extends DCLogic {
+  fromAt(at) {
+    var A = {
+      'riddle': { stage: 'riddle' },
+      'riddle-picked': { stage: 'riddle', pick1: 4 },
+      'riddle-hint': { stage: 'riddle', hint: true },
+      'stages': { stage: 'key', step: 2, pick1: 4, pop: 'stages' },
+      'fork': { stage: 'fork', step: 1, pick1: 4 },
+      'fork-trap': { stage: 'fork', step: 1, pick1: 4, forkPick: 0 },
+      'fork-over': { stage: 'fork', step: 1, pick1: 4, forkPick: 2 },
+      'fork-right': { stage: 'fork', step: 1, pick1: 4, forkPick: 1 },
+      'solo': { stage: 'solo', pick1: 4 },
+      'solo-wrong': { stage: 'solo', pick1: 4, tried: ['73'], opts: true },
+      'solo-right': { stage: 'solo', pick1: 4, tried: ['73', '78'] },
+      'recog': { stage: 'recog', pick1: 4 },
+      'recog-wrong': { stage: 'recog', pick1: 4, recog: 0 },
+      'recog-right': { stage: 'recog', pick1: 4, recog: 1 },
+      'box-why': { stage: 'box', step: 1, pick1: 4, explain: 2 },
+      'box-card': { stage: 'box', step: 1, pick1: 4, ok: true, explain: 2, boxed: true },
+      'end': { stage: 'end', pick1: 4 },
+      'end-stages': { stage: 'end', pick1: 4, pop: 'stages' },
+      'end-adult': { stage: 'end', pick1: 4, pop: 'adult' }
+    };
+    // A step of Ключ, Развилка or Шкатулка by its number, with how it opens: `key-3-trap`, `fork-2-hint`, `box`.
+    var m = /^(key|fork|box)(?:-(\d))?(?:-(hint|wrong|trap|right))?$/.exec(at);
+    if (m && !A[at]) { return { stage: m[1], step: Number(m[2] || 1), pick1: 4, hint: m[3] === 'hint' }; }
+    return A[at] || A.riddle;
+  }
+  // The places that open with marks or moves made: the demo's, then a check or not; a single choice is judged at its tap.
+  // 'prior' puts the earlier steps' right marks and states, fixed, as moving on left them.
+  demoOf(at) {
+    var D = { 'stages': ['prior', false], 'solo-wrong': ['wrong', false], 'solo-right': ['right', false], 'box-why': ['right', true] };
+    var m = /^(?:key-\d|fork-2|box)(?:-(hint|wrong|trap|right))?$/.exec(at);
+    if (m && !D[at]) { return [m[1] && m[1] !== 'hint' ? m[1] : 'prior', !!m[1] && m[1] !== 'hint']; }
+    return D[at] || null;
+  }
+  defaults() {
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, fills: {}, hist: {}, prog: {}, sel: null, live: null, verdict: null, rings: [], ok: false, wrongN: 0, pick1: null, tried: [], recog: null, opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, forkPick: null, told: null, soloPick: null, say: '' };
+  }
+  cur() { return Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {}); }
+  put(patch) { this.setState(Object.assign({}, this.cur(), patch)); this.later(newest, 40); }
+  later(fn, ms) { this.timers = this.timers || []; this.timers.push(setTimeout(fn, ms)); }
+  phone() { return (this.props.device || 'ipad') === 'phone'; }
+  lang() { return this.props.lang === 'ru' ? 'ru' : 'en'; }
+  data() { return LESSON[this.lang()]; }
+
+  componentDidMount() {
+    var d = this.demoOf(this.props.at || 'riddle');
+    var self = this;
+    if (d) { this.later(function () { self.runDemo(d[0], d[1]); }, 80); }
+    this.later(newest, 40);
+  }
+  componentWillUnmount() { (this.timers || []).forEach(function (t) { clearTimeout(t); }); }
+
+  // The parts of the panel in the sheet's own units, whatever the canvas's zoom.
+  measure(el) {
+    var R = el.getBoundingClientRect();
+    if (!R.width) { return null; }
+    var k = Number(el.getAttribute('data-w')) / R.width;
+    var sheet = el.closest('[data-sheet]') || el.parentElement;
+    var T = {};
+    sheet.querySelectorAll('[data-hit]').forEach(function (n) {
+      var id = n.getAttribute('data-hit');
+      if (!id) { return; }
+      var r = n.getBoundingClientRect();
+      T[id] = { x: (r.left - R.left) * k, y: (r.top - R.top) * k, w: r.width * k, h: r.height * k };
+    });
+    return T;
+  }
+
+  // The step open now, by the name of its check, or null where it waits on no mark.
+  stepKey(s) {
+    if (s.stage === 'key' && s.step === 1) { return 'key-1'; }
+    if (s.stage === 'fork' && s.step === 2) { return 'fork-2'; }
+    if (s.stage === 'box' && !s.boxed) { return 'box-' + s.step; }
+    return null;
+  }
+  checkOf(s) { return this.data().CHECK[this.stepKey(s)] || null; }
+  stateKey(s) { return s.stage === 'key' && (s.step === 3 || s.step === 5) ? 'key-' + s.step : null; }
+  // The step's choice in the tutor's panel, or null.
+  choiceOf(s) { return this.data().CHOICE[s.stage + '-' + s.step] || null; }
+  progOf(s) { return (s.prog || {})[s.stage] || []; }
+  // Whether a tap on a part puts the step's mark now: a part of the step's tap, not fixed by an earlier step, until the step is right.
+  takesTap(s, id) {
+    var c = this.checkOf(s);
+    if (!c || s.ok || c.parts.indexOf(id) < 0) { return false; }
+    return !this.progOf(s).some(function (m) { return m.place === id && m.fixed; });
+  }
+  // The places to fill and the digits take the widget's taps on a step of a state and on Сам; on the riddle the digits alone.
+  canFill(s) { return (!!this.stateKey(s) && !s.ok) || (s.stage === 'solo' && (s.tried || []).indexOf(SOLO) < 0); }
+  takesWidget(s, id) {
+    var sc = sceneOf(s);
+    if (!sc) { return false; }
+    if (s.stage === 'riddle') { return isCard(id); }
+    if (!this.canFill(s)) { return false; }
+    if (isCard(id)) { return true; }
+    return placesOf(sc).some(function (p) { return p.id === id && fillable(p); });
+  }
+  tapPart(id) {
+    var s = this.cur(), st = s.stage;
+    if (st === 'riddle') { if (isCard(id)) { var n = cardNum(id); this.put({ pick1: s.pick1 === n ? null : n }); } return; }
+    if (this.checkOf(s)) { this.tapMark(id); return; }
+    if (!this.takesWidget(s, id)) { return; }
+    if (!isCard(id)) { this.put({ sel: s.sel && together(sceneOf(s), s.sel).indexOf(id) >= 0 ? null : id, say: '' }); return; }
+    var num = cardNum(id);
+    if (s.sel) {
+      // A digit the place already holds comes off by the same taps that put it there.
+      var nf = Object.assign({}, (s.fills || {})[st] || {});
+      // A letter's digit goes into every place of the letter at once, and out of every one.
+      var off = nf[s.sel] === num;
+      together(sceneOf(s), s.sel).forEach(function (p) { if (off) { delete nf[p]; } else { nf[p] = num; } });
+      var fills = Object.assign({}, s.fills); fills[st] = nf;
+      this.put({ fills: fills, sel: null, rings: [], verdict: null, say: '' });
+      return;
+    }
+    // On Сам a tap on a digit with no place chosen is the widget's choice, the child's own, checked by nothing;
+    // the key's scene plays no choice: the widget says, on its line under the panel, that a place comes first.
+    if (st === 'solo') { this.put({ soloPick: s.soloPick === num ? null : num }); return; }
+    this.put({ say: UI[this.lang()].say });
+  }
+  // A tap of the step's mark: a second tap on the part takes it off; a single choice moves its ring, and is judged at once.
+  tapMark(id) {
+    var s = this.cur(), key = this.stepKey(s), c = this.data().CHECK[key];
+    if (!this.takesTap(s, id)) { return; }
+    var list = this.progOf(s), held = list.filter(function (m) { return m.place === id && m.of === key; })[0], next;
+    if (c.one) {
+      if (held) { return; }
+      next = list.filter(function (m) { return m.of !== key; }).concat([{ place: id, mark: c.tap, of: key, fixed: false }]);
+    } else {
+      next = held ? list.filter(function (m) { return m !== held; }) : list.concat([{ place: id, mark: c.tap, of: key, fixed: false }]);
+    }
+    var prog = Object.assign({}, s.prog); prog[s.stage] = next;
+    var patch = { prog: prog, verdict: null, rings: [], role: null };
+    if (c.one) { Object.assign(patch, this.judgeStep(Object.assign({}, s, patch))); }
+    this.put(patch);
+  }
+  // A stage entered afresh starts clean: its marks, the widget's state, the ink and their history.
+  cleared(s, stage) {
+    var out = {};
+    ['prog', 'fills', 'ink', 'hist'].forEach(function (k) { out[k] = Object.assign({}, s[k]); out[k][stage] = k === 'fills' ? {} : []; });
+    return out;
+  }
+  // The sheet's Undo takes the last stroke alone: no tap of a mark and no move of the widget.
+  undo() {
+    var s = this.cur(), st = s.stage;
+    if (s.ok) { return; }
+    var h = (s.hist[st] || []).slice();
+    h.pop();
+    var hist = Object.assign({}, s.hist); hist[st] = h;
+    var all = Object.assign({}, s.ink); all[st] = (s.ink[st] || []).slice(0, -1);
+    this.put({ ink: all, hist: hist });
+  }
+
+  runDemo(kind, check) {
+    var s = this.cur(), self = this;
+    if (s.stage === 'fork' && s.step === 1) { this.put({ forkPick: kind === 'wrong' || kind === 'trap' ? 0 : 1, verdict: null, ok: false }); return; }
+    var plan = this.demoPlan(s, kind);
+    var prog = Object.assign({}, s.prog); prog[s.stage] = plan.prog;
+    var patch = { prog: prog, verdict: null, rings: [], ok: false, wrongN: 0, role: null, sel: null, say: '', told: plan.told };
+    if (plan.fills) { var fills = Object.assign({}, s.fills); fills[s.stage] = plan.fills; patch.fills = fills; }
+    var then = Object.assign({}, s, patch), c = this.checkOf(then);
+    if ((check && (c || this.stateKey(then))) || (c && c.one && plan.prog.some(function (m) { return m.of === self.stepKey(then); }))) { Object.assign(patch, this.judgeStep(then)); }
+    this.put(patch);
+  }
+
+  // The demo's marks and moves, by the parts' IDs: the marks of the stage so far, those of earlier steps fixed.
+  demoPlan(s, kind) {
+    var trap = kind === 'trap', wrong = kind === 'wrong' || trap, plan = { prog: [], fills: null, told: null };
+    var put = function (key, ids, mark, fixed) { ids.forEach(function (id) { plan.prog.push({ place: id, mark: mark, of: key, fixed: fixed }); }); };
+    if (s.stage === 'key') {
+      var st = s.step, now = kind !== 'prior';
+      // The demo's mistake on step 1 is the 2 alone, its trap the 8 with it; on step 3 the 7 with nothing carried, on step 5 the star with no hundreds.
+      if (st > 1 || now) { put('key-1', st > 1 || !wrong ? ['box-2', 'box-7'] : (trap ? ['box-2', 'box-8'] : ['box-2']), 'loop', st > 1); }
+      if (st === 2) { plan.fills = Object.assign({}, TWO); if (now) { plan.told = trap ? 1 : (wrong ? 2 : 0); } }
+      if (st === 3) { plan.fills = !now ? {} : (wrong ? { 'cell-1-1': 7 } : Object.assign({}, ONES)); }
+      if (st === 4) { plan.fills = Object.assign({}, ONES); if (now) { plan.told = wrong ? 0 : 2; } }
+      if (st === 5) { plan.fills = !now ? Object.assign({}, ONES) : (wrong ? Object.assign({ 'cell-3-2': 2 }, ONES) : Object.assign({}, FULL)); }
+    }
+    if (s.stage === 'fork' && kind !== 'prior') { put('fork-2', [wrong ? 'column-1' : 'column-3'], 'loop', false); }
+    if (s.stage === 'box' && kind !== 'prior') { put('box-1', [wrong ? 'box-4' : 'box-3'], 'loop', false); }
+    // Сам: the column filled by taps as the task means it — the 3, right at the end and wrong in front, then the 8.
+    if (s.stage === 'solo') { plan.fills = wrong ? { 'cell-1-1': 3, 'carry-2': 2, 'cell-3-2': 8, 'carry-3': 5 } : { 'cell-1-1': 8, 'carry-2': 6, 'cell-3-2': 2, 'carry-3': 6 }; }
+    return plan;
+  }
+
+  // The verdict: on a step of marks by its check marks; on a step of a state by the widget's state, whole.
+  // Where its rings go, by the places' IDs; nothing the child put is corrected.
+  judgeStep(s) {
+    var c = this.checkOf(s), res, U = UI[this.lang()];
+    if (c) {
+      // Check before any mark of the step's own says what to do, and counts no mistake, though the earlier steps' marks stand.
+      var list = this.progOf(s), key = this.stepKey(s);
+      if (!list.some(function (m) { return m.of === key && !m.fixed; })) {
+        return { verdict: { kind: 'info', title: U.empty, text: U.emptyTap }, rings: [] };
+      }
+      var r = judgeMarks(c, list);
+      res = r.right ? { kind: 'ok', text: c.praise, ring: [] } : { kind: 'no', text: r.text, ring: r.rings, role: r.trap ? 'trap' : null };
+    } else {
+      var sk = this.data().STATES[this.stateKey(s)], f = (s.fills || {}).key || {};
+      var nm = sk.wrong.filter(function (w) { return sameFills(f, w.fills); })[0];
+      // The state the view laid is «Лист пуст» with the words of its own entry, and no mistake counted.
+      if (sameFills(f, sk.start)) { return { verdict: { kind: 'info', title: U.empty, text: sk.empty }, rings: [] }; }
+      if (sameFills(f, sk.want)) { res = { kind: 'ok', text: sk.praise, ring: [] }; }
+      else { res = { kind: 'no', text: nm ? nm.text : sk.otherwise, ring: [] }; }
+    }
+    var V = res.kind === 'ok' ? { kind: 'ok', title: U.ok, text: res.text } : { kind: 'no', title: U.no, text: res.text };
+    var patch = { verdict: V, rings: res.ring, ok: res.kind === 'ok', role: res.role || null };
+    if (res.kind === 'no') { patch.wrongN = (s.wrongN || 0) + 1; }
+    return patch;
+  }
+
+  check() { this.put(Object.assign(this.judgeStep(this.cur()), { sel: null })); }
+
+  inkDown = (e) => {
+    var el = e.currentTarget;
+    this.inkEl = el;
+    var r = el.getBoundingClientRect();
+    var k = Number(el.getAttribute('data-w')) / r.width;
+    var p = [(e.clientX - r.left) * k, (e.clientY - r.top) * k];
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
+    var s = this.cur();
+    if (s.tool === 'eraser') { this.erasing = { r: r, k: k }; this.eraseAt(p); return; }
+    this.ink = { r: r, k: k, pts: [p] };
+    this.setState(Object.assign({}, s, { live: toD(this.ink.pts) }));
+  };
+  inkMove = (e) => {
+    if (this.erasing) { var er = this.erasing; this.eraseAt([(e.clientX - er.r.left) * er.k, (e.clientY - er.r.top) * er.k]); return; }
+    var ink = this.ink;
+    if (!ink) { return; }
+    var p = [(e.clientX - ink.r.left) * ink.k, (e.clientY - ink.r.top) * ink.k];
+    var l = ink.pts[ink.pts.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 1.5) { return; }
+    ink.pts.push(p);
+    this.setState(Object.assign({}, this.cur(), { live: toD(ink.pts) }));
+  };
+  // A press released within 10 px over a part that takes a tap now is a tap, with no stroke: the step's mark,
+  // or the widget's move. Anything else is a stroke, scratch: no step of this lesson reads the pen.
+  // Of the parts a tap may take, the one whose box, grown to 24 by 24 where it is smaller, holds the press and whose middle is nearest.
+  inkUp = () => {
+    if (this.erasing) { this.erasing = null; return; }
+    var ink = this.ink;
+    if (!ink) { return; }
+    this.ink = null;
+    var s = this.cur(), self = this;
+    var st = mk(ink.pts);
+    var T = this.inkEl && this.measure(this.inkEl);
+    if (Math.max(st.bb[2] - st.bb[0], st.bb[3] - st.bb[1]) < 10) {
+      var q = ink.pts[0], c = this.checkOf(s);
+      var takes = function (id) { return c ? self.takesTap(s, id) : self.takesWidget(s, id); };
+      var best = null, bd = Infinity;
+      Object.keys(T || {}).filter(takes).forEach(function (id) {
+        var r = T[id], px = Math.max(0, (24 - r.w) / 2), py = Math.max(0, (24 - r.h) / 2);
+        if (q[0] < r.x - px || q[0] > r.x + r.w + px || q[1] < r.y - py || q[1] > r.y + r.h + py) { return; }
+        var dd = Math.hypot(q[0] - (r.x + r.w / 2), q[1] - (r.y + r.h / 2));
+        if (dd < bd) { bd = dd; best = id; }
+      });
+      if (best) { this.setState(Object.assign({}, s, { live: null })); this.tapPart(best); return; }
+    }
+    var all = Object.assign({}, s.ink); all[s.stage] = (all[s.stage] || []).concat([st]);
+    var hist = Object.assign({}, s.hist); hist[s.stage] = (hist[s.stage] || []).concat(['i']);
+    this.setState(Object.assign({}, s, { ink: all, hist: hist, live: null }));
+  };
+  eraseAt(p) {
+    var s = this.cur();
+    if (s.ok) { return; }
+    var list = s.ink[s.stage] || [];
+    var keep = list.filter(function (st) { return !st.pts.some(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) < 12; }); });
+    if (keep.length !== list.length) { var all = Object.assign({}, s.ink); all[s.stage] = keep; this.setState(Object.assign({}, s, { ink: all })); }
+  }
+
+  renderVals() {
+    var self = this;
+    var phone = this.phone();
+    var s = this.cur();
+    var lang = this.lang(), U = UI[lang], LS = this.data(), w = LS.w;
+    var set = function (patch) { self.put(patch); };
+    var ANS = ['8', '78', '73', '77', '83'];
+    var tried = s.tried || [], lastTry = tried[tried.length - 1];
+    if (s.stage === 'riddle') {
+      s.ok = s.pick1 !== null;
+      s.verdict = s.pick1 !== null ? { kind: 'keep', title: U.keep, text: w.kept(s.pick1) } : null;
+    }
+    if (s.stage === 'recog') {
+      s.ok = s.recog === 1;
+      s.verdict = s.recog === null ? null : (s.ok ? { kind: 'ok', title: U.ok, text: w.recogRight } : { kind: 'no', title: U.no, text: w.recogWhy[s.recog] });
+    }
+    if (s.stage === 'solo') {
+      var wrongs = tried.filter(function (x) { return x !== SOLO; });
+      s.ok = tried.indexOf(SOLO) >= 0;
+      s.wrongN = wrongs.length;
+      s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: U.ok, text: w.soloRight }
+        : { kind: 'no', title: U.no, text: U.removed + lastTry + '. ' + w.soloTraps[lastTry], rung: { label: U.rung(Math.min(wrongs.length, 3)), text: w.rungs[Math.min(wrongs.length, 3) - 1] } });
+    }
+    // A choice in the tutor's panel: its words are the lesson's line, with no verdict box, and a pick that is not right leaves the step open.
+    var toldStep = this.choiceOf(s), toldNow = toldStep && s.told !== null ? toldStep[s.told] : null;
+    if (toldNow) { s.ok = toldNow.right; s.role = toldNow.trap ? 'trap' : null; s.verdict = null; }
+    // The fork's first step: a pick plays its supposition, and app says the option's words as the lesson's line, with no
+    // verdict box; a pick that is not right leaves the step open.
+    var supposed = null;
+    if (s.stage === 'fork' && s.step === 1 && s.forkPick !== null) {
+      supposed = LS.FORKS[s.forkPick];
+      s.ok = supposed.right;
+      s.verdict = null;
+    }
+
+    var L = phone ? {
+      w: 390, h: 844, barW: 358, sheetScroll: 'auto', answersH: 24, sheetX: 68, sheetY: 72, sheetW: 306, sheetH: 430, pad: 12, gap: 10, dot: '16px 16px',
+      paperPad: '10px 12px', paperGap: 6, stmt: 16, instr: 13.5, instrIcon: 14, instrMin: 36, lineMargin: '0 -8px',
+      panelX: 0, panelY: 514, panelW: 390, panelH: 330, panelPad: 16, panelRadius: '28px 28px 0 0',
+      toolX: 8, toolY: 170, wGap: 8, wPad: '10px 6px 8px', optsRight: 72, optsW: 210, optGap: 4, optSize: 40, inkW: 2.4,
+      thumbGap: 6, thumbPad: 6, thumbPic: 52, picW: 62, picH: 48, thumbFont: 11.5, signFont: 12.5, trickW: 282, trickPad: 14, trickTitle: 22, trickHand: 19, avatar: 36, bubbleFont: 15,
+      endCircle: 48, endTitleMt: 12, endTitleH: 32, endTitleF: 26, endGap: 18, scrim: 'rgba(0,0,0,0.25)'
+    } : {
+      w: 1194, h: 834, barW: 700, sheetScroll: 'hidden', answersH: 0, sheetX: 84, sheetY: 78, sheetW: 678, sheetH: 740, pad: 24, gap: 18, dot: '24px 24px',
+      paperPad: '14px 18px', paperGap: 8, stmt: 24, instr: 16, instrIcon: 17, instrMin: 22, lineMargin: '0',
+      panelX: 778, panelY: 78, panelW: 400, panelH: 740, panelPad: 20, panelRadius: '28px',
+      toolX: 16, toolY: 318, wGap: 16, wPad: '18px 16px 16px', optsRight: 76, optsW: 240, optGap: 6, optSize: 48, inkW: 3,
+      thumbGap: 14, thumbPad: 12, thumbPic: 104, picW: 110, picH: 84, thumbFont: 15, signFont: 14, trickW: 470, trickPad: 22, trickTitle: 28, trickHand: 24, avatar: 44, bubbleFont: 16.5,
+      endCircle: 56, endTitleMt: 14, endTitleH: 36, endTitleF: 30, endGap: 28, scrim: 'transparent'
+    };
+
+    var CHIP = [{ bg: '#FFF0E0', fg: '#A14700' }, { bg: '#E5F0FF', fg: '#0058B8' }, { bg: '#E5F0FF', fg: '#0058B8' }, { bg: '#E3F5E8', fg: '#1F7A35' }, { bg: '#E3F5E8', fg: '#1F7A35' }, { bg: '#F1EBFD', fg: '#5B2FB0' }];
+    var ST = ['riddle', 'key', 'fork', 'solo', 'recog', 'box'].map(function (key, j) { return { key: key, name: U.stages[j], desc: w.stageDesc[j], mins: U.mins[j], chip: CHIP[j] }; });
+    var idx = 6;
+    for (var i = 0; i < ST.length; i++) { if (ST[i].key === s.stage) { idx = i; } }
+    var isEnd = s.stage === 'end';
+    var cur = isEnd ? null : ST[idx];
+
+    // A hint shows a part by the widget's highlight.
+    var POINT = { 'riddle-1': ['column-1'], 'key-1': ['cell-3-1'], 'key-2': ['column-2'], 'key-3': ['column-1'], 'key-4': ['column-2'], 'key-5': ['column-2'], 'fork-1': ['cell-3-3'], 'fork-2': ['cell-3-3', 'cell-3-2', 'cell-3-1'], 'box-1': ['column-1'] };
+    var pointAt = s.hint && !s.ok ? (POINT[s.stage + '-' + s.step] || []) : [];
+    var plain = function (t) { return [{ t: t, hit: '', bg: 'transparent', ring: 'none' }]; };
+
+    var tapNow = this.checkOf(s), stateNow = this.stateKey(s);
+    var drawStage = !isEnd && s.stage !== 'riddle' && s.stage !== 'recog' && !(s.stage === 'box' && s.boxed);
+    var v = {
+      title: w.title,
+      stageLine: isEnd ? U.lessonDone + ' · ' + U.of6(6) : (cur.name + ' · ' + U.of6(idx + 1)),
+      dots: ST.map(function (x, j) { return { w: j === idx ? 22 : 14, bg: j < idx ? '#34C759' : (j === idx ? '#0071E3' : 'rgba(118,118,128,0.24)') }; }),
+      stagesOpen: s.pop === 'stages',
+      toggleStages: function () { set({ pop: s.pop === 'stages' ? null : 'stages' }); },
+      openAdult: function () { set({ pop: 'adult' }); },
+      closePop: function () { set({ pop: null }); },
+      restart: function () { self.setState(Object.assign(self.defaults(), { stage: 'riddle' })); },
+      canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
+      inkAria: tapNow ? U.inkTap : (this.canFill(s) ? U.inkFill : U.ink),
+      pen: function () { set({ tool: 'pen' }); }, eraser: function () { set({ tool: 'eraser' }); },
+      penOn: s.tool === 'pen' ? 'true' : 'false', eraserOn: s.tool === 'eraser' ? 'true' : 'false',
+      penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F',
+      eraserBg: s.tool === 'eraser' ? '#0071E3' : 'transparent', eraserFg: s.tool === 'eraser' ? '#FFFFFF' : '#1D1D1F',
+      undo: function () { self.undo(); },
+      demoWrong: function () { self.runDemo('wrong', false); },
+      demoRight: function () { self.runDemo('right', false); },
+      paths: (s.ink[s.stage] || []).map(function (st) { return { d: st.d }; }),
+      hasLive: !!s.live, live: s.live || '',
+      showPaper: !isEnd, chip: cur ? { text: cur.name, bg: cur.chip.bg, fg: cur.chip.fg } : { text: '', bg: '', fg: '' },
+      showLadder: false, ladderText: '', ladder: [], segs: [], hasInstr: true, instr: '',
+      showFigure: false, answersRoom: false, showThumbs: false, thumbs: [], showSigns: false, signs: [], signsTitle: U.signs + w.classTitle,
+      showTrick: false, trick: { title: w.tech, desc: w.trick.desc, when: w.trick.when, example: w.trick.example },
+      endSub: w.title + U.allStages,
+      widgetAria: '', isEnd: isEnd, notEnd: !isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
+      doneChips: ST.map(function (x) { return { text: x.name }; }),
+      cueSub: isEnd ? U.lessonDoneSub : (U.leads + cur.name),
+      showSteps: false, stepN: s.step, stepOf: 4, stepText: '', stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8',
+      bubbles: [], callAdult: false,
+      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', choicesDir: 'column', choiceFlex: 'none', choiceAlign: 'left', choices: [], hasTold: false, tell: null, toldText: '', toldBg: '', toldFg: '', toldPressed: 'false'
+    };
+
+    var choice = function (text, picked, state, pick) {
+      var c = { bg: '#FFFFFF', fg: '#1D1D1F', ring: 'inset 0 0 0 1px #D1D1D6' };
+      if (picked && state === 'right') { c = { bg: '#E3F5E8', fg: '#1F5F2C', ring: 'inset 0 0 0 2px #248A3D' }; }
+      if (picked && state === 'wrong') { c = { bg: '#FFF1EB', fg: '#9F2A00', ring: 'inset 0 0 0 2px #C93400' }; }
+      if (picked && state === 'neutral') { c = { bg: '#E5F0FF', fg: '#0058B8', ring: 'inset 0 0 0 2px #0071E3' }; }
+      return { text: text, pick: pick, pressed: picked ? 'true' : 'false', bg: c.bg, fg: c.fg, ring: c.ring };
+    };
+    var steps = function (n, roles, at) {
+      v.showSteps = true; v.stepOf = n; v.stepText = U.step(at, n);
+      var trap = s.role === 'trap';
+      v.role = trap ? U.trap : roles[at - 1];
+      v.roleBg = trap ? '#FFF1EB' : '#E5F0FF'; v.roleFg = trap ? '#C93400' : '#0058B8';
+      v.stepBars = roles.map(function (x, j) { return { bg: j < at ? '#0071E3' : 'rgba(118,118,128,0.24)' }; });
+    };
+
+    var sc = sceneOf(s);
+    var cue = [], hintText = '', nextLabel = U.next, nextOff = false, afterOk = [];
+
+    if (s.stage === 'riddle') {
+      v.segs = plain(w.riddle);
+      v.instr = w.riddleInstr;
+      cue = [w.riddleCue];
+      nextOff = !s.ok;
+      hintText = w.riddleHint;
+    }
+
+    if (s.stage === 'key') {
+      var stp = s.step;
+      v.segs = plain(w.key);
+      var ks = w.keySteps[stp - 1];
+      v.instr = ks.instr; cue = [ks.cue]; hintText = ks.hint;
+      steps(5, U.roles, stp);
+      if (toldStep) {
+        v.hasChoices = true; v.choicesCaption = U.choice; v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center';
+        v.choices = toldStep.map(function (o, j) { return choice(o.text, s.told === j, o.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ told: j, verdict: null }); }); });
+      }
+      nextLabel = stp < 5 ? U.nextStep : U.toFork;
+    }
+
+    if (s.stage === 'fork') {
+      v.segs = plain(w.fork);
+      if (s.step === 1) {
+        v.instr = w.fork1.instr; cue = [w.fork1.cue]; hintText = w.fork1.hint;
+        v.hasChoices = true; v.choicesCaption = U.choice;
+        // Options of a few signs stand in one row, as app lays them.
+        v.choicesDir = 'row'; v.choiceFlex = '1'; v.choiceAlign = 'center';
+        v.choices = LS.FORKS.map(function (f, j) {
+          return choice(f.text, s.forkPick === j, f.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ forkPick: j, verdict: null }); });
+        });
+      } else {
+        v.instr = w.fork2.instr; cue = [w.fork2.cue]; hintText = w.fork2.hint;
+      }
+      nextLabel = s.step === 1 ? U.nextStep : U.toTasks;
+    }
+
+    if (s.stage === 'solo') {
+      // The bags of bulbs are the second of the four.
+      v.showLadder = true; v.ladderText = U.taskOf(2, 4);
+      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j < 1 ? '#34C759' : (j === 1 ? '#0071E3' : 'rgba(118,118,128,0.24)'), ring: 'none' }; });
+      v.segs = plain(w.solo);
+      v.instr = w.soloInstr;
+      cue = [w.soloCue];
+      nextOff = !s.ok;
+      // On a phone the sheet scrolls far enough to bring the box of digits above the round button of the answers.
+      v.answersRoom = phone;
+      v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
+      v.toggleOpts = function () { set({ opts: !s.opts }); };
+      v.opts = ANS.map(function (n) {
+        var was = tried.indexOf(n) >= 0, right = was && n === SOLO, bad = was && !right, off = s.ok || bad;
+        return {
+          label: n, pressed: was ? 'true' : 'false', off: off ? 'true' : 'false', cursor: off ? 'default' : 'pointer',
+          bg: right ? '#248A3D' : (bad ? '#FFF1E6' : '#FFFFFF'), fg: right ? '#FFFFFF' : (bad ? '#A04100' : '#1D1D1F'),
+          ring: right ? 'none' : (bad ? 'inset 0 0 0 2px #FF9500' : '0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.08)'),
+          strike: bad ? 'line-through' : 'none',
+          pick: function () { if (off) { return; } set({ tried: tried.concat([n]), hint: false }); }
+        };
+      });
+      hintText = w.soloHint;
+      if (s.ok) {
+        v.hasChoices = true; v.choicesCaption = U.whichTech;
+        v.choices = w.techs.map(function (t) { return choice(t[1], s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
+        if (s.tech) { cue = [w.techAfter]; }
+      }
+    }
+
+    if (s.stage === 'recog') {
+      v.segs = plain(w.recog);
+      v.instr = w.recogInstr;
+      v.showThumbs = true;
+      var KINDS = ['sticks', 'column', 'share'];
+      v.thumbs = w.thumbs.map(function (text, j) {
+        var on = s.recog === j;
+        return { hit: 'th' + j, text: text, isColumn: KINDS[j] === 'column', isSticks: KINDS[j] === 'sticks', isShare: KINDS[j] === 'share',
+          pressed: on ? 'true' : 'false', ring: on ? (j === 1 ? '0 0 0 3px #34C759' : '0 0 0 3px #FF9F0A') : '0 0 0 0.5px rgba(0,0,0,0.06)',
+          pick: function () { set({ recog: j }); } };
+      });
+      cue = [w.recogCue];
+      nextOff = !s.ok;
+      hintText = w.recogHint;
+      if (s.ok) { v.showSigns = true; v.signs = w.signs.map(function (t) { return { text: t }; }); }
+    }
+
+    if (s.stage === 'box') {
+      // The lesson's file cannot name the riddle's guess: Шкатулка neither recalls it nor tags its digit.
+      if (!s.boxed) {
+        v.segs = plain(w.riddle);
+        // Шкатулка's step has no role, so app draws no step bar over it; its chip «Ловушка» over the trap stands alone, and the mockup leaves it out.
+        v.instr = w.box.instr; cue = [w.box.cue]; hintText = w.box.hint;
+        if (s.ok) {
+          cue = [w.why]; v.instr = w.whyInstr;
+          v.hasChoices = true; v.choicesCaption = U.choice;
+          v.choices = w.reasons.map(function (e, j) { return choice(e[0], s.explain === j, e[1], function () { set({ explain: j }); }); });
+          // The reason's words take the place of the digit's praise.
+          if (s.explain !== null) { afterOk.push(w.reasonSay[s.explain]); s.verdict = null; }
+          nextLabel = U.toBox;
+          nextOff = !(s.explain === 2 || s.explain === 3);
+        }
+      } else {
+        sc = null;
+        v.segs = plain(w.boxTitle);
+        v.hasInstr = false;
+        v.showTrick = true;
+        cue = [w.trickCue];
+      }
+    }
+
+    // The panel of `sums`, the column, laid from its geometry and what the lesson asks of it now.
+    var G = { W: 0, H: 0, num: 26, cardNum: 15, lines: [], cols: [], places: [], sign: '', signX: 0, signY: 0, signW: 0, signH: 0, hasBox: false, sepX: 0, sepY: 0, sepW: 0, sepH: 0, small: 11, cells: [], marks: [], tags: [], hasSay: false, say: '' };
+    if (sc) {
+      var g = geom(sc, phone), S = g.S;
+      v.showFigure = true;
+      var progNow = self.progOf(s);
+      var holds = function (id) { return progNow.some(function (m) { return m.place === id && m.mark === 'loop'; }); };
+      var fillsNow = s.stage === 'riddle' ? {} : ((s.fills || {})[s.stage === 'box' ? '-' : s.stage] || {});
+      var laid = supposed ? supposed.lay : {};
+      var takesNow = function (id) { return tapNow ? self.takesTap(s, id) : self.takesWidget(s, id); };
+      // The whole of Развилка hides the box of digits, `hidden: ["box"]`: on an iPad it takes
+      // no room then, on a phone the column keeps its place beside it.
+      var boxOff = s.stage === 'fork';
+      var hasSay = !!s.say, sayRoom = sc.noChoose ? S.say : 0;
+      v.widgetAria = U.widgetAria;
+      G = Object.assign(G, { W: g.W, H: r1((boxOff && !phone ? g.bottomY + S.bottom : g.H) + sayRoom), num: S.num, cardNum: S.cardNum, lines: g.lines, hasBox: !boxOff, sepX: r1(g.sep.x), sepY: r1(g.sep.y), sepW: r1(g.sep.w), sepH: r1(g.sep.h), small: S.small, hasSay: hasSay, say: s.say || '',
+        sign: sc.op === '-' ? '−' : sc.op, signX: r1(g.sign.x), signY: r1(g.sign.y), signW: r1(g.sign.w), signH: r1(g.sign.h) });
+      G.cols = g.cols.map(function (c) {
+        var on = takesNow(c.id);
+        return { id: c.id, x: r1(c.x), y: r1(c.y), w: r1(c.w), h: r1(c.h), bg: on ? 'rgba(0,113,227,0.05)' : 'transparent', tab: on ? '0' : '-1', cursor: on ? 'pointer' : 'default',
+          tap: on ? function () { self.tapPart(c.id); } : null, pressed: holds(c.id) ? 'true' : 'false',
+          aria: U.column(U.colNames[COLS[c.col]]) + (holds(c.id) ? U.ringed : '') };
+      });
+      G.places = g.places.map(function (p) {
+        var given = typeof p.v === 'number', isQ = p.v === '?', star = p.v === '*', letter = isLetter(p.v), put = fillsNow[p.id], sup = laid[p.id], carry = p.kind === 'carry';
+        var held = put !== undefined || sup !== undefined;
+        var shown = given ? p.v : (put !== undefined ? put : (sup !== undefined ? sup : (p.v === null ? '' : p.v)));
+        var chosen = !!s.sel && together(sc, s.sel).indexOf(p.id) >= 0, on = takesNow(p.id);
+        var border = given ? '0 solid transparent' : (letter ? '1.5px solid #0071E3' : (isQ ? '1.5px dashed #8E4EC6' : '1.5px dashed #AEAEB2'));
+        var bg = given ? (on ? 'rgba(0,113,227,0.08)' : 'transparent') : (chosen ? '#F4EDFC' : '#FFFFFF');
+        var fg = held || given ? (carry ? '#1F7A35' : '#1D1D1F') : (isQ ? '#7A3EB8' : (star ? '#6E6E73' : '#0058B8'));
+        var label = given ? String(p.v) : (put !== undefined ? put : (sup !== undefined ? sup + U.trying : (isQ ? '?' : (star ? U.star : (letter ? U.letter + p.v : U.emptyCell)))));
+        var where = carry ? (sc.op === '-' ? U.borrow : U.carry) + U.colNames[COLS[p.col]] : (U.rowName(p.row) + ', ' + U.colNames[COLS[p.col]]);
+        return { id: p.id, x: r1(p.x), y: r1(p.y), w: r1(p.w), h: r1(p.h), r: carry ? '6px' : '8px', border: border, bg: bg, fg: fg, fs: carry ? S.carryNum : S.num,
+          text: String(shown), hasLetter: letter && held, letter: letter ? p.v : '', op: sup !== undefined && put === undefined && !given ? 0.45 : 1,
+          ring: chosen ? '0 0 0 2.5px #8E4EC6' : 'none', tab: on ? '0' : '-1', cursor: on ? 'pointer' : 'default',
+          tap: on ? function () { self.tapPart(p.id); } : null, pressed: chosen || holds(p.id) ? 'true' : 'false',
+          aria: where + ': ' + label + (chosen ? U.chosen : '') + (holds(p.id) ? U.ringed : '') };
+      });
+      G.cells = g.cells.map(function (c) {
+        var on = takesNow(c.id), mine = (s.stage === 'riddle' && s.pick1 === c.n) || (s.stage === 'solo' && s.soloPick === c.n);
+        var dd = S.card + 10;
+        return { id: c.id, x: r1(c.x), y: r1(c.y), w: S.cell, h: S.cellH, hasSep: !c.first, sepY: r1(c.y + 6), sepH: S.cellH - 12,
+          n: c.n, k: S.card, kx: r1((S.cell - S.card) / 2), ky: r1((S.cellH - S.card) / 2), op: 1,
+          d: dd, dx: r1((S.cell - dd) / 2), dy: r1((S.cellH - dd) / 2), disc: mine ? '#CDB4F2' : 'transparent',
+          tab: on ? '0' : '-1', cursor: on ? 'pointer' : 'default', tap: on ? function () { self.tapPart(c.id); } : null,
+          pressed: mine || holds(c.id) ? 'true' : 'false', aria: U.digit + c.n + (holds(c.id) ? U.ringed : '') + (mine ? U.chosen : '') };
+      });
+      // The program's marks of the stage, laid over the panel as canvas lays them: a green ring round a part tapped —
+      // inside a column, which meets its neighbour, and inside a cell, round a digit's card —; an orange ring inside it round each part that
+      // holds a wrong mark; the supposition's red ring of the widget; the dashed outline of a hint.
+      var RW = phone ? 2.5 : 3.5;
+      var shape = function (id, out) {
+        var x = g.box[id];
+        if (!x) { return null; }
+        return rrect(x.x - out, x.y - out, x.w + 2 * out, x.h + 2 * out, isColumn(id) ? 12 : 10);
+      };
+      var marks = [];
+      progNow.filter(function (m) { return m.mark === 'loop'; }).forEach(function (m) { var d = shape(m.place, isColumn(m.place) || isCard(m.place) ? -2 : 0); if (d) { marks.push({ d: d, stroke: '#1D8F4E', sw: RW, dash: 'none' }); } });
+      (s.rings || []).forEach(function (id) { var d = shape(id, isColumn(id) ? -7 : (isCard(id) ? -5 : -4)); if (d) { marks.push({ d: d, stroke: '#FF9F0A', sw: 3, dash: 'none' }); } });
+      var tags = [];
+      if (supposed && supposed.ring) {
+        marks.push({ d: shape(supposed.ring, -4), stroke: '#E5484D', sw: 3, dash: 'none' });
+      }
+      pointAt.forEach(function (id, j) {
+        marks.push({ d: shape(id, isColumn(id) ? 2 : 3), stroke: '#0071E3', sw: 2.5, dash: '7 5' });
+        if (j === 0) {
+          var x = g.box[id], last = g.box[pointAt[pointAt.length - 1]];
+          // Under the part it shows, past the hint's outline; right of the last carry place, over the empty top of the ones.
+          var under = !/^carry-/.test(id);
+          tags.push({ x: r1(under ? x.x + x.w / 2 : last.x + last.w + (phone ? 40 : 48)), y: r1(under ? x.y + x.h + 6 : x.y + x.h / 2 - 9), text: U.hintTag, bg: '#0071E3' });
+        }
+      });
+      G.marks = marks; G.tags = tags;
+    }
+
+    if (isEnd) { cue = [w.endCue]; }
+
+    v.bubbles = cue.map(function (t) { return { text: t }; });
+    if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
+    v.pointing = pointAt.length > 0 && !phone;
+    v.pointText = U.pointing + pointAt.map(function (id) { return '"' + id + '"'; }).join(', ') + ')';
+
+    var V = s.verdict;
+    var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
+    v.verdict = V ? { show: true, title: V.title, text: V.text, bg: VC[V.kind][0], fg: VC[V.kind][1], hasRung: !!V.rung, rungLabel: V.rung ? V.rung.label : '', rung: V.rung ? V.rung.text : '' } : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '' };
+    if (supposed) { afterOk.push(supposed.say); }
+    if (toldNow) { afterOk.push(toldNow.say); }
+    afterOk.forEach(function (t) { v.bubbles.push({ text: t }); });
+    v.callAdult = !s.ok && (s.wrongN || 0) >= 3;
+
+    // Check judges the marks of step 1 and the states of steps 3 and 5: a single choice is judged at its tap.
+    var canCheck = drawStage && !s.ok && s.stage !== 'solo' && (!!stateNow || (!!tapNow && !tapNow.one));
+    v.showHint = !isEnd && !s.ok && !s.hint && !!hintText;
+    v.showDemo = drawStage && !s.ok && !phone;
+    v.askHint = function () { set({ hint: true }); };
+    if (canCheck) {
+      v.primaryLabel = U.check;
+      v.primary = function () { self.check(); };
+      nextOff = false;
+    } else if (isEnd) {
+      v.primaryLabel = U.nextLesson; v.primary = v.restart; nextOff = false;
+    } else {
+      if ((s.stage === 'fork' || tapNow || toldStep) && !s.ok) { nextOff = true; }
+      v.primaryLabel = nextLabel;
+      v.primary = function () {
+        if (nextOff) { return; }
+        var fresh = { verdict: null, rings: [], ok: false, wrongN: 0, hint: false, role: null, pop: null, sel: null, say: '', told: null };
+        // A stage entered afresh opens at its first step, with none of its marks from an earlier pass.
+        var enter = function (stage) { return Object.assign(fresh, { stage: stage, step: 1 }, self.cleared(s, stage)); };
+        // Moving on fixes the stage's marks: they stay drawn, read on every later step of the stage, and take no tap.
+        var moveOn = function () {
+          var prog = Object.assign({}, s.prog);
+          prog[s.stage] = self.progOf(s).map(function (m) { return Object.assign({}, m, { fixed: true }); });
+          // Each step's own view lays its state: the 2 tried on step 2, the empty column on step 3, then the 7 with the 4.
+          var out = { prog: prog };
+          if (s.stage === 'key') { out.fills = Object.assign({}, s.fills, { key: Object.assign({}, { 1: TWO, 2: {}, 3: ONES, 4: ONES }[s.step]) }); }
+          return out;
+        };
+        if (s.stage === 'riddle') { set(enter('key')); }
+        else if (s.stage === 'key') {
+          if (s.step < 5) { set(Object.assign(fresh, { step: s.step + 1 }, moveOn())); }
+          else { set(Object.assign(enter('fork'), { forkPick: null })); }
+        }
+        else if (s.stage === 'fork') {
+          if (s.step === 1) { set(Object.assign(fresh, { step: 2, forkPick: null })); }
+          else { set(Object.assign(enter('solo'), { tried: [], opts: false, soloPick: null, tech: null })); }
+        }
+        else if (s.stage === 'solo') { set(Object.assign(enter('recog'), { recog: null })); }
+        else if (s.stage === 'recog') { set(Object.assign(enter('box'), { boxed: false, explain: null })); }
+        else if (s.stage === 'box') {
+          if (!s.boxed) { set({ boxed: true, verdict: null, rings: [] }); }
+          else { set(enter('end')); }
+        }
+      };
+    }
+    v.primaryOff = nextOff ? 'true' : 'false';
+    v.primaryBg = nextOff ? 'rgba(118,118,128,0.12)' : '#0071E3';
+    v.primaryFg = nextOff ? '#8E8E93' : '#FFFFFF';
+    v.primaryCursor = nextOff ? 'default' : 'pointer';
+
+    // The stages' pop-over, and the adult's card from its foot, which opens in the place of the stages.
+    v.popOpen = !!s.pop;
+    v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
+    v.popTitle = s.pop === 'stages' ? U.stagesTitle : U.adult;
+    v.popSub = s.pop !== 'stages' ? w.title + U.adultPopSub : (isEnd ? U.stagesSubEnd : U.stagesSub);
+    if (phone) { v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;'; }
+    else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
+    else { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 460px; max-height: 700px; border-radius: 18px;'; }
+
+    // A stage passed and the current one open afresh; a later one is shut; on the end the stages are a list with no action.
+    v.stageItems = ST.map(function (x, j) {
+      var state = j < idx ? 'done' : (j === idx ? 'now' : 'todo'), shut = state === 'todo' && !isEnd;
+      return {
+        name: (j + 1) + ' · ' + x.name, desc: x.desc, mins: x.mins, current: state === 'now' ? 'step' : 'false',
+        bg: state === 'now' ? '#E5F0FF' : 'transparent', shut: shut ? 'true' : 'false', isShut: shut, notShut: !shut, cursor: shut ? 'default' : 'pointer', nameFg: shut ? '#6E6E73' : '#1D1D1F',
+        mark: state === 'done' ? '✓' : String(j + 1),
+        dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
+        dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
+        dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
+        jump: shut ? function () { set({ pop: null }); } : function () { set(Object.assign({ stage: x.key, step: 1, pop: null, hint: false, verdict: null, rings: [], ok: false, wrongN: 0, role: null, tech: null, explain: null, boxed: false, tried: [], recog: null, opts: false, forkPick: null, told: null, sel: null, soloPick: null, say: '' }, self.cleared(s, x.key))); }
+      };
+    });
+    var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
+    var A = w.adult;
+    v.adult = [
+      sec(U.secs[0], A.idea), sec(U.secs[1], A.drawing, null, true), sec(U.secs[2], null, w.signs), sec(U.secs[3], null, A.ask),
+      sec(U.secs[4], null, A.mistakes), sec(U.secs[5], null, A.avoid), sec(U.secs[6], A.game), sec(U.secs[7], A.praise)
+    ];
+
+    return { L: L, v: v, G: G, U: U, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
+  }
+}
+</script>
+</body>
+</html>

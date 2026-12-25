@@ -26,10 +26,16 @@ body{margin:0}
 <span style="font-size: 14px; font-weight: 600; line-height: 17px; color: {{v.barFg}}; white-space: nowrap">Find it by its signs</span>
 <span style="display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; line-height: 16px; color: {{v.barLink}}; white-space: nowrap">{{v.stageLine}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
 </button>
-<div style="display: flex; gap: 4px; margin-left: 8px" aria-hidden="true">
+<div style="flex: none; display: flex; gap: {{L.dotGap}}px; margin-left: 8px" aria-hidden="true">
 <sc-for list="{{v.dots}}" as="d" hint-placeholder-count="6"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for>
 </div>
 </div>
+
+<!-- ============ The flag of a task ============ -->
+<!-- "Report this task", at the top right, on a task of On your own alone: the form is the mockup's own, the same as on a task of a module, over the lesson. In a child's profile it bears a lock and asks for the grown-ups' PIN. -->
+<sc-if value="{{v.flag.on}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="tip tip-bl" onClick="{{v.flag.go}}" aria-label="{{v.flag.name}}" data-tip="{{v.flag.name}}" aria-haspopup="dialog" style="position: absolute; right: 16px; top: 14px; z-index: 5; width: 48px; height: 48px; border: 0; border-radius: 24px; padding: 0; color: #1D1D1F; background: rgba(255,255,255,0.76); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"></path></svg><sc-if value="{{v.flag.lock}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 8px; bottom: 11px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if></button>
+</sc-if>
 
 <!-- ============ Tool bar ============ -->
 <!-- The pen, the eraser, which takes a whole stroke it touches, and Undo: on a stage drawn with the pen alone. -->
@@ -190,10 +196,10 @@ body{margin:0}
 </div>
 </sc-if>
 
-<!-- The answers used up: the segment ends as a correct answer ends it, with a calm sign of a task that comes back, not the red one of Not yet; the key is not shown. -->
+<!-- The answers used up: the segment ends as a correct answer ends it, with a calm sign of a task that comes back, not the red one of Not yet; the key is not shown. A task its module took away ends its segment here too, with a sign of its own. -->
 <sc-if value="{{v.over.show}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08)">
-<span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #E5F0FF; color: #0058B8; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></span>
+<span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #E5F0FF; color: #0058B8; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><sc-if value="{{v.over.back}}" hint-placeholder-val="{{ true }}"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"></path></sc-if><sc-if value="{{v.over.gone}}" hint-placeholder-val="{{ false }}"><path d="M4 5h16v4H4zM5.5 9v10h13V9M10 13h4"></path></sc-if></svg></span>
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600; line-height: 1.3; color: #1D1D1F">{{v.over.title}}</span><span style="font-size: 14px; line-height: 1.35; color: #6E6E73">{{v.over.text}}</span></span>
 </div>
 </sc-if>
@@ -607,7 +613,7 @@ function tokensOf(pieces) {
 const linesOf = (text, size, width) => flow(text.split(' ').map((t) => ({ t, space: true })), size, width).length;
 
 const DEV = {
-  ipad: { w: 1194, h: 834, barW: 700, sheetX: 84, sheetY: 78, sheetW: 1094, sheetH: 740, colX: 416, colW: 678, pad: 24, gap: 18, dot: '24px 24px',
+  ipad: { w: 1194, h: 834, barW: 700, dotW: 14, dotNow: 22, dotGap: 4, sheetX: 84, sheetY: 78, sheetW: 1094, sheetH: 740, colX: 416, colW: 678, pad: 24, gap: 18, dot: '24px 24px',
     padX: 18, padT: 14, paperGap: 8, stmt: 24, instr: 16, instrIcon: 17,
     dockB: 28, dockMidX: 279, dockMidW: 704, dockSideX: 96, dockSideW: 416, dockMax: 600, dockText: 200, dockGo: 140,
     toolX: 16, toolY: 318, wPadT: 18, wPadX: 16, wPadB: 16, rowGap: 14, optsRight: 76, optGap: 8, optSize: 48, optHeadMax: 400, table: [60, 124, 124], cellH: 42, inkW: 3,
@@ -617,7 +623,7 @@ const DEV = {
     endSkyH: 520, endCurve: 90, endTitleY: 130, endTitleF: 44, endTitleH: 52, endChipsY: 198, endGlowY: 282, endGlowW: 400, endGlowH: 260, endGlowMl: -200,
     endLidY: 446, endLidH: 44, endCardY: 320, endCardW: 380, endCardMl: -190, endCardPad: '14px 15px', endCardF: 19, endBoxY: 482, endBoxW: 460, endBoxH: 158, endBoxMl: -230,
     endBoxPad: '22px 28px', endBoxTitleF: 20, endBoxF: 15, endHomeB: 82, endHomeW: 280, scrim: 'transparent', tableFont: 15 },
-  phone: { w: 390, h: 844, barW: 358, sheetX: 68, sheetY: 72, sheetW: 306, sheetH: 764, colX: 0, colW: 306, pad: 12, gap: 10, dot: '16px 16px',
+  phone: { w: 390, h: 844, barW: 302, dotW: 11, dotNow: 18, dotGap: 3, sheetX: 68, sheetY: 72, sheetW: 306, sheetH: 764, colX: 0, colW: 306, pad: 12, gap: 10, dot: '16px 16px',
     padX: 12, padT: 10, paperGap: 6, stmt: 16, instr: 13.5, instrIcon: 14,
     dockB: 8, dockMidX: 8, dockMidW: 374, dockSideX: 8, dockSideW: 374, dockMax: 520, dockText: 180, dockGo: 120,
     toolX: 8, toolY: 170, wPadT: 10, wPadX: 6, wPadB: 8, rowGap: 8, optsRight: 72, optGap: 4, optSize: 36, optHeadMax: 210, table: [30, 76, 76], cellH: 26, inkW: 2.4,
@@ -775,16 +781,24 @@ function markLines(list) {
 const reshuffled = (a) => { const h = Math.ceil(a.length / 2); return a.slice(h).concat(a.slice(0, h)); };
 const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+// A task its module took away: calm, no verdict of the learner's answer.
+const STOPPED = {
+  en: { title: 'This task is closed', text: 'It was taken away, and it doesn’t count', on: 'Let’s go on!', next: 'Next' },
+  ru: { title: 'Эта задача закрыта', text: 'Её убрали, она не считается', on: 'Идём дальше!', next: 'Дальше' }
+};
+
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { at: 'riddle', tool: 'pen', ink: {}, kept: {}, prog: {}, live: null, verdict: null, rings: [], ok: false, hint: false, trap: false, pick1: null, tried: [], cut: null, spent: false, opts: false, recog: null, why: null, pop: null };
+    this.state = { at: 'riddle', tool: 'pen', ink: {}, kept: {}, prog: {}, live: null, verdict: null, rings: [], ok: false, hint: false, trap: false, pick1: null, tried: [], cut: null, spent: false, opts: false, recog: null, why: null, pop: null,
+      // stopTask: the demo's switch, the module stopping the open task; stopped, that it did; skipped, the numbers of the tasks it took, grey on the ladder.
+      stopTask: false, stopped: false, skipped: [] };
   }
   phone() { return this.props.device === 'phone'; }
   dev() { return DEV[this.phone() ? 'phone' : 'ipad']; }
   step(at) { return STEPS[at || this.state.at] || {}; }
   layout(at) {
-    const L = this.dev(), step = this.step(at), P = paperOf(L, step, step.stage === 'key' ? ORDER.filter((k) => k.startsWith('key-')).map((k) => STEPS[k]) : null), W = step.scene ? widgetOf(L, step, P.y + P.h + L.gap) : null;
+    const L = this.dev(), step = this.step(at), asks = step.stage === 'box' && this.state.ok, P = paperOf(L, asks ? { ...step, statement: [], instruction: '' } : step, step.stage === 'key' ? ORDER.filter((k) => k.startsWith('key-')).map((k) => STEPS[k]) : null), W = step.scene ? widgetOf(L, step, P.y + P.h + L.gap) : null;
     return { L, step, P, W };
   }
   // The places of the step open now, each { id, box } in the sheet's units: the words of its
@@ -838,7 +852,10 @@ class Component extends DCLogic {
     return under.length ? under.reduce((a, b) => (area(b.box) < area(a.box) ? b : a)).id : null;
   }
   fresh(extra) { return { verdict: null, rings: [], ok: false, hint: false, trap: false, opts: false, pop: null, mark: null, finding: null, rung: null, raised: 0, read: false, ...extra }; }
-  go(at, extra) { this.setState({ ...this.fresh({ at, why: at === 'box' ? null : this.state.why }), ...(STEPS[at] && STEPS[at].task ? { tried: [], cut: null, spent: false } : {}), ...extra }); }
+  go(at, extra) {
+    const task = (STEPS[at] || {}).task;
+    this.setState({ ...this.fresh({ at, why: at === 'box' ? null : this.state.why }), ...(task ? { tried: [], cut: null, spent: false, stopped: false, skipped: this.state.skipped.filter((no) => no !== (task.no || 3)) } : {}), ...extra });
+  }
   // An option of a task of On your own tapped. A wrong one, under "Show where" and with strokes on the sheet, sends them for the
   // rung's words: the tutor finds the line of the first mistake, and the marker goes under it; with no strokes the rung is the panel's.
   // Check on such a task reads the answer the work ends with, the demo's written one, and judges it as the option of that value.
@@ -847,7 +864,9 @@ class Component extends DCLogic {
   // alone, uses the answers up, which ends the task as a correct answer does.
   pickOpt(id, read) {
     const s = this.state, task = this.step().task;
-    if (s.spent || (s.tried || []).includes(task.key)) return;
+    if (s.spent || s.stopped || (s.tried || []).includes(task.key)) return;
+    // Stopped by its module: the answer sent is not judged, and the lesson goes on with the next task.
+    if (s.stopTask) return this.setState({ stopTask: false, stopped: true, skipped: s.skipped.concat([task.no || 3]), hint: false, mark: null, rung: null, finding: null });
     const n = (s.ink[inkOf(s.at)] || []).length, wrong = id !== task.key, all = task.options || SCENES.solo.cards.map((c) => c.id);
     const spent = wrong && (!!s.cut || (!read && all.length <= 2)), cut = s.cut || (wrong && !read && !spent ? id : null);
     const find = wrong && !spent && this.props.mode !== 'questions' && n > 0;
@@ -944,8 +963,8 @@ class Component extends DCLogic {
     const stage = STAGES[stageIdx] || STAGES[5];
     const solo = step.task, tried = s.tried || [], wrongs = solo ? tried.filter((x) => x !== solo.key) : [];
     const soloOk = !!solo && tried.includes(solo.key), last = tried[tried.length - 1];
-    const spent = !!solo && !!s.spent, cut = solo && !spent && !soloOk ? s.cut : null;
-    const ok = at === 'riddle' ? !!s.pick1 : at === 'recognize' ? s.recog === 'q2' : solo ? soloOk || spent : s.ok;
+    const stopped = !!solo && s.stopped, spent = !!solo && !!s.spent, cut = solo && !spent && !soloOk && !stopped ? s.cut : null;
+    const ok = at === 'riddle' ? !!s.pick1 : at === 'recognize' ? s.recog === 'q2' : solo ? soloOk || spent || stopped : s.ok;
     const marksStep = !!step.marks, drawStage = !!step.marks || !!solo, tapStep = !!(step.marks && step.marks.tap);
     const why = at === 'box' && s.ok ? STEPS.why : null, whyOpt = why && s.why != null ? why.fork.options[s.why] : null;
     const shownIds = s.hint && !ok && step.hint ? step.hint.arguments.parts : [];
@@ -972,7 +991,7 @@ class Component extends DCLogic {
       const pad = Math.min(5, room - 3), r = box(id, pad);
       return { ...r, r: Math.max(4, Math.round(14 + pad - 5)) };
     };
-    const ringIds = solo ? (last && !soloOk ? [last] : []) : at === 'recognize' ? [] : s.rings;
+    const ringIds = solo ? (last && !soloOk && !stopped ? [last] : []) : at === 'recognize' ? [] : s.rings;
 
     const card = ({ c, sz, group }) => {
       const label = group ? '' : c.id, o = { id: c.id, k: look(c), label, hasLabel: !!label, labelSize: sz.lab || 12, size: sz.svg,
@@ -1014,7 +1033,7 @@ class Component extends DCLogic {
       back: () => typeof this.props.back === 'function' && this.props.back(),
       stageLine: isEnd ? 'Lesson complete · 6 of 6' : stage.name + ' · ' + (stageIdx + 1) + ' of 6',
       stagesAria: 'The stages of the lesson: now ' + (isEnd ? 'its end' : stage.name),
-      dots: STAGES.map((x, j) => ({ w: j === stageIdx ? 22 : 14, bg: j < stageIdx ? '#34C759' : j === stageIdx ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
+      dots: STAGES.map((x, j) => ({ w: j === stageIdx ? L.dotNow : L.dotW, bg: j < stageIdx ? '#34C759' : j === stageIdx ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
       stagesOpen: String(s.pop === 'stages'),
       toggleStages: () => set({ pop: s.pop === 'stages' ? null : 'stages' }),
       closePop: () => set({ pop: null }),
@@ -1027,7 +1046,7 @@ class Component extends DCLogic {
       rings: ringIds.map(ringOf).filter(Boolean),
       shown: shownIds.map((id) => box(id, 6)).filter(Boolean),
       showPaper: !isEnd, chip: { text: stage.name, bg: stage.chip[0], fg: stage.chip[1] },
-      showLadder: !!solo, ladderText: 'Task ' + ((solo && solo.no) || 3) + ' of 4', ladder: [0, 1, 2, 3].map((j) => { const no = ((solo && solo.no) || 3) - 1; return { bg: j < no ? '#34C759' : j === no ? '#0071E3' : '#FFFFFF', ring: j > no ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; }),
+      showLadder: !!solo, ladderText: 'Task ' + ((solo && solo.no) || 3) + ' of 4', ladder: [0, 1, 2, 3].map((j) => { const no = ((solo && solo.no) || 3) - 1; return { bg: s.skipped.includes(j + 1) ? '#8E8E93' : j < no ? '#34C759' : j === no ? '#0071E3' : '#FFFFFF', ring: j > no ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; }),
       tech: TECHNIQUE,
       isEnd, notEnd: !isEnd, barBg: isEnd ? 'rgba(22,26,61,0.4)' : 'rgba(255,255,255,0.76)', barFg: isEnd ? '#FFFFFF' : '#1D1D1F', barLink: isEnd ? '#64A8FF' : '#0066CC',
       doneChips: STAGES.map((x) => ({ text: x.name })),
@@ -1036,7 +1055,8 @@ class Component extends DCLogic {
       stepBars: [1, 2, 3, 4].map((j) => ({ bg: j <= (Number(at.split('-')[1]) || 0) ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
       role: s.trap ? 'Trap' : ROLES[step.role] || '', roleBg: s.trap ? '#FFF1EB' : '#E5F0FF', roleFg: s.trap ? '#C93400' : '#0058B8',
       bubbles: [], hasChoices: false, choicesCaption: '', choices: [],
-      showOpts: !!solo, optsOpen: !!s.opts, optsOpenAttr: String(!!s.opts), toggleOpts: () => set({ opts: !s.opts }), opts: [], marks: [], pop: { on: false }, over: { show: false, title: '', text: '' },
+      showOpts: !!solo, optsOpen: !!s.opts, optsOpenAttr: String(!!s.opts), toggleOpts: () => set({ opts: !s.opts }), opts: [], marks: [], pop: { on: false }, over: { show: false, title: '', text: '', back: false, gone: false },
+      flag: { on: !!solo && typeof this.props.report === 'function', name: this.props.flag || 'Report this task', lock: !!this.props.lock, go: () => this.props.report((solo && solo.no) || 3) },
       band: { bg: 'rgba(255,255,255,0.86)', ring: '0 0 0 0.5px rgba(0,0,0,0.08)', head: false, fg: '#0058B8', text: '', aria: '', pips: [] }
     };
     const show = shownIds.length ? box(shownIds[0], 6) : null;
@@ -1065,19 +1085,26 @@ class Component extends DCLogic {
     }
     if (solo) {
       // The rung: one up for each wrong answer and each More hint, to the last. With the marker its words stand in the pop-over alone.
-      const n = Math.min(wrongs.length + (s.raised || 0), 3), inkN = (s.ink[inkOf(at)] || []).length, wrongNow = !!last && !soloOk && !spent;
+      const n = Math.min(wrongs.length + (s.raised || 0), 3), inkN = (s.ink[inkOf(at)] || []).length, wrongNow = !!last && !soloOk && !spent && !stopped;
       const mk = wrongNow && s.mark && s.mark.n === inkN ? s.mark : null, finding = wrongNow && s.finding && s.finding.n === inkN, r = mk ? s.rung : null;
-      verdict = !last ? null : soloOk ? { kind: 'ok', title: 'Correct', text: solo.right } : spent ? null
+      verdict = !last ? null : soloOk ? { kind: 'ok', title: 'Correct', text: solo.right } : spent || stopped ? null
         : mk || finding ? { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], gone: cut, note: finding ? 'The tutor is finding the place of the mistake…' : 'Tap the yellow marker for a hint', noteBusy: finding }
         : { kind: 'no', title: 'Not yet', text: (s.read ? 'Read: ' : 'You chose ') + last + '. ' + solo.traps[last], gone: cut, rung: { label: 'Hint ' + n, text: solo.rungs[n - 1] } };
       // The answers used up: the segment ends as a correct answer ends it, calmly, and the key is not shown.
-      if (spent) v.over = { show: true, title: 'Not this time', text: 'This task will come back later — you’ll get it then' };
-      const all = solo.options || SCENES.solo.cards.map((c) => c.id), left = s.cut ? reshuffled(all.filter((id) => id !== s.cut)) : all, head = !!s.cut && !soloOk || spent;
+      if (spent) v.over = { show: true, back: true, gone: false, title: 'Not this time', text: 'This task will come back later — you’ll get it then' };
+      // Stopped: the step's own lines, which send to the blue button, give way to one that goes on.
+      if (stopped) {
+        const w = STOPPED[this.props.lang] || STOPPED.en;
+        v.over = { show: true, back: false, gone: true, title: w.title, text: w.text };
+        lines = [w.on];
+        nextLabel = w.next;
+      }
+      const all = solo.options || SCENES.solo.cards.map((c) => c.id), left = s.cut ? reshuffled(all.filter((id) => id !== s.cut)) : all, head = !stopped && (!!s.cut && !soloOk || spent);
       if (head) v.band = spent ? { bg: 'rgba(245,245,247,0.94)', ring: '0 0 0 0.5px rgba(0,0,0,0.08)', head: true, fg: '#636366', text: 'No tries left', aria: 'No tries left', pips: (s.cut ? [0, 1] : [0]).map(() => ({ bg: '#C7C7CC', ring: 'none' })) }
         : { bg: '#EEF4FF', ring: '0 0 0 1px #CFE0FA', head: true, fg: '#0058B8', text: 'One more try — the last one', aria: 'One try used, one left', pips: [{ bg: '#FF9500', ring: 'none' }, { bg: 'transparent', ring: 'inset 0 0 0 2px #0071E3' }] };
       v.opts = left.map((id) => {
-        const was = tried.includes(id), right = was && id === solo.key, bad = was && !right, off = soloOk || bad || spent, lastOne = !!cut && !was;
-        return { label: id, pressed: String(was), off: String(off), cursor: off ? 'default' : 'pointer', op: spent ? 0.4 : 1,
+        const was = tried.includes(id), right = was && id === solo.key, bad = was && !right, off = soloOk || bad || spent || stopped, lastOne = !!cut && !was;
+        return { label: id, pressed: String(was), off: String(off), cursor: off ? 'default' : 'pointer', op: spent || stopped ? 0.4 : 1,
           bg: right ? '#248A3D' : bad ? '#FFF1E6' : '#FFFFFF', fg: right ? '#FFFFFF' : bad ? '#A04100' : lastOne ? '#0058B8' : '#1D1D1F',
           ring: right ? 'none' : bad ? 'inset 0 0 0 2px #FF9500' : lastOne ? 'inset 0 0 0 1.5px #0071E3' : '0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.08)', strike: bad ? 'line-through' : 'none',
           pick: () => { if (!off) this.pickOpt(id); } };
@@ -1098,7 +1125,7 @@ class Component extends DCLogic {
       }
       nextOff = !ok;
     }
-    const checkSolo = !!(solo && solo.written && !soloOk && !spent && (s.ink[inkOf(at)] || []).length);
+    const checkSolo = !!(solo && solo.written && !soloOk && !spent && !stopped && (s.ink[inkOf(at)] || []).length);
     if (why) {
       lines = why.lines.slice();
       v.hasChoices = true; v.choicesCaption = 'Why is C a Bip?';
@@ -1107,7 +1134,10 @@ class Component extends DCLogic {
       nextLabel = 'Put it in the box';
       nextOff = !(whyOpt && whyOpt.right);
     }
-    if (s.hint && step.leading_question && !ok) lines.push(step.leading_question);
+    // On a phone what the tutor answers, a verdict, a reason's words or the hint's question, stands in the place of the step's words, so that the plaque leaves the card its room: what to do stands on the paper. Why, asked in the words alone, keeps them till it is right.
+    const asked = s.hint && step.leading_question && !ok;
+    if (phone && !solo && !isEnd && (why ? whyOpt && whyOpt.right : verdict || asked)) lines = why ? [whyOpt.feedback] : [];
+    if (asked) lines.push(step.leading_question);
     v.bubbles = lines.map((text) => ({ text }));
 
     const VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
@@ -1148,7 +1178,7 @@ class Component extends DCLogic {
       const st = j < stageIdx ? 'done' : j === stageIdx ? 'now' : 'todo'; const shut = st === 'todo' && !isEnd;
       return { name: j + 1 + ' · ' + x.name, desc: x.desc, mins: x.mins, current: st === 'now' ? 'step' : 'false', bg: st === 'now' ? '#E5F0FF' : 'transparent', mark: st === 'done' ? '✓' : String(j + 1), shut: String(shut), isShut: shut, notShut: !shut, cursor: shut ? 'default' : 'pointer', nameFg: shut ? '#6E6E73' : '#1D1D1F',
         dotBg: st === 'done' ? '#34C759' : st === 'now' ? '#0071E3' : '#FFFFFF', dotFg: st === 'todo' ? '#6E6E73' : '#FFFFFF', dotRing: st === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
-        jump: () => shut ? set({ pop: null }) : this.setState({ ...this.fresh({ at: x.first }), ink: { ...s.ink, [inkOf(x.first)]: [] }, kept: { ...s.kept, [inkOf(x.first)]: [] }, prog: { ...s.prog, [inkOf(x.first)]: [] }, tried: x.key === 'practice' ? [] : tried, cut: x.key === 'practice' ? null : s.cut, spent: x.key === 'practice' ? false : s.spent, recog: x.key === 'recognize' ? null : s.recog, pick1: x.key === 'riddle' ? null : s.pick1, why: null }) };
+        jump: () => shut ? set({ pop: null }) : this.setState({ ...this.fresh({ at: x.first }), ink: { ...s.ink, [inkOf(x.first)]: [] }, kept: { ...s.kept, [inkOf(x.first)]: [] }, prog: { ...s.prog, [inkOf(x.first)]: [] }, tried: x.key === 'practice' ? [] : tried, cut: x.key === 'practice' ? null : s.cut, spent: x.key === 'practice' ? false : s.spent, stopped: false, skipped: x.key === 'practice' ? [] : s.skipped, recog: x.key === 'recognize' ? null : s.recog, pick1: x.key === 'riddle' ? null : s.pick1, why: null }) };
     });
     const sec = (title, o) => ({ title, hasText: !!o.text, text: o.text || '', hasItems: !!o.items, items: (o.items || []).map((text) => ({ text })), hasTable: !!o.table, alt: o.alt || '' });
     v.adult = [

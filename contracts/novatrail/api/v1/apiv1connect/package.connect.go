@@ -149,21 +149,24 @@ type PackageServiceClient interface {
 	// The example tasks of a package, which its manifest names in `examples`, as the page of the
 	// module shows them: each by its open view, with its band, its difficulty and its primary skills,
 	// which the manifest opens for an example alone. An example is no attempt: `api` records nothing,
-	// and the request has no ID of a profile, so every viewer gets the same examples.
+	// and the request has no ID of a profile, so every viewer gets the same examples. A task that is
+	// stopped is not among them, so an HTTP cache keeps the answer five minutes at most.
 	GetExamples(context.Context, *v1.GetExamplesRequest) (*v1.GetExamplesResponse, error)
 	// The examples of each skill of a package, as the card of a skill on the skill map shows them: up
 	// to three tasks the skill is primary to, each by its open view alone. An example of a
 	// skill is no attempt either: `api` records nothing, and the request has no ID of a profile, so
-	// every viewer gets the same examples, whatever their band.
+	// every viewer gets the same examples, whatever their band. A task that is stopped is not among
+	// them, so an HTTP cache keeps the answer five minutes at most.
 	GetSkillExamples(context.Context, *v1.GetSkillExamplesRequest) (*v1.GetSkillExamplesResponse, error)
 	// No longer used: no screen leads the solving steps. `app` asks none, and `api` no longer holds
 	// it and answers `unimplemented`.
 	GetSolvingSteps(context.Context, *v1.GetSolvingStepsRequest) (*v1.GetSolvingStepsResponse, error)
 	// Which of the digests named the image of `api` still gives: of the account of the token, with
 	// no ID of a profile, and `api` keeps none of them. `app` asks it when it starts, about the
-	// digests whose open views it keeps, and after `CAUSE_VERSION_NOT_GIVEN` or an answer `410` to a
-	// file of a device part. It erases the open views of a digest no longer given, and asks about a
-	// digest not known later.
+	// digests whose open views it keeps, and after `CAUSE_VERSION_NOT_GIVEN`, an answer `410` to a
+	// file of a device part or an attempt closed `CLOSE_REASON_TASK_STOPPED`. It erases the open
+	// views of a digest no longer given, and asks about a digest not known later. Of a digest given,
+	// the answer names the tasks that are stopped, which `app` leaves out of the examples it keeps.
 	CheckPackages(context.Context, *v1.CheckPackagesRequest) (*v1.CheckPackagesResponse, error)
 }
 
@@ -194,21 +197,24 @@ type PackageServiceHandler interface {
 	// The example tasks of a package, which its manifest names in `examples`, as the page of the
 	// module shows them: each by its open view, with its band, its difficulty and its primary skills,
 	// which the manifest opens for an example alone. An example is no attempt: `api` records nothing,
-	// and the request has no ID of a profile, so every viewer gets the same examples.
+	// and the request has no ID of a profile, so every viewer gets the same examples. A task that is
+	// stopped is not among them, so an HTTP cache keeps the answer five minutes at most.
 	GetExamples(context.Context, *v1.GetExamplesRequest) (*v1.GetExamplesResponse, error)
 	// The examples of each skill of a package, as the card of a skill on the skill map shows them: up
 	// to three tasks the skill is primary to, each by its open view alone. An example of a
 	// skill is no attempt either: `api` records nothing, and the request has no ID of a profile, so
-	// every viewer gets the same examples, whatever their band.
+	// every viewer gets the same examples, whatever their band. A task that is stopped is not among
+	// them, so an HTTP cache keeps the answer five minutes at most.
 	GetSkillExamples(context.Context, *v1.GetSkillExamplesRequest) (*v1.GetSkillExamplesResponse, error)
 	// No longer used: no screen leads the solving steps. `app` asks none, and `api` no longer holds
 	// it and answers `unimplemented`.
 	GetSolvingSteps(context.Context, *v1.GetSolvingStepsRequest) (*v1.GetSolvingStepsResponse, error)
 	// Which of the digests named the image of `api` still gives: of the account of the token, with
 	// no ID of a profile, and `api` keeps none of them. `app` asks it when it starts, about the
-	// digests whose open views it keeps, and after `CAUSE_VERSION_NOT_GIVEN` or an answer `410` to a
-	// file of a device part. It erases the open views of a digest no longer given, and asks about a
-	// digest not known later.
+	// digests whose open views it keeps, and after `CAUSE_VERSION_NOT_GIVEN`, an answer `410` to a
+	// file of a device part or an attempt closed `CLOSE_REASON_TASK_STOPPED`. It erases the open
+	// views of a digest no longer given, and asks about a digest not known later. Of a digest given,
+	// the answer names the tasks that are stopped, which `app` leaves out of the examples it keeps.
 	CheckPackages(context.Context, *v1.CheckPackagesRequest) (*v1.CheckPackagesResponse, error)
 }
 

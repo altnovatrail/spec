@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BUNDLES_NOT_WITHDRAWN, COURSE_ID, COURSE_LANGUAGES, COURSE_MODULES, COURSE_VERSION_ABOVE, ENTRIES_KEPT, KNOWN_WITHDRAWALS, ONE_COURSE, ONE_PACKAGE, VERSION_ABOVE, bundlesOf, entryOf, indexFormProblems, indexOf, teachesOf, unreadablePrevious } from "../index.mjs";
+import { BUNDLES_NOT_WITHDRAWN, COURSE_ID, COURSE_LANGUAGES, COURSE_MODULES, COURSE_VERSION_ABOVE, ENTRIES_KEPT, KNOWN_WITHDRAWALS, ONE_COURSE, ONE_PACKAGE, TASKS_NOT_WITHDRAWN, VERSION_ABOVE, bundlesOf, entryOf, indexFormProblems, indexOf, teachesOf, unreadablePrevious } from "../index.mjs";
 import { COURSE_GRADES, COURSE_TRANSLATIONS, courseBreaches, courseLanguagesOf } from "../course.mjs";
 
 const skill = (teaches) => (teaches ? { title: "A skill", assessability: "verdict", teaches } : { title: "A skill", assessability: "verdict" });
@@ -269,6 +269,75 @@ test("a new version that pins a withdrawn bundle is refused, and an index that p
   assert.equal(again.index.modules["example/a"]["0.1.0"].withdrawn, "dangerous_bundle");
   assert.match(indexOf({ version: "0.1", packages: [pinning("example/a", "0.1.0", A, [B])], release: "v0.1.0" }).failure, /pins a widget bundle, and the build is given no list of withdrawn bundles/);
   assert.equal(indexOf({ version: "0.1", packages: [built("example/a", "0.1.0", A)], release: "v0.1.0" }).failure, undefined);
+});
+
+// A package that holds the tasks given, by their IDs.
+const holding = (id, version, digest, tasks) => built(id, version, digest, { tasks: Object.fromEntries(tasks.map((task) => [task, {}])) });
+
+test("a withdrawn task marks the versions named and leaves them, and naming it again changes nothing", () => {
+  const packages = [holding("example/a", "0.1.0", A, ["one", "two"]), holding("example/a", "0.2.0", B, ["one", "two"])];
+  const first = indexOf({ version: "0.1", packages, release: "v0.1.0" }).index;
+  const before = structuredClone(first);
+  const taskWithdrawals = { "example/a": { "0.1.0": { two: "wrong_key", one: "answer_leak" }, "0.2.0": { two: "wrong_key" } } };
+  const { index, breaches } = indexOf({ version: "0.1", previous: first, packages, release: "v0.2.0", taskWithdrawals });
+  assert.deepEqual(breaches, []);
+  assert.deepEqual(index.modules["example/a"]["0.1.0"].withdrawn_tasks, { one: "answer_leak", two: "wrong_key" });
+  assert.deepEqual(index.modules["example/a"]["0.2.0"].withdrawn_tasks, { two: "wrong_key" });
+  assert.equal(index.modules["example/a"]["0.1.0"].withdrawn, undefined);
+  assert.deepEqual(first, before);
+  // Named again or not, the withdrawals stay, and a version already published keeps its entry.
+  assert.deepEqual(indexOf({ version: "0.1", previous: index, packages, release: "v0.3.0", taskWithdrawals }), { index, breaches: [] });
+  assert.deepEqual(indexOf({ version: "0.1", previous: index, packages, release: "v0.3.0" }), { index, breaches: [] });
+  // A version withdrawn whole takes the withdrawal of a task too, and keeps its own reason.
+  const whole = indexOf({ version: "0.1", previous: first, packages, release: "v0.2.0", withdrawals: { "example/a": { "0.1.0": "unsuitable_content" } }, taskWithdrawals });
+  assert.deepEqual(whole.breaches, []);
+  assert.equal(whole.index.modules["example/a"]["0.1.0"].withdrawn, "unsuitable_content");
+  assert.deepEqual(whole.index.modules["example/a"]["0.1.0"].withdrawn_tasks, { one: "answer_leak", two: "wrong_key" });
+});
+
+test("a withdrawal of a task names a version of the index, a task of it where the release builds it, and one reason", () => {
+  const packages = [holding("example/a", "0.2.0", B, ["one"]), built("example/b", "0.1.0", C)];
+  const first = indexOf({ version: "0.1", packages: [holding("example/a", "0.1.0", A, ["one"]), ...packages], release: "v0.1.0" }).index;
+  const withdrawing = (taskWithdrawals, previous = first, own = packages) => indexOf({ version: "0.1", previous, packages: own, release: "v0.2.0", taskWithdrawals });
+  const one = (id, version, tasks) => ({ [id]: { [version]: tasks } });
+  for (const [taskWithdrawals, message] of [
+    [one("example/a", "0.3.0", { one: "wrong_key" }), /withdraws tasks of example\/a 0\.3\.0, which the index does not name/],
+    [one("example/c", "0.1.0", { one: "wrong_key" }), /withdraws tasks of example\/c 0\.1\.0, which the index does not name/],
+    [one("example/a", "0.2.0", { two: "wrong_key" }), /withdraws the task two of example\/a 0\.2\.0, which has no such task/],
+    [one("example/a", "0.2.0", { constructor: "wrong_key" }), /withdraws the task constructor of example\/a 0\.2\.0/],
+    [one("example/b", "0.1.0", { one: "wrong_key" }), /withdraws the task one of example\/b 0\.1\.0/],
+  ]) {
+    const { index, breaches } = withdrawing(taskWithdrawals);
+    assert.deepEqual(breaches.map((breach) => breach.rule), [KNOWN_WITHDRAWALS]);
+    assert.match(breaches[0].message, message);
+    assert.deepEqual(index, first, "the index marks nothing that breaks a rule");
+  }
+  // The package of a version the release does not build is not at hand: its tasks go unchecked.
+  assert.deepEqual(withdrawing(one("example/a", "0.1.0", { two: "wrong_key", constructor: "wrong_key" })).breaches, []);
+  // Nor is the entry's package at hand where the release builds another of the same version.
+  assert.deepEqual(withdrawing(one("example/a", "0.2.0", { two: "wrong_key" }), first, [holding("example/a", "0.2.0", C, ["one"])]).breaches.map((breach) => breach.rule), [ONE_PACKAGE]);
+  const { index } = withdrawing(one("example/a", "0.2.0", { one: "answer_leak" }));
+  const again = withdrawing(one("example/a", "0.2.0", { one: "wrong_key" }), index);
+  assert.deepEqual(again.breaches.map((breach) => breach.rule), [ENTRIES_KEPT]);
+  assert.match(again.breaches[0].message, /the task one of example\/a 0\.2\.0 is withdrawn for answer_leak, and the release withdraws it for wrong_key/);
+  assert.deepEqual(again.index, index);
+});
+
+test("a new version holds no task withdrawn in any version of its module, and a mended one has a new ID", () => {
+  const first = holding("example/a", "0.1.0", A, ["one", "two"]);
+  const taskWithdrawals = { "example/a": { "0.1.0": { one: "wrong_key", two: "answer_leak" } } };
+  const previous = indexOf({ version: "0.1", previous: indexOf({ version: "0.1", packages: [first], release: "v0.1.0" }).index, packages: [first], release: "v0.2.0", taskWithdrawals }).index;
+  const next = (tasks, extra = {}) => indexOf({ version: "0.1", previous, packages: [holding("example/a", "0.2.0", B, tasks)], release: "v0.3.0", ...extra });
+  assert.deepEqual(next(["one-mended", "three"]).breaches, []);
+  assert.equal(next(["one-mended"]).index.modules["example/a"]["0.2.0"].withdrawn_tasks, undefined);
+  const held = next(["two", "one", "three"]);
+  assert.deepEqual(held.breaches.map((breach) => breach.rule), [TASKS_NOT_WITHDRAWN]);
+  assert.match(held.breaches[0].message, /example\/a 0\.2\.0 is new in the release, and holds the withdrawn task one, two: a mended task takes a new ID/);
+  // A task that the release itself withdraws, in an older version or in the new one, counts too.
+  assert.deepEqual(next(["three"], { taskWithdrawals: { "example/a": { "0.1.0": { three: "wrong_key" } } } }).breaches.map((breach) => breach.rule), [TASKS_NOT_WITHDRAWN]);
+  assert.deepEqual(next(["three"], { taskWithdrawals: { "example/a": { "0.2.0": { three: "wrong_key" } } } }).breaches.map((breach) => breach.rule), [TASKS_NOT_WITHDRAWN]);
+  // Another module's task by the same ID is another task.
+  assert.deepEqual(indexOf({ version: "0.1", previous, packages: [first, holding("example/b", "0.1.0", C, ["one"])], release: "v0.3.0" }).breaches, []);
 });
 
 test("an index lists the bundles of an entry in the order of code units", () => {

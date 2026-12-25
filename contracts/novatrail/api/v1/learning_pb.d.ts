@@ -804,7 +804,8 @@ export declare type ModuleLesson = Message<"novatrail.api.v1.ModuleLesson"> & {
 
   /**
    * The places of the task segments of its open run that have ended, in order: beside
-   * `LESSON_STATE_OPEN` alone.
+   * `LESSON_STATE_OPEN` alone. A segment that has not ended and whose task is stopped is not among
+   * them: the run goes past it only once the learner comes to it.
    *
    * @generated from field: repeated int32 ended_segments = 6;
    */
@@ -963,7 +964,8 @@ export declare type LessonRun = Message<"novatrail.api.v1.LessonRun"> & {
   packageDigest: string;
 
   /**
-   * The places of the task segments that have ended, in order.
+   * The places of the task segments that have ended, in order: that of an attempt closed
+   * `CLOSE_REASON_TASK_STOPPED` among them.
    *
    * @generated from field: repeated int32 ended_segments = 4;
    */
@@ -976,6 +978,17 @@ export declare type LessonRun = Message<"novatrail.api.v1.LessonRun"> & {
    * @generated from field: novatrail.api.v1.OpenAttemptRef open_attempt = 5;
    */
   openAttempt?: OpenAttemptRef | undefined;
+
+  /**
+   * The places of the task segments that have not ended and whose task is stopped, in order. Each
+   * counts as ended for the segments after it and for "lesson done", and no attempt of it begins:
+   * `app` goes past it when the learner comes to it. They are apart from `ended_segments`, since a
+   * lesson opens after the last segment that has ended, and what stands before a stopped task the
+   * learner may not have seen.
+   *
+   * @generated from field: repeated int32 stopped_segments = 6;
+   */
+  stoppedSegments: number[];
 };
 
 /**
@@ -1219,15 +1232,18 @@ export declare const LearningService: GenService<{
    * begins one attempt: once it has, another request by it gets `CAUSE_ALREADY_EXISTS`, and `app`
    * reads the open attempt of the profile; a choice of a lesson gets `invalid_argument`. An attempt
    * on a segment of a run whose package the image no longer gives ends the run
-   * `RUN_END_REASON_UNCHECKED` and gets `CAUSE_RUN_ENDED`, and `app` then asks `CheckPackages`. The
-   * answer is the attempt with the open view of its task, of an instance when the task is a
-   * template; the seed of the attempt never goes to the device. Refusals: `CAUSE_QUOTA`,
-   * `CAUSE_PLATFORM_LIMIT` and `CAUSE_NOT_ADMITTED`, when platform AI checks the task, and a lesson
-   * run stays open on them; `CAUSE_NOT_SUITABLE`, `CAUSE_NO_CURRENT_VERSION`,
-   * `CAUSE_PACKAGE_UNKNOWN`, `CAUSE_RUN_ENDED`, `CAUSE_SEGMENT_UNAVAILABLE`,
-   * `CAUSE_ALREADY_EXISTS`, `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_NOT_FOUND`,
-   * `CAUSE_KEY_ALREADY_USED` and `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets
-   * the same attempt and its open view.
+   * `RUN_END_REASON_UNCHECKED` and gets `CAUSE_RUN_ENDED`, and `app` then asks `CheckPackages`. A
+   * task that is stopped is begun by nobody, in any version of its module: a choice of it made
+   * before, or the same task again, gets `CAUSE_NO_CURRENT_VERSION`, and `app` asks `ChooseNext`; a
+   * segment with it gets `CAUSE_SEGMENT_UNAVAILABLE`, and the lesson goes past it. The answer is
+   * the attempt with the open view of its task, of an instance when the task is a template; the
+   * seed of the attempt never goes to the device. Refusals: `CAUSE_QUOTA`, `CAUSE_PLATFORM_LIMIT`
+   * and `CAUSE_NOT_ADMITTED`, when platform AI checks the task, and a lesson run stays open on
+   * them; `CAUSE_NOT_SUITABLE`, `CAUSE_NO_CURRENT_VERSION`, `CAUSE_PACKAGE_UNKNOWN`,
+   * `CAUSE_RUN_ENDED`, `CAUSE_SEGMENT_UNAVAILABLE`, `CAUSE_ALREADY_EXISTS`,
+   * `CAUSE_KEY_NOT_FOR_PROFILE`, `CAUSE_NOT_FOUND`, `CAUSE_KEY_ALREADY_USED` and
+   * `CAUSE_STILL_GOING`. A repeat with the same idempotency key gets the same attempt and its open
+   * view.
    *
    * @generated from rpc novatrail.api.v1.LearningService.BeginAttempt
    */
@@ -1307,10 +1323,11 @@ export declare const LearningService: GenService<{
   /**
    * "Lesson done": `app` sends it when the learner presses "Continue" on the last segment, and
    * repeats it until `api` answers. It ends the run `RUN_END_REASON_PASSED` once every task segment
-   * has ended, and the answer holds the engine's choice; a repeat on a run that ended so gets the
-   * same answer. Refusals: `CAUSE_SEGMENTS_NOT_ENDED`, with the places of the task segments that
-   * have ended, `CAUSE_RUN_ENDED` with another reason, `CAUSE_KEY_NOT_FOR_PROFILE` and
-   * `CAUSE_NOT_FOUND`. It carries no idempotency key: it repeats by the state of the run.
+   * has ended, one whose task is stopped counting as ended, and the answer holds the engine's
+   * choice; a repeat on a run that ended so gets the same answer. Refusals:
+   * `CAUSE_SEGMENTS_NOT_ENDED`, with the places of the task segments that have ended,
+   * `CAUSE_RUN_ENDED` with another reason, `CAUSE_KEY_NOT_FOR_PROFILE` and `CAUSE_NOT_FOUND`. It
+   * carries no idempotency key: it repeats by the state of the run.
    *
    * @generated from rpc novatrail.api.v1.LearningService.CompleteLesson
    */

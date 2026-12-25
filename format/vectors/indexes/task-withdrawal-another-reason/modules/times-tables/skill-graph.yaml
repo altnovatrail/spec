@@ -1,0 +1,7 @@
+# One skill, which teaches the multiplication table.
+skills:
+  products:
+    title: Products
+    description: Knows the product of any two whole numbers from 1 to 10.
+    teaches: [core.multiplication-table]
+    assessability: verdict

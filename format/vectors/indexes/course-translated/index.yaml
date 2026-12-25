@@ -2,7 +2,7 @@
 # entry holds the course as its file gives it, translations and all.
 release: v0.1.0
 courses:
-  - module_format_version: "0.11"
+  - module_format_version: "0.12"
     id: example/times-course
     version: "0.1.0"
     title: Times tables, step by step
@@ -20,26 +20,26 @@ courses:
       - grade: 2
         module: example/times-tables
 index:
-  module_format_version: "0.11"
+  module_format_version: "0.12"
   modules:
     example/smallest:
       "0.1.0":
-        module_format_version: "0.11"
-        package_digest: sha256:f2d3723b1e47a99cd77724acb562b62b6e229e78be3e7e6da8b0e876a270ee03
+        module_format_version: "0.12"
+        package_digest: sha256:67b3bbeccc4bb255ef329485af438cf7962b1008931c62c42454f49a60cfa31b
         release: v0.1.0
     example/times-tables:
       "0.1.0":
-        module_format_version: "0.11"
-        package_digest: sha256:02c13c934fbfb860c44bb6ae89ac4e3f3c91af381de7531fb55c66151b25c677
+        module_format_version: "0.12"
+        package_digest: sha256:bcb63d518b0fc835b92bfb9d8b56d7a1a729c37063eea5a74f210c07f91cecf7
         release: v0.1.0
         teaches: [core.division-with-remainder, core.multiplication-table]
   courses:
     example/times-course:
       "0.1.0":
-        module_format_version: "0.11"
+        module_format_version: "0.12"
         release: v0.1.0
         course:
-          module_format_version: "0.11"
+          module_format_version: "0.12"
           id: example/times-course
           version: "0.1.0"
           title: Times tables, step by step

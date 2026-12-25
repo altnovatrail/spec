@@ -1949,7 +1949,7 @@ export declare type ShowSolutionResponse = Message<"novatrail.api.v1.ShowSolutio
 export declare const ShowSolutionResponseSchema: GenMessage<ShowSolutionResponse>;
 
 /**
- * A report of a problem with the tutor's words.
+ * A report of a problem with the tutor's words, or with a task.
  *
  * @generated from message novatrail.api.v1.ReportProblemRequest
  */
@@ -1977,7 +1977,7 @@ export declare type ReportProblemRequest = Message<"novatrail.api.v1.ReportProbl
   idempotencyKey: string;
 
   /**
-   * Which of the tutor's words the report is about.
+   * What the report is about: which of the tutor's words, or the task.
    *
    * @generated from field: novatrail.api.v1.TutorReply reply = 4;
    */
@@ -1994,14 +1994,14 @@ export declare type ReportProblemRequest = Message<"novatrail.api.v1.ReportProbl
    * The tutor's words as `app` showed them, from 1 to 4000 Unicode code points: `api` keeps none of
    * the words of a correct answer, and the operator reads what was said. Of the portrait's letter,
    * from 1 to 8000: its paragraphs and its books, as `app` showed them, since a new letter replaces
-   * the one reported.
+   * the one reported. Beside the task, empty: words there get the code `invalid_argument`.
    *
    * @generated from field: string words = 6;
    */
   words: string;
 
   /**
-   * What is wrong with them, by a word of the closed set.
+   * What is wrong with what the report is about, by a word of the closed set.
    *
    * @generated from field: novatrail.api.v1.ProblemKind kind = 7;
    */
@@ -2015,10 +2015,10 @@ export declare type ReportProblemRequest = Message<"novatrail.api.v1.ReportProbl
   text: string;
 
   /**
-   * Whose action it is, beside the portrait's letter: an adult's, with the right `can_view`, or the
-   * learner's, with `can_learn`, at a profile of the category `adult` alone; there,
-   * `ACTION_UNSPECIFIED` gets the code `invalid_argument`. Not read beside an attempt, whose report
-   * is a learning request.
+   * Whose action it is, beside the portrait's letter and beside the task: an adult's, with the right
+   * `can_view`, or the learner's, with `can_learn`, at a profile of the category `adult` alone;
+   * there, `ACTION_UNSPECIFIED` gets the code `invalid_argument`. Not read beside the tutor's words
+   * of an attempt, whose report is a learning request.
    *
    * @generated from field: novatrail.api.v1.Action action = 9;
    */
@@ -2564,7 +2564,8 @@ export enum SubmissionEnd {
 export declare const SubmissionEndSchema: GenEnum<SubmissionEnd>;
 
 /**
- * Which of the tutor's words a report is about: the answer that brought them.
+ * What a report is about: which of the tutor's words, by the answer that brought them, or the task
+ * itself.
  *
  * @generated from enum novatrail.api.v1.TutorReply
  */
@@ -2633,6 +2634,16 @@ export enum TutorReply {
    * @generated from enum value: TUTOR_REPLY_CHECK = 8;
    */
   CHECK = 8,
+
+  /**
+   * The task itself, of an attempt of a task of a module: its statement, its picture, its answer or
+   * a verdict by its key. No words of the tutor's, and no rung. An attempt of a task from paper gets
+   * the code `invalid_argument`, one of a task of a module on the sheet too: a model judges it, and
+   * `api` keeps no version of the module with it.
+   *
+   * @generated from enum value: TUTOR_REPLY_TASK = 9;
+   */
+  TASK = 9,
 }
 
 /**
@@ -2641,7 +2652,8 @@ export enum TutorReply {
 export declare const TutorReplySchema: GenEnum<TutorReply>;
 
 /**
- * What is wrong with the tutor's words: the closed set the person picks one word of.
+ * What is wrong with the tutor's words, or with the task: the closed set the person picks one word
+ * of.
  *
  * @generated from enum novatrail.api.v1.ProblemKind
  */
@@ -2654,14 +2666,14 @@ export enum ProblemKind {
   UNSPECIFIED = 0,
 
   /**
-   * Wrong: the words say what is not so.
+   * Wrong: the words, or the task's statement or picture, say what is not so.
    *
    * @generated from enum value: PROBLEM_KIND_WRONG = 1;
    */
   WRONG = 1,
 
   /**
-   * Unclear: the learner could not follow them.
+   * Unclear: the learner could not follow them; of a task, it may be read in two ways too.
    *
    * @generated from enum value: PROBLEM_KIND_UNCLEAR = 2;
    */
@@ -2682,7 +2694,7 @@ export enum ProblemKind {
   HARMFUL = 4,
 
   /**
-   * The words ask for, or speak of, something personal.
+   * The words or the task ask for, or speak of, something personal.
    *
    * @generated from enum value: PROBLEM_KIND_PERSONAL = 5;
    */
@@ -2694,6 +2706,14 @@ export enum ProblemKind {
    * @generated from enum value: PROBLEM_KIND_OTHER = 6;
    */
   OTHER = 6,
+
+  /**
+   * Beside the task alone: a right answer was judged wrong, or a wrong one right. Beside any other
+   * reply the request is refused `invalid_argument`.
+   *
+   * @generated from enum value: PROBLEM_KIND_WRONG_VERDICT = 7;
+   */
+  WRONG_VERDICT = 7,
 }
 
 /**
@@ -3081,15 +3101,18 @@ export declare const AttemptService: GenService<{
   },
   /**
    * Reports a problem with the tutor's words of the attempt, from the screen of the task: a
-   * learning request with the right `can_learn`, on an open attempt or a closed one. `app` shows
-   * it to an adult alone, behind the PIN in a minor's profile. Or with the profile's portrait's
-   * letter, "Something is wrong here", which names no attempt: by an action of an adult with the
-   * right `can_view`, at every profile of the account, or by a learning action with `can_learn` at
-   * a profile of the category
-   * `adult`, the adult learner's own. A learning action at a profile of another category gets the
-   * code `permission_denied` with no `Refusal`: a child reads the letter and tells their grown-up
-   * of one that seems wrong, and the adult reports it. A profile with no letter gets
-   * `CAUSE_NOT_FOUND`. `api` keeps the report until the operator reviews it, within 3 days, and
+   * learning request with the right `can_learn`, on an open attempt or a closed one. `app` shows it
+   * to an adult alone, behind the PIN in a minor's profile. Or with the profile's portrait's
+   * letter, "Something is wrong here", which names no attempt, or with the task itself of an
+   * attempt, open or closed, `TUTOR_REPLY_TASK`: either by an action of an adult with the right
+   * `can_view`, at every profile of the account, or by a learning action with `can_learn` at a
+   * profile of the category `adult`, the adult learner's own. A learning action at a profile of
+   * another category gets the code `permission_denied` with no `Refusal`: a child tells their
+   * grown-up of a letter or a task that seems wrong, and the adult reports it. A profile with no
+   * letter gets `CAUSE_NOT_FOUND`, and so does an attempt the profile does not have. Beside the
+   * task `api` takes the module, its version and the task from the attempt and keeps them with the
+   * report, and nothing of the learner's work or answers; it takes a report of a task that is
+   * stopped already too. `api` keeps the report until the operator reviews it, within 3 days, and
    * for a year after, by its own clock, and the operator follows the path of escalation. Neither
    * `CAUSE_NO_CONSENT` nor `CAUSE_AGE_NEEDED` refuses it. The report keeps the words and the text
    * as they were written, so `app` asks the person to write no name in it.

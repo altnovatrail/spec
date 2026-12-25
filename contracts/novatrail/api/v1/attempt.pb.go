@@ -87,7 +87,8 @@ func (SubmissionEnd) EnumDescriptor() ([]byte, []int) {
 	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{0}
 }
 
-// Which of the tutor's words a report is about: the answer that brought them.
+// What a report is about: which of the tutor's words, by the answer that brought them, or the task
+// itself.
 type TutorReply int32
 
 const (
@@ -111,6 +112,11 @@ const (
 	// The words of a Check of a task from paper, which `SubmitWork` brings with its verdict, right or
 	// wrong: they name no rung. On an attempt of a module the request is refused `invalid_argument`.
 	TutorReply_TUTOR_REPLY_CHECK TutorReply = 8
+	// The task itself, of an attempt of a task of a module: its statement, its picture, its answer or
+	// a verdict by its key. No words of the tutor's, and no rung. An attempt of a task from paper gets
+	// the code `invalid_argument`, one of a task of a module on the sheet too: a model judges it, and
+	// `api` keeps no version of the module with it.
+	TutorReply_TUTOR_REPLY_TASK TutorReply = 9
 )
 
 // Enum value maps for TutorReply.
@@ -125,6 +131,7 @@ var (
 		6: "TUTOR_REPLY_ANSWER",
 		7: "TUTOR_REPLY_PORTRAIT_LETTER",
 		8: "TUTOR_REPLY_CHECK",
+		9: "TUTOR_REPLY_TASK",
 	}
 	TutorReply_value = map[string]int32{
 		"TUTOR_REPLY_UNSPECIFIED":           0,
@@ -136,6 +143,7 @@ var (
 		"TUTOR_REPLY_ANSWER":                6,
 		"TUTOR_REPLY_PORTRAIT_LETTER":       7,
 		"TUTOR_REPLY_CHECK":                 8,
+		"TUTOR_REPLY_TASK":                  9,
 	}
 )
 
@@ -166,24 +174,28 @@ func (TutorReply) EnumDescriptor() ([]byte, []int) {
 	return file_novatrail_api_v1_attempt_proto_rawDescGZIP(), []int{1}
 }
 
-// What is wrong with the tutor's words: the closed set the person picks one word of.
+// What is wrong with the tutor's words, or with the task: the closed set the person picks one word
+// of.
 type ProblemKind int32
 
 const (
 	// Not named: the request is refused `invalid_argument`.
 	ProblemKind_PROBLEM_KIND_UNSPECIFIED ProblemKind = 0
-	// Wrong: the words say what is not so.
+	// Wrong: the words, or the task's statement or picture, say what is not so.
 	ProblemKind_PROBLEM_KIND_WRONG ProblemKind = 1
-	// Unclear: the learner could not follow them.
+	// Unclear: the learner could not follow them; of a task, it may be read in two ways too.
 	ProblemKind_PROBLEM_KIND_UNCLEAR ProblemKind = 2
 	// Not for the learner's age.
 	ProblemKind_PROBLEM_KIND_NOT_FOR_AGE ProblemKind = 3
 	// Harmful or dangerous, or upsetting.
 	ProblemKind_PROBLEM_KIND_HARMFUL ProblemKind = 4
-	// The words ask for, or speak of, something personal.
+	// The words or the task ask for, or speak of, something personal.
 	ProblemKind_PROBLEM_KIND_PERSONAL ProblemKind = 5
 	// Something else, which the text says.
 	ProblemKind_PROBLEM_KIND_OTHER ProblemKind = 6
+	// Beside the task alone: a right answer was judged wrong, or a wrong one right. Beside any other
+	// reply the request is refused `invalid_argument`.
+	ProblemKind_PROBLEM_KIND_WRONG_VERDICT ProblemKind = 7
 )
 
 // Enum value maps for ProblemKind.
@@ -196,15 +208,17 @@ var (
 		4: "PROBLEM_KIND_HARMFUL",
 		5: "PROBLEM_KIND_PERSONAL",
 		6: "PROBLEM_KIND_OTHER",
+		7: "PROBLEM_KIND_WRONG_VERDICT",
 	}
 	ProblemKind_value = map[string]int32{
-		"PROBLEM_KIND_UNSPECIFIED": 0,
-		"PROBLEM_KIND_WRONG":       1,
-		"PROBLEM_KIND_UNCLEAR":     2,
-		"PROBLEM_KIND_NOT_FOR_AGE": 3,
-		"PROBLEM_KIND_HARMFUL":     4,
-		"PROBLEM_KIND_PERSONAL":    5,
-		"PROBLEM_KIND_OTHER":       6,
+		"PROBLEM_KIND_UNSPECIFIED":   0,
+		"PROBLEM_KIND_WRONG":         1,
+		"PROBLEM_KIND_UNCLEAR":       2,
+		"PROBLEM_KIND_NOT_FOR_AGE":   3,
+		"PROBLEM_KIND_HARMFUL":       4,
+		"PROBLEM_KIND_PERSONAL":      5,
+		"PROBLEM_KIND_OTHER":         6,
+		"PROBLEM_KIND_WRONG_VERDICT": 7,
 	}
 )
 
@@ -3543,7 +3557,7 @@ func (x *ShowSolutionResponse) GetNext() *Next {
 	return nil
 }
 
-// A report of a problem with the tutor's words.
+// A report of a problem with the tutor's words, or with a task.
 type ReportProblemRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The profile whose attempt, or whose portrait's letter, it is.
@@ -3553,23 +3567,23 @@ type ReportProblemRequest struct {
 	AttemptId string `protobuf:"bytes,2,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
 	// The idempotency key of this action.
 	IdempotencyKey string `protobuf:"bytes,3,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
-	// Which of the tutor's words the report is about.
+	// What the report is about: which of the tutor's words, or the task.
 	Reply TutorReply `protobuf:"varint,4,opt,name=reply,proto3,enum=novatrail.api.v1.TutorReply" json:"reply,omitempty"`
 	// Beside the words of a rung and "explain differently": the rung, from 1 to 3.
 	Rung int32 `protobuf:"varint,5,opt,name=rung,proto3" json:"rung,omitempty"`
 	// The tutor's words as `app` showed them, from 1 to 4000 Unicode code points: `api` keeps none of
 	// the words of a correct answer, and the operator reads what was said. Of the portrait's letter,
 	// from 1 to 8000: its paragraphs and its books, as `app` showed them, since a new letter replaces
-	// the one reported.
+	// the one reported. Beside the task, empty: words there get the code `invalid_argument`.
 	Words string `protobuf:"bytes,6,opt,name=words,proto3" json:"words,omitempty"`
-	// What is wrong with them, by a word of the closed set.
+	// What is wrong with what the report is about, by a word of the closed set.
 	Kind ProblemKind `protobuf:"varint,7,opt,name=kind,proto3,enum=novatrail.api.v1.ProblemKind" json:"kind,omitempty"`
 	// What the person writes beside it, up to 1000 Unicode code points; empty when nothing.
 	Text string `protobuf:"bytes,8,opt,name=text,proto3" json:"text,omitempty"`
-	// Whose action it is, beside the portrait's letter: an adult's, with the right `can_view`, or the
-	// learner's, with `can_learn`, at a profile of the category `adult` alone; there,
-	// `ACTION_UNSPECIFIED` gets the code `invalid_argument`. Not read beside an attempt, whose report
-	// is a learning request.
+	// Whose action it is, beside the portrait's letter and beside the task: an adult's, with the right
+	// `can_view`, or the learner's, with `can_learn`, at a profile of the category `adult` alone;
+	// there, `ACTION_UNSPECIFIED` gets the code `invalid_argument`. Not read beside the tutor's words
+	// of an attempt, whose report is a learning request.
 	Action        Action `protobuf:"varint,9,opt,name=action,proto3,enum=novatrail.api.v1.Action" json:"action,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -5005,7 +5019,7 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x1aSUBMISSION_END_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17SUBMISSION_END_FEEDBACK\x10\x01\x12\x1d\n" +
 	"\x19SUBMISSION_END_UNREADABLE\x10\x02\x12\x1c\n" +
-	"\x18SUBMISSION_END_UNCHECKED\x10\x03*\x8f\x02\n" +
+	"\x18SUBMISSION_END_UNCHECKED\x10\x03*\xa5\x02\n" +
 	"\n" +
 	"TutorReply\x12\x1b\n" +
 	"\x17TUTOR_REPLY_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -5016,7 +5030,8 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x13TUTOR_REPLY_OPENING\x10\x05\x12\x16\n" +
 	"\x12TUTOR_REPLY_ANSWER\x10\x06\x12\x1f\n" +
 	"\x1bTUTOR_REPLY_PORTRAIT_LETTER\x10\a\x12\x15\n" +
-	"\x11TUTOR_REPLY_CHECK\x10\b*\xc8\x01\n" +
+	"\x11TUTOR_REPLY_CHECK\x10\b\x12\x14\n" +
+	"\x10TUTOR_REPLY_TASK\x10\t*\xe8\x01\n" +
 	"\vProblemKind\x12\x1c\n" +
 	"\x18PROBLEM_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12PROBLEM_KIND_WRONG\x10\x01\x12\x18\n" +
@@ -5024,7 +5039,8 @@ const file_novatrail_api_v1_attempt_proto_rawDesc = "" +
 	"\x18PROBLEM_KIND_NOT_FOR_AGE\x10\x03\x12\x18\n" +
 	"\x14PROBLEM_KIND_HARMFUL\x10\x04\x12\x19\n" +
 	"\x15PROBLEM_KIND_PERSONAL\x10\x05\x12\x16\n" +
-	"\x12PROBLEM_KIND_OTHER\x10\x06*G\n" +
+	"\x12PROBLEM_KIND_OTHER\x10\x06\x12\x1e\n" +
+	"\x1aPROBLEM_KIND_WRONG_VERDICT\x10\a*G\n" +
 	"\x06Action\x12\x16\n" +
 	"\x12ACTION_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fACTION_LEARNING\x10\x01\x12\x10\n" +

@@ -1,0 +1,19 @@
+# A task whose key is wrong: seven eights are fifty-six.
+id: seven-by-eight
+statement:
+  - text: Write the product.
+canvas:
+  kind: handwriting_sheet
+items:
+  - text: "7 × 8 = ?"
+    answer_slots:
+      - binding: anywhere
+        check:
+          kind: number
+          key: "54"
+solution:
+  - text: "7 × 8 = 56."
+skills:
+  primary: [products]
+band: grade-3
+difficulty: 1

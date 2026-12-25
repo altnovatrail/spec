@@ -222,7 +222,8 @@ type GetManifestResponse struct {
 	// The open view of the package's manifest.
 	Manifest *OpenView `protobuf:"bytes,1,opt,name=manifest,proto3" json:"manifest,omitempty"`
 	// How many tasks the package holds: each task of the module counts once, a template too, whatever
-	// the number of its instances and the age categories it suits.
+	// the number of its instances and the age categories it suits, and one that is stopped too, since
+	// the count is the package's.
 	TaskCount int32 `protobuf:"varint,2,opt,name=task_count,json=taskCount,proto3" json:"task_count,omitempty"`
 	// How many tasks of the package train each skill of its skill graph, by the skill's local ID: a
 	// task counts once for each skill that is a primary skill of one of its items — the item's own
@@ -800,7 +801,8 @@ func (x *GetExamplesRequest) GetScreenLanguage() string {
 // The example tasks of a package.
 type GetExamplesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Each example, in the order of the manifest's `examples`: none when the manifest names none.
+	// Each example, in the order of the manifest's `examples`, but those whose task is stopped: none
+	// when the manifest names none.
 	Examples      []*Example `protobuf:"bytes,1,rep,name=examples,proto3" json:"examples,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1028,10 +1030,10 @@ func (x *GetSkillExamplesResponse) GetSkills() map[string]*SkillExamples {
 
 // The examples of one skill: up to three tasks of the package whose primary skills hold it —
 // neither a template, which needs a seed, nor a task that names age categories of its own, which
-// not every viewer may get. A task whose statement holds a picture comes first, and one with no
-// picture and an answer slot bound `choice`, whose options are closed, last; then the easiest
-// first: by the place of the band in the manifest's `bands`, then by difficulty, then by the ID of
-// the task.
+// not every viewer may get, nor one that is stopped. A task whose statement holds a picture comes
+// first, and one with no picture and an answer slot bound `choice`, whose options are closed, last;
+// then the easiest first: by the place of the band in the manifest's `bands`, then by difficulty,
+// then by the ID of the task.
 type SkillExamples struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The open view of each example task, in that order, the same as an attempt of it gets, with no
@@ -1268,9 +1270,14 @@ type PackageCheck struct {
 	// The package digest.
 	PackageDigest string `protobuf:"bytes,1,opt,name=package_digest,json=packageDigest,proto3" json:"package_digest,omitempty"`
 	// Whether the image gives it.
-	Status        PackageStatus `protobuf:"varint,2,opt,name=status,proto3,enum=novatrail.api.v1.PackageStatus" json:"status,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Status PackageStatus `protobuf:"varint,2,opt,name=status,proto3,enum=novatrail.api.v1.PackageStatus" json:"status,omitempty"`
+	// The local IDs of the tasks of the package that are stopped, by the operator of `api` or by its
+	// module index, in the order of their UTF-16 code units; a template by its own ID, with every
+	// instance. `app` leaves them out of the examples it keeps of the package. Empty beside a status
+	// other than `PACKAGE_STATUS_GIVEN`.
+	StoppedTaskIds []string `protobuf:"bytes,3,rep,name=stopped_task_ids,json=stoppedTaskIds,proto3" json:"stopped_task_ids,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *PackageCheck) Reset() {
@@ -1315,6 +1322,13 @@ func (x *PackageCheck) GetStatus() PackageStatus {
 		return x.Status
 	}
 	return PackageStatus_PACKAGE_STATUS_UNSPECIFIED
+}
+
+func (x *PackageCheck) GetStoppedTaskIds() []string {
+	if x != nil {
+		return x.StoppedTaskIds
+	}
+	return nil
 }
 
 var File_novatrail_api_v1_package_proto protoreflect.FileDescriptor
@@ -1400,10 +1414,11 @@ const file_novatrail_api_v1_package_proto_rawDesc = "" +
 	"\x14CheckPackagesRequest\x12'\n" +
 	"\x0fpackage_digests\x18\x01 \x03(\tR\x0epackageDigests\"S\n" +
 	"\x15CheckPackagesResponse\x12:\n" +
-	"\bpackages\x18\x01 \x03(\v2\x1e.novatrail.api.v1.PackageCheckR\bpackages\"n\n" +
+	"\bpackages\x18\x01 \x03(\v2\x1e.novatrail.api.v1.PackageCheckR\bpackages\"\x98\x01\n" +
 	"\fPackageCheck\x12%\n" +
 	"\x0epackage_digest\x18\x01 \x01(\tR\rpackageDigest\x127\n" +
-	"\x06status\x18\x02 \x01(\x0e2\x1f.novatrail.api.v1.PackageStatusR\x06status*\x83\x01\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x1f.novatrail.api.v1.PackageStatusR\x06status\x12(\n" +
+	"\x10stopped_task_ids\x18\x03 \x03(\tR\x0estoppedTaskIds*\x83\x01\n" +
 	"\rPackageStatus\x12\x1e\n" +
 	"\x1aPACKAGE_STATUS_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14PACKAGE_STATUS_GIVEN\x10\x01\x12\x1c\n" +

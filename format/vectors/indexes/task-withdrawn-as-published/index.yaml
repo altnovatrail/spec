@@ -1,0 +1,8 @@
+# The first release publishes the times tables 0.2.0 and withdraws a task of it at once: a version
+# leaves a withdrawn task out, rather than come out with it.
+release: v0.1.0
+withdrawn_tasks:
+  example/times-tables:
+    "0.2.0":
+      seven-by-eight: wrong_key
+refusal: module-index.tasks-not-withdrawn

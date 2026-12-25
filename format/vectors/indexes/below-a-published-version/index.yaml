@@ -3,17 +3,17 @@
 # as diff would have refused the new version: a release whose CI did not compare the versions is
 # caught here. Another version of the line of 0.2.0, above it, fixes 0.1.0 instead.
 previous:
-  module_format_version: "0.11"
+  module_format_version: "0.12"
   modules:
     example/times-tables:
       "0.1.0":
-        module_format_version: "0.11"
+        module_format_version: "0.12"
         package_digest: sha256:860ba9ff55af668cb068de2cb8b6e99d86f8739ed40e00d3c40bba34d71f7555
         release: v0.1.0
         teaches: [core.division-with-remainder, core.multiplication-table]
       "0.2.0":
-        module_format_version: "0.11"
-        package_digest: sha256:6ee5785bfbd5e8a13c1bf2e467b7d4b4bfd94e28512590b86dabe3e2dfb30115
+        module_format_version: "0.12"
+        package_digest: sha256:00d797e0aac32a5a4358c6298c86f92b69ab4a3a9bb85121bbe0e5128c09db92
         release: v0.2.0
         teaches: [core.division-with-remainder, core.multiplication-table]
 release: v0.3.0

@@ -102,7 +102,8 @@ export declare type GetManifestResponse = Message<"novatrail.api.v1.GetManifestR
 
   /**
    * How many tasks the package holds: each task of the module counts once, a template too, whatever
-   * the number of its instances and the age categories it suits.
+   * the number of its instances and the age categories it suits, and one that is stopped too, since
+   * the count is the package's.
    *
    * @generated from field: int32 task_count = 2;
    */
@@ -395,7 +396,8 @@ export declare const GetExamplesRequestSchema: GenMessage<GetExamplesRequest>;
  */
 export declare type GetExamplesResponse = Message<"novatrail.api.v1.GetExamplesResponse"> & {
   /**
-   * Each example, in the order of the manifest's `examples`: none when the manifest names none.
+   * Each example, in the order of the manifest's `examples`, but those whose task is stopped: none
+   * when the manifest names none.
    *
    * @generated from field: repeated novatrail.api.v1.Example examples = 1;
    */
@@ -508,10 +510,10 @@ export declare const GetSkillExamplesResponseSchema: GenMessage<GetSkillExamples
 /**
  * The examples of one skill: up to three tasks of the package whose primary skills hold it —
  * neither a template, which needs a seed, nor a task that names age categories of its own, which
- * not every viewer may get. A task whose statement holds a picture comes first, and one with no
- * picture and an answer slot bound `choice`, whose options are closed, last; then the easiest
- * first: by the place of the band in the manifest's `bands`, then by difficulty, then by the ID of
- * the task.
+ * not every viewer may get, nor one that is stopped. A task whose statement holds a picture comes
+ * first, and one with no picture and an answer slot bound `choice`, whose options are closed, last;
+ * then the easiest first: by the place of the band in the manifest's `bands`, then by difficulty,
+ * then by the ID of the task.
  *
  * @generated from message novatrail.api.v1.SkillExamples
  */
@@ -630,6 +632,16 @@ export declare type PackageCheck = Message<"novatrail.api.v1.PackageCheck"> & {
    * @generated from field: novatrail.api.v1.PackageStatus status = 2;
    */
   status: PackageStatus;
+
+  /**
+   * The local IDs of the tasks of the package that are stopped, by the operator of `api` or by its
+   * module index, in the order of their UTF-16 code units; a template by its own ID, with every
+   * instance. `app` leaves them out of the examples it keeps of the package. Empty beside a status
+   * other than `PACKAGE_STATUS_GIVEN`.
+   *
+   * @generated from field: repeated string stopped_task_ids = 3;
+   */
+  stoppedTaskIds: string[];
 };
 
 /**
@@ -756,7 +768,8 @@ export declare const PackageService: GenService<{
    * The example tasks of a package, which its manifest names in `examples`, as the page of the
    * module shows them: each by its open view, with its band, its difficulty and its primary skills,
    * which the manifest opens for an example alone. An example is no attempt: `api` records nothing,
-   * and the request has no ID of a profile, so every viewer gets the same examples.
+   * and the request has no ID of a profile, so every viewer gets the same examples. A task that is
+   * stopped is not among them, so an HTTP cache keeps the answer five minutes at most.
    *
    * @generated from rpc novatrail.api.v1.PackageService.GetExamples
    */
@@ -769,7 +782,8 @@ export declare const PackageService: GenService<{
    * The examples of each skill of a package, as the card of a skill on the skill map shows them: up
    * to three tasks the skill is primary to, each by its open view alone. An example of a
    * skill is no attempt either: `api` records nothing, and the request has no ID of a profile, so
-   * every viewer gets the same examples, whatever their band.
+   * every viewer gets the same examples, whatever their band. A task that is stopped is not among
+   * them, so an HTTP cache keeps the answer five minutes at most.
    *
    * @generated from rpc novatrail.api.v1.PackageService.GetSkillExamples
    */
@@ -792,9 +806,10 @@ export declare const PackageService: GenService<{
   /**
    * Which of the digests named the image of `api` still gives: of the account of the token, with
    * no ID of a profile, and `api` keeps none of them. `app` asks it when it starts, about the
-   * digests whose open views it keeps, and after `CAUSE_VERSION_NOT_GIVEN` or an answer `410` to a
-   * file of a device part. It erases the open views of a digest no longer given, and asks about a
-   * digest not known later.
+   * digests whose open views it keeps, and after `CAUSE_VERSION_NOT_GIVEN`, an answer `410` to a
+   * file of a device part or an attempt closed `CLOSE_REASON_TASK_STOPPED`. It erases the open
+   * views of a digest no longer given, and asks about a digest not known later. Of a digest given,
+   * the answer names the tasks that are stopped, which `app` leaves out of the examples it keeps.
    *
    * @generated from rpc novatrail.api.v1.PackageService.CheckPackages
    */

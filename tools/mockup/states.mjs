@@ -42,6 +42,8 @@ function lines(t, rows, below) {
   t.c.setState({ strokes: { ...t.c.state.strokes, [t.c.inkKey()]: out } });
 }
 const PAPER_WORK = ["3x = 20 − 5", "3x = 12", "x = 4"];
+// The grown-ups' PIN of the demo, digit by digit.
+const pin = (t) => { for (const k of "5555") t.v().grown.keys.find((x) => x.label === k).go(); };
 const MODULE_WORK = ["4 + 4 + 4 = 12", "12"];
 // A module's task card is taller than a crop of the page: its work starts under the card.
 const MODULE_BELOW = 100;
@@ -334,15 +336,14 @@ export const STATES = [
   { name: "home-switch", title: "Home, the profile's menu: who is learning, Settings, Help, Sign out", from: "home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },
   { name: "home-help", title: "Home, the adult's Help in the profile's menu", from: "home-switch", shows: "Report a problem", run: (t) => t.v().hs.openHelp() },
   { name: "settings", title: "Settings: the profiles, this device, the language, the own key, privacy; on the iPad the profile's page beside them", from: "home-switch", shows: "Privacy", run: (t) => t.v().hs.openSettings() },
-  { name: "settings-profile", title: "Settings: a profile's page, a hint mode changed and Save lit", from: "settings", shows: "Questions only", run: (t) => { t.v().st.profiles[0].open(); t.v().st.page.groups[2].rows[0].go(); } },
-  { name: "settings-unsaved", title: "Settings: leaving a profile's page with changes not saved — Save, Don't Save or Cancel", from: "settings-profile", shows: "Save changes?", run: (t) => t.v().st.close() },
+  { name: "settings-profile", title: "Settings: a profile's page, a hint mode changed, saved by itself", from: "settings", shows: "Questions only", run: (t) => { t.v().st.profiles[0].open(); t.v().st.page.groups[2].rows[0].go(); } },
   { name: "settings-device", title: "Settings: this device — its voice, what each profile keeps on it, and erasing it", from: "settings", shows: "Erase this", run: (t) => t.v().st.sideGroups[0].rows[0].open() },
   { name: "settings-key", title: "Settings: own AI key — the provider, the key, keeping it here, Connect, and what happens to it", from: "settings", shows: "About the key", run: (t) => t.v().st.sideGroups[0].rows[2].open() },
   { name: "settings-key-on", title: "Settings: own AI key connected — the provider and its last four, keeping it here, Replace and Remove", from: "settings-key", shows: "Replace the key", run: (t) => t.c.setState({ stKeyText: "sk-ant-api03", stKeyKeep: true, stKeyOn: true }) },
   { name: "settings-children", title: "Settings with two children: the profiles and Add a learner", from: "who-2", shows: "A child or a teen", run: toSettings },
   { name: "settings-full", title: "Settings with three children: Add a learner shut, with the count", from: "who-3", shows: "3 of 3 children. To add another, delete a profile in Settings.", run: toSettings },
   { name: "settings-child", title: "Settings: a child's page, Delete profile at its foot", from: "settings-full", shows: "Delete profile", run: (t) => t.v().st.profiles.find((p) => p.name === "Comet").open() },
-  { name: "settings-language", title: "Settings: a child's page, Русский chosen as the language of the profile, Save lit", from: "settings-child", shows: "Comet has no switch of their own.", run: (t) => t.v().st.page.groups.find((g) => g.head === "Language").rows[1].go() },
+  { name: "settings-language", title: "Settings: a child's page, Русский chosen as the language of the profile", from: "settings-child", shows: "Comet has no switch of their own.", run: (t) => t.v().st.page.groups.find((g) => g.head === "Language").rows[1].go() },
   { name: "settings-work", title: "Settings: a child's tasks and mistakes, why each task was given on its row", from: "settings-child", shows: "Why: practice after a mistake", run: (t) => kidRow(t, "Tasks and mistakes") },
   { name: "settings-work-ru", title: "The same in Russian", from: "settings-work", shows: "Почему: закрепить после ошибки", run: (t) => t.c.setState({ helpLang: "ru" }) },
   { name: "settings-work-mistake", title: "Settings: a mistake that repeats: the module's words and what helps", from: "settings-work", shows: "What helps", run: (t) => t.v().st.kid.secs[0].rows[0].go() },
@@ -351,6 +352,8 @@ export const STATES = [
   { name: "settings-work-failed", title: "Settings: a child's tasks not read: the failure and Try again", from: "settings-work", shows: "No connection.", run: (t) => t.c.setState({ kidLoad: "failed" }) },
   { name: "settings-work-none", title: "Settings: a child who has solved nothing yet", from: "settings-work", shows: "Nothing solved yet", run: (t) => t.c.setState({ kidLoad: "none" }) },
   { name: "settings-work-none-ru", title: "The same in Russian", from: "settings-work-none", shows: "Решённых задач пока нет", run: (t) => t.c.setState({ helpLang: "ru" }) },
+  { name: "settings-work-stopped", title: "Settings: a child's day with two tasks their module stopped, one open then and one solved before: neither counts, no number of mistakes", from: "settings-work", shows: "the task was stopped: it doesn’t count", run: (t) => t.c.setState({ kidStopped: true }) },
+  { name: "settings-work-stopped-ru", title: "The same in Russian", from: "settings-work-stopped", shows: "задачу убрали: она не считается", run: ru },
   { name: "settings-child-age", title: "Settings: a child's page with Age and country, a year past", from: "who-age-due", shows: "A year has passed since the age was given", run: (t) => (toSettings(t), t.v().st.profiles.find((p) => p.name === "Juniper").open()) },
   { name: "settings-export", title: "Settings: the export of a child's profile — the bar, the works copied one at a time, Cancel", from: "settings-child", shows: "Exporting Comet’s profile…", run: (t) => (t.v().st.page.groups.at(-3).rows[0].go(), exp(t, "build", 3)) },
   { name: "settings-export-again", title: "Settings: the export begun again, since a work changed on another device", from: "settings-export", shows: "starting again", run: (t) => exp(t, "again", 0) },
@@ -476,6 +479,18 @@ export const STATES = [
   { name: "again-marker", title: "More hint at the marker gave the module's own words: why, and Ask again in the pop-over", from: "module-task-marker", shows: "Count the matches standing up", run: (t) => (pop(t).more(), t.settle(), t.c.setState({ keyOut: { why: "limit" } })) },
   { name: "again-marker-ru", title: "The same in Russian: the pop-over", from: "module-task-marker", shows: "Спросить ещё раз", run: (t) => (pop(t).more(), t.settle(), t.c.setState({ keyOut: { why: "limit", lang: "ru" } })) },
   { name: "module-task-report", title: "A task of the olympiad module, Report a problem from the pop-over's flag", from: "module-task-marker", shows: "Send", run: (t) => pop(t).report() },
+  // "Report this task", from the flag at the end of the top bar: the form, and the thanks once it is sent.
+  { name: "module-task-report-task", title: "A task of the olympiad module, Report this task from the flag of the top bar: what is wrong with the task, a wrong verdict first, and the text", from: "module-task-option-wrong", shows: "The program judged the answer wrongly", run: (t) => t.v().flag.go() },
+  { name: "module-task-report-task-ru", title: "The same in Russian", from: "module-task-report-task", shows: "Программа неверно проверила ответ", run: ru },
+  { name: "module-task-report-task-sent", title: "The report of a task sent: thanks and the day it will be reviewed by, in the form's place", from: "module-task-report-task", shows: "Thank you: the report is sent", run: (t) => (t.v().rep.kinds[0].pick(), t.v().rep.send()) },
+  { name: "module-task-report-task-sent-ru", title: "The same in Russian", from: "module-task-report-task-sent", shows: "Спасибо: сообщение отправлено", run: ru },
+  { name: "module-task-report-task-pin", title: "Later: a task of the olympiad module in a child's profile, the flag, which bears a lock: the child is told to call a grown-up, and the PIN", slice: "later", from: "later-home", shows: "Only a grown-up can report a task. Call yours over.", run: (t) => (t.v().mods[0].solve(), t.settle(), t.v().flag.go()) },
+  { name: "module-task-report-task-pin-ru", title: "The same in Russian", slice: "later", from: "module-task-report-task-pin", shows: "Сообщить о задаче может только взрослый. Позови его.", run: ru },
+  // A task its module stopped while it was open: the next answer finds it out; the same task opened again.
+  { name: "module-task-stopped", title: "A task of the olympiad module stopped while it was open: It was taken away, with no verdict, no Hint and no Ask, the work in its place, and Next task", from: "module-task-options", shows: "It was taken away, and it doesn’t count", run: (t) => (lines(t, MODULE_WORK, MODULE_BELOW + 60), t.c.setState({ stopTask: true }), t.v().tr.opts[0].pick()) },
+  { name: "module-task-stopped-ru", title: "The same in Russian", from: "module-task-stopped", shows: "Её убрали, она не считается", run: ru },
+  { name: "task-over-stopped", title: "The stopped task opened again, by its address or after a reload: no sheet, the same words, Next task and Back to Home", from: "module-task-stopped", shows: "This task is closed", run: (t) => t.c.setState({ screen: "over", verdict: null }) },
+  { name: "task-over-stopped-ru", title: "The same in Russian", from: "task-over-stopped", shows: "На главную", run: ru },
   { name: "module-task-full", title: "A task of the olympiad module, the tutor's sheet over the whole screen", from: "module-task-rung", shows: "Not yet Read: 12", run: (t) => t.v().toggleTutorFull() },
   { name: "module-task-quota", title: "A task of the olympiad module, the tutor's time used up: Check reads no work", from: "module-task", shows: "the platform’s AI checks no work", run: (t) => (t.c.setState({ quotaOut: true }), t.ink(), t.v().check()) },
   { name: "module-choice", title: "A task with a choice: its options behind their button on the tracing paper", from: "module-task-correct", shows: "Which month will it be in 2 months?", run: (t) => t.v().next() },
@@ -743,6 +758,10 @@ export const STATES = [
   { name: "signs-solo-options", title: "On your own: the pairs crossed out, the options A–E opened from the blue button", from: "signs-solo", shows: "Task 3 of 4", run: (t) => (draw(t, out("A", "E", "B", "C")), sg(t).v.toggleOpts()) },
   { name: "signs-solo-wrong", title: "On your own, a wrong option tapped: Not yet by the key and the trap's words, the last answer — the option out of the row, named struck out in the panel, the others reshuffled on a blue band under two pips; the strokes sent, the marker under the row of cards, its pop-over with the first rung", from: "signs-solo-options", shows: "One more try — the last one", run: (t) => { sg(t).v.opts[0].pick(); t.settle(); sg(t).v.marks[0].press(); } },
   { name: "signs-solo-used-up", title: "On your own, a second wrong option tapped: the answers used up, every option faded, Not this time, and the lesson goes on as after a correct answer", from: "signs-solo-wrong", shows: "This task will come back later", run: (t) => sopt(t, "B").pick() },
+  { name: "signs-solo-report-task", title: "On your own, Report this task from the flag at the top right: the same form over the lesson", from: "signs-solo-options", shows: "The program judged the answer wrongly", run: (t) => sg(t).v.flag.go() },
+  { name: "signs-solo-stopped", title: "On your own, the task stopped by its module while it was open: It was taken away, with no verdict, every option faded, and the lesson goes on", from: "signs-solo-options", shows: "Let’s go on", run: (t) => (sgC(t).setState({ stopTask: true }), sg(t).v.opts[0].pick()) },
+  { name: "signs-solo-stopped-ru", title: "The same in Russian", from: "signs-solo-stopped", shows: "Идём дальше", run: ru },
+  { name: "signs-solo-skipped", title: "On your own, task 4 of 4 after the stopped one: its dot grey on the ladder, not green", from: "signs-solo-stopped", shows: "Task 4 of 4", run: next },
   { name: "signs-solo-right", title: "On your own, the right option tapped on the last answer: Correct, the option green", from: "signs-solo-wrong", shows: "D has three legs", run: (t) => sopt(t, "D").pick() },
   { name: "signs-solo-4", title: "On your own, task 4 of 4: the legs of five creatures, the work written line by line, the first mistake in its second line", from: "signs-solo-right", shows: "Task 4 of 4", run: (t) => (next(t), legs(t)) },
   { name: "signs-solo-4-finding", title: "Task 4, the option 17 tapped: Not yet by the key at once, the strokes sent, the tutor finding the place of the mistake", from: "signs-solo-4", shows: "is finding the place of the mistake", settle: false, run: (t) => (sg(t).v.toggleOpts(), sg(t).v.opts[0].pick()) },
@@ -1016,7 +1035,7 @@ export const STATES = [
     },
   },
   { name: "later-task-report-pin", title: "Later: Report a problem under the tutor's words in a child's task, tapped: the grown-ups' PIN", slice: "later", from: "later-task-call", shows: "Enter the PIN to report the tutor’s words", run: (t) => t.v().msgs.filter((m) => m.report).at(-1).doReport() },
-  { name: "later-task-report-form", title: "Later: the PIN entered: the form with the tutor's words", slice: "later", from: "later-task-report-pin", shows: "Report a problem with these words", run: (t) => { for (const k of "5555") t.v().grown.keys.find((x) => x.label === k).go(); } },
+  { name: "later-task-report-form", title: "Later: the PIN entered: the form with the tutor's words", slice: "later", from: "later-task-report-pin", shows: "Report a problem with these words", run: pin },
   { name: "later-kinds", title: "Later: the canvas kinds of other authors", slice: "later", from: "later-home", shows: "Number line", run: (t) => (t.v().openCamera(), t.v().capture(), t.settle(), t.v().start(), t.v().toggleMore()) },
   // Juniper, whose age category the deployment admits no AI for: Enumeration, whose tasks the tutor alone reads, has none for her.
   {

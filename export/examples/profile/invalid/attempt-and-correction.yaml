@@ -1,6 +1,6 @@
 # error: oneOf at #/evidence/0
 # A record of the evidence log is of an attempt or of an adult's correction, never both.
-format: 14
+format: 15
 profile_id: "p-2"
 owner: false
 pseudonym: "Orbit"
@@ -30,6 +30,7 @@ lesson_runs: []
 attempts: []
 paper_attempts: []
 sheet_attempts: []
+stopped_tasks: []
 choices: []
 evidence:
   - seq: 1
@@ -46,6 +47,7 @@ state:
   modules_release: "modules_release"
   format_window: "format_window"
   last_seq: 0
+  stops: 0
   modules: []
 works: []
 storage_consents: []

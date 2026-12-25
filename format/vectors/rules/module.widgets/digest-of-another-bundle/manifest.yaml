@@ -1,6 +1,6 @@
 # The bundle's file of cards names another digest than its bundle has: the bundle is not the one
 # the file was written for.
-module_format_version: "0.11"
+module_format_version: "0.12"
 id: example/with-a-widget
 version: "0.1.0"
 title: A module with widgets
