@@ -199,7 +199,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1127 | `spec`: бриф и макет урока 4 класса `matchsticks` | Claude | — | T1103, T1084 |
 | [ ] | T1128 | `spec`: бриф и макет урока 4 класса `enumeration` | Claude | — | T1103, T1084 |
 | [x] | T1129 | `spec`: бриф и макет урока 4 класса `divisibility` | Claude | — | T1103, T1084 |
-| [ ] | T1130 | `spec`: бриф и макет урока 4 класса `remainders` | Claude | — | T1103, T1084 |
+| [x] | T1130 | `spec`: бриф и макет урока 4 класса `remainders` | Claude | — | T1103, T1084 |
 | [ ] | T1131 | `spec`: бриф и макет урока 4 класса `legs-and-ears` | Claude | — | T1103, T1084 |
 | [x] | T1132 | `spec`: бриф и макет урока 4 класса `motion` | Claude | — | T1103, T1084 |
 | [x] | T1133 | `spec`: бриф и макет урока 4 класса `missing-digits` | Claude | — | T1103, T1084 |
@@ -308,10 +308,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1128. `spec`: бриф и макет урока 4 класса `enumeration`
 
 Как T1104: тема `enumeration`.
-
-#### T1130. `spec`: бриф и макет урока 4 класса `remainders`
-
-Как T1104: тема `remainders`.
 
 #### T1131. `spec`: бриф и макет урока 4 класса `legs-and-ears`
 
