@@ -185,7 +185,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [ ] | T1113 | `spec`: бриф и макет урока 4 класса `paths` | Claude | — | T1103, T1084 |
 | [x] | T1114 | `spec`: бриф и макет урока 4 класса `attributes` | Claude | — | T1103, T1084 |
 | [x] | T1115 | `spec`: бриф и макет урока 4 класса `number-puzzles` | Claude | — | T1103, T1084 |
-| [ ] | T1116 | `spec`: бриф и макет урока 4 класса `ordering` | Claude | — | T1103, T1084 |
+| [x] | T1116 | `spec`: бриф и макет урока 4 класса `ordering` | Claude | — | T1103, T1084 |
 | [x] | T1117 | `spec`: бриф и макет урока 4 класса `shape-sums` | Claude | — | T1103, T1084 |
 | [x] | T1118 | `spec`: бриф и макет урока 4 класса `fractions` | Claude | — | T1103, T1084 |
 | [x] | T1119 | `spec`: бриф и макет урока 4 класса `working-backwards` | Claude | — | T1103, T1084 |
@@ -304,10 +304,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1113. `spec`: бриф и макет урока 4 класса `paths`
 
 Как T1104: тема `paths`.
-
-#### T1116. `spec`: бриф и макет урока 4 класса `ordering`
-
-Как T1104: тема `ordering`.
 
 #### T1121. `spec`: бриф и макет урока 4 класса `rows-and-columns`
 
