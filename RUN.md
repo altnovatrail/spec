@@ -208,7 +208,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1136 | `spec`: бриф и макет урока 4 класса `alternation` | Claude | — | T1103, T1084 |
 | [x] | T1137 | `spec`: бриф и макет урока 4 класса `weighings` | Claude | — | T1103, T1084 |
 | [x] | T1138 | `spec`: бриф и макет урока 4 класса `pouring` | Claude | — | T1103, T1084 |
-| [ ] | T1139 | `spec`: бриф и макет урока 4 класса `games` | Claude | — | T1103, T1084 |
+| [x] | T1139 | `spec`: бриф и макет урока 4 класса `games` | Claude | — | T1103, T1084 |
 | [x] | T1179 | `widgets`: `sums` — сетка без названной суммы, признаки делимости, умножение столбиком | Claude | — | T1101 |
 | [x] | T1180 | `widgets`: `line` — пары в ряду чисел и два списка | Claude | — | T1101 |
 | [x] | T1181 | `widgets`: `dots` — периметр части, площадь по длинам, две палочки | Claude | — | T1101 |
@@ -304,10 +304,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1113. `spec`: бриф и макет урока 4 класса `paths`
 
 Как T1104: тема `paths`.
-
-#### T1139. `spec`: бриф и макет урока 4 класса `games`
-
-Как T1104: тема `games`.
 
 #### T1140. `widgets` + `modules`: урок 4 класса `digits`
 
