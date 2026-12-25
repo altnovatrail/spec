@@ -483,12 +483,11 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** none.
 - **Step:** begin at the end: find the numbers from which every move helps the other, and always leave one of them. Technique `leave-a-bad-number`.
 - **Riddle:** 4 stones, one or two at a time, the last one wins: how many do you take first? 1.
-- **Key:** 8 stones, one or two at a time, the last one wins: 1 single choice of what whoever finds 1 or 2 does, takes them all; 2 mark 3 as bad (state); 3 mark the next, 6 (state); 4 single choice of the first move, 2; 5 the game played to its end against the opponent, 3 left each round (state: the last stone taken).
-- **Fork:** `greedy-move` — 10 stones, one to three at a time: three taken leave 7, and the opponent leaves 4 —, against two, which leave 8; beside `own-turn-only`: each played with the opponent's best answer.
+- **Key:** 7 stones, one or two at a time, the last one wins, so that the greedy first move loses: 1 single choice of what whoever finds 1 or 2 does, takes them all; 2 mark 3 as bad (state); 3 mark the next, 6 (state); 4 single choice of the first move, 1; 5 the game played to its end against the opponent (state: the last stone taken).
+- **Fork:** 8 stones, one to four at a time: `greedy-move`, four taken, and the opponent takes the rest; `ignored-condition`, 6 left as in the old game; against three, which leave 5 — each played with the opponent's best answer —; then whether 3 and 6 are bad under the new rule: neither.
 - **Kind:** `games`, new. It is truly needed: in `moves` nobody answers and the verdict is the fewest moves; here every move of the child is answered, and the verdict is who can be sure to win.
-- **Lacks:** Key — the kind.
 - **Off:** a rook on a board; games that only look like games.
-- **Сам:** the first move of a heap; a heap that is bad to begin with; the last one loses; two heaps, or a rule of 1, 3 and 4.
+- **Сам:** the first move of a heap; the bad numbers to 14; a heap that is bad to begin with; a rule of 1, 4 and 5. Their statements tell the rule, which the pool's picture has on a card.
 - **Узнай:** beside `alternation`, moves with nobody against you, and `remainders`.
 
 ## The kinds
