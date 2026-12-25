@@ -176,12 +176,12 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `sums`, the middle of a cross of five from its two lines.
 - **Step:** all the numbers against all the lines: what is too many are the places that lie on two lines; and those left must still fit. Technique `all-against-lines`.
-- **Riddle:** a cross with the cards 2, 4, 6, 8 and 10, the row and the column 18 each: the middle, 36 − 30 = 6.
-- **Key:** a triangle of six circles, the cards 2, 4, 6, 8, 10 and 12, each side 24: 1 single choice of the cards together, 42; 2 of the three sides together, 72; 3 pick the circles counted twice, the corners; 4 single choice of the corners together, 30, and which cards they are, 8, 10 and 12; 5 two middles given, the rest filled (state: every side 24).
-- **Fork:** `shared-once` — the cards 3 to 8, each side 15: the corners make 45 − 33 = 12, against 33 ÷ 3 = 11 for a side —, beside `half-checked`, one side made right with the largest cards: each played by `suppose` of a corner's card, the side that breaks ringed; then the corners, 3, 4 and 5.
-- **Kind:** `sums`, the magic figures. **Lacks:** nothing: the sum of a side is told and the corners are asked; two middles given make the filling one. Сам — a star of five or six points, a cross of nine places.
+- **Riddle:** a cross with the cards 2, 4, 6, 8 and 10, the row 16 and the column 18: the middle, 34 − 30 = 4.
+- **Key:** a triangle of six circles, the cards 2, 4, 6, 8, 10 and 12, each side 24: 1 single choice of the cards together, 42; 2 of the three sides together, 72; 3 pick the circles counted twice, the corners; 4 pick the cards of the corners, 8, 10 and 12, the three that make 30; 5 two middles given, the rest filled (state: every side 24).
+- **Fork:** the cards 3 to 8, each side 15, 7 and 8 in place: first `half-checked`, one side made right and the next not, played by `suppose` of the top card, 3, 4 or 5, the place that breaks ringed; then `shared-once`, a choice in words: the corners make 45 − 33 = 12, against 33 ÷ 3 = 11 for a side.
+- **Kind:** `sums`, the magic figures. **Lacks:** nothing: the sum of a side is told and the corners are asked; two middles given make the filling one. Сам — a star of five or six points.
 - **Off:** the largest sum the lines can have; walls, which grade 3 had.
-- **Сам:** a cross whose lines have two sums; the last corner of a triangle; a cross of tens; a wall of thousands with a hole low down.
+- **Сам:** a cross of tens; a cross whose lines have two sums; the last corner of a triangle; a wall of thousands with a hole low down.
 - **Узнай:** beside `rows-and-columns`, a square whose sum nobody tells, and `shape-sums`.
 
 ### `ordering`
@@ -501,7 +501,7 @@ What the lessons ask of each kind, the topics after it. «Key» is required, «�
 - **Key, the grid with no sum told** — `rows-and-columns`. Scene: a `magic` grid of 3 by 3 with `diagonals` and `equal`, true, in place of `sum` and `sums`: every line makes one sum, which the panel does not write. The child fills places from the box, and `suppose` lays a number and writes out the two lines that then differ. Verdict: the goals `value` and `fill` as now, by the lines as equations against each other; the witness names the two lines, the place they share and what is left of each. Refused where the numbers given leave the asked place open.
 - **Key, tests of a number** — `divisibility`. Scene: `number` with some places given and one or more open, the box the digits; a condition that names one or two of 2, 3, 5, 9 and 10, beside odd and even; `digit_sum`, true, which writes the sum of the digits laid beside the number, "5 + 3 + 4 = 12". The child fills the place or supposes a digit; a supposition writes each test with its number and rings the one that fails. Verdict: the goal `value` of an open place, where one digit alone passes, and `largest` and `smallest` with the same tests — which also serves Сам of `digits`, shared by 5.
 - **Key, a product in a column** — `missing-digits`. Scene: `column` with the sign ×, a number of two or three places over one digit, a product to four places, "?", `*` and letters as in a sum, carries 0 to 8 written small. Moves and goals as in a sum; the witness goes from the ones and lists the digits each end leaves.
-- **Сам:** a star of five or six points, a cross with arms of two, nine places — `number-puzzles`; a column of four places over a 0, which stands today.
+- **Сам:** a star of five or six points — `number-puzzles`; a column of four places over a 0, which stands today.
 - **Words:** "The lines are equal", "Can be shared by 3: yes / no", "carried" — «Суммы равны», «Делится на 3: да / нет», «в уме».
 
 ### `line`

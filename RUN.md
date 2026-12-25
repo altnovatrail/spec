@@ -236,7 +236,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [ ] | T1148 | `widgets` + `modules`: урок 4 класса `views` | Claude | — | T1112, T1184 |
 | [ ] | T1149 | `widgets` + `modules`: урок 4 класса `paths` | Claude | — | T1113, T1182 |
 | [x] | T1150 | `widgets` + `modules`: урок 4 класса `attributes` | Claude | — | T1114, T1185 |
-| [ ] | T1151 | `widgets` + `modules`: урок 4 класса `number-puzzles` | Claude | — | T1115, T1102 |
+| [x] | T1151 | `widgets` + `modules`: урок 4 класса `number-puzzles` | Claude | — | T1115, T1102 |
 | [ ] | T1152 | `widgets` + `modules`: урок 4 класса `ordering` | Claude | — | T1116, T1186 |
 | [ ] | T1153 | `widgets` + `modules`: урок 4 класса `shape-sums` | Claude | — | T1117, T1187 |
 | [ ] | T1154 | `widgets` + `modules`: урок 4 класса `fractions` | Claude | — | T1118, T1102 |
@@ -324,10 +324,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1149. `widgets` + `modules`: урок 4 класса `paths`
 
 Как T1140: тема `paths`, бриф T1113.
-
-#### T1151. `widgets` + `modules`: урок 4 класса `number-puzzles`
-
-Как T1140: тема `number-puzzles`, бриф T1115.
 
 #### T1152. `widgets` + `modules`: урок 4 класса `ordering`
 
