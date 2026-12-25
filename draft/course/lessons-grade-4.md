@@ -201,13 +201,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `balance`, three pairs added and halved.
 - **Step:** two rows at once, no shape alone: cross out what stands in both, and the shapes left are worth the difference. Technique `cross-out-the-same`.
-- **Riddle:** ▲ and ● make 20, ▲ and three ● make 36: what is ●? 8.
-- **Key:** two ▲ and three ● make 84, two ▲ and seven ● make 132: 1 joined ring of what stands in both; 2 the first row taken off the second (state: four ● and 48); 3 the rest shared by four (state: ● and 12); 4 back in the first row, single choice of the two ▲, 48; 5 single choice of ▲, 24.
-- **Fork:** `compared-unlike` — two ▲ and ● make 50, three ▲ and two ● make 80: the 30 are ▲ and ● together, not ▲ alone —, each played by `suppose` of ▲ in both rows: 30 breaks the first; then ▲, 20.
+- **Riddle:** a star and a square make 20, the star and three squares 36: what is the square? 8.
+- **Key:** two ▲ and three ● make 96, two ▲ and seven ● make 144: 1 single choice of the row that stands whole inside the other; 2 the first row taken off the second (state: four ● and 48); 3 the rest shared by four (state: ● and 12); 4 back in the first row, single choice of ▲, 30.
+- **Fork:** `compared-unlike` — two diamonds and a heart make 50, three diamonds and two hearts 80: the 30 are a diamond and a heart together, not a diamond alone —, a wrong pick played by `suppose` of the diamond in both rows: 30 breaks both; then the diamond, 20.
 - **Kind:** `balance`, rows of shapes.
-- **Lacks:** Key — a row taken off another as the learner's move, and what is left shared by any number. Сам — a row taken two or three times.
+- **Lacks:** a unit beside a number of a row, so a statement of Сам says that it is in grams.
 - **Off:** pans with weights in kilograms and grams.
-- **Сам:** one shape more; a shape worth several of another; two rows with things that weigh; a row with "+" and one with "−".
+- **Сам:** one pear more; a row with "+" and one with "−"; two rows with things that weigh; a row taken twice.
 - **Узнай:** beside `legs-and-ears`, where the number of things is told, and `equal-groups`.
 
 ### `fractions`
