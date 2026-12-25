@@ -99,11 +99,11 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Step:** the squares are in rows, so length times width; and a frame is the whole without its middle. Technique `box-round`, beside `length-times-width`.
 - **Riddle:** a room of 7 by 5 metres with a rug of 4 by 3: 23 square metres bare.
 - **Key:** a path 1 metre wide round a bed of 7 by 4: 1 ring the two ends of the long side where the path lies; 2 single choice of the whole length, 9 (8 the trap); 3 of the whole width, 6; 4 the whole, 54; 5 the bed, 28; 6 the path, 26.
-- **Fork:** `frame-one-side` — a frame 1 wide round a picture of 6 by 3: 7 × 4 − 18 = 10 against 8 × 5 − 18 = 22 —, beside `perimeter-for-area`, 18: each `suppose` lays the outer rectangle it reckons with.
+- **Fork:** `frame-one-side` — a path 1 wide round a sandpit of 6 by 3: 7 × 4 − 18 = 10 against 8 × 5 − 18 = 22 —, beside `perimeter-for-area`, 18: each `suppose` lays the outer rectangle it reckons with.
 - **Kind:** `dots`, the plane figure with its lengths.
-- **Lacks:** Key — the area of a figure of square corners told by its lengths; a rectangle inside another, and the area between; a path of one width round it.
+- **Lacks:** nothing of the kind; touches in Сам.
 - **Off:** rectangles of one perimeter in a list; a side twice as long.
-- **Сам:** a floor of two parts; the width from the area; a path round a pool; the corner taken off the whole.
+- **Сам:** a wall without its window; a stage with a gap; the border of a quilt; the side of stone steps.
 - **Узнай:** beside `lengths`, the way round, and `cutting`, the piece that fits.
 
 ### `equal-groups`
