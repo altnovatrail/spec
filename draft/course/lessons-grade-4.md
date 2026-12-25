@@ -1,0 +1,625 @@
+# The lessons of grade 4: the map
+
+For the session that writes or changes a lesson of grade 4 of `olympiad-tasks-4`, its brief or a kind of `widgets` it stands on. Each topic's row says what its lesson teaches beyond grade 3 — for a topic new to the course, its first step —, on which widget kind it stands, what that kind lacks and which tasks stay out of the lesson; each kind's section gathers what the lessons ask of it, each need once. Read «For every row», «Numbers to 10 000, every kind», your topic's row and its kind's section. The words, numbers and scenes of a lesson are in its file `lessons/<topic>.yaml` and its brief `draft/lesson-4-<topic>/`; the idea of a topic and its catalog of mistakes are the module's sources. It is a draft, like the rest of `draft/`: where it differs from the documents, the documents win.
+
+## For every row
+
+- **The lesson's way** is that of grades 1 to 3: Загадка, Ключ, Развилка, Сам, Узнай, Шкатулка; each component one panel of a standard kind; each step a tap or a choice judged by a program, or a state of the widget the step expects at «Проверить». A lesson of grade 4 teaches one thought that opens a class of olympiad problems, and grade 3's step is used in it, never taught again.
+- **Touches.** No lesson of grade 4 needs a touch beyond the taps of a lesson's step — cross out, ring, joined ring, tick, bar, hop — and the moves of its kind. No step is a drawing that AI checks, and none waits for an AI.
+- **A number** is picked in the tutor's panel as a single choice, or written by a move of the kind. A kind holds the picture and the state, not every number of the chain.
+- **The numbers here** are the lesson's own, chosen so that no example of the topic's idea is the same task, and worked out before they were written; where a thought has a few small cases alone — nine things on a balance, a small heap of a game —, the numbers are everybody's and the story is the lesson's own. The brief checks them against the topic's pool too, for the leak check, and takes others of the same form where the pool has them. Texts keep the module's limits of reading: 20 words a sentence, 90 a statement, numbers to 10 000. A part of a whole is a word, to a tenth; no ratio sign, percent, decimal or number below zero: a wrong answer "takes points away" and the score stays above zero. Money is coins of no real currency.
+- **The Riddle** is asked before the thought is known, with a guess and no verdict; its numbers are small enough that the Box can give the whole reason. **The Box** asks the Riddle again on the Key's kind, then why: the right reason is the row's Step in a sentence, the wrong ones its Fork's trap and one more mistake of the topic. Its card is the row's technique, an ID of `ways.md`.
+- **The Fork** plays its options as moves from the step's position, a few told in words alone; a single choice follows it. Its trap is a mistake of the topic, named here by its ID in `mistakes.md`.
+- **Узнай** stands on `cards`: four tasks, two of this class; the row names the neighbours the other two are taken from, which look alike and ask another thought.
+- **The kind** is the one the Riddle, the Key, the Fork and the Box stand on.
+- **Сам** is four twins of the topic's tasks on the lesson's kind, each with a `choice` slot. The pool was being written when this map was, so a row names the four ideas; the lesson picks the tasks and names its twins `<topic>-<kind>-<slug>`.
+- **Off** names the ideas of the topic that stay on the handwriting sheet because the kind does not draw them or they ask another step.
+- **Lacks** says what the kind does not have at the release the map was read against, `kinds/` of `widgets` on the epic's branch with numbers to 10 000 in: «Key» is needed by the Key or the Fork and a lesson cannot go without it; «Сам» is wanted for twins alone and may wait as a row of `widgets`' `run/DEBT.md`. «Nothing» means the Key and the Fork go today: the scenes of the Key, or scenes of their form, were proven by the kind's solver as it stands.
+- **The panel**: an iPad of 1180 × 820 and a phone of 390 × 844, where the sheet under the statement leaves about 230 points of height and a panel 298 wide; what is touched and the options are in sight together, a target is at least 24 × 24, and no step moves what stands. A thing that comes later has its room from the first step.
+
+## Numbers to 10 000, every kind
+
+A limit is raised only where a lesson asks it, and the scene's own numbers choose the domain: a scene to 1000 keeps its key, its proof and its count of states. The limits of states are 5,000 for `line`, `bars`, `boxes`, `tree`, `sums`, `expr`, `logic`, `cycle`, `dots` and `solids`, 3,000 for `cells`, `cards` and `balance`, and 20,000 for a game.
+
+- **Seven kinds take them**: `sums`, `expr`, `moves`, `bars`, `line`, `balance` and `dots`. Four digits are read on a phone in each.
+- **`sums`** past 1000 reads a figure's lines as equations, so a wall of thousands is cheap. A wall or a magic figure with numbers from about 200 to 1000 in which two open places must be found together is still refused as past the limit of work: choose tens, or thousands.
+- **`bars`**: a part with a four-digit number is no thinner than a ninth of the longest strip, a seventh beside a brace by all the strips; so at most eight or six such parts in a strip.
+- **`balance`** past 1000 tells its rows through one another; three shapes in three rows are proven.
+- **`cards`** holds circles whose parts are at most 100 until the third circle comes, which takes them to 1000.
+- **`tree`, `cycle`, `cells`, `logic`, `solids`** hold no such number and need none: a coin's face has three digits, and a year is 365 or 366 days.
+
+## Tier 1 — foundations
+
+### `digits`
+
+- **Grade 3:** `sums`, three places filled from the front; a condition changes the choice as late as it can.
+- **Step:** a rule for the end speaks first: try each digit that may stand last, build the best number for each from the front, compare the two. Technique `last-digit-first`.
+- **Riddle:** the smallest even number of 0, 3, 4 and 7: 3074, where the smallest of all, 3047, is odd.
+- **Key:** the smallest even number of the cards 2, 5, 8, 9: 1 pick the cards that may stand last, 2 and 8; 2 with 2 last, the rest laid from the front (state: 5892); 3 with 8 last (state: 2598); 4 single choice of the smaller, 2598.
+- **Fork:** `missed-case` — the largest odd number of 2, 5, 7, 8: 8527 with the 7 last, never tried with the 5 —, beside `ignored-condition`, 8752: each played by `suppose` of the last card; then the number, 8725.
+- **Kind:** `sums`, the figure number.
+- **Lacks:** nothing. Сам — a test of sharing by 5 or 10, which `divisibility` brings.
+- **Off:** cards struck out of a row, beads on rods, a sum of digits, how many digits are written.
+- **Сам:** the largest even with one even card; the smallest odd of four; four of five cards; the smallest that 5 shares.
+- **Узнай:** beside `divisibility`, whose test is the sum of the digits, and `enumeration`, which asks how many numbers.
+
+### `patterns`
+
+- **Grade 3:** `line`, a row that grows by one step or by a growing one, a far stage.
+- **Step:** a long row is added up by pairs from its ends: every pair makes the same, so one pair times the pairs. Technique `pair-the-ends`.
+- **Riddle:** shelves with 6, 10, 14, 18, 22 and 26 books: 96 in all, 3 pairs of 32.
+- **Key:** eight numbers, 4, 7, 10 and on to 25: 1 the first and the last joined (move `pair`), single choice of what they make, 29; 2 the second and the last but one joined, 29 again; 3 the rest joined (state: four pairs); 4 single choice of the pairs, 4 (8 the trap); 5 single choice of the sum, 116.
+- **Fork:** `middle-unpaired` — 5, 8, 11, 14, 17: 66 with three pairs, 44 with the middle left out, 55 with it added alone —, each played by `suppose` as its pairs.
+- **Kind:** `line`, number cards on places, the goal `pattern`.
+- **Lacks:** Key — two places joined as a pair, and the goal of the row's sum. Сам — a row that doubles or trebles, and the first place above a bound.
+- **Off:** figures of matches; the largest stage that so many tiles build, whose stages the panel does not hold.
+- **Сам:** a sum by pairs told by the first, the step and the count; the middle number from the sum; a row that doubles, the first above a bound; two rows by turns, a far place.
+- **Узнай:** beside `remainders`, a row that repeats, and `working-backwards`, a chain of steps.
+
+### `compare-groups`
+
+- **Grade 3:** `bars`, two amounts with their difference, a chain of three with their sum.
+- **Step:** three amounts, the third told by the second, are all said by one and the same bar, and what is over it is taken off first. Technique `draw-bars`.
+- **Riddle:** Ben has twice as many as Ana, Cleo as many as both together, 96 in all: 6 parts of 16, Cleo 48.
+- **Key:** Leo has 3 times as many as Kit, Ann 4 more than Leo, 88 in all: 1 single choice of Ann's parts, 3 and a piece; 2 cross out the piece of 4; 3 single choice of what the equal parts make, 84; 4 single choice of the parts, 7 (3 the trap `parts-miscounted`); 5 a part's number written (move `write`, state: 12); 6 single choice of Ann's, 40 (36 `stopped-early`).
+- **Fork:** `extra-not-taken-off` — one, two, and two parts with 10 more, 85 in all: 85 ÷ 5 = 17 against 75 ÷ 5 = 15 —, each played by `suppose` of the unit: the brace by all breaks.
+- **Kind:** `bars`, strips. **Lacks:** nothing.
+- **Off:** a gift or a loss with "times as many" before and after, whose bars are cut anew.
+- **Сам:** one, two and five parts with their sum; "as many as the other two together"; two extras; the third told by the second and one that falls short.
+- **Узнай:** beside `ratio-sharing`, where nobody has one part, and `legs-and-ears`, two totals.
+
+### `lengths`
+
+- **Grade 3:** `dots`, equal squares in a figure, the sides inside it, a side told by the perimeter.
+- **Step:** a side the task does not tell is said by the short sides of a part, so the way round a part tells the whole. Technique `side-in-parts`.
+- **Riddle:** a square cut into 2 equal strips; round one strip is 42 cm; round the square, 56.
+- **Key:** a square cut into 3 equal strips; round one strip is 56 cm: 1 single choice of how many short sides the long one is, 3; 2 the strip walked round, its sides said in short sides, 3, 1, 3, 1 (state); 3 single choice of them all, 8; 4 single choice of a short side, 7; 5 single choice of the square's side, 21 (`stopped-early` gives it for the end); 6 its perimeter, 84.
+- **Fork:** `inner-sides-counted` — round the square is 72 cm, round one of its three strips? 24 by sharing the way round, against 48 —, `suppose` laying the sides each counts.
+- **Kind:** `dots`, the plane figure.
+- **Lacks:** Key — a part of the figure with its perimeter, told or asked, and a side written as so many short sides.
+- **Off:** a road with two ways that overlap, which is a line; kilometres; squares of different sizes in a rectangle.
+- **Сам:** a square of strips from the whole to the part; four tiles in a big rectangle; a notch in a side; a stair by its box.
+- **Узнай:** beside `area`, the squares inside, and `posts-and-gaps`, points on a side.
+
+### `cutting`
+
+- **Grade 3:** `cells`, options of a cut held against the squares of a part, turned but never turned over.
+- **Step:** first the count says which pieces can make the board, then the shape, and a piece may be turned over. Technique `find-the-side`.
+- **Riddle:** a floor with a hole of five squares and four pieces: the one that fits only turned over.
+- **Key:** a board of 4 by 4 and four pieces of 7, 9, 9 and 8 squares, two make it: 1 single choice of the squares of the board, 16; 2 cross out the piece whose count finds no partner, the 8; 3 the 7 laid in a corner (state); 4 the first 9 tried in words, a square stays bare; 5 the second 9 turned over and laid (state: the board full).
+- **Fork:** `turned-is-different` — the piece thrown out because it lies as in a mirror —, beside `squares-not-counted`, two pieces of 8 and 9: each laid as its move leaves it.
+- **Kind:** `cells`, a set of pieces laid on a sheet, `flip` true. **Lacks:** nothing: the Key's scene is proven, and the same scene with `flip` false has no answer. The brief keeps a set to four pieces or five.
+- **Off:** the fewest cuts of a slab laid in piles; a cut like a stair with one part slid; four mats of five on a phone.
+- **Сам:** a hole and its piece; two of five for a board; a figure in two equal parts, one turned over, by options; the piece not needed, by its count.
+- **Узнай:** beside `area`, a number of squares, and `mirror-and-turn`, a sheet that is folded.
+
+### `area`
+
+- **Grade 3:** `dots`, squares and halves counted on squared paper.
+- **Step:** the squares are in rows, so length times width; and a frame is the whole without its middle. Technique `box-round`, beside `length-times-width`.
+- **Riddle:** a room of 7 by 5 metres with a rug of 4 by 3: 23 square metres bare.
+- **Key:** a path 1 metre wide round a bed of 7 by 4: 1 ring the two ends of the long side where the path lies; 2 single choice of the whole length, 9 (8 the trap); 3 of the whole width, 6; 4 the whole, 54; 5 the bed, 28; 6 the path, 26.
+- **Fork:** `frame-one-side` — a frame 1 wide round a picture of 6 by 3: 7 × 4 − 18 = 10 against 8 × 5 − 18 = 22 —, beside `perimeter-for-area`, 18: each `suppose` lays the outer rectangle it reckons with.
+- **Kind:** `dots`, the plane figure with its lengths.
+- **Lacks:** Key — the area of a figure of square corners told by its lengths; a rectangle inside another, and the area between; a path of one width round it.
+- **Off:** rectangles of one perimeter in a list; a side twice as long.
+- **Сам:** a floor of two parts; the width from the area; a path round a pool; the corner taken off the whole.
+- **Узнай:** beside `lengths`, the way round, and `cutting`, the piece that fits.
+
+### `equal-groups`
+
+- **Grade 3:** `bars`, one group from several, boxes to fill and what is left.
+- **Step:** when nobody tells the price of a group alone, the difference of two purchases is so many things: find one from it. Technique `one-first`.
+- **Riddle:** 6 notebooks cost 90; what do 4 cost? 60.
+- **Key:** 7 boxes of pegs hold 45 more than 4 such boxes: 1 ring the boxes that make the 45, three; 2 single choice of what one box holds, 15; 3 the number written in every part (move `write`, state: 15); 4 single choice of the 7 boxes, 105.
+- **Fork:** `added-for-scaled` — 5 cups cost 120, so 8 cost 123 —, beside `stopped-early`, 24: each played by `suppose` at the "?"; then 192.
+- **Kind:** `bars`, strips. **Lacks:** nothing. Сам — the same unknown piece in two strips, a parcel paid for twice.
+- **Off:** packs of two sizes and the cheapest way; workers and hours, two things that change.
+- **Сам:** the price of one, then of nine; how many a sum buys and what is left; two purchases of one thing; kilograms turned into grams once.
+- **Узнай:** beside `shape-sums`, two kinds in both purchases, and `ratio-sharing`.
+
+### `mirror-and-turn`
+
+- **Grade 3:** `cells`, paper folded along straight lines and opened one fold at a time.
+- **Step:** across a slanting fold a hole goes straight at the line and as many squares beyond it: row and column change places. Technique `square-by-square`.
+- **Riddle:** a napkin of 6 by 6 folded corner onto corner, a hole in row 5, column 2: where is the other? Row 2, column 5.
+- **Key:** a sheet of 6 by 6 folded along both slanting lines, one hole through four layers: 1 ring the last fold; 2 a hop from the hole straight at it and beyond; 3 the last fold opened with its two holes (state); 4 the first fold opened (state: four holes); 5 single choice of the holes, 4 (2 the trap `one-fold-only`).
+- **Fork:** `slanted-as-straight` — the hole copied along its row, as over an upright line —, against row and column changed: each laid by `suppose` as the open sheet it makes.
+- **Kind:** `cells`, paper that opens fold by fold.
+- **Lacks:** Key — a fold along a slanting line of a square sheet, alone and after another.
+- **Off:** a snipped tip of the triangle; the order of a mirror and a turn, which grade 3's card played; a pile seen from behind.
+- **Сам:** one slanting fold and two holes; a slanting and a straight fold; two slanting folds; which hole was punched, back from the open sheet.
+- **Узнай:** beside `cutting`, pieces turned over, and `nets`, a solid that is folded.
+
+### `views`
+
+- **Grade 3:** `solids`, a block counted by layers, with corners off and tunnels through it.
+- **Step:** a painted block sawn apart: the place of a cube — corner, edge, middle of a face, inside — says how many of its faces are painted. Technique `sort-by-place`.
+- **Riddle:** a cube of 3 by 3 by 3, painted all over and sawn: how many small cubes have no paint? 1.
+- **Key:** a block of 4 by 3 by 3 painted all over: 1 tap a corner cube, single choice of its painted faces, 3; 2 pick the cubes along one long edge between its corners, two; 3 single choice of all with two painted faces, 16 (24 the trap `edge-with-corners`); 4 the block sawn apart (state), single choice of those with none, 2; 5 the check: 8, 16, 10 and 2 make 36.
+- **Fork:** `ignored-condition` — the cube of 3 by 3 by 3 stands on a table and its bottom has no paint; how many have exactly one painted face? 6 as if painted all over, 9 —, `suppose` colouring the cubes each counts.
+- **Kind:** `solids`, the block.
+- **Lacks:** Key — paint on the block, on all faces or all but some; the block sawn apart; the goal how many cubes have so many painted faces. Сам — the fewest cubes three pictures allow.
+- **Off:** shapes glued of cubes and their faces.
+- **Сам:** exactly three; exactly two; none; the bottom without paint.
+- **Узнай:** beside `nets`, a cube unfolded, and `area`, the squares of one face.
+
+### `paths`
+
+- **Grade 3:** `cells`, a robot's program and a shortest walk with a stop.
+- **Step:** one stroke: count the lines at each point; a point with an odd number can only be the start or the end, so a figure has none of them or two. Technique `count-the-lines`.
+- **Riddle:** a house, a square with both diagonals and a roof: can it be drawn in one stroke? Yes, from a foot.
+- **Key:** two squares side by side, six points and seven lines: 1 single choice of the lines at a corner, 2; 2 pick the points with an odd number, two; 3 single choice of where the stroke starts, one of them; 4 the figure drawn (state: seven lines, none twice); 5 single choice of where it ended, the other.
+- **Fork:** `started-at-even` — the same stroke begun at a corner gets stuck with a line left —, beside `judged-by-look`, a square with both diagonals and no point where they cross, which "looks easy" and has four odd points: each played as its stroke so far.
+- **Kind:** `dots`, points and lines — not `cells`, whose walkers step from square to square and whose cell has no count of lines: a drawing of points with the lines between them, no line crossed unnamed, is the scene of `dots` as it stands.
+- **Lacks:** Key — the stroke, drawn from point to point, and its goals.
+- **Off:** maps with lengths, round trips, walks that gather the most.
+- **Сам:** which of the figures cannot be drawn, by one of them; where the walk starts and ends; which new line brings the pencil home; the fewest strokes with four odd points.
+- **Узнай:** beside `enumeration`, how many ways, and `lengths`, how long a way.
+
+### `attributes`
+
+- **Grade 3:** `cards`, two circles with a neither, from the middle to a part.
+- **Step:** three circles are filled from the middle outwards, each part once. Technique `middle-first`.
+- **Riddle:** 14 children draw and sing, 6 of them dance too: how many do just these two? 8.
+- **Key:** 29 draw, 13 draw and sing, 10 draw and dance, 6 do all three; how many only draw? 1 ring the part where all three meet; 2 its 6 written (state); 3 single choice of those who draw and sing alone, 7 (13 the trap `three-counted-in-two`), written; 4 draw and dance alone, 4, written (state); 5 single choice of those who only draw, 12.
+- **Fork:** `shared-once` beside `three-counted-in-two` — lists of 18, 15 and 11, 7 children on exactly two and 4 on all three: 44, 33 with the middle off once, 29 —, each `suppose` laying the counts it makes.
+- **Kind:** `cards`, the circles.
+- **Lacks:** Key — a third circle, with its eight parts.
+- **Off:** the fewest who must be in all three; trees of questions; two circles inside a third.
+- **Сам:** exactly two, read off the parts; a circle's own part; those outside all three; a number held against three signs.
+- **Узнай:** beside `ordering`, who has what, and `divisibility`, a count by two tests.
+
+## Tier 2 — rules
+
+### `number-puzzles`
+
+- **Grade 3:** `sums`, the middle of a cross of five from its two lines.
+- **Step:** all the numbers against all the lines: what is too many are the places that lie on two lines; and those left must still fit. Technique `all-against-lines`.
+- **Riddle:** a cross with the cards 2, 4, 6, 8 and 10, the row and the column 18 each: the middle, 36 − 30 = 6.
+- **Key:** a triangle of six circles, the cards 2, 4, 6, 8, 10 and 12, each side 24: 1 single choice of the cards together, 42; 2 of the three sides together, 72; 3 pick the circles counted twice, the corners; 4 single choice of the corners together, 30, and which cards they are, 8, 10 and 12; 5 two middles given, the rest filled (state: every side 24).
+- **Fork:** `shared-once` — the cards 3 to 8, each side 15: the corners make 45 − 33 = 12, against 33 ÷ 3 = 11 for a side —, beside `half-checked`, one side made right with the largest cards: each played by `suppose` of a corner's card, the side that breaks ringed; then the corners, 3, 4 and 5.
+- **Kind:** `sums`, the magic figures. **Lacks:** nothing: the sum of a side is told and the corners are asked; two middles given make the filling one. Сам — a star of five or six points, a cross of nine places.
+- **Off:** the largest sum the lines can have; walls, which grade 3 had.
+- **Сам:** a cross whose lines have two sums; the last corner of a triangle; a cross of tens; a wall of thousands with a hole low down.
+- **Узнай:** beside `rows-and-columns`, a square whose sum nobody tells, and `shape-sums`.
+
+### `ordering`
+
+- **Grade 3:** `line`, one row from its clues; `logic`, two lists for the same children, in the lesson of who has what.
+- **Step:** three lists for the same children, a place one of them: what one list finds answers in the next. Technique `make-a-table`.
+- **Riddle:** two lists: the child with the owl wears the red cap, Ida's cap is blue: who has not the owl? Ida.
+- **Key:** Ida, Jo and Kai, a cat, a dog and an owl, a red, a blue and a white cap, first, second and third in a queue. The owl's child wears the red cap; the red cap is third; Ida's cap is blue; Jo is not third; Ida has no cat; the cat's child is first. 1 cross Ida at the red cap, and at the owl; 2 cross Ida and Jo at the third place; 3 tick Kai at third, red and the owl (state); 4 the cat and the dog filled (state); 5 single choice of who has the cat, Jo, and of the second, Ida.
+- **Fork:** `tables-not-joined` — each table solved alone leaves "it cannot be told" —, beside `one-clue-only`: each played by `suppose` of a pair, the clue that breaks ringed.
+- **Kind:** `logic`, lists — not `line`: a place is a list like the others here, and the clues join lists.
+- **Lacks:** Key — a third list with its table, one of the lists its places in a row. Сам — a list of words.
+- **Off:** a round table and houses in a row, which `line` draws and which are another thought; four children with three lists.
+- **Сам:** two lists with a clue that names no child; three lists; an order by age and one by height; "It cannot be told".
+- **Узнай:** beside `true-and-false`, where a sentence may be false, and `attributes`, how many.
+
+### `shape-sums`
+
+- **Grade 3:** `balance`, three pairs added and halved.
+- **Step:** two rows at once, no shape alone: cross out what stands in both, and the shapes left are worth the difference. Technique `cross-out-the-same`.
+- **Riddle:** ▲ and ● make 20, ▲ and three ● make 36: what is ●? 8.
+- **Key:** two ▲ and three ● make 84, two ▲ and seven ● make 132: 1 joined ring of what stands in both; 2 the first row taken off the second (state: four ● and 48); 3 the rest shared by four (state: ● and 12); 4 back in the first row, single choice of the two ▲, 48; 5 single choice of ▲, 24.
+- **Fork:** `compared-unlike` — two ▲ and ● make 50, three ▲ and two ● make 80: the 30 are ▲ and ● together, not ▲ alone —, each played by `suppose` of ▲ in both rows: 30 breaks the first; then ▲, 20.
+- **Kind:** `balance`, rows of shapes.
+- **Lacks:** Key — a row taken off another as the learner's move, and what is left shared by any number. Сам — a row taken two or three times.
+- **Off:** pans with weights in kilograms and grams.
+- **Сам:** one shape more; a shape worth several of another; two rows with things that weigh; a row with "+" and one with "−".
+- **Узнай:** beside `legs-and-ears`, where the number of things is told, and `equal-groups`.
+
+### `fractions`
+
+- **Grade 3:** `bars`, a half, a third or a quarter, and the whole from one of them.
+- **Step:** several parts are known: first ask how many equal parts the number is, then one part, then the whole. Technique `draw-bars`.
+- **Riddle:** two thirds of the stickers are 18: how many in all? 27.
+- **Key:** two fifths of a path are swept, 48 metres are left: 1 the bar cut into five (move `cut`, state); 2 two parts crossed out (move `take`, state); 3 single choice of the parts that are the 48, 3 (5 the trap); 4 single choice of one part, 16; 5 of the whole, 80.
+- **Fork:** `one-part-for-several` — three eighths are 42: 8 × 42 = 336 against 42 ÷ 3 × 8 = 112 —, each played by `suppose` of the unit, 42 or 14.
+- **Kind:** `bars`, strips. **Lacks:** nothing: a strip of equal units holds any name to a tenth, and a cut makes two to five parts. Сам — a cut into six to ten.
+- **Off:** two parts of one whole compared; a jar and its honey.
+- **Сам:** several parts of an amount; the whole from what is left; a part of what is left; how many squares more to paint.
+- **Узнай:** beside `ratio-sharing`, "3 parts to 5", and `working-backwards`, a half and some more.
+
+### `working-backwards` (new)
+
+- **Grade 3:** none; the lesson of rules undid a machine of two boxes.
+- **Step:** a step of two parts, "half, and 3 more", is undone from its last part: first the 3 come back, then the double; and the last round of the story goes first. Technique `work-backwards`.
+- **Riddle:** half the apples are taken and then 2 more; 7 are left: how many were there? 18.
+- **Key:** half of the birds fly off and 3 more, then half of the rest and 1 more; 5 are left. 1 pick what happened last, "1 more"; 2 the last round as two boxes, ÷2 and −1, turned (state: +1, then ×2); 3 single choice of the birds before it, 12; 4 the first round as its own two boxes, ÷2 and −3, turned (state); 5 single choice of the birds at first, 30.
+- **Fork:** `half-and-more-swapped` — half and 4 more go, 9 are left: 9 × 2 + 4 = 22 against (9 + 4) × 2 = 26 —, beside `not-undone`, 10: each played by `suppose` of the first number, run forwards.
+- **Kind:** `expr`, the chain and its turned boxes. **Lacks:** nothing: a round is a scene of its own, as a chain has four places to fill at most and a phone holds three boxes. Сам — four to six boxes in two lines.
+- **Off:** gifts among friends, a line of numbers for each; a third that went, as two thirds that stayed.
+- **Сам:** half and some more; half less one; a machine of three boxes past 1000; two rounds told by their first and second scene.
+- **Узнай:** beside `fractions`, a part with nothing more, and `patterns`.
+
+### `ratio-sharing` (new)
+
+- **Grade 3:** none; "3 times as many" was `compare-groups`.
+- **Step:** nobody holds one part: ask how many parts the known number covers — all, one share, or those ahead — and come down to one. Technique `draw-bars`.
+- **Riddle:** 70 nuts are shared 3 parts to 4: the smaller share is 30.
+- **Key:** for every 2 grey tiles there are 5 white ones, 33 more white than grey; how many in all? 1 ring the parts by which white is ahead, three; 2 single choice of one part, 11 (33 the trap `parts-miscounted`); 3 the number written in every part (state: 11); 4 single choice of the parts in all, 7; 5 of the tiles, 77.
+- **Fork:** `one-part-for-several` — 3 parts to 5, the first has 24: 24 × 5 = 120 against 8 × 5 = 40 —, beside `equal-shares`: each played by `suppose` of the unit.
+- **Kind:** `bars`, strips. **Lacks:** nothing.
+- **Off:** two sentences joined by the thing they share; a change that keeps one number.
+- **Сам:** shares from the whole; the whole from one share; the whole from the difference; three things in a mixture.
+- **Узнай:** beside `compare-groups`, where the smallest is one part, and `fractions`.
+
+### `rows-and-columns`
+
+- **Grade 3:** `cells`, four things once in every row, column and sum.
+- **Step:** in a magic square with no sum told, two lines that share a place: cross the place out, and what is left of one equals what is left of the other. Technique `cross-out-the-same`.
+- **Riddle:** a row of ?, 9 and 6 and a column of the same ?, 4 and a gap make the same: the gap is 11.
+- **Key:** a magic square of three whose first row is a gap, 10 and 12 and whose first column goes on 8 and "?": 1 tap the place both lines share; 2 cross it out in both; 3 single choice of what is left of the row, 22; 4 the "?" filled, 14 (state); 5 the diagonal of 14 and 12 against the middle row or column: the middle, 13; 6 single choice of the sum, 39.
+- **Fork:** `wrong-part` — 12 and 3 stand beside the corner 15, 7 below it: the 15 both lines share is taken for the answer, against 12 + 3 − 7 = 8 —, beside `reversed-relation`, 22: each played by `suppose` in the place, the two lines written out.
+- **Kind:** `sums`, the magic grid — not `cells`: the verdict is the sums of lines, which `sums` solves and `cells` does not, and the crooked blocks that would need `cells` are another thought and stay off.
+- **Lacks:** Key — a grid whose lines make one sum that is not told.
+- **Off:** squares with crooked blocks, towers seen from the sides, squares of 4 and 5.
+- **Сам:** one gap by two lines; the sum from nine numbers in equal steps; the middle from the ends of a diagonal; the whole square from three numbers.
+- **Узнай:** beside `number-puzzles`, a figure whose sum is told, and `ordering`.
+
+### `calendar`
+
+- **Grade 3:** `cycle`, dates across the ends of other months than February, by whole weeks.
+- **Step:** four whole weeks give every weekday four times; the days left over, the 29th on, decide which comes a fifth, and they are the weekdays of the 1st, 2nd and 3rd. Technique `whole-parts-off`.
+- **Riddle:** a month of 30 days begins on a Wednesday: which weekdays come five times? Wednesday and Thursday.
+- **Key:** a month of 30 days has five Mondays and four Sundays: 1 single choice of the days in four weeks, 28; 2 ring the dates left, 29 and 30; 3 single choice of how many weekdays come five times, 2; 4 the 1st set under a weekday so that Monday comes five times and Sunday four (state: Monday); 5 single choice of the weekday of the 30th, Tuesday.
+- **Fork:** `four-of-each` — February of a leap year begins on a Friday: four Fridays, "as four weeks have" —, against the 29th, a fifth; beside `leap-day-forgotten`: each played as the page of 28 days and of 29.
+- **Kind:** `cycle`, a month's page.
+- **Lacks:** Key — a page whose 1st the learner sets, and facts of what comes five times.
+- **Off:** nothing: a weekday a year on, with 29 February between or not, is whole weeks off a year, which the wheel plays for Сам.
+- **Сам:** which come five times; the first day from what comes five times; a weekday a year on; some days over the end of February.
+- **Узнай:** beside `remainders`, a cycle other than the week, and `clocks`.
+
+### `ages` (new)
+
+- **Grade 3:** none in the course; grade 2 kept the gap.
+- **Step:** the gap never changes, so in the year asked it is so many bars of the younger. Technique `gap-stays`.
+- **Riddle:** Mum is 31 and Tim is 7: how old is Mum when Tim is 15? 39.
+- **Key:** Mum is 33 and Sam 6; in how many years is she 4 times as old? 1 single choice of the gap, 27; 2 pick what it is that year, "still 27"; 3 ring the bars that are the gap, three; 4 the number written in every bar (state: 9); 5 single choice of the years, 3 (9 the trap `now-for-then`).
+- **Fork:** `parts-miscounted` — the gap is 30, Dad is 3 times as old: 30 ÷ 3 = 10 against 30 ÷ 2 = 15 —, beside `gap-changes`: each played by `suppose` of the unit, the brace of the gap breaks.
+- **Kind:** `bars`, strips: a scene of now, and one of then with the gap on its brace. **Lacks:** nothing.
+- **Off:** the talk of "when I was as old as you are"; a child not yet born.
+- **Сам:** in how many years; how many years ago; a sum of ages some years on; the gap told by "when she was born".
+- **Узнай:** beside `compare-groups`, amounts that do not grow, and `calendar`.
+
+### `clocks`
+
+- **Grade 3:** `cycle`, a clock wrong by a fixed number of minutes, times over noon.
+- **Step:** the error grows: count the hours since the clock was right, then so many minutes for each. Technique `make-a-table`.
+- **Riddle:** a clock gains 3 minutes each hour and was right at 10:00: what does it show at 2:00? 2:12.
+- **Key:** a clock gains 10 minutes each hour and was right at 11:00; it is 4:00 now: 1 one hour goes on both clocks (state: 12:00 and 12:10); 2 single choice of how far it is wrong after two, 20; 3 hours hopped to 4:00 (state: five); 4 single choice of the hours, 5 (7 the trap `past-twelve`); 5 of what it shows, 4:50.
+- **Fork:** `drift-once` — it loses 5 minutes each hour, right at 8:00; at noon 11:55 against 11:40 —, beside `reversed-relation`, 12:20: each laid on the wrong clock by `suppose`.
+- **Kind:** `cycle`, the dial.
+- **Lacks:** Key — two clocks that go together, one of them wrong by so many minutes each hour, and the table of the hours.
+- **Off:** a clock in a mirror, seconds, two towns.
+- **Сам:** what a clock shows that loses; how much it gains, from two faces; the real time from what it shows; two clocks that part.
+- **Узнай:** beside `motion`, something each minute, and `patterns`, a row with a step.
+
+### `posts-and-gaps`
+
+- **Grade 3:** `line`, one row or one ring, the worth of a gap.
+- **Step:** one row or one log is worked out to the end, and only then taken as many times as there are. Technique `one-row-first`.
+- **Riddle:** 6 lamps stand on one side of a street and as many on the other, 2 bushes between every two neighbours: how many bushes? 20.
+- **Key:** a road of 56 metres, a tree every 8 metres on both sides, at both ends too: 1 a hop on each gap of one side, seven; 2 the posts of that side put (state: eight); 3 single choice of one side's trees, 8 (7 the trap `points-for-gaps`); 4 of the trees in all, 16 (15 and 14 the traps).
+- **Fork:** `logs-as-one` — 4 logs are sawn into 20 pieces in all: 19 cuts against 4 × 4 = 16 —, the one log of 20 told in words, one of the four played by its cuts.
+- **Kind:** `line`, posts and cuts. **Lacks:** nothing: the panel holds one row, and the rows are counted in the tutor's panel; a second row drawn would be Сам's.
+- **Off:** a field with unlike sides.
+- **Сам:** both sides; the same with nothing at the ends; strokes of a bell; the total back to one side.
+- **Узнай:** beside `lengths`, sides with no points, and `motion`.
+
+### `nets`
+
+- **Grade 3:** `solids`, a net folded square by square, what lies across.
+- **Step:** a die rolled from square to square: four faces go round, two stay; the die is written anew after every roll, and opposite faces make 7. Technique `faces-in-twos`.
+- **Riddle:** a die with 1 on top, 2 in front and 3 on the right rolls once to the right: what is on top? 4.
+- **Key:** the same die rolls right, right and away: 1 pick the two faces that stay in a roll to the right, the front and the back; 2 rolled once (state), single choice of the lowest face, 3; 3 rolled again (state), single choice of the top, 6, "top and bottom have changed places"; 4 single choice of the faces that stay in a roll away, left and right; 5 rolled (state), single choice of the top, 2.
+- **Fork:** `wrong-way-turn` — the first roll gives 3 on top, the die turned the other way —, beside `opposite-for-next`, 6: each laid by `suppose` as the die it makes.
+- **Kind:** `solids`, a new mode, the die on a track. It is truly needed: today a die stands still.
+- **Lacks:** Key — the track, the roll and the goals of a face on a square. Сам — a tower of dice.
+- **Off:** paper for a box; the sixth square of a net; dice glued side by side.
+- **Сам:** the top at the end; the face printed on a square; the prints added; a tower by sevens.
+- **Узнай:** beside `views`, painted cubes, and `mirror-and-turn`.
+
+### `matchsticks`
+
+- **Grade 3:** `dots`, one stick moved, a sign among those that give or take.
+- **Step:** two sticks move: first which can be spared, a sign among them, only then where they go. Technique `spare-stick-first`.
+- **Riddle:** 1 + 1 = 0: two sticks moved make it true. 7 − 1 = 6.
+- **Key:** 3 + 4 = 3, two sticks moved: 1 pick the signs and digits that can give one stick and still be read, the plus; 2 tap where its stick can go, the first 3, a 9; 3 single choice of what 9 − 4 must be, 5; 4 the last 3 with a stick moved inside, a 5; 5 the sum laid (state: 9 − 4 = 5, two moves). It has no other answer, and none with one stick.
+- **Fork:** `sign-forgotten` — 3 + 3 = 2: sticks moved in the digits alone, the plus never touched —, beside `wrong-number-moved`, 3 + 3 = 6, which adds a stick: each `suppose` laying its two sticks; then 3 − 3 = 0.
+- **Kind:** `dots`, digits and signs.
+- **Lacks:** Key — the goal and the move of two sticks across the text.
+- **Off:** the largest number by two sticks; squares and triangles counted; boards with sticks taken away.
+- **Сам:** four sums of one-digit numbers mended by two sticks, two of them through the sign.
+- **Узнай:** beside `missing-digits`, letters for digits, and `digits`.
+
+## Tier 3 — hard problems
+
+### `enumeration`
+
+- **Grade 3:** `tree`, a branch cut off, places with a rule.
+- **Step:** each with each is counted from both sides, so all the pairs are halved. Technique `halve-the-pairs`.
+- **Riddle:** four friends shake hands, each two once: 6.
+- **Key:** five players meet, each two once; three matches are over: 1 one player's branch grown (state), single choice of their matches, 4; 2 single choice of all the leaves, 20; 3 joined ring of a match and the same one from the other side; 4 single choice of the matches, 10 (20 the trap `double-count`); 5 of those still to come, 7.
+- **Fork:** `with-itself` — four teams, 4 × 4 = 16 —, beside `double-count`, 12: the tree grown whole shows no branch to oneself and joins the doubles, 6.
+- **Kind:** `tree`, one group and its sets. **Lacks:** nothing with five or fewer. Сам — one branch drawn for all that are alike, for six to eleven.
+- **Off:** orders of four and five, walks through a town, scenes with a rule.
+- **Сам:** pairs of five; matches still to be played; one branch for all; from the matches back to the teams, by options.
+- **Узнай:** beside `digits`, the largest number of cards, and `coins`, ways to pay.
+
+### `divisibility` (new)
+
+- **Grade 3:** none.
+- **Step:** the last digit tells for 2, 5 and 10, the sum of the digits for 3 and 9; two tests are put one after another. Technique `last-digit-first`, beside `add-the-digits`.
+- **Riddle:** three children share one jar of 214, 325, 441 or 512 beads with none left: 441.
+- **Key:** the digit that ends 53★ so that 2 and 3 share the number: 1 cross out the digits that fail the test of 2, the odd ones; 2 single choice of the digits known added, 8; 3 pick those of 0, 2, 4, 6 and 8 that make a sum 3 can share, 4 alone; 4 the digit laid (state: 534).
+- **Fork:** `ones-digit-decides` — 4★3 shared by 9, "it ends in 3, so any will do" —, beside `half-checked`, 453, which 3 shares and 9 does not: each played by `suppose` of the digit, its sum written; then 2.
+- **Kind:** `sums`, the figure number.
+- **Lacks:** Key — digits given in their places, the tests by 2, 3, 5, 9 and 10, one or two, and the sum of the digits written beside.
+- **Off:** numbers up to a bound that pass a test, two circles of tests; rows of 4 and of 6.
+- **Сам:** a last digit by two tests; a middle digit by 9; the largest number of cards that 3 shares; the smallest by 2 and 9.
+- **Узнай:** beside `remainders`, where something is left over, and `digits`.
+
+### `remainders`
+
+- **Grade 3:** `line`, a part that repeats, a far place by whole parts.
+- **Step:** two leftovers, two lists, and the first number that stands in both. Technique `two-lists`.
+- **Riddle:** a boat leaves every 6 minutes, another every 8, both at 0: when together again? 24.
+- **Key:** in rows of 5 there are 3 left over, in rows of 6 there is 1: 1 single choice of the first number of the fives, 3; 2 the first list gone on (state: 3, 8, 13, 18); 3 the second (state: 1, 7, 13, 19); 4 joined ring of the number in both; 5 single choice, 13 (30 the trap `product-not-least`).
+- **Fork:** `product-not-least` — every 6 and every 9 minutes: 54 against 18 —, beside `wrong-rule`, 15: each played by `suppose` of the number, held against both lists.
+- **Kind:** `line`, a new form, two lists of numbers one under the other — not two jumpers on one row of places, whose 20 places are under a finger's width on a phone, where five cards of a list are not.
+- **Lacks:** Key — the two lists and the goal of the first number in both.
+- **Off:** jumps round a ring; tiles of two parts at once; last digits of a long product.
+- **Сам:** two boats from 0; one that starts later; two leftovers within bounds; three leftovers alike short, by options.
+- **Узнай:** beside `divisibility`, nothing left over, and `patterns`.
+
+### `legs-and-ears`
+
+- **Grade 3:** `bars`, heads all of one kind, then as many swapped as the total asks; both kinds add.
+- **Step:** one kind takes away, so a swap costs what it did not bring and what it takes. Technique `suppose-all`.
+- **Riddle:** 4 throws, 3 points for a hit, 1 off for a miss, 8 points in the end: how many misses? 1.
+- **Key:** 12 throws, 5 points for a hit, 1 off for a miss, 42 points: 1 all supposed hits, single choice of the points, 60; 2 one hit made a miss (move `swap`, state), single choice of what it cost, 6 (5 the trap `penalty-forgotten`); 3 single choice of the points lost, 18; 4 as many swapped as make 42 (state: three misses); 5 single choice of the hits, 9.
+- **Fork:** `penalty-forgotten` — 10 questions, 3 for a right answer, 2 off for a wrong one, 15 points: 15 ÷ 3 = 5 wrong against 15 ÷ 5 = 3 —, each played as so many swaps, the points beside.
+- **Kind:** `bars`, heads in place of things.
+- **Lacks:** Key — a kind of so many points, one that takes away, the swap and the total. Сам — a kind that brings nothing.
+- **Off:** a difference of two totals; "6 more of one than of the other"; more than 12 heads.
+- **Сам:** hits and misses; steps forward and back; a quiz with some left out; how many right.
+- **Узнай:** beside `shape-sums`, no number of things told, and `coins`.
+
+### `motion`
+
+- **Grade 3:** `moves`, two on a road, minute by minute.
+- **Step:** a train is long: to get off a bridge its front goes the bridge and the train's own length. Technique `draw`.
+- **Riddle:** a train of 80 metres goes 20 metres a second: how long does it take past a post? 4 seconds.
+- **Key:** a train of 90 metres, 30 metres a second, a bridge of 180: 1 pick where the front is when the last carriage leaves the bridge, a train's length past it; 2 single choice of its way, 270 (180 the trap `train-as-point`); 3 played second by second until it is off (state: 9); 4 single choice of the seconds, 9.
+- **Fork:** `train-as-point` — a train of 100, a bridge of 300, 20 metres a second: 15 seconds, the last carriages still on the bridge, against 20 —, each played as its seconds.
+- **Kind:** `moves`, the road.
+- **Lacks:** Key — a mover with a length, alone on the road, and a bridge or a post to pass.
+- **Off:** taps and painters, a ring, the length of a train from two times.
+- **Сам:** past a post; over a bridge; the bridge's length from the seconds; the train's length from the seconds past a post.
+- **Узнай:** beside `clocks`, times of day, and `lengths`.
+
+### `missing-digits`
+
+- **Grade 3:** `sums`, columns of three places, letters, the ten carried.
+- **Step:** in a product by one digit the last digit names the few digits that can be hidden, and the front decides. Technique `last-digit-first`.
+- **Riddle:** 7 times a digit ends in 1: which digit? 3.
+- **Key:** 3★ × 6 = 2●2: 1 pick the digits that 6 takes to a number ending in 2, 2 and 7; 2 the 2 tried (state), the front comes to 1; 3 the 7 (state: 37), what is carried written, 4; 4 single choice of the front, 22; 5 the product filled (state: 222).
+- **Fork:** `half-checked` — 2★ × 8 = 2●4: 23 gives 184, right at the end and wrong in front, against 28 —, beside `missed-carry`: each played by `suppose` of the digit, the place that breaks ringed.
+- **Kind:** `sums`, the column.
+- **Lacks:** Key — a product by one digit in a column, its carries to 8.
+- **Off:** words of four letters and their codes; how many ways the stars can be filled.
+- **Сам:** a hidden digit on top; the hidden factor; a letter three times in a sum; a difference of four places over a 0.
+- **Узнай:** beside `matchsticks`, digits of sticks, and `divisibility`.
+
+### `coins`
+
+- **Grade 3:** `tree`, the fewest coins, the largest first.
+- **Step:** the ways to pay are counted by the largest coin: as many as go, one fewer each time, down to none. Technique `largest-coin-first`.
+- **Riddle:** 50 in coins of 20 and 10: how many ways? 3.
+- **Key:** 40 in coins of 10 and 5: 1 single choice of the most tens, 4; 2 that way paid and kept in the table (state); 3 one ten fewer, paid and kept (state: 3 and 2); 4 the rest, down to no ten (state: five lines); 5 single choice of the ways, 5 (4 the trap `missed-case`, no ten left out).
+- **Fork:** `ignored-condition` — 30 from a purse of three tens and three fives: 4 lines, of which one ten with four fives and no ten with six cannot be paid —, beside `double-count`: each played as its line on the tray; then 2.
+- **Kind:** `tree`, coins.
+- **Lacks:** Key — the payments kept as lines of a table, and the goal how many ways.
+- **Off:** darts; prices no coins make; the amounts a few coins make.
+- **Сам:** two kinds, plenty of both; a purse that runs out; sacks where the rest does not come out; the fewest coins of a purse, which grade 3's goal proves.
+- **Узнай:** beside `enumeration`, orders and pairs, and `legs-and-ears`.
+
+### `true-and-false`
+
+- **Grade 3:** `logic`, one plain sentence each, opposites, how many lie.
+- **Step:** each says two things, one true and one false: suppose the first, follow it through the pairs, and stop when a pair comes out alike. Technique `suppose-and-check`.
+- **Riddle:** one speaker: "I have the bell. Ben has the bell." One is true: may Cem have it? No.
+- **Key:** Ann, Ben, Cem and Dot, one of them has the bell, each says one true and one false thing. Ann: I have it; Ben has it. Ben: I do not have it; Cem has it. Cem: Ann does not have it; Ben does not have it. 1 suppose Ben has it (state), tick and cross Ben's two: both false; 2 suppose Cem: Ann's are both false; 3 suppose Dot, and cross Dot; 4 suppose Ann (state): every pair keeps the rule; 5 single choice, Ann.
+- **Fork:** `trusted-a-liar` — both of Ben's sentences taken for true, so Cem —, beside `rule-unchecked`: each played by `suppose`, the pair that breaks ringed.
+- **Kind:** `logic`, tellers and what they say.
+- **Lacks:** Key — two sentences of one teller and the rule "one true, one false" of each. Сам — "and", "or" and their denial.
+- **Off:** rings of seven and more; an order of four racers.
+- **Сам:** a hidden thing by pairs; knights and liars with "both lie"; a count of liars; boxes with two signs.
+- **Узнай:** beside `ordering`, where every clue is true, and `alternation`.
+
+### `alternation`
+
+- **Grade 3:** none; grades 1 and 2 had things in turn and gears on `line`.
+- **Step:** look for what never changes: when two are turned over at a move, the number that stand is always even, so an odd number never comes. Technique `odd-or-even`.
+- **Riddle:** 3 cups stand upside down, two are turned at each move: can all stand? No, never.
+- **Key:** 5 cups upside down, exactly two turned at each move: 1 two turned (state), single choice of how many stand, 2; 2 two more, at will, and the log read: pick the numbers that came, 0, 2 and 4; 3 single choice of what a move can do to the number, 2 more, 2 fewer or the same; 4 single choice of whether 5 can come, never.
+- **Fork:** `few-tries-enough` — 4 cups, three at each move, "tried twice, never" —, against four moves, 0, 3, 2, 1 and 4 standing: each played as its log.
+- **Kind:** `moves`, a new mode, things turned over. It is truly needed: `line` turns no thing over, and the verdict "never" is the core of search's.
+- **Lacks:** Key — the mode.
+- **Off:** sums of odd numbers, swaps of neighbours, rings of gears.
+- **Сам:** two at a move; three at a move; the fewest moves; which number can stand after so many moves.
+- **Узнай:** beside `games`, two players, and `true-and-false`.
+
+### `weighings` (new)
+
+- **Grade 3:** none; grade 2 read two weighings given.
+- **Step:** a balance has three answers: three heaps, and level speaks of the one beside; and "sure" is the unluckiest answer. Technique `three-heaps`.
+- **Riddle:** 3 rings, one lighter: how many weighings are sure to find it? 1.
+- **Key:** 9 rings, one lighter: 1 three rings laid on each pan (state); 2 weighed, the balance answers, single choice of how many can still be the light one, 3; 3 cross out the others; 4 one against one of those (state), weighed; 5 single choice of the fewest weighings that are sure, 2.
+- **Fork:** `two-heaps-only` — 8 rings, four on each pan leave 4 and then two more weighings —, against three on each, which leave 3 at most, beside `lucky-case`, one on each: each played as its first weighing with the answer that leaves the most.
+- **Kind:** `balance`, a new mode, the learner's own weighing. It is truly needed: today the weighings are given and read. The answer against the learner is the core of games', which `boxes` shares.
+- **Lacks:** Key — the mode. Сам — weights on both pans.
+- **Off:** how many weights weigh how many masses; more than 12 things one by one.
+- **Сам:** two weighings given, who is it; how many weighings for so many; how many rings two weighings serve; a thing with a weight on its own pan.
+- **Узнай:** beside `shape-sums`, what a thing weighs, and `games`.
+
+### `pouring`
+
+- **Grade 3:** `moves`, two jugs and a tap, a line for every move.
+- **Step:** somebody must bring the boat back, and a way back is a move too: send first who can bring it back. Technique `log-moves`.
+- **Riddle:** three friends, a boat for two: how many crossings? 3.
+- **Key:** a hippo and two otters; the boat holds the hippo alone or two otters: 1 single choice of who goes first, both otters; 2 crossed (state); 3 one otter back (state); 4 the hippo over, the other otter back (state); 5 the otters over (state: all across); 6 single choice of the crossings, 5 (3 the trap `nobody-comes-back`).
+- **Fork:** `nobody-comes-back` — five friends and a boat for three: 2, as if the boat came back alone —, against 3; beside `first-found-not-best`, the hippo sent first, who has to bring the boat back himself: each played as its log.
+- **Kind:** `moves`, a new mode, the boat. It is truly needed: a jug has litres and no side of a river.
+- **Lacks:** Key — the mode. Сам — a rule of who may not be left together.
+- **Off:** pourings of six to eight moves, whose step grade 3 taught; three jugs.
+- **Сам:** friends alike in a boat; two heavy and two light; who must row; the crossing that breaks the load.
+- **Узнай:** beside `working-backwards`, a story undone, and `alternation`.
+
+### `games` (new)
+
+- **Grade 3:** none.
+- **Step:** begin at the end: find the numbers from which every move helps the other, and always leave one of them. Technique `leave-a-bad-number`.
+- **Riddle:** 4 stones, one or two at a time, the last one wins: how many do you take first? 1.
+- **Key:** 8 stones, one or two at a time, the last one wins: 1 single choice of what whoever finds 1 or 2 does, takes them all; 2 mark 3 as bad (state); 3 mark the next, 6 (state); 4 single choice of the first move, 2; 5 the game played to its end against the opponent, 3 left each round (state: the last stone taken).
+- **Fork:** `greedy-move` — 10 stones, one to three at a time: three taken leave 7, and the opponent leaves 4 —, against two, which leave 8; beside `own-turn-only`: each played with the opponent's best answer.
+- **Kind:** `games`, new. It is truly needed: in `moves` nobody answers and the verdict is the fewest moves; here every move of the child is answered, and the verdict is who can be sure to win.
+- **Lacks:** Key — the kind.
+- **Off:** a rook on a board; games that only look like games.
+- **Сам:** the first move of a heap; a heap that is bad to begin with; the last one loses; two heaps, or a rule of 1, 3 and 4.
+- **Узнай:** beside `alternation`, moves with nobody against you, and `remainders`.
+
+## The kinds
+
+What the lessons ask of each kind, the topics after it. «Key» is required, «Сам» goes by its cost, and what a kind puts off is a row of `run/DEBT.md` of `widgets`. The members and moves named here are a proposal: the kind's own names win, and a released scene keeps its key, its states and its look. How a kind does it is in `widgets`' `docs/architecture.md`, its limits in `kinds/<kind>/`. The six additions the epic foresaw — an opponent that answers, a weighing of the child's own, a third circle, a painted cube sawn, a boat, cups turned over — are each needed by a Key: no kind can show the step without it.
+
+### `sums`
+
+- **Key, the grid with no sum told** — `rows-and-columns`. Scene: a `magic` grid of 3 by 3 with `diagonals` and `equal`, true, in place of `sum` and `sums`: every line makes one sum, which the panel does not write. The child fills places from the box, and `suppose` lays a number and writes out the two lines that then differ. Verdict: the goals `value` and `fill` as now, by the lines as equations against each other; the witness names the two lines, the place they share and what is left of each. Refused where the numbers given leave the asked place open.
+- **Key, tests of a number** — `divisibility`. Scene: `number` with some places given and one or more open, the box the digits; a condition that names one or two of 2, 3, 5, 9 and 10, beside odd and even; `digit_sum`, true, which writes the sum of the digits laid beside the number, "5 + 3 + 4 = 12". The child fills the place or supposes a digit; a supposition writes each test with its number and rings the one that fails. Verdict: the goal `value` of an open place, where one digit alone passes, and `largest` and `smallest` with the same tests — which also serves Сам of `digits`, shared by 5.
+- **Key, a product in a column** — `missing-digits`. Scene: `column` with the sign ×, a number of two or three places over one digit, a product to four places, "?", `*` and letters as in a sum, carries 0 to 8 written small. Moves and goals as in a sum; the witness goes from the ones and lists the digits each end leaves.
+- **Сам:** a star of five or six points, a cross with arms of two, nine places — `number-puzzles`; a column of four places over a 0, which stands today.
+- **Words:** "The lines are equal", "Can be shared by 3: yes / no", "carried" — «Суммы равны», «Делится на 3: да / нет», «в уме».
+
+### `line`
+
+- **Key, pairs of a row** — `patterns`. Scene: an open row of up to ten number cards with one step, `holds` as now. Move `pair`, two places joined by an arc over the row with their sum on it, a second tap parting them; `suppose` lays all the pairs of an option at once, a middle joined with itself ringed. Goal `pattern` with `total`, the row's sum; met by the number chosen, or, for a step, by every pair from the ends joined and the middle, if there is one, left alone. The solver lists the pairs from the ends inward alone, so ten cards are six states.
+- **Key, two lists** — `remainders`. Scene: two rows of cards one under the other, each a label, its first number and its step — "in rows of 5, 3 over": 3, 8, 13 —, with room for five cards on a phone and eight on an iPad, one card at least given. Move `next`, the row's next number laid. `suppose` holds a number against both lists. Goal: the first number that stands in both, within bounds where the scene names them; its witness both lists to it. The panel never says that a number is in both: the learner rings it. A state for each pair of lengths, under a hundred.
+- **Сам:** a row that is doubled or trebled, and the first place whose number passes a bound — `patterns`; three lists — `remainders`; a second row of posts drawn — `posts-and-gaps`.
+- **Words:** "Pair", "Next number", "In rows of 5: 3 left over" — «Пара», «Следующее число», «По 5: остаётся 3».
+
+### `dots`
+
+- **Key, a part of a figure** — `lengths`. Scene: `plane` with one `part`, an outline over the figure's corners and inner sides, drawn tinted; a perimeter told of the part or of the whole; and sides in units: `write` puts "3" for three short sides on a side whose length nobody tells. Goals: the perimeter of the whole from the part's, and of the part from the whole's, by the unit; the witness the short sides round each and what one is.
+- **Key, the area by lengths** — `area`. Scene: a `plane` figure whose sides run across and down, its lengths written in metres, to 100, drawn to scale; one or two rectangles `inside` it, apart, with lengths of their own; or a `path` of one width round a rectangle, its strip tinted. Goals: the area of the whole, of what is inside, and between; the key exact, to 10 000; the witness each rectangle, length by width. `suppose` lays the outer rectangle an option reckons with. Squares are drawn faintly while a side has no more than 12.
+- **Key, two sticks** — `matchsticks`. Scene: a text of sticks across which `move` and `move-one` go today, with the count of sticks to move, 2; `suppose` of two sticks stands. Goal: the one sum of the box, or the one text, that exactly two sticks make true; the reading refuses a sum one stick mends, or two answers without a box. The proof is read off the text with no graph, since a graph of sticks passes the limits.
+- **Key, the stroke** — `paths`. Scene: `points` and `lines` as now, 4 to 9 points and to 14 lines, with the operation `draw`. A tap on a point sets the pencil down, a tap on a neighbour draws the line there; a line drawn twice is refused, "This line is drawn", and so is a point no line leads to; the shell's undo takes a line back. A point is a target of 24 at least and stays in its place. State: the points in the order they were drawn. Goals: the figure drawn whole in one stroke; the two points where a stroke can start; the fewest strokes. Verdict of the last two by the odd points, with no search; of the first by the state, every line once, its key the count of lines, or "unreachable".
+- **Сам:** a line added between two points, `paths`; which of several figures — by its odd points.
+- **Words:** "Draw from here", "This line is drawn", "area", "path" — «Веди отсюда», «Эта линия уже есть», «площадь», «дорожка».
+
+### `cells`
+
+- **Key** — `mirror-and-turn`. Scene: `paper` that opens fold by fold, with the lines `d1`, from the top left corner, and `d2`, from the top right, beside `v` and `h`, on a square sheet alone. Folded along one the paper is a triangle, along both a smaller one with four layers; a second slanting line only after the first, along the triangle's own middle. A punch goes through every layer; one on the fold's own squares is refused, as it is half a square. The child opens the last fold, then the next. Verdict as now: the holes of the open sheet, by which square lies on which; `suppose` lays an option's open sheet with the wrong holes ringed.
+- **Сам:** a slanting fold with a straight one — `mirror-and-turn`. A snipped tip, squares with crooked blocks and piles from behind wait.
+- **Words:** "Unfold" stands; "slanting fold" — «сгиб наискось».
+- `cutting` asks nothing.
+
+### `solids`
+
+- **Key, paint** — `views`. Scene: `block`, 36 cubes at most as now, with `paint`, the faces that have it, all six or fewer, a face unpainted drawn plain and named under the picture; `saw`, a move that draws the cubes apart, by layers, each with its painted faces, and back; `suppose` tints every cube an option counts. Goal `painted`, how many cubes have exactly so many painted faces, 0 to 3; the witness by place — corners, edges, middles, inside — with their sum. Cubes in sight are parts, a hidden one once its layer is lifted.
+- **Key, the die that rolls** — `nets`. Scene: one die with its top, front and right told, opposite faces making 7, on a `track` of 2 to 7 squares side by side, corners allowed, seen from above and a little from the front. Move `roll`, to the next square of the track, or back; the die's faces in sight are drawn anew, the rolls listed beside. `suppose` lays another die on the next square. Goals: the top, or the lowest face, at a square; the sum of the prints. State: the square it stands on; the witness the faces at each.
+- **Сам:** a tower of two to four dice with the lying faces asked — `nets`; the fewest cubes three pictures allow — `views`.
+- **Words:** "Saw apart", "no paint", "Roll" — «Распилить», «без краски», «Катить».
+
+### `balance`
+
+- **Key, a row off a row** — `shape-sums`. Scene: rows of shapes with the place for a new row, as `join` has it. Moves: a row taken off the new one with no half before it, refused where it does not hold it; `share`, what is left of one shape shared by its number, 2 to 9, refused with two shapes left. The state names the rows in, the rows off and the share; the same solver tells a shape so. `suppose` of a shape's number in every row stands.
+- **Key, a weighing of the learner's** — `weighings`. Scene: 3 to 12 things alike, by letters, one of them lighter or heavier; how many weighings the log has room for. Moves: a thing to the left pan, the right pan or beside; `weigh`, refused while the pans hold unlike numbers or none. The balance answers against the learner: of the three answers, the one that leaves the most things possible, level before a tilt when equal, by the core of games; what is cleared may be weighed again. The log writes each weighing and its answer, and does not cross out what is cleared: the learner does. Goals: the fewest weighings that are sure; how many can still be the one; the thing found within so many weighings. State: the things on each pan and the weighings made with their answers; the solver counts only how many things are possible and how many cleared, so its graph is small.
+- **Сам:** a row taken two or three times — `shape-sums`; weights on both pans — `weighings`.
+- **Words:** "Weigh", "Level", "The left pan is lower" — «Взвесить», «Поровну», «Левая чаша ниже».
+
+### `bars`
+
+- **Key** — `legs-and-ears`. Scene: heads, 4 to 12, all of the first kind at the start, with two kinds told by cards of points: a kind may bring points or take some away, `worth` from 9 off to 9 on, drawn "+5" and "−1", never as a number below zero of its own; the total told. Move `swap`, a head made the other kind, a tap again giving it back; the total beside changes with it, shown or not as the scene says. A total below zero is refused as the scene is read. Goal: how many of a kind make the total, the key by arithmetic, one answer; met by so many swapped or by the option.
+- **Сам:** a third kind that brings nothing — `legs-and-ears`; a cut into six to ten parts — `fractions`; the same unknown piece in two strips — `equal-groups`.
+- **Words:** "hit", "miss", "points" from the scene; "In all" — «Всего».
+- `compare-groups`, `equal-groups`, `fractions`, `ratio-sharing` and `ages` ask nothing.
+
+### `cycle`
+
+- **Key, two clocks that part** — `clocks`. Scene: a right clock and a wrong one, set alike at the start, the wrong one gaining or losing 5, 10, 15 or 20 minutes each hour. Move: an hour on, or back, for both at once, to 12; a table under them writes the hour and what each shows, a line an hour. `suppose` turns the wrong clock's hands to an option's time. Goals: what the wrong clock shows at a real time, and the real time by what it shows, each `[4, 50]`; the witness the table. State: the hours gone.
+- **Key, the 1st set by the learner** — `calendar`. Scene: a month's `page` of 28 to 31 days with no `first`, and its facts: weekdays that come five times, weekdays that come four. Move `begin`, the 1st laid under a weekday, the dates following it; a page not begun lays its rows empty in the same room. Goals: the weekday of the 1st the facts leave, one alone; the weekdays that come five times on a page begun, sorted by the week. State: the weekday.
+- **Сам:** single minutes — `clocks`; the end of February, on the wheel as it stands — `calendar`.
+- **Words:** "Right clock", "Wrong clock", "The 1st is a …" — «Верные», «Неверные», «1-е число — …».
+
+### `cards`
+
+- **Key** — `attributes`. Scene: a third circle beside two, eight parts with the outside, each a part with its box and a number's place, on a phone too, in a box 298 wide; counts to 1000, for which the example of handles in spec's `widget-protocol/examples/handles/valid/cards.yaml` changes with the kind. Totals told of a circle, of two circles that share, of all three, of exactly one or two, of none. Moves and goals of two circles: a number filled in a part, a part chosen, `suppose` of the counts; one part or one sum of parts asked. The solver reads the parts as unknowns of the totals.
+- **Сам:** numbers sorted by three signs into the eight parts — `attributes`.
+- Узнай of every lesson asks nothing.
+
+### `logic`
+
+- **Key, a third list** — `ordering`. Scene: `who` of three names and three lists of three, one of which may be the places of a row; clues join any two lists or a name with one. A table for each list, side by side on an iPad, one under another on a phone. Moves `fill` and `suppose` as with two lists; goals from a name or from any list to any other. Three names in three lists have 216 worlds, read whole.
+- **Key, two sentences** — `true-and-false`. Scene: a teller's `says` one or two sentences, each a part of its own with its square; the rule "one of each two is true". The case table gives a column to each sentence. `suppose` of a case writes every sentence true or false and rings the first pair that comes out alike. Goals and terms as now.
+- **Сам:** a list of words — `ordering`; "and" and "or" in one sentence, five or six tellers — `true-and-false`.
+- **Words:** "One is true, one is false" — «Одно верно, другое нет».
+
+### `tree`
+
+- **Key** — `coins`. Scene: coins as now, a strip or a purse, with `ways`, true: a table under the tray with a line for each payment kept, a column for each coin. Move `keep`, the tray's payment written as a line and the tray emptied; refused where it is not the price, "Not the price", or stands already, "This way is there". `suppose` lays an option's line. Goals: how many ways, the core of enumeration's count, met by the option or by every line kept; for a step, a payment with so many of the largest coin. The solver keeps lines from the most of the largest coin down alone, so the graph is a line's length each.
+- **Сам:** sacks in place of coins — `coins`; one branch drawn for all alike, to eleven players — `enumeration`.
+- **Words:** "Keep this way", "Ways" — «Записать способ», «Способы».
+
+### `moves`
+
+- **Key, the boat** — `pouring`. Scene: two or three sorts of passengers, 6 at most in all, each with a load and whether it can row; what the boat holds, by number and by load; the bank they stand on. Moves: a tap seats a passenger or lets one out, `cross` takes the boat over, refused empty, with nobody who rows, or over its load. State: who is on each bank, who sits in the boat and where it is. A line of the log for each crossing. Goal: all across, the key the fewest crossings, or "unreachable".
+- **Key, things turned over** — `alternation`, on the same log. Scene: 3 to 8 things in a row, cups, cards or lamps, which of them stand at the start, how many are turned at each move. Move `turn`, exactly so many tapped and then turned; fewer or more refused. State: which stand. A line of the log for each move: how many stand. Goal: all stand, the key the fewest moves or "unreachable", "never" in the options; eight things have 256 states.
+- **Key, a train** — `motion`. Scene: a road with one mover that has a `length`, and a bridge from place to place or a post; seconds for minutes. The road's move, a second on or back, and its log of where the front and the end are. `suppose` plays an option's seconds. Goal: the seconds from the front at the bridge to the end off it.
+- **Сам:** pairs who may not be left together — `pouring`; two trains — `motion`.
+- **Words:** "Cross", "Turn over", "never", "seconds" — «Переправить», «Перевернуть», «никогда», «секунды».
+
+### `games` (new)
+
+- **Key** — `games`. Not a mode of `moves`: there a move changes a few numbers and the verdict is the fewest moves by the core of search; here every move of the child is answered by an opponent, and the verdict is who can be sure to win, by the core of games. Scene: a heap of up to 30 things, or a strip of cells with a counter; how many may be taken, a list of 1 to 4 numbers; whether the last one wins or loses; who begins; `table`, a row of numbers from 0 under the heap to mark. Moves: `take`, the opponent answering in the same turn by the core's best reply — from a number bad for it, the smallest take —, so one state follows one move and a lesson can expect it; `mark`, a number of the table bad or not. State: what is left, whose turn it is, the numbers marked. A log writes each round, what both took. Goals: the first move that is sure to win, one alone; the bad numbers to a bound; the game won. `suppose` plays an option's first move with the answer to it, and the reply after.
+- **Сам:** two heaps, the strip, a list with gaps as 1, 3 and 4.
+- **Words:** "Take 2", "The other takes 1", "bad number" — «Взять 2», «Соперник взял 1», «плохое число».
+- `widgets` brings a new kind whole: its schema, solver, handles, drawing, vectors, registry, bundle and documents; `modules` lays the bundle beside its lesson.
+
+### `expr`, `boxes`, `cipher`
+
+- `expr` asks nothing for `working-backwards`; a chain of four to six boxes waits for Сам. `boxes` and `cipher` serve no lesson of grade 4.
+
+## The module
+
+- **The briefs** live in `draft/lesson-4-<topic>/`, beside those of the younger grades: the brief in its `README.md`, its mockup in its `.dc.html` files.
+- **The lesson** is `lessons/<topic>.yaml` of `modules/olympiad-tasks-4/`, its ID the topic's. Beside it stand `classes.yaml`, `memo.yaml` and, in `widgets/`, the bundle, its file and the handles of each kind the module's lessons use, from the one release of `widgets` that `modules` pins.
+- **The title** in Russian has 22 characters at most.
+- **The class.** `classes.yaml` of `olympiad-tasks-4` is the module's own catalog, a class for each lesson. A topic that carries on a topic of a younger grade keeps that lesson's class ID, for the dictionary of translations holds one name; its title, description and signals are grade 4's own, its techniques and traps from grade 4's catalogs. The classes, «new» one that no younger grade has:
+
+| Topic | Class | Topic | Class |
+|---|---|---|---|
+| `digits` | `count-tens-and-ones` | `calendar` | `count-on-the-calendar` |
+| `patterns` | `what-comes-next` | `ages` | `keep-the-age-gap` |
+| `compare-groups` | `compare-by-pairs` | `clocks` | `count-on-the-clock` |
+| `lengths` | `add-the-lengths` | `posts-and-gaps` | `count-the-gaps` |
+| `cutting` | `cut-into-parts` | `nets` | `fold-the-net` |
+| `area` | `count-the-squares` | `matchsticks` | `lay-the-sticks` |
+| `equal-groups` | `count-equal-groups` | `enumeration` | `count-the-ways` |
+| `mirror-and-turn` | `turn-or-mirror` | `divisibility` | `share-with-none-left` (new) |
+| `views` | `see-from-each-side` | `remainders` | `count-what-is-left` |
+| `paths` | `follow-the-way` | `legs-and-ears` | `count-the-legs` |
+| `attributes` | `find-by-signs` | `motion` | `close-the-gap` |
+| `number-puzzles` | `fill-the-figure` | `missing-digits` | `find-the-hidden-digits` |
+| `ordering` | `put-in-order` | `coins` | `pay-with-coins` |
+| `shape-sums` | `shapes-stand-for-numbers` | `true-and-false` | `find-who-tells-the-truth` |
+| `fractions` | `take-a-part` | `alternation` | `every-other-one` |
+| `working-backwards` | `follow-the-rule` | `weighings` | `follow-the-balances` |
+| `ratio-sharing` | `share-in-parts` (new) | `pouring` | `pour-and-measure` |
+| `rows-and-columns` | `fill-by-rows-and-columns` | `games` | `leave-a-bad-number` (new) |
+
+- **Сам** is four tasks of the module, as grade 3's: each written by hand as the twin of a task of the topic, its statement and numbers kept, its scene one of the lesson's kind, with the lesson's `class` and a `choice` slot whose `option_keys` map the kind solver's proof to each option; the task writes no key of its scene, which `modules`' gate proves. A task under «Off» has no twin.
+- **A touch in Сам** stays as the younger grades have it, the debt row Д360: the answer is `app`'s buttons beside the sheet, and the widget's panel is the child's draft.
