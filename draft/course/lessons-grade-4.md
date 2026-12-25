@@ -161,13 +161,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `cards`, two circles with a neither, from the middle to a part.
 - **Step:** three circles are filled from the middle outwards, each part once. Technique `middle-first`.
-- **Riddle:** 14 children draw and sing, 6 of them dance too: how many do just these two? 8.
-- **Key:** 29 draw, 13 draw and sing, 10 draw and dance, 6 do all three; how many only draw? 1 ring the part where all three meet; 2 its 6 written (state); 3 single choice of those who draw and sing alone, 7 (13 the trap `three-counted-in-two`), written; 4 draw and dance alone, 4, written (state); 5 single choice of those who only draw, 12.
-- **Fork:** `shared-once` beside `three-counted-in-two` — lists of 18, 15 and 11, 7 children on exactly two and 4 on all three: 44, 33 with the middle off once, 29 —, each `suppose` laying the counts it makes.
+- **Riddle:** 14 kites have a tail and a bow, 6 of them stars too: how many have only a tail and a bow? 8.
+- **Key:** 29 draw, 13 draw and sing, 10 draw and dance, 6 do all three; how many only draw? 1 the 6 written where all three meet (state); 2 single choice of those who draw and sing alone, 7 (13 the trap `three-counted-in-two`), written; 3 draw and dance alone, 4, written (state); 4 single choice of those who only draw, 12.
+- **Fork:** `shared-once` beside `three-counted-in-two` — lists of 18, 15 and 11, 7 children on exactly two and 5 on all three: 44, 32 with the middle off once, 27 —, each `suppose` laying a way in the parts; then how many extra names the 5 give, 10.
 - **Kind:** `cards`, the circles.
 - **Lacks:** Key — a third circle, with its eight parts.
 - **Off:** the fewest who must be in all three; trees of questions; two circles inside a third.
-- **Сам:** exactly two, read off the parts; a circle's own part; those outside all three; a number held against three signs.
+- **Сам:** exactly one, read off the parts; a part of just two, from a whole circle; a whole circle, from the middle and two pairs; all three, from the lists and exactly two.
 - **Узнай:** beside `ordering`, who has what, and `divisibility`, a count by two tests.
 
 ## Tier 2 — rules
