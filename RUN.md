@@ -229,7 +229,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1141 | `widgets` + `modules`: урок 4 класса `patterns` | Claude | — | T1105, T1180 |
 | [x] | T1142 | `widgets` + `modules`: урок 4 класса `compare-groups` | Claude | — | T1106, T1102 |
 | [ ] | T1143 | `widgets` + `modules`: урок 4 класса `lengths` | Claude | — | T1107, T1181 |
-| [ ] | T1144 | `widgets` + `modules`: урок 4 класса `cutting` | Claude | — | T1108, T1102 |
+| [x] | T1144 | `widgets` + `modules`: урок 4 класса `cutting` | Claude | — | T1108, T1102 |
 | [x] | T1145 | `widgets` + `modules`: урок 4 класса `area` | Claude | — | T1109, T1181 |
 | [ ] | T1146 | `widgets` + `modules`: урок 4 класса `equal-groups` | Claude | — | T1110, T1102 |
 | [x] | T1147 | `widgets` + `modules`: урок 4 класса `mirror-and-turn` | Claude | — | T1111, T1183 |
@@ -289,10 +289,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1143. `widgets` + `modules`: урок 4 класса `lengths`
 
 Как T1140: тема `lengths`, бриф T1107.
-
-#### T1144. `widgets` + `modules`: урок 4 класса `cutting`
-
-Как T1140: тема `cutting`, бриф T1108.
 
 #### T1146. `widgets` + `modules`: урок 4 класса `equal-groups`
 

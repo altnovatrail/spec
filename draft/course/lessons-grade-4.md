@@ -85,10 +85,10 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `cells`, options of a cut held against the squares of a part, turned but never turned over.
 - **Step:** first the count says which pieces can make the board, then the shape, and a piece may be turned over. Technique `find-the-side`.
-- **Riddle:** a floor with a hole of five squares and four pieces: the one that fits only turned over.
-- **Key:** a board of 4 by 4 and four pieces of 7, 9, 9 and 8 squares, two make it: 1 single choice of the squares of the board, 16; 2 cross out the piece whose count finds no partner, the 8; 3 the 7 laid in a corner (state); 4 the first 9 tried in words, a square stays bare; 5 the second 9 turned over and laid (state: the board full).
+- **Riddle:** a wall with a hole of five squares and four pieces: the one that fits only turned over.
+- **Key:** a board of 4 by 4 and four pieces of 7, 9, 9 and 8 squares, two make it: 1 single choice of the squares of the board, 16; 2 cross out the piece whose count finds no partner, the 8; 3 the 7 laid where it hides two stars (state); 4 the first 9 tried in words, a square stays bare; 5 the second 9 turned over and laid (state: the board full).
 - **Fork:** `turned-is-different` — the piece thrown out because it lies as in a mirror —, beside `squares-not-counted`, two pieces of 8 and 9: each laid as its move leaves it.
-- **Kind:** `cells`, a set of pieces laid on a sheet, `flip` true. **Lacks:** nothing: the Key's scene is proven, and the same scene with `flip` false has no answer. The brief keeps a set to four pieces or five.
+- **Kind:** `cells`, a set of pieces laid on a sheet, `flip` true. The Key's scene is proven, and the same scene with `flip` false has no answer. **Lacked,** and has now: pieces in one line, so that a phone shows a set of four with its board; the goal of the piece left over, whose key is that piece.
 - **Off:** the fewest cuts of a slab laid in piles; a cut like a stair with one part slid; four mats of five on a phone.
 - **Сам:** a hole and its piece; two of five for a board; a figure in two equal parts, one turned over, by options; the piece not needed, by its count.
 - **Узнай:** beside `area`, a number of squares, and `mirror-and-turn`, a sheet that is folded.
@@ -525,7 +525,7 @@ What the lessons ask of each kind, the topics after it. «Key» is required, «�
 - **Key** — `mirror-and-turn`. Scene: `paper` that opens fold by fold, with the lines `d1`, from the top left corner, and `d2`, from the top right, beside `v` and `h`, on a square sheet alone. Folded along one the paper is a triangle, along both a smaller one with four layers; a second slanting line only after the first, along the triangle's own middle. A punch goes through every layer; one on the fold's own squares is refused, as it is half a square. The child opens the last fold, then the next. Verdict as now: the holes of the open sheet, by which square lies on which; `suppose` lays an option's open sheet with the wrong holes ringed.
 - **Сам:** a slanting fold with a straight one, the paper laid folded and punched from the start, a square hole and a cross — `mirror-and-turn`. A snipped tip, squares with crooked blocks and piles from behind wait.
 - **Words:** "Unfold" stands; "slanting fold" — «сгиб наискось».
-- `cutting` asks nothing.
+- `cutting` has what it asked: pieces laid in one line on a phone, and the goal of the piece left over.
 
 ### `solids`
 
