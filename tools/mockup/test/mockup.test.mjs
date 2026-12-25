@@ -378,6 +378,8 @@ test("a child's learning, for the grown-up: the goal's end in the owner's bell s
   await close(task.doc);
   const pin = await drawState("later-task-report-pin", "phone"), pc = pin.app.find("Main")[0].comp;
   assert.equal(pc.state.report, null, "no form before the PIN");
+  for (const k of "1234") pin.app.vals("Main").grown.keys.find((x) => x.label === k).go();
+  assert.ok(pc.state.report == null && /Wrong PIN/.test(pin.app.vals("Main").grown.line), "a wrong PIN opens none");
   await close(pin.doc);
   for (const state of ["later-task-report-form", "later-cog-report", "cog-portrait-report"]) {
     const form = await drawState(state, "phone");
@@ -3009,4 +3011,164 @@ test("a renewed consent chooses nothing beforehand, and a no pauses the profile"
   assert.equal(kids.stDel.kind, "withdraw", "a teen's no is asked once more");
   assert.ok(kids.kids.some((k) => k.name === "Pebble"), "and nothing is deleted before");
   await close(no.doc);
+});
+
+// A report of a task: from the flag of a task of a module alone, an adult's to send. A task its module stopped: no verdict and nothing to
+// ask, the way on alone, on the sheet, opened again and in a lesson.
+const flatText = (e) => e.textContent.replace(/\s+/g, " ").trim();
+const shut = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
+
+test("the flag of a task: on a module's task alone, the form with its five kinds, sent once, then the thanks", async () => {
+  for (const [state, on] of [["module-task", true], ["board", true], ["solve", false], ["pick", false]]) {
+    const d = await drawState(state, "phone");
+    assert.equal(d.frame.querySelectorAll('[aria-label="Report this task"]').length, on ? 1 : 0, state);
+    await shut(d.doc);
+  }
+  const { app, doc, frame } = await drawState("module-task-report-task", "ipad");
+  const v = () => app.vals("Main");
+  assert.equal(frame.querySelectorAll('[role="radio"]').length, 5);
+  assert.ok(!flatText(frame.querySelector(".ph-report")).includes("The tutor’s words"), "no quote of the tutor");
+  v().rep.send();
+  app.flush();
+  assert.match(flatText(frame.querySelector(".ph-report [role=alert]")), /Choose what is wrong/, "a kind first");
+  v().rep.kinds[0].pick();
+  v().rep.send();
+  app.flush();
+  assert.ok(v().openingShow && !v().openingCard, "a cover at once, the window later");
+  app.settle();
+  assert.ok(!frame.querySelector('[role="radio"]') && /Thank you: the report is sent/.test(flatText(frame.querySelector(".ph-report"))), "the thanks in the form's place");
+  v().rep.cancel();
+  app.flush();
+  assert.ok(!frame.querySelector(".ph-report"), "Done shuts it");
+  v().flag.go();
+  app.flush();
+  assert.ok(v().rep.sent, "the flag pressed again says it is sent");
+  app.find("Main")[0].comp.openModule();
+  v().flag.go();
+  app.flush();
+  assert.ok(!v().rep.sent, "the tasks begun anew are reported anew");
+  await shut(doc);
+});
+
+test("a child's flag bears a lock: the words to call a grown-up, the PIN each time, and a wrong one opens nothing", async () => {
+  const { app, doc, frame } = await drawState("module-task-report-task-pin", "ipad");
+  const v = () => app.vals("Main"), type = (d) => { for (const k of d) { v().grown.keys.find((x) => x.label === k).go(); app.flush(); } };
+  assert.ok(v().flag.lock && frame.querySelector('[aria-label="Report this task, behind the PIN"]'), "the lock and its name");
+  assert.ok(frame.querySelector('[role=dialog] [aria-label="Read aloud"]'), "the words to the child are read aloud");
+  const said = [];
+  app.find("Main")[0].comp.speak = (m) => said.push(m.text);
+  v().grown.speak();
+  assert.deepEqual(said, ["Only a grown-up can report a task. Call yours over."]);
+  type("1234");
+  assert.ok(!v().rep.open && /Wrong PIN/.test(v().grown.line), "a wrong PIN");
+  type("5555");
+  assert.ok(v().rep.open && !v().grown.pad, "the form past the PIN");
+  v().rep.cancel();
+  app.flush();
+  v().flag.go();
+  app.flush();
+  assert.ok(v().grown.pad && !v().rep.open, "asked again");
+  await shut(doc);
+});
+
+test("a task stopped while it was open: no verdict, no Hint, no Ask, the options and Check taking nothing, the next one alone", async () => {
+  const { app, doc, frame } = await drawState("module-task-stopped", "ipad");
+  const v = () => app.vals("Main"), comp = app.find("Main")[0].comp, buttons = () => [...frame.querySelectorAll("button")].map(flatText);
+  assert.ok(!buttons().some((b) => /^(Hint|Ask|Try again)$/.test(b)), "no Hint, no Ask, no Try again");
+  assert.equal(buttons().filter((b) => b === "Next task").length, 1, "one way on");
+  assert.ok(!/Not yet|Correct|No tries left/.test(flatText(frame)), "nothing judged");
+  assert.equal(v().pchk.off, "true");
+  assert.ok(v().tr.opts.every((o) => o.shut === "true"));
+  v().check();
+  v().tr.opts[1].pick();
+  app.settle();
+  assert.ok(v().vStop, "neither changes it");
+  assert.ok(comp.state.strokes[comp.inkKey()].length > 0, "the work stays");
+  v().openChat();
+  app.flush();
+  assert.ok(/This task is closed/.test(flatText(frame.querySelector(".ph-tutor"))) && !v().chatInput && !v().grown.show, "the panel says so, with no field and no grown-up mode");
+  const was = comp.state.current;
+  v().next();
+  app.flush();
+  assert.ok(comp.state.current !== was && !v().vStop, "Next task goes on");
+  await shut(doc);
+});
+
+test("a Check finds the task stopped too, and the list of tasks counts it as over", async () => {
+  const { app, doc } = await drawState("board", "ipad");
+  const v = () => app.vals("Main"), comp = app.find("Main")[0].comp, k = comp.inkKey();
+  comp.setState({ stopTask: true, strokes: { [k]: [{ d: "M300 420 L390 420", tool: "pen", ts: 0, bb: [300, 400, 390, 440], closed: false }] } });
+  app.flush();
+  v().check();
+  app.settle();
+  assert.equal(comp.state.status[k], "stopped");
+  assert.ok(v().taskRows[0].over && !v().taskRows[0].wrong && !v().taskRows[0].todo);
+  assert.equal(comp.state.dbgBusy, false, "no model reads any more");
+  v().next();
+  app.flush();
+  assert.ok(!v().vStop);
+  v().prevTask();
+  app.flush();
+  assert.ok(v().vStop && v().vShow, "back at it, the same words");
+  await shut(doc);
+});
+
+test("a stopped task opened again: its words, Next task and Back to Home, and no way to try it again", async () => {
+  for (const [state, words] of [["task-over-stopped", ["Next task", "Back to Home"]], ["task-over-stopped-ru", ["Следующая задача", "На главную"]]]) {
+    const { app, doc, frame } = await drawState(state, "phone");
+    const v = () => app.vals("Main");
+    assert.deepEqual([...frame.querySelectorAll("main button")].map(flatText).slice(1), words);
+    v().overNext();
+    app.flush();
+    assert.ok(!v().isOver && !v().vStop && v().isSolve, "the next task on the sheet");
+    v().overHome();
+    app.flush();
+    assert.ok(v().isHome);
+    await shut(doc);
+  }
+});
+
+test("a lesson's task stopped: the lesson goes on, its dot grey, not green, and its flag opens the same form", async () => {
+  const { app, doc, frame } = await drawState("signs-solo-stopped", "phone");
+  const v = () => app.vals("Lesson").v, m = () => app.vals("Main");
+  assert.ok(v().over.gone && !v().over.back && !v().showHint && !v().verdict.show && !v().band.head, "the calm card alone");
+  assert.ok(v().opts.every((o) => o.off === "true"));
+  v().opts[3].pick();
+  app.flush();
+  assert.ok(v().over.gone, "an option takes no tap");
+  assert.equal(v().primaryOff, "false");
+  v().flag.go();
+  app.flush();
+  assert.ok(m().rep.open && !m().rep.sent && frame.querySelector(".ph-report.ph-over"), "the form over the lesson");
+  m().rep.cancel();
+  v().primary();
+  app.flush();
+  assert.deepEqual(v().ladder.map((d) => d.bg), ["#34C759", "#34C759", "#8E8E93", "#0071E3"]);
+  assert.ok(!v().over.show && v().showHint, "task 4 is a task as any");
+  app.find("Lesson")[0].comp.go("solo");
+  app.flush();
+  assert.equal(v().ladder[2].bg, "#0071E3", "opened again, it is a task to solve");
+  await shut(doc);
+  const first = await drawState("signs-riddle", "phone");
+  assert.equal(first.app.vals("Lesson").v.flag.on, false, "no flag on a step with no task");
+  await shut(first.doc);
+});
+
+test("a stopped task in a child's Tasks and mistakes: it does not count, and names no number of mistakes", async () => {
+  for (const [state, words, wrong] of [["settings-work-stopped", "the task was stopped: it doesn’t count", /mistake/], ["settings-work-stopped-ru", "задачу убрали: она не считается", /ошибк/]]) {
+    const { doc } = await drawState(state, "phone");
+    const rows = [...doc.querySelectorAll(".st-kid .st-row")].map(flatText).filter((r) => r.includes(words));
+    assert.equal(rows.length, 2, state);
+    // Why a task was given may name a mistake of another; how this one ended does not.
+    assert.ok(rows.every((r) => !wrong.test(r.slice(0, r.indexOf(words) + words.length))), state);
+    await shut(doc);
+  }
+});
+
+test("Help says where to turn with a wrong task: a child to their grown-up, an adult to its flag", async () => {
+  for (const [state, words] of [["later-help", "Show it to your grown-up"], ["later-help-ru", "Покажи её взрослому"], ["home-help", "Report this task"]]) {
+    const { doc } = await drawState(state, "phone");
+    assert.ok(flatText(doc.querySelector(".nt-menu-help")).includes(words), state);
+    await shut(doc);
+  }
 });
