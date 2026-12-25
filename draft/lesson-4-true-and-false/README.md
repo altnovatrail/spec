@@ -1,6 +1,6 @@
 # The interactive lesson «One true, one false», grade 4
 
-A brief and a mockup for the interactive lesson of the course "Olympiad Maths", grade 4, on the topic `true-and-false` of `olympiad-tasks-4`, to be built as `lessons/true-and-false.yaml` of that module. Its row of the course's map is in [course/lessons-grade-4.md](../course/lessons-grade-4.md). Grade 3's lesson of the topic, [lesson-3-true-and-false/](../lesson-3-true-and-false/README.md), is its model, not its text: there each child said one sentence, and two that quarrel showed where the one lie was. Here each child says two things, one true and one false, and nothing on the sheet tells which. So an answer is supposed, the sentences are read two by two, and the first pair that comes out alike ends the row; the answer whose row goes to its end is the one.
+A brief and a mockup for the interactive lesson of the course "Olympiad Maths", grade 4, on the topic `true-and-false` of `olympiad-tasks-4`, built as `lessons/true-and-false.yaml` of that module. Its row of the course's map is in [course/lessons-grade-4.md](../course/lessons-grade-4.md). Grade 3's lesson of the topic, [lesson-3-true-and-false/](../lesson-3-true-and-false/README.md), is its model, not its text: there each child said one sentence, and two that quarrel showed where the one lie was. Here each child says two things, one true and one false, and nothing on the sheet tells which. So an answer is supposed, the sentences are read two by two, and the first pair that comes out alike ends the row; the answer whose row goes to its end is the one.
 
 What a lesson on the sheet is, which marks a tap puts, what a single choice is and what every widget kind must give a lesson are the decision log's; how a step's marks are judged is the format's check `marks`. Every step is deterministic: the program judges a mark at «Проверить» and a single choice at the tap, with no AI, and the pen's strokes are the child's own. This brief says what this lesson needs beyond them. Where the mockup differs from the brief, the brief wins.
 
@@ -9,7 +9,7 @@ What a lesson on the sheet is, which marks a tap puts, what a single choice is a
 - `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en` (the default) or `ru`; and `at`, the place in the lesson it opens at: `riddle`, `riddle-hint`, `riddle-picked`, `riddle-unsure`, `stages`; `key-1` to `key-5`, each also with `-hint`, `-trap`, `-wrong` and `-right`; `fork`, `fork-hint`, `fork-trap`, `fork-wrong`, `fork-way`, `fork-2`, `fork-2-hint`, `fork-2-trap`, `fork-2-wrong`, `fork-right`; `solo`, `solo-wrong`, `solo-right`; `recog`, `recog-wrong`, `recog-right`; `box`, `box-hint`, `box-trap`, `box-1-right`, `box-2`, `box-2-wrong`, `box-right`, `box-why-wrong`, `box-why`, `box-card`; `end`, `end-adult`. `fork-way` is the right way chosen, `fork-right` the right child after it. The lesson's data in both languages, each step's check as the module would write it, and the layout of the kind are in the script after the template.
 - Eight boards, each of which imports `Main` at one place. In Russian, on an iPad: `Klyuch-lovushka` (`key-1-trap`), `Razvilka` (`fork-trap`), `Sam` (`solo-wrong`), `Konec-vzroslyy` (`end-adult`); on a phone: `Phone-klyuch` (`key-4-right`), `Phone-sam` (`solo-wrong`). In English, on an iPad: `En-klyuch` (`key-5-right`), `En-razvilka` (`fork-way`).
 - A text this brief does not quote — a tutor's line, the praise of a step, the Russian of every line — is in the mockup, for the module's lesson to take.
-- The panel is laid by the kind's own sizes at 298 and at 630 CSS px, and its heights are the kind's; the pictures are the picture set's, those of Узнай's cards stand-ins. The pills «макет · …» and «нажать за ребёнка», which makes a step's marks wrong or right, are the mockup's. In the mockup a mouse is both the pen and the finger.
+- The panel is laid by the kind's own sizes at 298 and at 630 CSS px, and its heights are the kind's; the pictures are the picture set's; those it draws on Узнай's cards are stand-ins, and the lesson has none. The pills «макет · …» and «нажать за ребёнка», which makes a step's marks wrong or right, are the mockup's. In the mockup a mouse is both the pen and the finger.
 - Of Сам the mockup draws the second task.
 
 ## The lesson
@@ -65,7 +65,7 @@ The supposition is told in words, and the child makes it on the table: the kind'
 
 First the way, a fork with the kind's options hidden. A supposition lays the medal by the child, a faded ✓ or ✗ by each sentence, a red ring round the first pair alike and its words in the bar:
 
-- "Lena says: not me and not Finn. So Tess has it." — `{"suppose": {"case": "in-tess"}}`, the trap `trusted-a-liar`, "Lena: both are true.": "That trusts Lena twice! But just one of her two sentences is true.";
+- "Lena says: not me and not Finn. So Tess has it." — `{"suppose": {"case": "in-tess"}}`, the trap `trusted-a-liar`, "Lena: both are true.", «Лена: обе фразы верны.»: "That trusts Lena twice! But just one of her two sentences is true.";
 - "One of Lena’s two is false. So Lena or Finn has it: check both." — words alone, right: "Yes! Her false sentence names the one who has it. Now only two are left to check.";
 - "Finn says that he has it. So Finn has it." — `{"suppose": {"case": "in-finn"}}`, the trap `rule-unchecked`, "Finn: both are true.": "Then Finn’s second sentence is true as well: Tess does not have it. Two true ones break the rule."
 
@@ -87,7 +87,7 @@ In Загадка the tap is the kind's `choose`, its ring blue, its verdict «�
 
 - a `tick` on the six cells. ✓ on Tim's second cell is the trap `trusted-a-liar`: "That is what Nora says. But in the last row the bell is with Tim."; every other wrong cell has a question about its sentence and its row, an empty one: "One cell is still empty. There are three rows: Nora, Eli and Tim.";
 - "Tap the row of the child who surely does not have the bell.", a single choice of the three rows: `row:in-tim`, right, "It is surely not Tim! Nora or Eli? That cannot be told."; the other two: "Here is one ✓ and one ✗: the rule holds, so this can be. Look for a row that cannot.";
-- why, a fork of words with an instruction of its own on the sheet, "Choose why it is surely not Tim.", as on a phone the tutor's question goes up out of sight above the four options; the right one is second: "Nobody says a word about him.": "That is so, but it is no reason. What would Nora’s two sentences be if he had the bell?"; "If he had it, both of Nora’s sentences would be false.", right; "Nora says that Eli has the bell.": "That may be her false sentence. In which row is the rule broken?"; and "My grown-up already knows why", «Взрослый уже знает почему», which is right too. «Положить в шкатулку» stands on this step alone.
+- why, a fork of words with an instruction of its own on the sheet, "Choose why it is surely not Tim.", as on a phone the tutor's question goes up out of sight above the four options; the right one is second, and the hint shows Tim's row: "Nobody says a word about him.": "That is so, but it is no reason. What would Nora’s two sentences be if he had the bell?"; "With Tim, both of Nora’s sentences are false.", right: "That’s it: two false sentences at once break the rule, so Tim is out."; "Nora says that Eli has the bell.": "That may be her false sentence. In which row is the rule broken?"; and "My grown-up already knows why", «Взрослый уже знает почему», which is right too. «Положить в шкатулку» stands on this step alone.
 
 The card of the technique has the catalog's words and the drawing of Ключ's table by hand: Nora's row in a ring, the pair alike in the other two in a ring of its own, "stop!" after it, the two names crossed out.
 
@@ -108,8 +108,8 @@ The tutor's opening line names no row and no pair, as the first task has no tabl
 
 Three cards of `cards`, all three about a ticket and the same children, so the picture does not give the class away:
 
-- "Ida, Gus and Emil each have one thing: a ticket, a map or a pen. The ticket is not Ida’s. Gus has the map. Who has the ticket?" — "Every clue there is true: that one asks who has what. Look for a task where some words are false.";
-- "A ticket lies with its picture up. Ida and Gus take turns to turn it over, 15 times in all. Is the picture up now?" — "Nobody says anything there: that one counts the turns, odd or even.";
+- "Ida, Gus and Emil each have a thing, a cap and a seat. The ticket goes with the red cap, the red cap with seat 1. Ida has seat 2, Gus has seat 3. Who has the ticket?", three lists, as its lesson has — "Every clue there is true. It is “Three lists at once”. Look for a task where some words are false.";
+- "A ticket is picture side up. Ida and Gus take turns to turn it over, 15 times in all. Is the picture up now?" — "Nobody says anything there, only the turns count. It is “What never changes”.";
 - "Ida, Gus or Emil has a ticket. Ida: “I have it. Gus has it.” Gus: “I have it. Emil has it.” Each is right just once. Who has it?" — the class, third. Gus has it: with Ida he would be wrong twice, with Emil she would.
 
 The Russian of the second says «кладут его другой стороной», as «переворачивают» does not fit a card's line on a phone. The tap on the class shows its signs: each says two things; one is true, the other is false; knights and liars; "and" or "or" inside one sentence; who has it? · who tells the truth?
@@ -122,26 +122,23 @@ The kind's own solver read every scene of the lesson and of Сам: Ключ giv
 
 - **The parts** are the kind's: `"rule"`, a pair `"says:eli"`, one sentence `"says:eli:1"`, a row of the table `"row:in-eli"`, its head `"head:in-eli"`, a cell `"cell:in-eli:nora:1"`, an option `"box-nora"`. On a phone a cell is 36 by 32, a head 58 by 32, an option 46 by 52; on an iPad a cell is 60 by 44. In the parrots, with eight columns, a cell of a phone is 29 by 32. No target needs widening.
 - **The heights** of the panel on a phone: Загадка 268, Ключ 318 and 396 with the options, Развилка 212 and 280, Шкатулка 318; on an iPad 317, 415 and 493, 261 and 329, 415. A fourth child in Ключ would make it 398 and 476 on a phone, past what a step may take, so the silent children stand in Загадка and Шкатулка only.
-- **Hints.** «Подсказка» before a verdict asks a question and shows a part by `highlight`, never the answer: the riddle `says:nora`; Ключ `row:in-eli`, `row:in-tim`, `rule`, `row:in-nora`, `rule`; Развилка `says:lena`, then `says:finn`; Шкатулка `row:in-nora`, then `rule`.
+- **Hints.** «Подсказка» before a verdict asks a question and shows a part by `highlight`, never the answer: the riddle `says:nora`; Ключ `row:in-eli`, `row:in-tim`, `rule`, `row:in-nora`, `rule`; Развилка `says:lena`, then `says:finn`; Шкатулка `row:in-nora`, `rule`, then `row:in-tim`.
 - **«Проверить»** judges the cells and the crosses; a single choice is judged at its tap. The third wrong try calls the grown-up. An empty check has `app`'s own lines, one for ✓ and ✗ and one for a cross.
 - **The right answer moves**: Ключ first, Развилка's way second and its child first, Узнай third, Шкатулка's row third and its reason second; in Сам fourth, second, fifth and fifth.
 - **The phone**, 390 × 844: the sheet scrolls. Ключ and Шкатулка open at the panel's foot, with the table, the sentences, the rule and the step's instruction in sight together; on step 5 of Ключ the row of options takes the instruction's place, and the tutor's line asks the question. The way of Развилка, Сам and Узнай open at the statement's top; in the parrots the child scrolls down to the table, as the statement, four rows of sentences and the table are taller than the sheet.
 
 ## What this lesson needs that is not there yet
 
-Nothing of the kind `logic`: two sentences of one teller, a teller who says nothing, the rule `half-true`, `suppose` with the ring round the first pair alike, "and" and "or" are in it, and `app` has the lines for an empty check. What is left:
-
-1. **The scenes of this brief among the kind's vectors**, in place of the four of grade 4 that stand there, which have other names, four children in Ключ and a riddle that asks who has the bell: Загадка, Ключ, Развилка, Шкатулка and the four of Сам.
-2. **The bar's Russian words.** The kind says «Лена: оба верны.», and the lesson speaks of a «фраза» throughout, so «обе фразы верны» would read as one language with it, as the kind already says for signs.
-3. **The four twins**, written from their tasks as the pool holds them, every field kept; all four tasks stand in `modules`, on the epic's branch.
-
-What would make it better, and it does not wait for: a touch in the table of Сам, the debt row Д360 — today the child writes ✓ and ✗ there by the pen; and tasks with five or six speakers or with "exactly two are true", the debt row Д116 of `widgets`.
+- **Nothing** for the lesson: its scenes stand among the vectors of `logic` in `widgets` as `true-and-false-4-riddle`, `-key`, `-fork` and `-cases`, the last for Шкатулка, and the four of Сам under the names of their tasks.
+- **A touch in the table of Сам**, the debt row Д360: today the child writes ✓ and ✗ there by the pen.
+- **Pictures on the cards of Узнай**: the cards are words alone, as in the module's other lessons of the grade.
+- **Wishes for the pool alone**: tasks with five or six speakers or with "exactly two are true", the debt row Д116 of `widgets`.
 
 ## Where the work falls
 
-- `widgets`: the vectors, and the bar's words.
-- `modules`: `lessons/true-and-false.yaml`, the four twins, the pictures of Узнай's cards, the Russian.
-- `app`, `canvas`, the format: nothing.
+- **`widgets`**: the vectors, the bar's Russian words, «обе фразы верны» and «обе фразы неверны», and the lesson's walk in the browser, `template/logic-true-and-false-4.engines.test.ts`; the kind's code is unchanged.
+- **`modules`**: `lessons/true-and-false.yaml` of `olympiad-tasks-4`, the class `find-who-tells-the-truth` with its title, "Tasks on truth and lies", «Где правда, а где ложь», its description and signals, the example of the technique, the four tasks of Сам and the Russian. The module's words win over the mockup's where they differ: the two alike in a pair are "two ✓ or two ✗", as a sign, «надпись», is what stands on a door.
+- **The format, `canvas` and `app`**: nothing new.
 
 ## The adult's card
 

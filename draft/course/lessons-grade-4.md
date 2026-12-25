@@ -430,13 +430,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `logic`, one plain sentence each, opposites, how many lie.
 - **Step:** each says two things, one true and one false: suppose the first, follow it through the pairs, and stop when a pair comes out alike. Technique `suppose-and-check`.
-- **Riddle:** one speaker: "I have the bell. Ben has the bell." One is true: may Cem have it? No.
-- **Key:** Ann, Ben, Cem and Dot, one of them has the bell, each says one true and one false thing. Ann: I have it; Ben has it. Ben: I do not have it; Cem has it. Cem: Ann does not have it; Ben does not have it. 1 suppose Ben has it (state), tick and cross Ben's two: both false; 2 suppose Cem: Ann's are both false; 3 suppose Dot, and cross Dot; 4 suppose Ann (state): every pair keeps the rule; 5 single choice, Ann.
-- **Fork:** `trusted-a-liar` — both of Ben's sentences taken for true, so Cem —, beside `rule-unchecked`: each played by `suppose`, the pair that breaks ringed.
+- **Riddle:** one speaker of three, Nora: "I have the bell. Eli has the bell." One is true: who surely does not have it? Tim, of whom nobody speaks.
+- **Key:** Nora, Eli and Tim, one of them has the bell, each says one true and one false thing. Nora: I have it; Eli has it. Eli: I do not have it; Tim has it. Tim: Nora does not have it; Eli does not have it. 1 suppose Eli and tick or cross four cells of his row of the table: his own two are both false; 2 suppose Tim: Nora's are both false; 3 cross out Eli and Tim; 4 suppose Nora and fill her whole row: every pair keeps the rule; 5 single choice, Nora.
+- **Fork:** a medal and no table: `trusted-a-liar` — both of Lena's sentences taken for true, so Tess —, beside `rule-unchecked`, Finn's first one alone: each played by `suppose`, the pair that breaks ringed; then the child, Lena.
 - **Kind:** `logic`, tellers and what they say.
-- **Lacks:** Key — two sentences of one teller and the rule "one true, one false" of each. Сам — "and", "or" and their denial.
+- **Lacks:** nothing.
 - **Off:** rings of seven and more; an order of four racers.
-- **Сам:** a hidden thing by pairs; knights and liars with "both lie"; a count of liars; boxes with two signs.
+- **Сам:** four doors with one sign true, one of them with "or"; a hidden thing by pairs; knights and liars with "and" and "or"; knights and liars, one who speaks of herself.
 - **Узнай:** beside `ordering`, where every clue is true, and `alternation`.
 
 ### `alternation`
