@@ -393,12 +393,12 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** `moves`, two on a road, minute by minute.
 - **Step:** a train is long: to get off a bridge its front goes the bridge and the train's own length. Technique `draw`.
 - **Riddle:** a train of 80 metres goes 20 metres a second: how long does it take past a post? 4 seconds.
-- **Key:** a train of 90 metres, 30 metres a second, a bridge of 180: 1 pick where the front is when the last carriage leaves the bridge, a train's length past it; 2 single choice of its way, 270 (180 the trap `train-as-point`); 3 played second by second until it is off (state: 9); 4 single choice of the seconds, 9.
-- **Fork:** `train-as-point` — a train of 100, a bridge of 300, 20 metres a second: 15 seconds, the last carriages still on the bridge, against 20 —, each played as its seconds.
-- **Kind:** `moves`, the road.
+- **Key:** a train of 90 metres, 30 metres a second, a bridge of 180: 1 pick where the front is when the last carriage leaves the bridge, a train's length past it; 2 single choice of its way, 270 (180 the trap `train-as-point`); 3 single choice of the seconds, 9 (6 the trap); 4 played second by second until it is off (state: 9).
+- **Fork:** `train-as-point` — a train of 100, a bridge of 300, 25 metres a second: 12 seconds, the whole train still on the bridge, against 16 —, each played as its seconds; then single choice of the metres of the last 4 seconds, 100, the train's own length.
+- **Kind:** `moves`, a train.
 - **Lacks:** Key — a mover with a length, alone on the road, and a bridge or a post to pass.
 - **Off:** taps and painters, a ring, the length of a train from two times.
-- **Сам:** past a post; over a bridge; the bridge's length from the seconds; the train's length from the seconds past a post.
+- **Сам:** past a post; over a bridge; the bridge's length from the seconds; the train's length from the seconds over a bridge.
 - **Узнай:** beside `clocks`, times of day, and `lengths`.
 
 ### `missing-digits`
