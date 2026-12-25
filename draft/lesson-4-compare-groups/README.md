@@ -38,11 +38,11 @@ One word means one thing to the child: a bar is a child's or a robot's whole amo
 | 1 | Заметить | "What is Nora's bar made of?", a pick; Tim's bar is named the measure for all three | "3 parts + 4", the second | "4 parts": "The last piece is shorter than a part. It is only 4 planes."; "1 part + 4": "That is 4 more than Tim. Nora has 4 more than Leo." |
 | 2 | Заметить | "Ring the piece in the way.": a tap rings a part, `loop` on `["tim-1", "leo-1", "leo-2", "leo-3", "nora-1", "nora-2", "nora-3", "nora-more"]` | a ring on `nora-more` | an equal part: "That is one of the equal parts: it stays. Which piece is not like them?" |
 | 3 | Проба | "How many are in the equal parts?", a pick | "84", the first | "88" — the trap `extra-not-taken-off`: "88 is with the ringed 4. But we set the 4 aside."; "92": "92 is 88 and 4 more. But the 4 comes off." |
-| 4 | Проба | "How many equal parts make 84?", a pick | "7 parts", the third | "3 parts" — the trap `parts-miscounted`: "3 parts are Nora's alone. 84 is all three children."; "8 parts": "The ringed 4 is not a part. Count the equal parts only." |
+| 4 | Проба | "How many equal parts make 84?", a pick | "7 parts", the third | "3 parts" — the trap `parts-miscounted`: "3 parts are just Nora's bar. 84 is all three children."; "8 parts": "The ringed 4 is not a part. Count the equal parts only." |
 | 5 | Проба | taps one of 7, 12, 14, 28; the widget writes it in every equal part of the three bars | the state `{"written": 12}`, which meets the scene's goal `value` | the state as the view lays it, `{"written": null}`, the first entry: «Лист пуст», no mistake counted, "Tap a number under the bars: it goes into every equal part."; 28 — the trap `parts-miscounted`: "28 is 84 shared by 3 parts. But there are 7: 7 parts of 28 make 196."; 14: "7 parts of 14 make 98. That is more than 84."; 7: "7 is how many parts there are. How many planes are in one?" |
 | 6 | Вывод | taps how many planes Nora folds, a single choice judged at the tap | `option-40` ringed, the ring of `nora-more` expected again | 36 — the trap `stopped-early`: "36 is the 3 equal parts, as many as Leo has. The ringed 4 is Nora's too."; 12: "12 is one part. That is how many Tim folds."; 48: "48 is 4 parts of 12. But the last piece is only 4 planes." |
 
-Steps 1 to 4 hide the numbers to write; the panel ends at the foot of what it shows, so it grows downward by one line at step 5, and nothing above moves. The words of steps 2 and 3 say that the 4 is set aside, not that it is gone, for it stays drawn on the bar. A ring and not a cross marks it: `canvas` lays a cross and a veil over the part's middle, where its 4 stands, and step 6 needs the 4 again. Nora's bar is drawn from step 1, for the kind refuses a bar of an untold amount and a step hides none; so step 1 asks what the bar drawn is made of, where the map asked it before the bar.
+Steps 1 to 4 hide the numbers to write; the panel ends at the foot of what it shows, so it grows downward by one line at step 5, and nothing above moves. The words of steps 2 and 3 say that the 4 is set aside, not that it is gone, for it stays drawn on the bar. A ring and not a cross marks it: `canvas` lays a cross and a veil over the part's middle, where its 4 stands, and step 6 needs the 4 again. Nora's bar is drawn from step 1, for the kind refuses a bar of an untold amount and a step hides none; so step 1 asks what the bar drawn is made of, not what to draw.
 
 ### Развилка
 
@@ -63,10 +63,10 @@ Four tasks of the class, one of each difficulty from 1 to 4, each the twin of a 
 | `compare-groups-bars-sunflower-seeds-in-packets` | `compare-groups-sunflower-seeds-in-packets`, of the pool, difficulty 4: the extra carried through "3 times as many" | A 1 part, B 2 and 80, C 6 and 240; 840 over what C has more than A; "?" under B | 320, second |
 
 - **The two of the pool** have passed all their gates: the helping texts, the blind solver's and the judge's of originality. The task that writes the lesson takes their texts from the module's sources. Should one leave the pool, its place wants: at difficulty 2, three amounts of whole parts, no extra, their picture shown, the right answer third or fourth — `compare-groups-tanks-of-an-aquarium`, whose key 600 stands third, is the next to look at —; at difficulty 4, an extra that "times as many" carries into the third amount.
-- **The paths and the seeds** have no picture in the pool. Their twins lay the bars, the first step of the way, and leave the pieces to take off and the counting of parts to the child. The seeds' bar C shows one piece of 240, for a strip holds one piece, where the pool's own drawing has 80 three times: "3 times 80" is given by the panel.
+- **The paths and the seeds** have no picture in the pool. Their twins lay the bars, the first step of the way, and leave the pieces to take off and the counting of parts to the child. Their leading questions, kept word for word, ask what to draw first, so beside the drawn bars they help less than the pool's. The seeds' bar C shows one piece of 240, for a strip holds one piece, where the pool's own drawing has 80 three times: "3 times 80" is given by the panel.
 - **Off the lesson**: a gift or a move between two amounts, whose bars are cut anew; `compare-groups-books-in-three-boxes`, whose books are moved until the boxes are equal; `compare-groups-puppet-theatre-tickets` and `compare-groups-carrots-of-three-classes`, where one amount falls short of whole parts; `compare-groups-a-day-at-the-pool`, whose number covers two bars of the three.
 - No text of the lesson writes a leak phrase of the four — "50 tiles", "50 blue", "1080 skips", "360 metres", "360 m", "320 seeds", their numbers in words and their Russian —, which `lesson.no-leaks` searches for.
-- The first rung of the fish's ladder is the task's leading question; the others and the Russian are the mockup's, and the module's own take their place. Until the debt row Д360 is closed, `app` gives a touch on the sheet of a task to the pen; these scenes play no move, so nothing is lost.
+- The first rung of the fish's ladder is the task's leading question; the others and the Russian of the task are the mockup's, and the module holds the pool task's own, word for word, with the bars named by the colour alone, «Красный», as the pool's picture names them. Until the debt row Д360 is closed, `app` gives a touch on the sheet of a task to the pen; these scenes play no move, so nothing is lost.
 
 ### Узнай
 
@@ -77,7 +77,7 @@ Four tasks of the class, one of each difficulty from 1 to 4, each the twin of a 
 3. "A hit gives 4 points. A miss takes 1 point away. After 10 throws there are 25 points. How many hits are there?" — one kind takes away, the step of `legs-and-ears` in this grade: "There a miss takes a point away."
 4. "The blue rope is 4 times as long as the red one. The white rope is as long as both. All three make 30 metres. How long is the blue one?" — the class.
 
-One tap answers: a single choice, `pick: one`, whose `places` expect `loop` on both cards of the class, and either is right by the format. A state of the kind would not do: on this stage it is judged at each move, so the first of two right cards would be "not yet". The instruction says "Tap one", for two are right, and the words of the right tap that there is one more like it. The signs shown then: three amounts, one told by another; "… times as many", "… more than"; how many in all. A wrong card's words name its lesson; the mockup says those of the two lessons' briefs, "Sharing in parts", «Делёж частями», and "Gives and takes away", «Даёт и отнимает», and the module's file the real titles of `ratio-sharing` and `legs-and-ears` from `lessons/*.yaml`.
+One tap answers: a single choice, `pick: one`, whose `places` expect `loop` on both cards of the class, and either is right by the format. A state of the kind would not do: on this stage it is judged at each move, so the first of two right cards would be "not yet". The instruction says "Tap one", for two are right, and the words of the right tap that there is one more like it. The signs shown then: three amounts, one told by another; "… times as many", "… more than"; how many in all. A wrong card's words name its lesson; "Sharing in parts", «Делёж частями», of `ratio-sharing`, and "Gives and takes away", «Даёт и отнимает», of `legs-and-ears`. The scene has no `choose` and no goal, since the kind refuses a goal two cards meet where a tap chooses one.
 
 ### Загадка and Шкатулка
 
@@ -92,7 +92,7 @@ Then the card of the technique: draw the smallest amount as one part, draw all t
 
 ## The numbers, checked
 
-- **Against the map.** Ключ keeps its numbers and steps, with other names: "Kit" reads as «кит», a whale, in Russian. Развилка keeps its 85, 17 and 15. Загадка changes: in the map Cleo has as many as the other two together and is the one asked, so half of 96 is the answer, with no part drawn; and Ben, with twice as many as Ana, has 32, which is also 96 shared by three, the trap. With 3 times as many and 72 in all, the asked 27 and the trap's 24 differ.
+- **Why these.** The first child of Ключ is Tim, not Kit: "Kit" reads as «кит», a whale, in Russian. In Загадка the child asked is neither the one with as many as the other two together, whose number is half of the sum with no part drawn, nor one whose number is the sum shared by three, which is the trap: with 3 times as many and 72 in all, the asked 27 and the trap's 24 differ.
 - **Against the topic.** 88, 12 and 40; 85, 15 and 30; 72, 9 and 27 stand together in no task of the topic. `compare-groups-acorns-in-the-park` has the riddle's 1, 3 and 4 parts, but tells a difference and asks the smallest; it is not in Сам.
 - Every scene above, the four of Сам among them, is proven to its key by the kind's solver, each move of Развилка is legal, the states of the steps that write meet the goal and their wrong states do not.
 - Every part is shared by a number up to 10, every number of the lesson's own is under 100 but in the checks of wrong answers, every sentence is of 20 words at most, every statement of 37 at most.
@@ -107,25 +107,20 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 - **Hints** show a part by `highlight`, never the answer: the riddle `zip`; Ключ's steps `leo`, `nora`, `nora-more` with `brace-1`, all three bars, `tim-1`, `nora`; Развилка's `zoe-more`, then `ben`; Шкатулка's all three bars, `zip-1`, `dot`. The words are in the mockup's steps.
 - **The phone**, 390 × 844. The panel is 298 wide and, with a row of numbers or options, 304 high, 400 on an iPad at 630 wide; without the row 258 and 342. Nora's piece is 24.4 wide there, just over the least a tap may ask. The bars and what is tapped are in sight with no scroll, for the numbers to write and the options never stand together — the reason Ключ and Шкатулка have a second scene that tells the unit — and an instruction is one line. The four reasons of "why" stand with the bars because that step hides the statement.
 
-## What this lesson needs that is not there yet
+## What this lesson stands on, and what is open
 
-- **The kind `bars`**: nothing for any scene above. Two wishes that no scene waits on: a strip that falls short of whole parts, the missing piece dashed with its number, which would open `puppet-theatre-tickets`, `carrots-of-three-classes` and the map's "one that falls short" to Сам; and a strip that a step hides, so that Ключ's step 1 could be asked before Nora's bar is drawn.
+- **`widgets`**: `bars` has all of it, with no change of its code. The scenes stand among its vectors as `compare-groups-4-<scene>`, the four of Сам under the names of their pool tasks, and the four cards of Узнай among those of `cards`, `compare-groups-4-recog`.
+- **`modules`**: `lessons/compare-groups.yaml` of `olympiad-tasks-4`, the class `compare-by-pairs` with grade 4's words, the four tasks of Сам, `compare-groups-bars-*`, and the Russian.
 - **The format, `canvas` and `app`**: nothing new.
-- **The pool**: nothing; the two tasks of Сам from it have passed their gates.
-- **To look at in the lesson itself**: on a phone the open answer list of Сам covers the bars, as in the younger grades.
-
-## Where the work falls
-
-- **`widgets`**: the scenes among the vectors of `bars` as `compare-groups-4-<scene>`, the four of Сам under the names of their pool tasks; the four cards of Узнай among those of `cards`.
-- **`modules`**: `lessons/compare-groups.yaml` of `olympiad-tasks-4`, the class `compare-by-pairs` with grade 4's words, the four tasks of Сам, and the Russian of it all, the title «Одна мерка на троих» among it.
+- **Open**: two wishes for `bars` that no scene waits on — a strip that falls short of whole parts, the missing piece dashed with its number, which would open `puppet-theatre-tickets` and `carrots-of-three-classes` to Сам; and a strip that a step hides, so that Ключ's step 1 could be asked before Nora's bar is drawn. **To look at in the lesson itself**: on a phone the open answer list of Сам covers the bars, as in the younger grades.
 
 ## The adult's card
 
 - **Today's idea**: three amounts, told one by another, can all be told by one measure, the smallest of them. Its bar is 1 part, "3 times as many" is 3 such parts, and "4 more" is a small piece beside them. Such pieces come off first: only equal parts are left, and one of them is easy to find. At the end the pieces go back.
-- **Draw it**: the smallest amount as one box, the others under it with boxes of the same length, "10 more" as a small piece with its number; the pieces come off the sum, and what is left is shared by all the boxes at once — "85 − 10 = 75: 5 parts, a part = 15".
+- **Draw it**: the smallest amount as one part, the others under it with parts of the same length, "10 more" as a small piece with its number; the piece comes off the sum, and what is left is shared by all the parts at once — "85 − 10 = 75 is 5 parts, so a part is 15".
 - **Spot such a task**: three amounts, one told by another; "… times as many as …", "… more than …"; it says how many in all, and asks about one.
 - **Ask, don't tell**: "Who has the fewest?", "Can you draw this one with the same measure?", "Is every piece here an equal part?"
-- **Mistakes and what to say**: shares by the 3 children, not by all the parts — "Do they all have the same?"; shares the whole sum with the extra piece in it — "Are all the parts here equal?"; forgets to put the piece back — "What did we take off? Whose is it?"; gives another child's number — "Who does the question ask about?"
+- **Mistakes and what to say**: shares by the 3 children, not by all the parts — "Do they all have the same?"; shares the whole sum with the small piece in it — "Are all the parts here equal?"; forgets to put the piece back — "What did we take off? Whose is it?"; gives another child's number — "Who does the question ask about?"
 - **Please don't**: name the sum, "share it by 7"; draw the bars for the child; write an equation with x.
 - **A game, five minutes, no screen**: one hides some buttons in a cup, twice as many in a second, and in a third 3 more than in the second, and says how many there are in all; the other draws the bars and says how many are in each cup. Then swap.
-- **How to praise**: the way, not the answer — "You took the extra piece off before you shared."
+- **How to praise**: the way, not the answer — "You took the small piece off before you shared."

@@ -227,7 +227,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1194 | `widgets`: новый вид `games` — игра с соперником | Claude | — | — |
 | [x] | T1140 | `widgets` + `modules`: урок 4 класса `digits` | Claude | — | T1104, T1102 |
 | [ ] | T1141 | `widgets` + `modules`: урок 4 класса `patterns` | Claude | — | T1105, T1180 |
-| [ ] | T1142 | `widgets` + `modules`: урок 4 класса `compare-groups` | Claude | — | T1106, T1102 |
+| [x] | T1142 | `widgets` + `modules`: урок 4 класса `compare-groups` | Claude | — | T1106, T1102 |
 | [ ] | T1143 | `widgets` + `modules`: урок 4 класса `lengths` | Claude | — | T1107, T1181 |
 | [ ] | T1144 | `widgets` + `modules`: урок 4 класса `cutting` | Claude | — | T1108, T1102 |
 | [ ] | T1145 | `widgets` + `modules`: урок 4 класса `area` | Claude | — | T1109, T1181 |
@@ -304,10 +304,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1141. `widgets` + `modules`: урок 4 класса `patterns`
 
 Как T1140: тема `patterns`, бриф T1105.
-
-#### T1142. `widgets` + `modules`: урок 4 класса `compare-groups`
-
-Как T1140: тема `compare-groups`, бриф T1106.
 
 #### T1143. `widgets` + `modules`: урок 4 класса `lengths`
 

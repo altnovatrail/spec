@@ -60,13 +60,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `bars`, two amounts with their difference, a chain of three with their sum.
 - **Step:** three amounts, the third told by the second, are all said by one and the same bar, and what is over it is taken off first. Technique `draw-bars`.
-- **Riddle:** Ben has twice as many as Ana, Cleo as many as both together, 96 in all: 6 parts of 16, Cleo 48.
-- **Key:** Leo has 3 times as many as Kit, Ann 4 more than Leo, 88 in all: 1 single choice of Ann's parts, 3 and a piece; 2 cross out the piece of 4; 3 single choice of what the equal parts make, 84; 4 single choice of the parts, 7 (3 the trap `parts-miscounted`); 5 a part's number written (move `write`, state: 12); 6 single choice of Ann's, 40 (36 `stopped-early`).
-- **Fork:** `extra-not-taken-off` — one, two, and two parts with 10 more, 85 in all: 85 ÷ 5 = 17 against 75 ÷ 5 = 15 —, each played by `suppose` of the unit: the brace by all breaks.
+- **Riddle:** Dot has 3 times as many as Zip, Max as many as both together, 72 in all: 8 parts of 9, Dot 27.
+- **Key:** Leo has 3 times as many as Tim, Nora 4 more than Leo, 88 in all: 1 single choice of Nora's parts, 3 and a piece; 2 ring the piece of 4; 3 single choice of what the equal parts make, 84; 4 single choice of the parts, 7 (3 the trap `parts-miscounted`); 5 a part's number written (move `write`, state: 12); 6 single choice of Nora's, 40 (36 `stopped-early`).
+- **Fork:** `extra-not-taken-off` — one, two, and two parts with 10 more, 85 in all: 85 ÷ 5 = 17 and 75 ÷ 3 = 25 against 75 ÷ 5 = 15 —, each played by `suppose` of the unit: the brace by all breaks.
 - **Kind:** `bars`, strips. **Lacks:** nothing.
 - **Off:** a gift or a loss with "times as many" before and after, whose bars are cut anew.
-- **Сам:** one, two and five parts with their sum; "as many as the other two together"; two extras; the third told by the second and one that falls short.
-- **Узнай:** beside `ratio-sharing`, where nobody has one part, and `legs-and-ears`, two totals.
+- **Сам:** one, two and six parts with their sum; one, three and five with a difference; "as many as the other two together", with two extras; the third told by the second, its extra three times over.
+- **Узнай:** beside `ratio-sharing`, where nobody has one part, and `legs-and-ears`, where a miss takes a point away; two of the four cards are of the class.
 
 ### `lengths`
 
