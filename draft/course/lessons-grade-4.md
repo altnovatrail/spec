@@ -287,14 +287,14 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `cycle`, a clock wrong by a fixed number of minutes, times over noon.
 - **Step:** the error grows: count the hours since the clock was right, then so many minutes for each. Technique `make-a-table`.
-- **Riddle:** a clock gains 3 minutes each hour and was right at 10:00: what does it show at 2:00? 2:12.
-- **Key:** a clock gains 10 minutes each hour and was right at 11:00; it is 4:00 now: 1 one hour goes on both clocks (state: 12:00 and 12:10); 2 single choice of how far it is wrong after two, 20; 3 hours hopped to 4:00 (state: five); 4 single choice of the hours, 5 (7 the trap `past-twelve`); 5 of what it shows, 4:50.
-- **Fork:** `drift-once` — it loses 5 minutes each hour, right at 8:00; at noon 11:55 against 11:40 —, beside `reversed-relation`, 12:20: each laid on the wrong clock by `suppose`.
-- **Kind:** `cycle`, the dial.
-- **Lacks:** Key — two clocks that go together, one of them wrong by so many minutes each hour, and the table of the hours.
+- **Riddle:** a clock gains 5 minutes each hour and was right at 8:00: what does it show at 11:00? 11:15, among 11:05 and 10:45.
+- **Key:** a clock gains 10 minutes each hour and was right at 11:00; what does it show at 4:00? 1 one hour goes on both clocks (state: 12:00 and 12:10); 2 single choice of how far it is wrong after two, 20; 3 of the hours to 4:00, 5 (7 the trap `past-twelve`); 4 of what it shows, 4:50; 5 the hours hopped to 4:00 as the check (state: five).
+- **Fork:** `drift-once` — it loses 5 minutes each hour, right at 7:00; at 1:00 12:55 against 12:30 —, beside `reversed-relation`, 1:30: each wrong time laid on the wrong clock by `suppose`; then the way back, 1:25 on the clock and 2:00 in truth.
+- **Kind:** `cycle`, the dial and two clocks that part, with their table.
+- **Lacks:** nothing. How much a clock gains, read off two faces, and two wrong clocks drawn together have no scene, and Сам does without.
 - **Off:** a clock in a mirror, seconds, two towns.
-- **Сам:** what a clock shows that loses; how much it gains, from two faces; the real time from what it shows; two clocks that part.
-- **Узнай:** beside `motion`, something each minute, and `patterns`, a row with a step.
+- **Сам:** what a clock shows that gains; the real time from what a slow one shows, over midnight and between two lines of the table; when two wrong clocks are so far apart.
+- **Узнай:** beside `motion`, a train over a bridge, and `patterns`, a row that is added up.
 
 ### `posts-and-gaps`
 

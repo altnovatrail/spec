@@ -8,7 +8,7 @@ What a lesson on the sheet is, in any kind, is the decision log's entry on the l
 
 - `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en`, the default, or `ru`; and `at`, the place in the lesson it opens at: `riddle`, `riddle-picked`, `riddle-hint`, `stages`; `key-1` to `key-5`, each with its `-hint` and `-right`; `key-1-wrong`, `key-5-wrong`; `key-2-trap`, `key-3-trap`, `key-4-trap`; `key-4-over`, a wrong time that is no trap; `fork`, `fork-trap`, `fork-over`, the time on the wrong side, `fork-hint`, `fork-right`, `fork-2`, `fork-2-trap`, `fork-2-hint`, `fork-2-right`; `solo`, `solo-wrong`, `solo-right`; `recog`, `recog-wrong`, `recog-right`; `box`, `box-wrong`, `box-hint`, `box-why`, `box-trap`, `box-right`, `box-card`; `end`, `end-stages`, `end-adult`. The lesson's words and the interface's labels follow `lang`: the English are the module's, the Russian what the module's translation would give. In the script are the scenes, the steps, each with its words and its check, the judge, the panel laid by the kind's sizes, and the class `Component`.
 - Eight boards, each importing `Main` at one place. In Russian on an iPad: `Klyuch-lovushka` (`key-3-trap`), `Razvilka` (`fork-trap`), `Sam` (`solo-wrong`), `Konec-vzroslyy` (`end-adult`); in Russian at 390 × 844: `Phone-klyuch` (`key-5-right`), `Phone-sam` (`solo`); in English on an iPad: `En-klyuch` (`key-4-right`), `En-razvilka` (`fork-right`).
-- The panel is the mockup's own drawing by the kind's sizes; the widget's look is `widgets`'. Buttons that take no tap on a step are drawn pale.
+- The panel is the mockup's own drawing by the kind's sizes; the widget's look is `widgets`'. Buttons that take no tap on a step are drawn pale; the built widget leaves them out.
 - In the mockup a mouse is both the pen and the finger: a press that stays put over a part that takes a tap now is a tap, anything else a stroke; «нажать за ребёнка» puts a step's taps, wrong or right.
 - The mockup draws neither «Пока не знаю» on the riddle nor the ladder's later rungs until they are asked for; `app` gives both.
 
@@ -16,7 +16,7 @@ What a lesson on the sheet is, in any kind, is the decision log's entry on the l
 
 About 15 minutes, six stages, with a small story: Nils mends old clocks, sets each one right and watches how wrong it goes. The technique is `make-a-table`, "Make a table", «Составь таблицу», of the module's catalog; other lessons give it too, so no line calls it new. The class is `count-on-the-clock`, the younger grades' ID, with grade 4's own description and signals. The title is the lesson's own, "Clocks that go wrong", «Неверные часы», 13 characters: the topic's, "Clocks", «Часы», would not tell it from the younger lessons.
 
-One word means one thing to the child: the right clock always shows the real time, the wrong clock is the one Nils mends; a clock that gains is ahead, «часы спешат», one that loses is behind, «часы отстают». In Russian each statement says «каждый час … ещё на 5 минут»: without «ещё» the sentence would tell a clock that is 5 minutes wrong and stays so. The instruction of the riddle never says "the right clock": there it would sound like the correct answer.
+One word means one thing to the child: the right clock always shows the real time, the wrong clock is the one Nils mends; a clock that gains is ahead, «часы спешат», one that loses is behind, «часы отстают». The module's Russian speaks as the topic's tasks do, «за каждый час уходят вперёд на 5 минут» and «ставит на них верное время»; the mockup's says «каждый час спешат ещё на 5 минут», and where the two differ the module's wins. The instruction of the riddle never says "the right clock": there it would sound like the correct answer.
 
 The traps are the topic's mistakes `drift-once`, the minutes taken once for all the hours, and `past-twelve`, 11 − 4 = 7. An option below called a trap turns the chip «Ловушка» on; every other wrong tap gets its words alone.
 
@@ -31,7 +31,7 @@ The traps are the topic's mistakes `drift-once`, the minutes taken once for all 
 
 ### Ключ
 
-"The school clock gains 10 minutes each hour. Nils sets it right at 11:00 in the morning. What does it show at 4:00 in the afternoon?" — «Школьные часы каждый час спешат ещё на 10 минут. В 11:00 утра Нильс поставил их верно. Что они покажут в 4:00 дня?» One scene, `key`, for the five steps:
+"The school clock gains 10 minutes each hour. Nils sets it right at 11:00 in the morning. What does it show at 4:00 in the afternoon?" — «Школьные часы за каждый час уходят вперёд на 10 минут. В 11:00 утра Нильс ставит на них верное время. Что они показывают в 4:00 дня?» One pair of clocks for the five steps, the scene `key`:
 
 `{"drift": {"face": "numbers", "start": "11:00", "gains": 10, "within": 7}, "operations": {"hop": {}}, "goal": {"wrong-at": {"time": "4:00"}}}`, its key `[4, 50]`.
 
@@ -45,17 +45,17 @@ The state is the hours gone alone, `{"hops": 5}`; the table writes a line for ea
 | 4 | Вывод | from 2 hours, picks what the clock shows at 4:00, among 4:10, 4:20, 4:50 and 5:10 | 4:50: "4:50! 5 hours, 10 minutes in each: 50 minutes ahead." | 4:10 — the trap `drift-once`: "That is 10 minutes, for one hour alone. But 5 hours go by."; 4:20: "20 was after two hours. Three more are still to come."; 5:10: "That is 70 minutes ahead, as if 7 hours had gone. There are 5." |
 | 5 | Запись | from 2 hours, lets the hours go by until the right clock shows 4:00 | 5 hours, the scene's goal: "4:50, as you worked out! The table: 10, 20, 30, 40, 50 minutes ahead." | 2, the view's own, «Лист пуст»: "Tap «1 h ▶» until the right clock shows 4:00."; 4: "The right clock shows 3:00. One hour more."; 6: "The right clock shows 5:00: one hour too many. Tap «◀ 1 h»."; 7 — the trap `past-twelve`: "7 is 11 take away 4. Go back until the right clock shows 4:00."; any other: "Look at the right clock: it must show 4:00." |
 
-Step 1 stands on a state that does not meet the scene's goal, so it has a goal and a key of its own: `{"wrong-at": {"time": "12:00"}}`, `[12, 10]`. The options of steps 3 and 4 play no move: the clocks standing at 4:00 would show the answer before the child has worked it out.
+Step 1 stands on a state that does not meet the scene's goal, so it has a scene of its own, `key_hour`, the same clocks with the goal `{"wrong-at": {"time": "12:00"}}` and the key `[12, 10]`. The two buttons are laid on steps 1 and 5 alone, and the clocks and the table keep their place. The options of steps 3 and 4 play no move: the clocks standing at 4:00 would show the answer before the child has worked it out.
 
 ### Развилка
 
-"The library clock loses 5 minutes each hour. Nils sets it right at 7:00 in the morning. What does it show at 1:00 in the afternoon?" — «Часы из библиотеки каждый час отстают ещё на 5 минут. В 7:00 утра Нильс поставил их верно. Что они покажут в 1:00 дня?» Two steps, two scenes alike but for the goal, so nothing moves between them:
+"The library clock loses 5 minutes each hour. Nils sets it right at 7:00 in the morning. What does it show at 1:00 in the afternoon?" — «Часы из библиотеки за каждый час отстают на 5 минут. В 7:00 утра Нильс ставит на них верное время. Что они показывают в 1:00 дня?» Two steps, two scenes alike but for the goal, so nothing moves between them:
 
 - Step 1 lays `fork`: `{"drift": {"face": "numbers", "start": "7:00", "loses": 5, "within": 7}, "operations": {"hop": {}, "suppose": {}}, "goal": {"wrong-at": {"time": "1:00"}}}`, its key `[12, 30]`, from 0 hours. Each option brings both clocks to 1:00, with the table's lines down to it:
   - 12:55 — the trap `drift-once`, `{"suppose": {"by": 6, "time": "12:55"}}`: "That is 5 minutes, for one hour alone. Look at the table: the clock falls further behind every hour." The line before says 11:35, so the time supposed is seen not to fit: the widget draws it in orange on the clock and marks it in its line;
   - 1:30 — `reversed-relation`, no chip, `{"suppose": {"by": 6, "time": "1:30"}}`: "1:30 is later than 1:00. A clock that loses time shows an earlier time.";
-  - 12:30 — right, `{"hop": {"by": 6}}`: "12:30! 6 hours, 5 minutes in each: 30 minutes behind. The table says so too." It hops and does not suppose, for a supposition, the right one too, never meets a goal.
-- Step 2 lays `back`: the same clocks and operations, the goal `{"right-at": {"time": "1:25"}}`, its key `[2, 0]`, its view 6 hours, where step 1 ended. "Later the library clock shows 1:25. What is the real time?" — «Потом на них 1:25. Сколько времени на самом деле?» 1:30 — the trap `drift-once`: "That is 5 minutes, for one hour alone. How far behind is the clock by now?"; 1:55: "It was 30 minutes behind at 1:00. Since then it has lost 5 more."; 2:25: "That is a whole hour after 1:25. Is the clock a whole hour behind?"; 2:00 — right, `{"hop": {"by": 1}}`: "2:00! One more line of the table: now it is 35 minutes behind." The wrong options play no move.
+  - 12:30 — right, `{"hop": {"by": 6}}`: "12:30! 6 hours, 5 minutes in each: 30 minutes behind. The table says so too." — in Russian «и так 6 раз», for «6 часов» is a leak phrase of the fox of Сам. It hops and does not suppose, for a supposition, the right one too, never meets a goal.
+- Step 2 lays `back`: the same clocks and operations, the goal `{"right-at": {"time": "1:25"}}`, its key `[2, 0]`, its view 6 hours, where step 1 ended. "Later the library clock shows 1:25. What is the real time?" — «Позже часы показывают 1:25. Какое тогда настоящее время?» 1:30 — the trap `drift-once`: "That is 5 minutes, for one hour alone. How far behind is the clock by now?"; 1:55: "It was 30 minutes behind at 1:00. Since then it has lost 5 more."; 2:25: "That is a whole hour after 1:25. Is the clock a whole hour behind?"; 2:00 — right, `{"hop": {"by": 1}}`: "2:00! One more line of the table: now it is 35 minutes behind." The wrong options play no move.
 
 Two tasks of Сам, the fox and the tower, ask this way back, which the map's Fork did not show.
 
@@ -84,18 +84,18 @@ Three cards of tasks of `cards`, the class the third; one tap answers, as in eve
 - "A train is 120 metres long and goes 40 metres each second. How long does it take to cross a bridge of 280 metres?" — "That one goes at one pace too, but nothing goes wrong in it. It is A long train.";
 - "The gym clock loses 2 minutes each hour. It was right at 8:00. What does it show at 3:00?" — the class: "Yes! A clock that goes a little more wrong every hour."
 
-The two titles are those of the briefs of `patterns` and `motion` of grade 4, «Сумма длинного ряда» and «Длинный поезд»: whoever builds the lesson reads them again in `lessons/*.yaml`. The tap on the class shows its signs: a clock gains or loses the same each hour; once it was set right; what does it show? · what is the real time?; two clocks move apart.
+The two titles are those of the briefs of `patterns` and `motion` of grade 4, «Сумма длинного ряда» and «Длинный поезд», as both lessons have them. The tap on the class shows its signs: a clock gains or loses the same each hour; once it was set right; what does it show? · what is the real time?; two clocks move apart.
 
 ### Загадка and Шкатулка
 
-"The café clock gains 5 minutes each hour. Nils sets it right at 8:00 in the morning. What does it show at 11:00?" — «Часы из кафе каждый час спешат ещё на 5 минут. В 8:00 утра Нильс поставил их верно. Что они покажут в 11:00?»
+"The café clock gains 5 minutes each hour. Nils sets it right at 8:00 in the morning. What does it show at 11:00?" — «Часы из кафе за каждый час уходят вперёд на 5 минут. В 8:00 утра Нильс ставит на них верное время. Что они показывают в 11:00?»
 
 The Riddle takes the guess on the dial: `{"dial": {"face": "numbers", "clocks": [{"id": "p", "time": "11:05"}, {"id": "q", "time": "11:15"}, {"id": "s", "time": "10:45"}], "rows": [["p", "q", "s"]]}, "operations": {"choose": {"among": ["p", "q", "s"]}}, "goal": {"which": {"time": "11:15"}}}`, its key `["q"]`: the minutes taken once, the answer, and the wrong side.
 
 Шкатулка, a segment of its own after Узнай, asks it again with the same statement, on `box`: `{"drift": {"face": "numbers", "start": "8:00", "gains": 5, "within": 7}, "operations": {"hop": {}}, "goal": {"wrong-at": {"time": "11:00"}}}`, its key `[11, 15]`. Its steps have no role:
 
 1. The child lets the hours go by, to 3 hours, "11:15!". 0, the view's own, «Лист пуст»: "Tap «1 h ▶» until the right clock shows 11:00."; 1: "One hour has gone: it is 9:00. Go on to 11:00."; 2: "Two hours have gone: it is 10:00. Go on to 11:00."; 4: "The right clock shows 12:00: one hour too many. Tap «◀ 1 h»."; any other: "Look at the right clock: it must show 11:00."
-2. "11:15! Why? Tell your grown-up — or choose the reason.", a fork of words alone, with an instruction of its own, "Why does it show 11:15? Choose the reason.": "It is always 5 minutes ahead." — the trap `drift-once`: "That was after one hour alone, at 9:00. Every hour brings 5 more."; "It falls 15 minutes behind.": "11:15 is later than 11:00: the clock is ahead, not behind."; "3 hours have gone, 5 minutes in each." and "My grown-up knows why", «Взрослый уже знает почему», right: "That's it: count the hours, then give each hour its minutes."
+2. "11:15! Why? Tell your grown-up — or choose the reason.", a fork of words alone, with an instruction of its own, "Why does it show 11:15? Choose the reason.": "It is always 5 minutes ahead." — the trap `drift-once`: "That was after one hour alone, at 9:00. Every hour brings 5 more."; "It falls 15 minutes behind.": "11:15 is later than 11:00: the clock is ahead, not behind."; "3 hours have gone, 5 minutes in each." and "My grown-up knows why already", «Взрослый уже знает почему», right: "That's it: count the hours, then give each hour its minutes."
 
 Then the card of the technique. In the module it is the catalog's, with no example of the lesson; the mockup shows one, the café clock's three lines.
 
@@ -105,7 +105,7 @@ Then the card of the technique. In the module it is the catalog's, with no examp
 - **Загадка** is 8:00 to 11:00 by 5 minutes, not 10:00 to 2:00 by 3. "4 hours" is a leak phrase of the ship of Сам, and the lesson would have to say it; at 2:12 the two hands lie on each other; and the goal `which` of the dial counts in fives.
 - **Развилка** is 7:00 to 1:00, six hours, not 8:00 to noon, for the same "4 hours". It goes over 12 as the tasks of Сам do, and 12:30 against 12:55 and 1:30 keeps the map's three ways to answer. The second step is new.
 - **Узнай** has three cards, one of the class, as in every lesson built.
-- No text of the lesson outside the tasks of Сам holds a key or an English leak phrase of the four. The Russian phrases come with the translation of the pool, and the leak check of the lesson reads both.
+- No text of the lesson outside the tasks of Сам holds a key or an English leak phrase of the four. The Russian phrases, «4 часа», «6 часов», «8 часов» and «45 минут» among them, came with the translation of the pool, and the leak check of the lesson reads both.
 - Every scene above, the four of Сам among them, was given to the kind's own solver and proven to its key; the moves of the picks and of the steps are legal, and the right states meet their goals while the wrong ones named do not.
 - Every sentence is of 20 words at most, every statement of 90 at most.
 
@@ -119,24 +119,23 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 - **The refusals** are the kind's: before the start "Both clocks were set at the start: they go no further back.", past the table "The clock goes no further than 7 hours from its start."
 - **The options** are numbers and times, so they stand side by side in one row of the tutor's panel, four at most.
 - **The pen** draws on every step but the riddle, Узнай and the box's card, and nothing reads it.
-- **The phone**, 390 × 844: the panel is 298 wide and about 226 high, the two clocks one under the other, 88 each, beside the buttons and the table; on an iPad 630 by about 234, the clocks side by side, 180 each. Every statement of the lesson's own is of four lines at most there and every instruction of two at most, in both languages, with the room of two kept, so the clocks stay in their place from step to step and the options are in sight after a wrong answer too.
+- **The phone**, 390 × 844: the panel is 298 wide and about 226 high, the two clocks one under the other, 88 each, beside the buttons and the table; on an iPad 630 by about 234, the clocks side by side, 180 each. Every statement of the lesson's own is of five lines at most there in the module's Russian and every instruction of two at most, with the room of two kept, so the clocks stay in their place from step to step and the options are in sight after a wrong answer too.
 
 ## What this lesson needs that is not there yet
 
-Nothing that Загадка, Ключ, Развилка or Шкатулка waits on: `cycle` has the two clocks that part, their table, the goals `wrong-at` and `right-at` and the supposition. What is open concerns Сам and the words:
+Nothing that a stage waits on: the lesson is built. What is still open concerns Сам alone:
 
 1. **Сам on the lesson's own panel**, a wish: a scene of two clocks that part that begins at the last moment, one face drawn with the time the picture shows and the other to be found, so that a twin need not stand on the dial. It holds nothing up.
 2. **Single minutes on the dial**, a wish, the debt row Д121 of `widgets`: with them the dough or the barn clock of the pool could be a twin.
 3. **The minutes of an hour from two faces, and two wrong clocks**, the debt row Д128 of `widgets`: with them the harbour, or the red and the blue clock, would give Сам a task of difficulty 2.
-4. **A touch in Сам**, the debt row Д360: until `app` widens its rule, a touch on the sheet of a task whose answer is a choice goes to the pen, so the clock's buttons of the four twins wait; the answer's buttons work.
-5. **The Russian of the four tasks** comes from the translation of the pool; the alarm clock's in the mockup is the mockup's own.
+4. **A touch in Сам**, the debt row Д360: until `app` widens its rule, a touch on the sheet of a task whose answer is a choice goes to the pen, so the four twins show no buttons on their clock; the answer's buttons work.
 
-## Where the work falls
+## Where it stands
 
-- **`widgets`**: the scenes among the kind's vectors, as `clocks-4-riddle`, `-key`, `-key-hour` (the goal of step 1), `-fork`, `-back` and `-box`, the four of Сам under the names of their twins; the lesson's walk in the browser.
+- **`widgets`**: the scenes among the vectors of `cycle`: `clocks-4-riddle`, `clocks-4-key-hour`, `cycle-drift-key` — the Key's, which the kind had already —, `clocks-4-fork`, `clocks-4-back` and `clocks-4-box`, and the four of Сам under the names of their twins; the lesson's walk in the browser is `template/cycle-clocks-4.engines.test.ts`.
 - **`modules`**: `lessons/clocks.yaml` of `olympiad-tasks-4`, the class `count-on-the-clock` with grade 4's description and signals, the four tasks of Сам and the Russian.
 - **The format, `canvas` and `app`**: nothing new.
-- **To look at in the lesson itself**: on a phone the statement of Сам takes seven lines, eight in Russian, so its clock is partly below the fold and the open answer list covers it, as in the younger lessons; the four reasons of "why" do not all fit in the tutor's panel.
+- **To look at in the lesson itself**: on a phone the statement of Сам takes seven lines, eight in Russian, so its clock is partly below the fold and the open answer list covers it, as in the younger lessons. The four reasons of "why" stand in sight together in both languages: the sheet grows smaller there.
 
 ## The adult's card
 
