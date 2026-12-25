@@ -242,7 +242,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1154 | `widgets` + `modules`: урок 4 класса `fractions` | Claude | — | T1118, T1102 |
 | [x] | T1155 | `widgets` + `modules`: урок 4 класса `working-backwards` | Claude | — | T1119, T1102 |
 | [x] | T1156 | `widgets` + `modules`: урок 4 класса `ratio-sharing` | Claude | — | T1120, T1102 |
-| [ ] | T1157 | `widgets` + `modules`: урок 4 класса `rows-and-columns` | Claude | — | T1121, T1179 |
+| [x] | T1157 | `widgets` + `modules`: урок 4 класса `rows-and-columns` | Claude | — | T1121, T1179 |
 | [ ] | T1158 | `widgets` + `modules`: урок 4 класса `calendar` | Claude | — | T1122, T1190 |
 | [x] | T1159 | `widgets` + `modules`: урок 4 класса `ages` | Claude | — | T1123, T1102 |
 | [ ] | T1160 | `widgets` + `modules`: урок 4 класса `clocks` | Claude | — | T1124, T1190 |
@@ -271,10 +271,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 - **Сделать:** пропуск части урока; примеры без остановленных задач по `stopped_task_ids`, и в кэше устройства; тесты.
 - **Как проверить:** `just xrepo test app`; `/code-review high`.
 - **Разделы:** T1072.
-
-#### T1157. `widgets` + `modules`: урок 4 класса `rows-and-columns`
-
-Как T1140: тема `rows-and-columns`, бриф T1121.
 
 #### T1158. `widgets` + `modules`: урок 4 класса `calendar`
 

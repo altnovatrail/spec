@@ -250,13 +250,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** `cells`, four things once in every row, column and sum.
 - **Step:** in a magic square with no sum told, two lines that share a place: cross the place out, and what is left of one equals what is left of the other. Technique `cross-out-the-same`.
 - **Riddle:** a row of ?, 9 and 6 and a column of the same ?, 4 and a gap make the same: the gap is 11.
-- **Key:** a magic square of three whose first row is a gap, 10 and 12 and whose first column goes on 8 and "?": 1 tap the place both lines share; 2 cross it out in both; 3 single choice of what is left of the row, 22; 4 the "?" filled, 14 (state); 5 the diagonal of 14 and 12 against the middle row or column: the middle, 13; 6 single choice of the sum, 39.
-- **Fork:** `wrong-part` — 12 and 3 stand beside the corner 15, 7 below it: the 15 both lines share is taken for the answer, against 12 + 3 − 7 = 8 —, beside `reversed-relation`, 22: each played by `suppose` in the place, the two lines written out.
+- **Key:** a magic square of three whose first row is a gap, 10 and 12 and whose first column goes on 8 and "?": 1 tap the place both lines share, which crosses it out; 2 single choice of what is left of the row, 22; 3 the "?" filled, 14 (state); 4 and 5 the middle, shared by the diagonal of 14 and 12 and the middle row, crossed out, and the "?" at the row's end filled, 18 (state); 6 single choice of the sum, 39, from the six tiles that are clean.
+- **Fork:** `wrong-part` — 12 and 3 stand beside the corner 20, 7 below it: the 20 both lines share is taken for the answer, against 12 + 3 − 7 = 8 —, beside `reversed-relation`, 22: each played by `suppose` in the place, the two lines written out; then which number was not needed, 20.
 - **Kind:** `sums`, the magic grid — not `cells`: the verdict is the sums of lines, which `sums` solves and `cells` does not, and the crooked blocks that would need `cells` are another thought and stay off.
 - **Lacks:** Key — a grid whose lines make one sum that is not told.
 - **Off:** squares with crooked blocks, towers seen from the sides, squares of 4 and 5.
-- **Сам:** one gap by two lines; the sum from nine numbers in equal steps; the middle from the ends of a diagonal; the whole square from three numbers.
-- **Узнай:** beside `number-puzzles`, a figure whose sum is told, and `ordering`.
+- **Сам:** one gap by two lines; the sum from nine numbers in equal steps; one gap by three pairs of lines; the middle from the ends of a diagonal, then a gap by two lines.
+- **Узнай:** three cards, one of this class, beside `number-puzzles`, a figure whose sum is told, and `ordering`.
 
 ### `calendar`
 
