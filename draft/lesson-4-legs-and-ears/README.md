@@ -8,9 +8,9 @@ What a lesson on the sheet is, in any kind, is the decision log's entry on the l
 
 ## The files
 
-- `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en`, the default, or `ru`; and `at`, the place in the lesson it opens at: `riddle`, `riddle-picked`, `stages`, `key-1`, `key-1-wrong`, `key-1-hint`, `key-1-right`, `key-2`, `key-2-wrong`, `key-2-right`, `key-3`, `key-3-trap`, `key-3-hint`, `key-3-right`, `key-4`, `key-4-wrong`, `key-4-over`, `key-4-refused`, `key-4-hint`, `key-4-right`, `key-5`, `key-5-trap`, `key-5-right`, `fork`, `fork-trap`, `fork-over`, `fork-hint`, `fork-right`, `fork-2`, `fork-2-trap`, `fork-2-right`, `solo`, `solo-hint`, `solo-wrong`, `solo-right`, `recog`, `recog-wrong`, `recog-right`, `box`, `box-trap`, `box-2`, `box-2-trap`, `box-3`, `box-3-trap`, `box-right`, `box-why-wrong`, `box-card`, `end`, `end-stages`, `end-adult`. The lesson's words and the interface's labels follow `lang`: the English are the module's, the Russian what the module's translation would give. In the script are the scenes, each step's check, the judge of the format's check `marks`, the panel of `bars` laid by the kind's own sizes, and the class `Component`.
+- `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en`, the default, or `ru`; and `at`, the place in the lesson it opens at: `riddle`, `riddle-picked`, `stages`, `key-1`, `key-1-wrong`, `key-1-hint`, `key-1-right`, `key-2`, `key-2-wrong`, `key-2-right`, `key-3`, `key-3-trap`, `key-3-hint`, `key-3-right`, `key-4`, `key-4-wrong`, `key-4-over`, `key-4-refused`, `key-4-hint`, `key-4-right`, `key-5`, `key-5-trap`, `key-5-right`, `fork`, `fork-trap`, `fork-over`, `fork-hint`, `fork-right`, `fork-2`, `fork-2-trap`, `fork-2-right`, `solo`, `solo-hint`, `solo-wrong`, `solo-right`, `recog`, `recog-wrong`, `recog-right`, `box`, `box-trap`, `box-2`, `box-2-trap`, `box-3`, `box-3-trap`, `box-right`, `box-why-wrong`, `box-card`, `end`, `end-stages`, `end-adult`. The lesson's words and the interface's labels follow `lang`: the English are the module's, the Russian the module's translation. In the script are the scenes, each step's check, the judge of the format's check `marks`, the panel of `bars` laid by the kind's own sizes, and the class `Component`.
 - Eight boards, each importing `Main` at one place. In Russian on an iPad: `Klyuch-lovushka` (`key-3-trap`), `Razvilka` (`fork-trap`), `Sam` (`solo-wrong`), `Konec-vzroslyy` (`end-adult`); in Russian at 390 × 844: `Phone-klyuch` (`key-4-wrong`), `Phone-sam` (`solo-wrong`); in English on an iPad: `En-klyuch` (`key-5-trap`), `En-razvilka` (`fork-right`).
-- A text this brief does not quote — the tutor's lines, the praise of a step, the card of the trick — is in the mockup, in both languages, for the module's lesson to take; the words of Сам's task, its traps and its first hint are the pool task's.
+- A text this brief does not quote — the tutor's lines, the praise of a step, the card of the trick — is in the module's lesson; the words of Сам's task, its traps and its first hint are the pool task's.
 - In the mockup a mouse is both the pen and the finger: a press that stays put over a part that takes a tap now is a tap, anything else a stroke; «нажать за ребёнка» puts a step's taps, wrong or right. The pictures of Узнай's cards and the number cards of Сам are stand-ins.
 - The mockup draws neither «Пока не знаю» on the riddle, which `app` gives, nor the other three tasks of Сам.
 
@@ -75,11 +75,11 @@ Four tasks of the class, each the twin of a task of the topic: its statement, ke
 | `legs-and-ears-bars-dominoes-for-beans`, which the mockup shows | `legs-and-ears-dominoes-for-beans`, of the reference tasks | 1 | 10 cards, Win 6, Loss −3, Beans 42 | 8 |
 | `legs-and-ears-bars-animal-quiz-four-left-out` | `legs-and-ears-animal-quiz-four-left-out`, a quiz with 4 questions left out | 2 | 24 cards, Right 3, Wrong −1, 4 kept as Left out, Points 48 | 17 |
 
-The last needs more cards than the kind lays today, as said below. If the kind does not grow, its place goes to a new task of the pool of difficulty 2 with at most 12 things and a told number of them left out, the right answer first. The pool's idea puts at most 12 things only at difficulty 1, so no task written now can take that place.
+The last lays its cards in two lines a row, which the kind does past twelve.
 
-Off the lesson, on the handwriting sheet: a comparison of two totals; "6 more of one than of the other"; two kinds told apart by another fact; every other task of more than 12 things.
+Off the lesson, on the handwriting sheet: a comparison of two totals; "6 more of one than of the other"; two kinds told apart by another fact; every task of more than 24 things.
 
-No line of the lesson outside Сам's own tasks writes a leak phrase of a task of the topic, reference or pool, as they stand now, in English; the Russian ones come with the translation of the pool, and the leak check of the lesson reads both.
+The four are word for word the pool's, in Russian too, and no text of the lesson but theirs writes a leak phrase of any of the topic's 26 tasks, in either language.
 
 ### Узнай
 
@@ -89,7 +89,7 @@ Three cards of tasks of `cards`, all of darts and points, so that the things alo
 - "10 darts fly. A dart in the board gives 5 points, a dart past it takes 2 away. In the end there are 29 points. How many flew past?" — the class: "Yes! Some darts give points, the others take them away.";
 - "A dart gives 2 points or 5 points. In how many ways can darts make 20 points?" — "That one asks in how many ways — it is “All the ways to pay”."
 
-The two titles are those of the briefs of `shape-sums` and `coins` of grade 4, «Два ряда, две фигуры» and «Все способы заплатить»: whoever builds the lesson reads them again in `lessons/*.yaml`. The tap on the class shows its signs: some give, the others take away; how many there are in all; how many points in the end; how many of one kind?
+The two titles are those of `shape-sums` and `coins` of grade 4, «Два ряда, две фигуры» and «Все способы заплатить». The tap on the class shows its signs: some give, the others take away; how many there are in all; how many points in the end; how many of one kind?
 
 ### Загадка and Шкатулка
 
@@ -100,7 +100,7 @@ The two titles are those of the briefs of `shape-sums` and `coins` of grade 4, �
 1. `box_lost`, `sum` and `total` hidden: "Suppose all 5 hit. How many of those points are lost?"; `option-8` right; 15 — the trap `stopped-early`: "15 is what 5 hits would give. Zoe has 7 of those points."; 7: "7 is the points Zoe has. How many are gone?"; 22: "22 is 15 and 7 added. How many are missing from 15?"
 2. `box_cost`, `sum` and `total` shown, 15 and 7: the child is asked to think of one hit become a miss, for every card on the panel is still a hit, and how many points fewer that is; `option-4` right; 3 — the trap `penalty-forgotten`: "3 is only what the hit gave. The miss takes a point away too!"; 2: "2 is 3 − 1. But both are gone: the 3 points, and 1 more."; 7: "7 is the points Zoe has. What goes away with one miss?"
 3. `box_misses`, the riddle's options and goal; the tutor's line names neither 8 nor 4, "You know the points lost and what one miss costs. So how many misses?", for with them it would be the right reason of step 4 word for word: `option-2` right; 3 — the trap `answered-other-question`: "3 is the hits. How many misses?"; 1: "With 1 miss Zoe would have 11 points, not 7."; 5: "5 is all the rings. With no hit there would be no points."
-4. Why 2, a pick of four on the same scene: "8 points are lost, 4 with each miss" and "My grown-up knows why already", «Взрослый уже знает почему», right: "That’s it — suppose all hit, then share the points lost by what one miss costs."; "Each miss loses the 3 points of a hit": "And 1 more is taken away: 4 in all. By threes, 8 does not come out even."; "7 points are 2 times 3, and 1 more": "By threes you count hits, and Zoe has 3 of them. What do the misses do?"
+4. Why 2, a pick of four on the same scene: "8 points are lost, 4 with each miss" and "My grown-up knows why already", «Взрослый уже знает почему», right: "That’s it — suppose all hit, then share the points lost by what one miss costs."; "Each miss loses the 3 points of a hit": "And 1 more is taken away: 4 in all. By 3s, 8 does not come out even."; "7 points are 2 times 3, and 1 more": "By 3s you count hits, and Zoe has 3 of them. What do the misses do?"
 
 Then the card of the technique. In the module it is the catalog's, with no example of the lesson; the mockup shows one, Ключ's 26.
 
@@ -113,32 +113,25 @@ The step of the topic, the technique, the class and the trap of the Fork are the
 - **Ключ's order**: the points lost come before the cost of a swap, as in the card of the technique, and one swap is laid by the view, not made by the child: a state of one tap would be judged for nothing, and the child makes the misses in step 4.
 - **Развилка**: 11 questions and 18 points for the map's 10 and 15. There 15 points in the end and 15 lost were one number, and 7 right answers are the answer of the lift. A third way was added, by the difference: the habit of grade 3.
 - **Узнай**: three cards, one of the class, for the map's four with two: a card holds a whole statement, and on a phone four of them would not be read.
-- Every scene of `bars` above but the quiz of Сам was read by the kind as it stands, and each with a goal was proven to the key named here; the moves of steps 4 and of the Fork are legal, and the eighth miss is refused. The quiz of 24 cards is refused today.
+- Every scene of `bars` above that has a goal is proven by the kind to the key named here; the moves of step 4 and of the Fork are legal, and the eighth miss is refused.
 - Every sentence is of 20 words at most, every statement of 90 at most, every number at most 80 and none below zero.
 
 ## The mechanics, beyond grade 3's lesson
 
 The sheet, the tool bar, «Проверить», the verdicts and their rings, the tutor's panel, the stages' pop-over with «Для взрослого» at its foot, the end and the phone's layout are the younger grades', unchanged. What differs:
 
-- **The panel** is `bars` in its mode of points: two rows of cards, each under its name and what it does, "Hit: gives 6", "Miss: takes away 1", then the line "Points 47 must be 26". A swap moves a card from the end of one row to the end of the other; there is no button. In the Riddle the cards lie covered in one row under both names.
+- **The panel** is `bars` in its mode of points: two rows of cards, each under its name and what it does, "Hit: gives 6", "Miss: takes away 1", then the line "Points 47 must be 26", or, where a scene has no `sum`, "Points: must be 7". A swap moves a card from the end of one row to the end of the other; there is no button. In the Riddle the cards lie covered in one row under both names.
 - **The parts**, by the kind's names, on which the marks are put: a row `"hit"` or `"miss"`, a card `"hit-1"`, the points now `"sum"`, the points told `"total"`, a number `"option-54"`.
 - **Who takes a tap.** The single choices wait on marks: a tap puts the program's one ring, and a tap on another number moves it. Step 4 of Ключ and the riddle's guess give the pointers over the panel to the widget. The fork's ways and the reasons are picked in the tutor's panel.
-- **Hints** show a part by `highlight`, never the answer: the riddle `total`, "Could all 5 be hits? Look at the points she has."; Ключ `hit`, "Each of the 9 hits gives 6 points. What is 9 × 6?", `total`, "Take the 26 points she has off the 54.", `miss`, "First the points of the hit go away. And what does the miss do then?", `hit`, "How many sevens make 28? Count the miss that is there already too.", `hit`, "The cards that give points lie in the top row."; Развилка `wrong`, "A right answer turns wrong. Which points go away, and which are taken?", then `wrong` again, "The answers that take points away lie in the lower row."; Шкатулка `hit`, then `miss` twice, in the words of the mockup.
-- **The phone**, 390 × 844: the panel 298 wide; 9 cards of 32 each, 11 of 26; its height 172 on the riddle, 215 to 243 with numbers, 197 on step 4 and on the ways of the Fork. Every instruction in blue is one line, but for the riddle's, so the panel stays in its place from step to step, and the cards, the points and the numbers are in sight together, after a wrong answer too. On the Fork's ways and the Box's reasons the tutor's panel is taller, 404 for 330, so that the ways or the reasons stand in sight whole; the verdict, and the answer to a reason, come after the ways and the reasons, where the panel opens. On an iPad the panel is 630 wide, a number 56 × 44, and nothing scrolls.
+- **Hints** show a part by `highlight`, never the answer: the riddle `total`, "Could all 5 be hits? Look at the points she has."; Ключ `hit`, "Each of the 9 hits gives 6 points. What is 9 × 6?", `total`, "Take the 26 points she has off the 54.", `miss`, "First the points of the hit go away. And what does the miss do then?", `hit`, "How many 7s make 28? Count the miss that is there already too.", `hit`, "The cards that give points lie in the top row."; Развилка `wrong`, "A right answer turns wrong. Which points go away, and which are taken?", then `wrong` again, "The answers that take points away lie in the lower row."; Шкатулка `hit`, then `miss` twice, in the words of the mockup.
+- **The phone**, 390 × 844: the panel 298 wide; 9 cards of 32 each, 11 of 26; its height 172 on the riddle, 215 to 243 with numbers, 197 on step 4 and on the ways of the Fork. Every instruction in blue is one line, so the panel stays in its place from step to step, and the cards, the points and the numbers are in sight together, after a wrong answer too. On the Fork's ways and the Box's reasons the tutor's panel is taller, 404 for 330, so that the ways or the reasons stand in sight whole; the verdict, and the answer to a reason, come after the ways and the reasons, where the panel opens. On an iPad the panel is 630 wide, a number 56 × 44, and nothing scrolls.
 
-## What this lesson needs that is not there yet
+## What this lesson stands on, and what is open
 
-- **For the fourth task of Сам: 13 to 24 cards**, in two lines a row. The kind reads 2 to 12. It holds the lesson only there, and the way round it is said above.
-- **The line with no `sum`.** When a step hides `sum`, the kind hides the word "Points" with it, and "must be 26", «надо 26», would be left alone: the lesson hides `total` in the same steps, so nothing is wanted for them. Where a scene has no `sum` at all, as in the Riddle and in Сам, the line reads "Points must be 7", in Russian clumsily «Очки надо 7»: a colon or a comma is wanted. It does not hold the lesson.
-- **The scenes among the kind's vectors.** `legs-and-ears-4-riddle`, `-key` and `-fork` stand there with the map's numbers: they are to be written anew with the lesson's, and `-suppose`, `-lost`, `-cost`, `-count`, `-fork-count`, `-box-lost`, `-box-cost`, `-box-misses` and the four of Сам to be added.
-- **A touch in Сам**, the debt row Д360: in a task whose answer is `choice`, `app` gives a touch on the sheet to the pen, so the child cannot make a swap by a tap there; the pen strikes the cards out, as the mockup shows, and the answer's buttons work.
-
-## Where the work falls
-
-- **`widgets`**: the wishes above, the vectors and the lesson's walk in the browser.
-- **`modules`**: `lessons/legs-and-ears.yaml` of `olympiad-tasks-4`, its title apart from the topic's, the signals of the class `count-the-legs` as Узнай shows them, the four tasks of Сам and the Russian.
-- **The format, `canvas` and `app`**: nothing new.
-- **To look at in the lesson itself**: on a phone the statement of the dominoes takes nine lines in Russian, so its panel begins at the middle of the sheet; on the Fork's ways the tutor's words scroll up under the verdict; the Riddle's instruction is of two lines in Russian.
+- **`widgets`**: `bars` has all of it. It lays 13 to 24 cards in two lines a row, for the quiz of Сам, and a colon after the label where a scene has no `sum`. A step that hides `sum` hides `total` with it, for the kind takes the word "Points" away with `sum`. The scenes stand among its vectors under their names here with `legs-and-ears-4-` before them, `give` as `-key`, the four of Сам under the names of their pool tasks.
+- **`modules`**: `lessons/legs-and-ears.yaml` of `olympiad-tasks-4`, the class `count-the-legs`, the four tasks of Сам, `legs-and-ears-bars-*`, and the Russian.
+- **Open**: until the debt row Д360 is closed, `app` gives a touch on the sheet of a task to the pen, so in Сам the child cannot make a swap by a tap; the pen strikes the cards out, and the answer's buttons work. No text there promises a tap on a card.
+- **To look at in the lesson itself**: on a phone the statement of the dominoes takes nine lines in Russian, so the line of the beans stands low, and the panel of the quiz, 329 high, does not stand in sight with its statement whole. A wrong way of the Fork moves the sheet a little up on a phone, and hides nothing.
 
 ## The adult's card
 

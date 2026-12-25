@@ -378,13 +378,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `bars`, heads all of one kind, then as many swapped as the total asks; both kinds add.
 - **Step:** one kind takes away, so a swap costs what it did not bring and what it takes. Technique `suppose-all`.
-- **Riddle:** 4 throws, 3 points for a hit, 1 off for a miss, 8 points in the end: how many misses? 1.
-- **Key:** 12 throws, 5 points for a hit, 1 off for a miss, 42 points: 1 all supposed hits, single choice of the points, 60; 2 one hit made a miss (move `swap`, state), single choice of what it cost, 6 (5 the trap `penalty-forgotten`); 3 single choice of the points lost, 18; 4 as many swapped as make 42 (state: three misses); 5 single choice of the hits, 9.
-- **Fork:** `penalty-forgotten` — 10 questions, 3 for a right answer, 2 off for a wrong one, 15 points: 15 ÷ 3 = 5 wrong against 15 ÷ 5 = 3 —, each played as so many swaps, the points beside.
+- **Riddle:** 5 throws, 3 points for a hit, 1 off for a miss, 7 points in the end: how many misses? 2.
+- **Key:** 9 throws, 6 points for a hit, 1 off for a miss, 26 points: 1 all supposed hits, single choice of the points, 54; 2 single choice of the points lost, 28; 3 one hit made a miss by the view, single choice of what it cost, 7 (6 the trap `penalty-forgotten`); 4 as many swapped as make 26 (move `swap`, state: four misses); 5 single choice of the hits, 5 (4 the trap `answered-other-question`).
+- **Fork:** `penalty-forgotten` — 11 questions, 3 for a right answer, 2 off for a wrong one, 18 points: 15 ÷ 3 = 5 wrong against 15 ÷ 5 = 3 —, each played as so many swaps, the points beside; and 15 ÷ 1, grade 3's own way by the difference, in words alone.
 - **Kind:** `bars`, heads in place of things.
 - **Lacks:** Key — a kind of so many points, one that takes away, the swap and the total. Сам — a kind that brings nothing.
-- **Off:** a difference of two totals; "6 more of one than of the other"; more than 12 heads.
-- **Сам:** hits and misses; steps forward and back; a quiz with some left out; how many right.
+- **Off:** a difference of two totals; "6 more of one than of the other"; more than 24 heads.
+- **Сам:** rides up and down; water poured in and taken out; rounds won and lost; a quiz of 24 questions with four left out.
 - **Узнай:** beside `shape-sums`, no number of things told, and `coins`.
 
 ### `motion`
