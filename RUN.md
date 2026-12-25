@@ -251,7 +251,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1163 | `widgets` + `modules`: урок 4 класса `matchsticks` | Claude | — | T1127, T1181 |
 | [x] | T1164 | `widgets` + `modules`: урок 4 класса `enumeration` | Claude | — | T1128, T1102 |
 | [x] | T1165 | `widgets` + `modules`: урок 4 класса `divisibility` | Claude | — | T1129, T1179 |
-| [ ] | T1166 | `widgets` + `modules`: урок 4 класса `remainders` | Claude | — | T1130, T1180 |
+| [x] | T1166 | `widgets` + `modules`: урок 4 класса `remainders` | Claude | — | T1130, T1180 |
 | [x] | T1167 | `widgets` + `modules`: урок 4 класса `legs-and-ears` | Claude | — | T1131, T1189 |
 | [x] | T1168 | `widgets` + `modules`: урок 4 класса `motion` | Claude | — | T1132, T1192 |
 | [x] | T1169 | `widgets` + `modules`: урок 4 класса `missing-digits` | Claude | — | T1133, T1179 |
@@ -268,10 +268,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1161. `widgets` + `modules`: урок 4 класса `posts-and-gaps`
 
 Как T1140: тема `posts-and-gaps`, бриф T1125.
-
-#### T1166. `widgets` + `modules`: урок 4 класса `remainders`
-
-Как T1140: тема `remainders`, бриф T1130.
 
 #### T1176. Стенд: обход 4 класса на двух языках, правка найденного
 

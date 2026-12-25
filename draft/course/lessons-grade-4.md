@@ -365,8 +365,8 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** `line`, a part that repeats, a far place by whole parts.
 - **Step:** two leftovers, two lists, and the first number that stands in both. Technique `two-lists`.
 - **Riddle:** a boat leaves every 6 minutes, another every 8, both at 0: when together again? 24.
-- **Key:** in rows of 5 there are 3 left over, in rows of 6 there is 1: 1 single choice of the first number of the fives, 3; 2 the first list gone on (state: 3, 8, 13, 18); 3 the second (state: 1, 7, 13, 19); 4 joined ring of the number in both; 5 single choice, 13 (30 the trap `product-not-least`).
-- **Fork:** `product-not-least` — every 6 and every 9 minutes: 54 against 18 —, beside `wrong-rule`, 15: each played by `suppose` of the number, held against both lists.
+- **Key:** in rows of 5 there are 3 left over, in rows of 6 there is 1: 1 single choice of the next number of the fives, 8; 2 both lists gone on, in any order (state: 3, 8, 13, 18 and 1, 7, 13, 19); 3 a ring on the number in each list; 4 single choice, 13 (30 the trap `stopped-early`).
+- **Fork:** `product-not-least` — every 6 and every 9 days: 54 against 18 —, beside `wrong-rule`, 15: each played by `suppose` of the number, held against both lists; the right way, the first number in both, told in words; then single choice of the number, 18.
 - **Kind:** `line`, a new form, two lists of numbers one under the other — not two jumpers on one row of places, whose 20 places are under a finger's width on a phone, where five cards of a list are not.
 - **Lacks:** Key — the two lists and the goal of the first number in both.
 - **Off:** jumps round a ring; tiles of two parts at once; last digits of a long product.
