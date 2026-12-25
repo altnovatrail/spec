@@ -23,7 +23,7 @@ The traps are the topic's mistakes. The one the lesson turns on is `compared-unl
 | 2 Ключ | four steps: finds the row that stands whole inside the other, takes it off, shares what is left, chooses the number | a single choice of a row; taps on the rows; a tap on the button "Share"; a single choice of a number | steps 1 and 4 at the tap; steps 2 and 3, what the new row holds, at «Проверить» | `balance` | none |
 | 3 Развилка | says what makes the difference of the two rows: one shape, or two unlike ones together; then the number | a pick in the tutor's panel that plays its move, then a tap on a number | the pick, then the number at the tap | `balance` | none |
 | 4 Сам | four tasks of the topic; the mockup shows the first | the pen, for the child's own work, and a tap for the answer | the answer, by the task's key | `balance` | the tasks' attempts |
-| 5 Узнай | which two of four tasks are of today's class, without solving them | taps on two cards | the pair, at «Проверить» | `cards` | none |
+| 5 Узнай | which two of four tasks are of today's class, without solving them | a ring on each card, then «Проверить» | the two rings | `cards` | none |
 | 6 Шкатулка | the riddle's rows again: takes a row off, taps the square's number, says why, keeps the trick | the widget's taps, a single choice, an option | the new row at «Проверить», the number and the option at the tap | `balance` | none |
 
 **The new row** stands under the task's rows and above the "?" row, empty at first, "new row", «новый ряд». With `"join": "less"` the first row tapped goes into it, and another row tapped comes off it, if the new row holds that row whole; a second tap on either gives it back. The widget gathers the shapes that are left and works out their number: the step is what to take off, not the taking away. The row that is in wears its number on violet, the row taken off in a violet ring. The button "Share", «Поделить», at the right of the "?" row, shares what is left by the number of its shapes, 2 to 9, and rests while two unlike shapes are left.
@@ -72,14 +72,14 @@ The kind's solver proves all four; the safe's it tells by row 1 taken twice. The
 
 The scenes of Сам have no place for a new row: the way is the child's, on the sheet with the pen, and the options stand there as a draft; the answer goes in `app`'s button. The mockup shows the first. Its wrong answers have the task's words: 180 "The basket, lemon and pears weigh different amounts.", 290 "The basket and the lemon weigh something too.", 360 "Do not leave out the basket and lemon.", 420 "That is the basket and lemon together.". Its ladder: "Which things stand on both balances?"; "Cross them out in both rows. What is left in row 2?"; "Only one pear is left. It is the whole difference of 870 and 720.".
 
-**Узнай**, a scene of `cards` with `"choose": {"many": true}`, four cards, two of them of the class; the state of both chosen and no other is right, judged at «Проверить» in whatever order they were tapped:
+**Узнай**, a scene of `cards` with `"choose": {"many": true}`, four cards, two of them of the class; the check is `marks` with `tap` of `loop`, a ring on each of the two and on no other, judged at «Проверить» in whatever order they were tapped. It is no state of the cards chosen, which `app` judges on Узнай at each move, so that the first right card would get «Пока нет». "Two of these tasks are like today’s. Tap both, then Check. Don’t solve them — just find them."
 
-- "Rita buys 12 pens and rulers. A pen costs 5 coins, a ruler costs 3. She pays 48 coins. How many pens?" — "With 12 pens and rulers you know how many things there are — it is Two kinds together.", the topic `legs-and-ears`;
+- "Rita buys 12 pens and rulers. A pen costs 5 coins, a ruler costs 3. She pays 48 coins. How many pens?" — "There you know how many things there are: 12 pens and rulers. It is Gives and takes away.", the lesson of `legs-and-ears`;
 - "2 pens and 3 rulers cost 64 coins. 2 pens and 5 rulers cost 84 coins. How much is a ruler?" — the class;
-- "5 rulers cost 60 coins. How much do 8 rulers cost?" — "5 rulers for 60 coins are things of one kind — it is Groups and the price of one.", the topic `equal-groups`;
+- "5 rulers cost 60 coins. How much do 8 rulers cost?" — "5 rulers for 60 coins are things of one kind. It is Groups and the price of one.", the lesson of `equal-groups`;
 - "A bus and 2 cars in a line take 20 metres. The bus and 5 cars take 32 metres. How long is a car?" — the class.
 
-Pens and rulers stand in three of the four, so the things do not tell the class and the bus shows it can be anything. Right: "Yes! Two totals in each, and one thing stands in both the same."; one of the two alone: "That one is like today’s. There is one more: look for two totals."; none chosen: «Лист пуст», "Tap the two tasks that are like today’s." The hint: "Look for two totals, and for a thing that stands in both.".
+Pens and rulers stand in three of the four, so the things do not tell the class and the bus shows it can be anything. Right: "Yes! Two totals in each, and one thing stands in both the same."; one of the two alone: "One is found! There is one more: look for two totals."; no ring: «Лист пуст», with `app`'s own words. The hint: "Look for two totals, and for a thing that stands in both.".
 
 Every sentence of the lesson is 20 words at most. No row of the riddle, Ключ, Развилка, Шкатулка or the cards is a row of a task of the topic, and the phrases that give away the four keys of Сам, "150 grams", "170", "290 grams", "470", stand in no line of the lesson outside the task that asks them.
 
@@ -90,13 +90,12 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 - **The row that comes off.** Two rows play two parts, so their numbers wear two marks, a violet disc and a violet ring; the new row's place is as large as the longest row, so nothing below it moves whatever it holds.
 - **The phone**, 390 × 844: the panel is 298 wide. A row of nine shapes does not fit it at the kind's least size, 24, and goes on in a second line led by its sign: "+ ● + ● = 144" stands under the first five circles, "= 80" of Развилка under its row. The lesson's words therefore never say "at the end of the row". Ключ's panel is 217 px high and 266 with the options, Развилка's 194 and 247, each in sight whole under a statement of two lines, three in Russian. On an iPad, 630 wide, every row stands in one line, and Ключ's panel is 334 and 411 high.
 - **The words on a phone.** A hint and a wrong answer of Ключ and a wrong pick of Развилка are two lines each in both languages: a third hides an option or falls under the panel's edge. The tutor's line above Развилка's options is one line, so that the words of all three stand in sight before a pick.
-- **Узнай on a phone.** Four cards of text, two in a row, fill the sheet to its edge in Russian; the class's signals, shown after the right pair, are reached by a scroll.
+- **Узнай on a phone.** Four cards of text stand one under another; after the right pair the card is drawn smaller, and the class's signals stand in sight in the tutor's panel.
 - **The targets** are whole rows, the button, the pills and the cards; no shape takes a tap.
 
 ## What this lesson still waits on
 
 - **A unit beside a number of a row**, Д119 of `widgets`: until then a statement of Сам says that the numbers are grams.
-- **The name of one other lesson.** The cards name `legs-and-ears` and `equal-groups` by their topics' titles. Grade 4's lesson of `equal-groups` has its topic's title by its brief; that of `legs-and-ears` is briefed as "Gives and takes away", which does not fit pens and rulers, so the words keep the topic's title, "Two kinds together".
 
 `app` gives a touch on the sheet of a task whose answer is a choice to the pen, the debt row Д360. This lesson does not wait on it: its scenes of Сам take no tap.
 
