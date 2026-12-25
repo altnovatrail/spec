@@ -30,7 +30,7 @@ The three problems are the three things a number can cover: Ключ's 42 only t
 
 ### Ключ
 
-"For every 2 blue tiles on a floor there are 5 yellow ones. There are 42 more yellow tiles than blue ones. How many tiles are there in all?" — «На каждые 2 синие плитки на полу приходится 5 жёлтых. Жёлтых плиток на 42 больше, чем синих. Сколько всего плиток?» Two scenes, laid alike, so nothing moves between them and the rings of step 1 stay on their parts:
+"For every 2 blue tiles on a floor there are 5 yellow ones. There are 42 more yellow tiles than blue ones. How many tiles are there in all?" — «На каждые 2 синие плитки на полу — 5 жёлтых. Жёлтых на 42 больше, чем синих. Сколько всего плиток?» Two scenes, laid alike, so nothing moves between them and the rings of step 1 stay on their parts:
 
 - `key`, steps 1 to 3: `{"strips": {"bars": [{"id": "blue", "label": "Blue", "units": 2, "color": "blue"}, {"id": "yellow", "label": "Yellow", "units": 5, "color": "yellow"}], "braces": [{"more": "yellow", "than": "blue", "number": 42}, {"all": true, "number": "?"}]}, "operations": {"write": {"numbers": [6, 14, 21, 42]}}, "goal": {"value": {}}}`, its key 98;
 - `tiles`, steps 4 and 5: the same bars and braces with `"unit": 14`, the number told in every part, no `operations`, and the options 56, 70, 98 and 112 where the numbers to write stood; its key 98.
@@ -109,21 +109,21 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 
 ## What this lesson needs that is not there yet
 
-- **Nothing of the kind `bars`** for the Riddle, the Key, the Fork and the Box; the goal `value` serves both steps of state. The scenes are to stand among its vectors as `ratio-sharing-4-riddle`, `-key`, `-tiles`, `-fork`, `-stamps`, `-box` and `-nuts`, the four of Сам under the names of their pool tasks.
+- **Nothing** for the Riddle, the Key, the Fork, Узнай and the Box: the scenes stand among the vectors of `bars` and `cards` in `widgets` as `ratio-sharing-4-riddle`, `-key`, `-tiles`, `-fork`, `-stamps`, `-box`, `-nuts` and `-recog`, the four of Сам under the names of their pool tasks.
 - **Wishes for Сам alone, which do not hold the lesson**: more colours of a strip than four, white among them, and a thinner part of its own number — 30 beside parts of 80 is refused —, for the kites and the wool of the pool, tasks of difficulty 4.
 - **A touch in Сам**, the debt row Д360: these scenes play no move, so nothing is lost.
 
 ## Where the work falls
 
-- **`widgets`**: the vectors and the lesson's walk in the browser.
-- **`modules`**: `lessons/ratio-sharing.yaml` of `olympiad-tasks-4`, the class `share-in-parts` with its title, description and signals, the four tasks of Сам and the Russian.
+- **`widgets`**: the vectors and the lesson's walk in the browser, `template/bars-ratio-sharing-4.engines.test.ts`; the kind's code is unchanged.
+- **`modules`**: `lessons/ratio-sharing.yaml` of `olympiad-tasks-4`, the class `share-in-parts` with its title, description and signals, the four tasks of Сам and the Russian. The module's words win over the mockup's where they differ: the cups of the barrel are «стаканы», as in the pool, the bar of the rowing boats is «Вёсельные».
 - **The format, `canvas` and `app`**: nothing new.
-- **To look at in the lesson itself**: on a phone the statement of the barrel takes six or seven lines, so its third bar, the cherry juice, is below the fold and the open answer list covers the bars, as in the younger lessons; the four reasons of "why" do not all fit in the tutor's panel.
+- **Seen in `app`'s player on a phone**: the barrel's statement takes eight lines in Russian, its three bars are in sight all the same, and the answers open under them, not over; the four reasons of "why" are all in sight, after two wrong ones too. In English the three cards of Узнай stand in a row about 95 wide, and the kind's tag "my choice" touches the first line of the chosen one: it is read, and the kind draws it so in every lesson.
 
 ## The adult's card
 
 - **Today's idea**: things are shared in parts: one gets 3 parts, the other 5, and all the parts are equal. Nobody has just one part, so the child has to find it. The point is to see how many parts the number of the task covers: all of them, one share, or only those by which one is ahead.
-- **Draw it**: a bar of equal boxes for each, as many boxes as there are parts; a bracket over the boxes the number speaks of, and the number shared among them — "3 parts = 48, a part = 16, 5 parts = 80".
+- **Draw it**: a bar of equal boxes for each, as many boxes as there are parts; a bracket over the boxes the number speaks of, and the number shared among them — "3 parts are 48, so a part is 16 and 5 parts are 80".
 - **Spot such a task**: "for every 3 … there are 5 …"; "one gets 3 parts and the other 5, all equal"; one number is told: how many in all, how many one has, or how many more.
 - **Ask, don't tell**: "Which boxes does this number fill?", "How many parts is that?", "Who is the question about? How many parts do they have?"
 - **Mistakes and what to say**: takes one share for one part — "How many parts does the drawing give them?"; shares "how many more" by all the parts — "Show me the boxes that stick out."; shares equally — "Are the two bars alike?"; finds one part and stops — "Whose part is it? Does anybody have just one?"

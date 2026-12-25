@@ -239,12 +239,12 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** none; "3 times as many" was `compare-groups`.
 - **Step:** nobody holds one part: ask how many parts the known number covers — all, one share, or those ahead — and come down to one. Technique `draw-bars`.
 - **Riddle:** 70 nuts are shared 3 parts to 4: the smaller share is 30.
-- **Key:** for every 2 grey tiles there are 5 white ones, 33 more white than grey; how many in all? 1 ring the parts by which white is ahead, three; 2 single choice of one part, 11 (33 the trap `parts-miscounted`); 3 the number written in every part (state: 11); 4 single choice of the parts in all, 7; 5 of the tiles, 77.
-- **Fork:** `one-part-for-several` — 3 parts to 5, the first has 24: 24 × 5 = 120 against 8 × 5 = 40 —, beside `equal-shares`: each played by `suppose` of the unit.
+- **Key:** for every 2 blue tiles there are 5 yellow ones, 42 more yellow than blue; how many in all? 1 ring the parts by which yellow is ahead, three; 2 single choice of the way to one part, 42 ÷ 3 (÷ 5 and ÷ 7 the trap `parts-miscounted`); 3 the number written in every part (state: 14); 4 single choice of the parts in all, 7; 5 of the tiles, 98.
+- **Fork:** `one-part-for-several` — 3 parts to 5, the first has 48: 48 in a part against 16 —, beside `parts-miscounted`, 48 ÷ 8: each played by `suppose` of the unit; then the other's stamps, 80, with `equal-shares` among the options.
 - **Kind:** `bars`, strips. **Lacks:** nothing.
 - **Off:** two sentences joined by the thing they share; a change that keeps one number.
 - **Сам:** shares from the whole; the whole from one share; the whole from the difference; three things in a mixture.
-- **Узнай:** beside `compare-groups`, where the smallest is one part, and `fractions`.
+- **Узнай:** three cards, one of this class, beside `compare-groups`, where the smallest is one part, and `fractions`.
 
 ### `rows-and-columns`
 
