@@ -340,13 +340,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `tree`, a branch cut off, places with a rule.
 - **Step:** each with each is counted from both sides, so all the pairs are halved. Technique `halve-the-pairs`.
-- **Riddle:** four friends shake hands, each two once: 6.
-- **Key:** five players meet, each two once; three matches are over: 1 one player's branch grown (state), single choice of their matches, 4; 2 single choice of all the leaves, 20; 3 joined ring of a match and the same one from the other side; 4 single choice of the matches, 10 (20 the trap `double-count`); 5 of those still to come, 7.
-- **Fork:** `with-itself` — four teams, 4 × 4 = 16 —, beside `double-count`, 12: the tree grown whole shows no branch to oneself and joins the doubles, 6.
-- **Kind:** `tree`, one group and its sets. **Lacks:** nothing with five or fewer. Сам — one branch drawn for all that are alike, for six to eleven.
-- **Off:** orders of four and five, walks through a town, scenes with a rule.
-- **Сам:** pairs of five; matches still to be played; one branch for all; from the matches back to the teams, by options.
-- **Узнай:** beside `digits`, the largest number of cards, and `coins`, ways to pay.
+- **Riddle:** four friends hug, each two once: 6.
+- **Key:** five players meet, each two once; three matches are over: 1 one player's branch grown (state), its 4 matches; 2 single choice of all the ends, 20; 3 one match framed, single choice of the same one on the other player's branch; 4 single choice of the matches, 10 (20 the trap `double-count`); 5 of those still to come, 7.
+- **Fork:** four friends, a postcard from each to each, 12, which goes one way and is not halved: `with-itself`, 4 × 4 = 16, beside half of 4 × 3, 6, as with the matches: the branch grown shows none to oneself; then the number.
+- **Kind:** `tree`, one group and its sets. **Lacks:** nothing with five or fewer; for a task on pairs in Сам, one branch drawn for all that are alike, for six to eleven.
+- **Off:** pairs in Сам, orders of five, walks through a town, tables of matches.
+- **Сам:** four places with two cards; four-digit numbers with no 0 in front; the same and odd; three boxes with two rules, by options.
+- **Узнай:** beside `digits`, the largest even number of cards, and `coins`, ways to pay.
 
 ### `divisibility` (new)
 
