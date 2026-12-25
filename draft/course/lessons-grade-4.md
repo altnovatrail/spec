@@ -188,13 +188,13 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 
 - **Grade 3:** `line`, one row from its clues; `logic`, two lists for the same children, in the lesson of who has what.
 - **Step:** three lists for the same children, a place one of them: what one list finds answers in the next. Technique `make-a-table`.
-- **Riddle:** two lists: the child with the owl wears the red cap, Ida's cap is blue: who has not the owl? Ida.
-- **Key:** Ida, Jo and Kai, a cat, a dog and an owl, a red, a blue and a white cap, first, second and third in a queue. The owl's child wears the red cap; the red cap is third; Ida's cap is blue; Jo is not third; Ida has no cat; the cat's child is first. 1 cross Ida at the red cap, and at the owl; 2 cross Ida and Jo at the third place; 3 tick Kai at third, red and the owl (state); 4 the cat and the dog filled (state); 5 single choice of who has the cat, Jo, and of the second, Ida.
-- **Fork:** `tables-not-joined` — each table solved alone leaves "it cannot be told" —, beside `one-clue-only`: each played by `suppose` of a pair, the clue that breaks ringed.
+- **Riddle:** the kite goes with the green scarf, the green scarf with second place; Pia is first, Tom's scarf is not green: who has the kite? Nils, whom no clue names.
+- **Key:** Ida, Jo and Kai, a cat, a dog and an owl, a red, a blue and a white cap, first, second and third in a queue. The owl's child wears the red cap; the red cap is third; Ida's cap is blue; Jo is not third; Ida has no cat; the dog's child is not first. 1 single choice of what two nameless clues share, the red cap; 2 Ida's row: the red cap, the owl and third place crossed; 3 the same three crossed for Jo and ticked for Kai; 4 the cat and the dog, then first and second place, filled for Ida and Jo; 5 single choice of who is first, Jo.
+- **Fork:** what "Eva is not first" tells about the mouse, which goes with the green ball, and the green ball with first place: `tables-not-joined`, nothing, beside `one-clue-only`, it is Sam's: each played by `suppose` of a pair, the places that break ringed; then the ball of the fox's child.
 - **Kind:** `logic`, lists — not `line`: a place is a list like the others here, and the clues join lists.
 - **Lacks:** Key — a third list with its table, one of the lists its places in a row. Сам — a list of words.
 - **Off:** a round table and houses in a row, which `line` draws and which are another thought; four children with three lists.
-- **Сам:** two lists with a clue that names no child; three lists; an order by age and one by height; "It cannot be told".
+- **Сам:** two lists with a clue that names no child; three lists with a place; three lists and no place among them; "It cannot be told" with three lists.
 - **Узнай:** beside `true-and-false`, where a sentence may be false, and `attributes`, how many.
 
 ### `shape-sums`
