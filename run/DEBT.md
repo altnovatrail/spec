@@ -8,7 +8,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д402.
+Numbers are not reused: next — Д403.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -59,3 +59,4 @@ Numbers are not reused: next — Д402.
 | Д399 | Three entries of `tutor`'s list stand by the author's word, which ends 2027-01-17 (R07): the Check and the words after a correct answer, which did not meet their rules on the run of 2026-12-24, and the words of a task from paper, not run (measurements 3.37 tutor; what each needs is Д33 `tutor`). Opus 5.6 is a Covered Model: it keeps content at least 30 days, and is not given under zero data retention without Anthropic's authorization (sources 2.9) | T1046, the author's word 2026-12-24 | From 2027-01-18 `TestAdmitted` fails and `tutor` gives no release; a child's work may reach no Opus 5.6 | The runs: before 2027-01-17 or the first learner but the author, within a ceiling the author gives; their ceiling is the author's to set. The retention: before the first child — Opus 5.5 in its place or Anthropic's authorization |
 | Д400 | A stop of a task, by the operator's command, and its withdrawal, by the module index, reach tasks alone: a step of a lesson that is no task — of Riddle, Key, Fork, Recognize or Box, with a wrong key or picture, an explanation, a worked example — cannot be stopped at once, nor withdrawn apart from its version | T1063 | A wrong step of a lesson stays in front of a learner until the next release of `modules`, or takes its whole version with it | With the first wrong step found in a released lesson, or with the next minor version of the format |
 | Д401 | `teen-consent` 3, in what remains after a deletion, and `teen-notice` 2 name only the reports of the tutor's words and of the letter, not of a task | T1065 | A teenager's consent does not list a report that outlives the profile | With their next versions, before the first teenager outside the author's family |
+| Д402 | `just orchestrator-test` can hang after its last test, «a build past its time removes its helper and names the log»: an orphan stand-in for `docker` stays, and the runner of `node --test` waits for it | T1178, CI of `main` on 2e71ed9e, 2026-12-25: `Tests (2/3)` stood 22 minutes till its limit of 30, and passed on a rerun; the same commit had passed in the pull request | A release of spec waits half an hour and a rerun by hand | The next one: end the stand-in with the test that starts it, and give the file a time limit of its own |
