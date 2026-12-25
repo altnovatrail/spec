@@ -1097,7 +1097,9 @@ export type Media = (ref: string) => Promise<Blob>;
  * the second alone. `--novatrail-canvas-paper-letters`, a number above 0 without units, 15 by default
  * and for any other value, is the size of the letters of a module's statement on its tracing paper, in
  * 400ths of the paper's width, as app draws the statement's picture: the options' letters on the paper
- * are as large, read as each task's picture is read. On a worked example, app puts its own "Continue" into the element's named slot `actions`, a child
+ * are as large, read as each task's picture is read. The boolean attribute `paper-hidden` leaves the
+ * sheet's grid alone in sight and takes no press on it, the paper, its widget and the strokes laid
+ * under it: app holds it while it lays a new step. On a worked example, app puts its own "Continue" into the element's named slot `actions`, a child
  * `<button slot="actions">`, in one row after the element's Next and Demo.
  */
 export interface CanvasElement extends HTMLElement {
