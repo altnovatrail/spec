@@ -222,7 +222,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1189 | `widgets`: `bars` — вид, который отнимает | Claude | — | T1101 |
 | [x] | T1190 | `widgets`: `cycle` — двое часов и месяц без первого дня | Claude | — | — |
 | [x] | T1191 | `widgets`: `moves` — лодка и перевороты | Claude | — | T1101 |
-| [ ] | T1192 | `widgets`: `moves` — поезд со своей длиной | Claude | — | T1191 |
+| [x] | T1192 | `widgets`: `moves` — поезд со своей длиной | Claude | — | T1191 |
 | [x] | T1193 | `widgets`: `tree` — таблица способов заплатить | Claude | — | — |
 | [x] | T1194 | `widgets`: новый вид `games` — игра с соперником | Claude | — | — |
 | [ ] | T1140 | `widgets` + `modules`: урок 4 класса `digits` | Claude | — | T1104, T1102 |
@@ -500,10 +500,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1182. `widgets`: `dots` — фигура одним росчерком
 
 Как T1179: ход — линия от точки к соседней, дважды нельзя; цели — обвести всё, где начать и кончить, меньше всего росчерков (по нечётным точкам). Ждут: T1149.
-
-#### T1192. `widgets`: `moves` — поезд со своей длиной
-
-Как T1179: поезд один на дороге, мост или столб, секунда за секундой; цель — секунды, пока сойдёт последний вагон. Ждут: T1168.
 
 #### T1140. `widgets` + `modules`: урок 4 класса `digits`
 
