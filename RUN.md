@@ -205,7 +205,7 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 | [x] | T1133 | `spec`: бриф и макет урока 4 класса `missing-digits` | Claude | — | T1103, T1084 |
 | [x] | T1134 | `spec`: бриф и макет урока 4 класса `coins` | Claude | — | T1103, T1084 |
 | [x] | T1135 | `spec`: бриф и макет урока 4 класса `true-and-false` | Claude | — | T1103, T1084 |
-| [ ] | T1136 | `spec`: бриф и макет урока 4 класса `alternation` | Claude | — | T1103, T1084 |
+| [x] | T1136 | `spec`: бриф и макет урока 4 класса `alternation` | Claude | — | T1103, T1084 |
 | [x] | T1137 | `spec`: бриф и макет урока 4 класса `weighings` | Claude | — | T1103, T1084 |
 | [ ] | T1138 | `spec`: бриф и макет урока 4 класса `pouring` | Claude | — | T1103, T1084 |
 | [ ] | T1139 | `spec`: бриф и макет урока 4 класса `games` | Claude | — | T1103, T1084 |
@@ -304,10 +304,6 @@ Course grade 4 and E58 in one epic, across repositories (R166): branch `e62`, cl
 #### T1113. `spec`: бриф и макет урока 4 класса `paths`
 
 Как T1104: тема `paths`.
-
-#### T1136. `spec`: бриф и макет урока 4 класса `alternation`
-
-Как T1104: тема `alternation`.
 
 #### T1138. `spec`: бриф и макет урока 4 класса `pouring`
 
