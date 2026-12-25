@@ -90,8 +90,6 @@ The sheet, the tool bar, «Проверить», the verdicts, the tutor's panel
 
 - **Touches in Сам**, the debt row Д360: until `app` widens its rule to `moves`, a touch on the sheet of a task whose answer is a choice goes to the pen, so the things of the four twins cannot be turned; the answer's buttons work, and the pen can write in the log.
 - **The log after a break**, the debt row Д109 of `widgets`: a lesson resumed in the middle of a step begins its log at the state it finds. The step stays right or wrong as before; only the lines are lost.
-- **An unlit bulb** of `moves` is white with a thin outline, and the lamps' task calls it grey, in its statement, a trap and its solution: a grey fill in `widgets` keeps the words the gates passed.
-- **The widget's own Russian** says of a cup «стоит» and «вверх дном» in the names of its parts, which are read aloud and not written, where the lesson and the tasks say «дном вниз» and «дном вверх»: words to change in `widgets`.
 
 ## Where it lives
 
