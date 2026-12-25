@@ -1193,7 +1193,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="18.5" cy="12" r="1.8"></circle></svg>
       </button>
       </sc-if>
-      <!-- "Report this task": on a task of a module alone, a task from paper having no author to tell. It stays once the task is over: a wrong verdict is seen only then. In a child's profile it bears a lock and asks for the grown-ups' PIN. -->
+      <!-- "Report this task": on a task of a module that a program checks alone: a task from paper has no author to tell, and one of the check board, checked by AI, no key that can be wrong. It stays once the task is over: a wrong verdict is seen only then. In a child's profile it bears a lock and asks for the grown-ups' PIN. -->
       <sc-if value="{{flag.on}}" hint-placeholder-val="{{ false }}">
       <button class="ib tip tip-bl" aria-label="{{flag.name}}" data-tip="{{flag.name}}" aria-haspopup="dialog" onClick="{{flag.go}}" style="flex: none; position: relative">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"></path></svg>
@@ -6814,10 +6814,10 @@ class Component extends DCLogic {
       err: s.reportErr && none, sendOff: none, sendBtn: { bg: none ? 'rgba(118,118,128,0.16)' : '#0071E3', fg: none ? '#6E6E73' : '#FFFFFF' },
     };
   }
-  // The flag of a task: of a module's on the sheet, and of a lesson's, which draws its own by the same name.
+  // The flag of a task: of a module's on the sheet that a program checks, and of a lesson's, which draws its own by the same name.
   flagVals(s, isSolve) {
     const w = REPORT_WORDS[s.helpLang || 'en'], lock = this.isChild(s);
-    return { on: isSolve && this.isBoard(s), lock, name: lock ? w.nameLock : w.name, go: () => this.reportTask(this.tkey(s.current)) };
+    return { on: isSolve && this.isAdaptive(s), lock, name: lock ? w.nameLock : w.name, go: () => this.reportTask(this.tkey(s.current)) };
   }
 
   lesVals(s, L, g, inLes, PH) {

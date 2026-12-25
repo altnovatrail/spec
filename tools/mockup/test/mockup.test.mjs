@@ -3019,7 +3019,7 @@ const flatText = (e) => e.textContent.replace(/\s+/g, " ").trim();
 const shut = async (d) => (d.defaultView.close(), await new Promise((resolve) => setImmediate(resolve)));
 
 test("the flag of a task: on a module's task alone, the form with its five kinds, sent once, then the thanks", async () => {
-  for (const [state, on] of [["module-task", true], ["board", true], ["solve", false], ["pick", false]]) {
+  for (const [state, on] of [["module-task", true], ["board", false], ["solve", false], ["pick", false]]) {
     const d = await drawState(state, "phone");
     assert.equal(d.frame.querySelectorAll('[aria-label="Report this task"]').length, on ? 1 : 0, state);
     await shut(d.doc);
