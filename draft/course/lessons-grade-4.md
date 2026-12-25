@@ -470,12 +470,12 @@ A limit is raised only where a lesson asks it, and the scene's own numbers choos
 - **Grade 3:** `moves`, two jugs and a tap, a line for every move.
 - **Step:** somebody must bring the boat back, and a way back is a move too: send first who can bring it back. Technique `log-moves`.
 - **Riddle:** three friends, a boat for two: how many crossings? 3.
-- **Key:** a hippo and two otters; the boat holds the hippo alone or two otters: 1 single choice of who goes first, both otters; 2 crossed (state); 3 one otter back (state); 4 the hippo over, the other otter back (state); 5 the otters over (state: all across); 6 single choice of the crossings, 5 (3 the trap `nobody-comes-back`).
-- **Fork:** `nobody-comes-back` — five friends and a boat for three: 2, as if the boat came back alone —, against 3; beside `first-found-not-best`, the hippo sent first, who has to bring the boat back himself: each played as its log.
+- **Key:** a bear and three rabbits; the boat holds the bear alone, or one or two rabbits: 1 single choice of who goes first, two rabbits (the bear the trap `first-found-not-best`); 2 crossed (state); 3 one rabbit back (state); 4 the bear over, the other rabbit back (state); 5 the three rabbits over (state: all across); 6 single choice of the crossings, 7 (4 the trap `nobody-comes-back`).
+- **Fork:** `nobody-comes-back` — five friends and a boat for three: 2, as if the boat came back alone —, against 3, each played as its log; beside `first-found-not-best`, two at a time in the boat for three, told in words; then single choice of the fewest, 3.
 - **Kind:** `moves`, a new mode, the boat. It is truly needed: a jug has litres and no side of a river.
 - **Lacks:** Key — the mode. Сам — a rule of who may not be left together.
 - **Off:** pourings of six to eight moves, whose step grade 3 taught; three jugs.
-- **Сам:** friends alike in a boat; two heavy and two light; who must row; the crossing that breaks the load.
+- **Сам:** seven alike in a boat for three; one heavy and four light; two heavy and three light, in a boat for three and in one for two.
 - **Узнай:** beside `working-backwards`, a story undone, and `alternation`.
 
 ### `games` (new)
@@ -574,7 +574,7 @@ What the lessons ask of each kind, the topics after it. «Key» is required, «�
 
 ### `moves`
 
-- **Key, the boat** — `pouring`. Scene: two or three sorts of passengers, 6 at most in all, each with a load and whether it can row; what the boat holds, by number and by load; the bank they stand on. Moves: a tap seats a passenger or lets one out, `cross` takes the boat over, refused empty, with nobody who rows, or over its load. State: who is on each bank, who sits in the boat and where it is. A line of the log for each crossing. Goal: all across, the key the fewest crossings, or "unreachable".
+- **Key, the boat** — `pouring`. Scene: two or three sorts of passengers, 7 at most in all, each with a load and whether it can row; what the boat holds, by number and by load; the bank they stand on. Moves: a tap seats a passenger or lets one out, `cross` takes the boat over, refused empty, with nobody who rows, or over its load. State: who is on each bank, who sits in the boat and where it is. A line of the log for each crossing. Goal: all across, the key the fewest crossings, or "unreachable".
 - **Key, things turned over** — `alternation`, on the same log. Scene: 3 to 8 things in a row, cups, cards or lamps, which of them stand at the start, how many are turned at each move. Move `turn`, exactly so many tapped and then turned; fewer or more refused. State: which stand. A line of the log for each move: how many stand. Goal: all stand, the key the fewest moves or "unreachable", "never" in the options; eight things have 256 states.
 - **Key, a train** — `motion`. Scene: a road with one mover that has a `length`, and a bridge from place to place or a post; seconds for minutes. The road's move, a second on or back, and its log of where the front and the end are. `suppose` plays an option's seconds. Goal: the seconds from the front at the bridge to the end off it.
 - **Сам:** pairs who may not be left together — `pouring`; two trains — `motion`.
