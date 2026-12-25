@@ -529,6 +529,8 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 
 ## 15. Glossary
 
+### 15.1. Modules, their versions and the index
+
 | Term | In code and schemas | What it is |
 |---|---|---|
 | module («модуль») | module | a versioned set of content by one author |
@@ -599,6 +601,11 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | unsuitable content («неподходящее содержание») | unsuitable content | the withdrawal reason `unsuitable_content`: the version has content that does not suit the learners it may reach |
 | dangerous bundle («опасный бандл») | dangerous bundle | the withdrawal reason `dangerous_bundle` of a widget's bundle: its code harms the device or the learner while the verdicts beside it stand, so the evidence of finished attempts stays |
 | pipeline («конвейер») | pipeline | help to the author before publication: markup, task variants, checks |
+
+### 15.2. Skills and lessons
+
+| Term | In code and schemas | What it is |
+|---|---|---|
 | skill («навык») | skill | what a module teaches and what is assessed in a learner |
 | skill graph («граф навыков») | skill graph | a module's skills and their prerequisites, without cycles: the file `skill-graph.yaml` |
 | area («область») | area | a group of skills of any subject that the cognitive map shows together, an ability («способность») on its tab Skills: a code of the format's closed list, `format/areas.yaml`, with its title in each language of the interface. It gathers the skills of several modules; a skill with no area of its own falls in its subject's fallback area. In the skill graph, a skill's `area`; in the canonical view, `skill_areas`, the fallback filled in. Not a sheet area |
@@ -630,6 +637,11 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | adult's card («для взрослого») | for_adult | a lesson's card for the adult beside the learner, from format 0.7, in fixed parts: the idea, how to draw it, what to ask, frequent mistakes and what to say, what not to do, a game with no screen, how to praise. How to spot such a task is the signals of the lesson's class. Open |
 | box of techniques («шкатулка приёмов») | box of techniques | the techniques the learner has kept, each the `technique` of a lesson passed, each shown as its card: derived from the lessons passed, no record of its own |
 | memo («памятка») | memo | how an adult helps a learner with any task of a module: the part `memo`, the file `memo.yaml`, from format 0.7, in parts as an explanation is. Open |
+
+### 15.3. Tasks, checks, traps and techniques
+
+| Term | In code and schemas | What it is |
+|---|---|---|
 | task («задача») | task | what the learner solves. In a module, the file `tasks/<id>.yaml` |
 | task statement («условие задачи») | statement | what the learner sees in a task: text and pictures with a description. A part of the author's template, and whether it is above the sheet or on it is decided by the canvas kind. A worked example has a statement too. Not the same as the predicate of a check |
 | task template («шаблон задачи») | task template | a task with parameters — the field `template`: each attempt receives one of its instances, chosen by the attempt's seed. Not a rung template and not the author's template on the canvas ([format text](../format/README.md)) |
@@ -679,6 +691,11 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | signal («признак класса») | signals | a short text by which a learner tells a problem of a class in a statement: "several signs at once", "a no among them". Open |
 | givens («что известно») | givens | the data of the statement in one's own words — the texts `givens` of a task, which the learner ticks at the step "understand". Open |
 | unknown («что найти») | unknown | what the task asks about, in one's own words — the text `unknown` of a task. Open |
+
+### 15.4. Canvas, widgets and the learner's work
+
+| Term | In code and schemas | What it is |
+|---|---|---|
 | canvas («канва») | canvas | the workplace of a task |
 | canvas layer («слой канвы») | canvas layer | the template, a widget, the demo, the learner's work, the tutor's layer |
 | canvas kind («вид канвы») | canvas kind | handwriting sheet, text, sandbox, creative. In format v0, `handwriting_sheet` alone |
@@ -729,6 +746,11 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | seed («зерно») | seed | a number on which randomness depends, so that it can be repeated: an unsigned 64-bit integer. An attempt, a widget, an engine choice and a run of the learner simulator each have their own seed, and places of randomness are derived from a seed ([format text](../format/README.md)) |
 | generator («генератор») | generator | the algorithm that gives numbers from a seed — one for the whole platform: PCG, as in Go's `math/rand/v2`, with functions on top of it |
 | place of randomness («место случайности») | place of randomness | a seed and a list of names from which a stream of numbers of its own is derived — so a new place does not shift the numbers of the earlier ones. Not a place on the canvas and not a stream of the tutor's words |
+
+### 15.5. Attempts, reading and the tutor
+
+| Term | In code and schemas | What it is |
+|---|---|---|
 | attempt («попытка») | attempt | a learner's work on one task: from issue to result; it holds one or more submissions |
 | open attempt («открытая попытка») | open attempt | an attempt that is not closed yet. A profile has one: a new one closes the previous one "left", and the learner continues the open one on another device too, with a clean sheet |
 | submission («отправка») | submission | one handing over of work for checking within an attempt |
@@ -775,6 +797,11 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | leak phrase («фраза-утечка») | leak phrase | a phrase that the task's author gave, `leak_phrases`: by it the leak check recognizes the answer in a text that the learner will see — both where the key is not searched for and where it is written in words |
 | fallback text («запасной текст») | fallback text | what the learner receives when the model's question did not come or did not pass the checks: at rungs 1–2, the trap text for this wrong value, without it the trap advice, and without the advice the rung template; at the third rung, the simpler case, and without it the same as at the second. On a task from paper, the platform's template of the rung, in English and Russian, and for the first rung before the first wrong answer the platform's opening question |
 | AI capability («возможность ИИ») | capability | handwriting reading, `handwriting_reading`; text reading, `text_reading`; analysis of the solution process, `solution_analysis`; hint, `hint`; correct answer words, `correct_answer_words`; voice, `voice`; and for a task from paper, finding the tasks, `task_finding`, reading a statement for Recognise, `statement_reading`, the Check, `task_checking`, and the drawing of grown-up mode, `drawing`; the portrait's letter, `learner_summary` |
+
+### 15.6. Learner model, engine, people and age
+
+| Term | In code and schemas | What it is |
+|---|---|---|
 | learner model («модель ученика») | learner model | the estimates of mastery of skills in all modules |
 | level («уровень») | level | a learner's estimate in a module, on the scale of that module's difficulty bands: each of the learner's modules has its own. The estimate of mastery of a skill is the module's level plus the skill's correction. Not a difficulty band |
 | mastery band («полоса освоения») | mastery band | the difficulty band at which a skill is mastered: the highest of the bands where the skill is taught at which the cautious estimate holds the threshold "mastered", and it does not move down; of a skill mastered by its tasks alone — every task of its pool solved, the threshold not held —, the highest band among those tasks |
@@ -837,6 +864,11 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | voicing («озвучка») | voicing | the tutor's words and a module's open texts read aloud. For now it is the device's speech synthesis, with a voice by the rule of Т-13, and voicing by an AI provider is stage 3 (Т-13). Whether it is on, and its speed, are part of the presentation style, and the voice is chosen on the device. Not voice input; "listen" is an action of the text canvas, which `app` voices with the same synthesis |
 | solving mode («режим») | mode | none on the platform: every task is solved on one sheet, with no steps to lead. The default solving mode, "by steps" or "self", stays a field of the learner's profile in the contract, unused |
 | accessibility («доступность интерфейса») | accessibility | everyone can use the interface, including with impairments of sight, hearing or motor skills. Not the same as the opening of a skill and access to content |
+
+### 15.7. AI, samples and legal texts
+
+| Term | In code and schemas | What it is |
+|---|---|---|
 | AI route («путь к ИИ») | AI route | platform AI or own key |
 | platform AI («ИИ платформы») | platform AI | calls of AI under the platform's agreements; in the admission table, `platform_ai` |
 | own key («свой ключ») | own key (BYOK) | the key, at an AI provider, of an account owner who learns themselves — for their profile of the category `adult`; in the admission table, `own_key` |

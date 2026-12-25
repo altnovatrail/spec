@@ -27,7 +27,9 @@ Besides, the DPIA is reviewed before the beta, before the public launch and at l
 
 **Keeping.** Every version of the DPIA stays in the history of `spec`'s git, an electronic form that any copy of the repository carries. The operator neither deletes the repository nor rewrites that history as long as the platform is offered and for three years after the processing it assesses ends. Connecticut, Colorado and Montana ask for the longer of those two periods, and Colorado asks to keep the earlier versions too. The PDF that the author signs — of the version in force before the first child, and of each new version from then on — the operator keeps outside the repository for as long.
 
-**Review log.** A row a version: what changed, in one sentence, and the pull request that holds the change; the version's text is in git ("Keeping").
+### 1.1. Review log to version 50
+
+A row a version: what changed, in one sentence, and the pull request that holds the change; the version's text is in git ("Keeping").
 
 | Version | Date | What changed | Pull request |
 |---|---|---|---|
@@ -81,6 +83,11 @@ Besides, the DPIA is reviewed before the beta, before the public launch and at l
 | 48 | 2026-11-28 | of each attempt of a task of a module on the sheet — the check board, a module for adults — `api` keeps its module and task and how it closed while the profile lives, and the export's version 7 holds them: Home shows on any device which are solved; the task is the module's text, not the learner's page, crop or work; risks as they were | — |
 | 49 | 2026-12-02 | the cognitive map: the goal for the tutor, an input of the engine that the adult sets, kept with the profile and as a fact of the evidence log, its item shown to the learner, a child too, beside a choice toward it; the map's weekly history; the portrait's indicators, computed when read from what is held, which a child sees too; risk and measure 7 with them, risk 26 a child pressed by the indicators, and the profiling's inputs, transparency and monitoring | — |
 | 50 | 2026-12-02 | the goal for the tutor as the engine and `sim` built it: two choices across the modules of three, the third the modules' own turn, a module's placement first, and the run of `sim` that held fairness by the grade under it; risk 7 low as it was, the margins of the run its residual | — |
+
+### 1.2. Review log from version 51
+
+| Version | Date | What changed | Pull request |
+|---|---|---|---|
 | 51 | 2026-12-02 | the cognitive map as `api` built it: the history's cache a table of its database under the moments the weeks of the last request end at, which show the device's offset from UTC at each and the week its clocks changed, and no zone's name anywhere; past weeks read with the grade now; the indicators' window start replayed at each request; with a goal, the count of the choices across the modules kept in a choice's record, in no export; risks as they were | — |
 | 52 | 2026-12-04 | the portrait's letter, written by AI from the aggregates of the evidence log and the traps, never the work, for an adult alone; `api` keeps the last one, in the export, deleted with the profile; risk and measure 27, risk 26 without the open question, the profiling's inputs, outputs and transparency; its model admitted after an eval set in every presentation style | — |
 | 53 | 2026-12-04 | the tab Skills of the cognitive map as a profile of abilities, a level by area computed when read, which a child sees too, with its words and tags among the learner's own areas; the goal for the tutor one area, which the adult sets for a month at most and which ends when reached, after its month or by hand, its end kept 30 days and told by a line of the bell inside the app; risk and measure 28, risk 7 by one area, standards 4, 5 and 12, and the profiling's outputs | — |
@@ -317,6 +324,8 @@ The other risks of std 2 — "access to harmful or inappropriate content", "misi
 
 ### 6.2. Measures
 
+#### 6.2.1. Measures 1 to 14
+
 | No. | Options to reduce or eliminate risk | Effect on risk | Residual risk | Measure approved |
 |---|---|---|---|---|
 | 1 | platform AI is closed to a child until the provider has an approved zero data retention (the admission table); only the routes that it covers, without Anthropic's Covered Models; under the processor agreements the providers do not train models on the content | reduced | low | the sign-off below |
@@ -333,6 +342,11 @@ The other risks of std 2 — "access to harmful or inappropriate content", "misi
 | 12 | the gist of consent in the language of the screen; texts in plain words; the translation of the policy into Russian | reduced | medium until the texts for the family, then low | the sign-off below |
 | 13 | the server keeps the works of modules' tasks alone, no page from paper, no photo and no recording, with no name beside them; nobody reads them and no provider gets them; they go with the profile, and a deactivated one's with it after 12 months; the consent and what is new in it say that works are kept and may tell of health | reduced | medium: every work of every profile is there, where before only the few whose family chose it | the sign-off below |
 | 14 | own key — only for a profile of category `adult`, and it is closed to a learner under 18 at all providers | eliminated | low | the sign-off below |
+
+#### 6.2.2. Measures from 15
+
+| No. | Options to reduce or eliminate risk | Effect on risk | Residual risk | Measure approved |
+|---|---|---|---|---|
 | 15 | voice input is closed to children until a decision on П-5 (О-6); an adult's speech in the tutor's field is the browser's recognition, NovaTrail keeping and receiving no audio, only the text the learner read before Send; the photo of a page goes in one request, for its task frames alone, re-encoded without the metadata of its file, and stays on the device, with its crops, in no stored work, of the newest pages alone | reduced | low | the sign-off below |
 | 16 | the texts for the child and a screen of `app` say that the adult sees their progress (Д157) | reduced | low | the sign-off below |
 | 17 | the "Help" section («Помощь»), which names an adult they trust, not only the adult of the account; "report a problem" stays the adult's alone, and Help and the texts for a child and a teenager tell them to tell the adult of the account, who reports the words at the reply, behind the PIN | reduced | medium: a teenager who will tell no adult has nobody else named in the app, no helpline among them | the sign-off below |
