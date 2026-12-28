@@ -207,7 +207,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1265 | `spec`: бриф урока `true-and-false` | Claude | — | T1217, T1213 |
 | [x] | T1266 | `spec`: бриф урока `alternation` | Claude | — | T1217, T1213 |
 | [x] | T1267 | `spec`: бриф урока `weighings` | Claude | — | T1217, T1213 |
-| [ ] | T1268 | `spec`: бриф урока `tournaments` | Claude | — | T1217, T1213 |
+| [x] | T1268 | `spec`: бриф урока `tournaments` | Claude | — | T1217, T1213 |
 | [ ] | T1269 | `widgets` + `modules`: урок `digits` | Claude | — | T1233, T1202, T1198 |
 | [ ] | T1270 | `widgets` + `modules`: урок `patterns` | Claude | — | T1234, T1202, T1224 |
 | [ ] | T1271 | `widgets` + `modules`: урок `compare-groups` | Claude | — | T1235, T1202, T1198 |
@@ -279,10 +279,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 - **Не вышло:** шаг, который не ужать без потери смысла, остаётся в `known.txt` и назван.
 - **Как проверить:** обход шагов этих уроков в трёх окнах на двух языках; ключи доказаны; проверки модулей; `/code-review high`.
 - **Разделы:** `app` — Д89.
-
-#### T1268. `spec`: бриф урока `tournaments`
-
-Как T1233; образец — `draft/lesson-4-enumeration/`.
 
 #### T1269. `widgets` + `modules`: урок `digits`
 
