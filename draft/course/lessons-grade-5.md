@@ -147,12 +147,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 4:** `bars`, several parts are known, then one part, then the whole.
 - **Step:** each part has its own whole: ask "a part of what?" at every step, and go back from the last rest. Technique `log-moves`.
 - **Riddle:** 24 nuts; a half is eaten, then a third of the rest; how many are left? 8 (4 the wrong one, a half and a third of 24 taken).
-- **Key:** 3/8 of the beads are red, 1/3 of the rest blue, the last 100 white: 1 the strip cut into 8 and 3 taken (state); 2 the rest cut into 3 and 1 taken (state); 3 single choice of the parts of the rest that are the 100, 2; 4 of the rest, 150 (300 the wrong one, the 100 for one part); 5 of an eighth, 30; 6 of the whole, 240.
-- **Fork:** `rest-taken-as-whole` — half the balloons are red, a third of the rest blue, 20 green: a half and a third of ALL leave a sixth, 120 —, beside `skipped-a-step`, 40, the blue ones left out, against 60: each played by `suppose` of the whole; then what the blue ones are a part of, the 30.
+- **Key:** 3/8 of the tickets are sold on Monday, 1/3 of the rest on Tuesday, 100 are left: 1 the strip cut into 8 and 3 taken (state); 2 the rest cut into 3 and 1 taken (state); 3 single choice of the parts of the rest that are the 100, 2; 4 of the rest, 150 (300 the wrong one, the 100 for one part); 5 of an eighth, 30; 6 of the whole, 240.
+- **Fork:** `rest-taken-as-whole` — half the balloons are sold in the morning, a third of the rest after lunch, 20 are left: a half and a third of ALL leave a sixth, 120 —, beside `skipped-a-step`, 40, the third left out, against 60: each played by `suppose` of the whole; then what the third is taken of, the 30.
 - **Kind:** `bars`, a strip cut again and again.
-- **Lacks:** Key — cuts into 6 to 10 parts, the sign `3/8` on a cut.
+- **Lacks:** nothing.
 - **Off:** a part and a few more at each step; two parts of one whole put together; a middle passed by so much.
-- **Сам:** two parts one after another, with the rest told; three times a part of the rest; what part of the whole is left; the first part from the last number.
+- **Сам:** two parts one after another, with the rest told; the same with the second part told; the first part from the last number; three times a part of the rest. All four are the lesson's own: no task of the pool lies on one bar.
 - **Узнай:** beside `percents`, whose whole changes, and `ratio-sharing`, parts of two amounts.
 
 ### `paths`
