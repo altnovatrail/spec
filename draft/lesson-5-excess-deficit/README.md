@@ -12,7 +12,7 @@ What a lesson on the sheet is, in any kind, is the decision log's entry on the l
 - Eight boards, each importing `Main` at one place. In Russian on an iPad: `Klyuch-lovushka` (`key-3-trap`), `Razvilka` (`fork-trap`), `Sam` (`solo-wrong`), `Konec-vzroslyy` (`end-adult`); in Russian at 390 × 844: `Phone-klyuch` (`key-4-wrong`), `Phone-sam` (`solo-wrong`); in English on an iPad: `En-klyuch` (`key-4-right`), `En-razvilka` (`fork-2-right`).
 - A text this brief does not quote — the tutor's lines, the praise of a step, the card of the trick — is taken from the mockup into the module's lesson; the words of Сам's task, its traps and its hints are the pool task's.
 - In the mockup a mouse is both the pen and the finger: a press that stays put over a part that takes a tap now is a tap, anything else a stroke; «нажать за ребёнка» puts a step's taps, wrong or right.
-- The mockup draws neither «Пока не знаю» on the riddle, which `app` gives, nor the other three tasks of Сам.
+- The mockup draws neither «Пока не знаю» on the riddle, which `app` gives, nor the other three tasks of Сам. Its panel still says «На одну долю больше на:» and «На все доли больше на:», where the kind now says «Одной доле больше на:» and «Всем долям больше на:», and draws the ring of a narrow piece a finger wide, where the kind rings the piece as drawn.
 
 A browser alone shows the files unstyled, as the other drafts; spec's own runtime of `tools/mockup/` renders them.
 
@@ -35,7 +35,7 @@ One word means one thing to the child: a plan, «расклад», is one way to
 
 "Some children share a bag of sweets. With 4 sweets each, 11 are left over. With 6 each, 3 are missing. How many sweets are in the bag?" — «Дети делят пакет конфет. Если дать каждому по 4, останется 11. Если по 6, не хватит 3. Сколько конфет в пакете?» 7 children, 39 sweets.
 
-The steps go in the order of the technique's card: for one, for all, how often the first goes into the second; the question is last, for it asks about the sweets. Every scene is the mode `plans` of `bars` with the same two plans, `{"plans": {"who": "Children", "what": "Sweets", "shares": [{"each": 4, "left": 11}, {"each": 6, "short": 3}]}}`; they differ in the options, the operation and the goal:
+The steps go in the order of the technique's card: for one, for all, how often the first goes into the second; the question is last, for it asks about the sweets. The scenes stand among the vectors of `bars` as `excess-deficit-5-key-each` to `-key-sweets`. Every scene is the mode `plans` of `bars` with the same two plans, `{"plans": {"who": "Children", "what": "Sweets", "shares": [{"each": 4, "left": 11}, {"each": 6, "short": 3}]}}`; they differ in the options, the operation and the goal:
 
 | Scene | Steps | Options | Operation | Goal | The kind's key |
 |---|---|---|---|---|---|
@@ -68,7 +68,7 @@ The scene `fork`: `{"who": "Vases", "what": "Flowers", "shares": [{"each": 3, "l
 
 ### Сам
 
-Four tasks of the class, each the twin of a task of the topic: its statement, key, options and their order, traps, techniques, leading question, simpler case and leak phrases kept, its slot `choice` mapped by `option_keys` from the proof. The scenes lay no options and play no operation. The right answers stand second, fourth, first and third of five:
+Four tasks of the class, each the twin of a task of the topic: its statement, key, options and their order, traps, solution and every other text kept, English and Russian, compared field by field by a program; its slot `choice` mapped by `option_keys` from the proof. The scenes lay no options and play no operation. The right answers stand second, fourth, first and third of five:
 
 | Task | Twin of | Difficulty | The scene | Key |
 |---|---|---|---|---|
@@ -81,7 +81,7 @@ The masks and the wax are prices and weights: the number of masks is told and th
 
 Off the lesson, on the handwriting sheet: the post boat, whose 15 km an hour is past the kind's 12 each; the lanterns, where the two plans hang on different strings; every task of more than 12 who get or of more than 40 left over.
 
-No text of the lesson outside Сам writes a leak phrase of any of the topic's 26 tasks. The Russian of the buns in the mockup is the mockup's own until the topic is translated.
+No text of the lesson outside Сам writes a leak phrase of any of the topic's 26 tasks. The Russian of the buns in the mockup is the mockup's own; the module's is the topic's translation.
 
 ### Узнай
 
@@ -92,7 +92,7 @@ No text of the lesson outside Сам writes a leak phrase of any of the topic's 
 3. "For 3 sheets of stickers Ben has 5 coins too many. For 6 sheets he has 7 too few. What does one cost?" — the class, in the clothes of Сам's masks;
 4. "Ada has 14 stickers more than Ben. How many must she give him, so that both have the same?" — `compare-groups`: "There stickers pass from one to the other. It is “Start from ‘now’”."
 
-One tap answers: a single choice, `pick: one`, whose `places` expect `loop` on both cards of the class, and either is right by the format; the scene has no `choose` and no goal, for the kind refuses a goal two cards meet where a tap chooses one. The words of the right tap say that there is one more like it. The signs shown then: the same things, two plans; some left over, or some missing; nobody says how many get some. The two titles are those the briefs of the grade's lessons give, «Среднее знает сумму» and «От „стало“ к „было“».
+One tap answers: a single choice, `pick: one`, whose `places` expect `loop` on both cards of the class, and either is right by the format; the scene has no `choose` and no goal, for the kind refuses a goal two cards meet where a tap chooses one. The words of the right tap say that there is one more like it. The signs shown then: the same things, two plans; some left over, or some missing; nobody says how many get some. The two titles are those lessons' own, «Среднее знает сумму» and «От „стало“ к „было“».
 
 ### Загадка and Шкатулка
 
@@ -106,12 +106,12 @@ One tap answers: a single choice, `pick: one`, whose `places` expect `loop` on b
 
 Then the card of the technique. In the module it is the catalog's; the mockup shows Ключ's numbers as its example.
 
-## What differs from the map
+## What was chosen, and why
 
-- **Ключ's numbers**: 4 each with 11 left over and 6 each with 3 missing, for the map's 5 with 8 and 7 with 6. There step 1's answer, 7 − 5 = 2, and step 3's trap, 8 − 6 = 2, were one number: the ring of step 1 would stand on the trap, and the format lets no later step take a tap on a part an earlier one expects. And "7 each" and the 7 children were one number too. What the map builds on is kept: 2 more for one, 14 more for all, 7 children.
-- **The sweets are a step of their own**: the map's question of the children is step 4, and the statement asks about the sweets, so that the last step teaches to read the question again and to check both plans.
+- **Ключ's numbers**: 4 each with 11 left over and 6 each with 3 missing, rather than 5 with 8 and 7 with 6. There step 1's answer, 7 − 5 = 2, and step 3's trap, 8 − 6 = 2, were one number: the ring of step 1 would stand on the trap, and the format lets no later step take a tap on a part an earlier one expects. And "7 each" and the 7 children were one number too. What the step rests on is the same: 2 more for one, 14 more for all, 7 children.
+- **The sweets are a step of their own**: the children are step 4, and the statement asks about the sweets, so that the last step teaches to read the question again and to check both plans.
 - **Развилка has a second step**, when the numbers are added: the first alone teaches "here take away", not why.
-- **Сам**: the pool has no task on 14 heads as the map imagined; the four are chosen by what the kind holds and by their difficulty, 1, 2, 2 and 4.
+- **Сам**: the pool has no task on two kinds of heads told by a fact between them that the kind draws; the four are chosen by what the kind holds and by their difficulty, 1, 2, 2 and 4.
 
 ## The numbers, checked
 
@@ -131,20 +131,15 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 - **Hints** show a part by `highlight`, never the answer: the riddle `plan-1` and `plan-2`, "Try 4 children. Do both plans use the same number of apples?"; Ключ `plan-1` and `plan-2`, for the word «Подсказка» over a single group would cover the plan's own words, "4 in the first plan, 6 in the second."; `plan-2`, "First the bag is emptied. And is that enough?"; `left-1` and `short-2`, "Give out the 11. How many do you still have to fetch?"; `more`, "How many twos make 14?"; `plan-1`, "Take one plan: how many do the children hold, and what is left over?"; Развилка `left-2`, "Is anything missing in the second plan? Look at its end.", then `left-1` and `left-2`, "Both pieces here are left over. How was it with the sweets?"; Шкатулка `plan-2`, then `left-1` and `short-2`, in the words of the mockup.
 - **The phone**, 390 × 844: the panel 298 wide and high 204 on the riddle and steps 1 to 3 of Ключ, 175 on step 4 and the kind's line of a refusal under it, 248 on step 5, 158 on the Fork, Сам's plans and the first step of Шкатулка, 204 on its second. The statement is four lines and every instruction of Ключ one, so the panel keeps its place from step to step. On the Fork and the Box's reasons the tutor's panel is taller, 404 for 330. On an iPad the panel is 630 wide, 226 to 342 high, and nothing scrolls.
 
+## What this lesson stands on
+
+- **`widgets`**: the mode `plans` of `bars`, its goals, `group`, `suppose` and its hidden parts; the scenes stand among its vectors as `excess-deficit-5-<scene>`, the four of Сам under the names of their pool tasks, and the four cards of Узнай among those of `cards`, `excess-deficit-5-recog`. A mark goes round a piece left over or missing as it is drawn, while a tap has a finger's width, so that the ring of step 2 of Ключ moves with its piece through steps 4 and 5 and makes no strip look longer. In Russian the panel says «расклад», the word of the technique and the lesson, and «Одной доле больше на:», «Всем долям больше на:».
+- **`modules`**: `lessons/excess-deficit.yaml` of `olympiad-tasks-5`, the class `compare-two-plans`, the four tasks of Сам, `excess-deficit-bars-*`, and the Russian.
+- **The format, `canvas` and `app`**: nothing new. Until the debt row Д360 is closed, `app` gives a touch on the sheet of a task to the pen, and in Сам no scene here has anything to tap.
+
 ## What this lesson needs that is not there yet
 
-- **Of the kind, for the lesson to work, nothing**: the mode `plans`, its goals, `group`, `suppose` and its hidden parts are built.
-- **Of the kind, for the look on a phone**: once children are laid, the piece `short-2` is drawn 12 wide, and its part is a finger's width, 24, from the piece's left edge. The ring of step 2, which stays through steps 4 and 5, so stands half on the empty sheet and makes the lower strip look longer than it is, in the very step that compares lengths. The part should be the piece as drawn where no tap is taken on it, or its reach at least centred on the piece. On an iPad the ring fits. The one flower left over in the second plan of the Fork is narrower still, so the frame of the hint of its step 2, on `left-2`, stands mostly on the empty sheet at both widths: the same mend.
-- **In the kind's Russian** the name of the panel for a screen reader says «Два способа раздать одно и то же», where the technique and the lesson say «расклад». One of the two words is to win.
-- **In the kind's Russian** the words before the number asked, «На одну долю больше на:», read as "by one share more", the very words the button + has for a screen reader, «на одну долю больше». They should say «Одной доле больше на:» and, for all, «Всем долям больше на:»; both are shorter than today's and need no more room. The mockup shows the kind's words of today.
-- **The titles** of the grade's lessons on `averages` and `compare-groups`, for two cards of Узнай, are from their briefs; the lesson's task reads them from the modules' lessons.
-
-## Where the work falls
-
-- **`widgets`**: the vectors `excess-deficit-5-*` take this lesson's numbers for Ключ, and the four of Сам stand under their names; the vector of Узнай among those of `cards`; the lesson's walk in the browser. The kind's code changes only for the ring and the two wordings above.
-- **`modules`**: `lessons/excess-deficit.yaml` of `olympiad-tasks-5`, the class `compare-two-plans` with its title, description and the three signs, the four tasks of Сам and the Russian.
-- **The format, `canvas` and `app`**: nothing new. Until the debt row Д360 is closed, `app` gives a touch on the sheet of a task to the pen, and in Сам no scene here has anything to tap.
-- **To look at in the lesson itself**: the rings of step 2 move with their pieces when children are laid; the panel grows by a row between the two steps of Шкатулка, downwards, the strips staying in place.
+Nothing: the lesson is built, and every stage of it plays.
 
 ## The adult's card
 
