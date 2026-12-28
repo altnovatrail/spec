@@ -531,6 +531,8 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 
 ### 15.1. Modules, their versions and the index
 
+#### A module, its format and its vectors
+
 | Term | In code and schemas | What it is |
 |---|---|---|
 | module («модуль») | module | a versioned set of content by one author |
@@ -571,6 +573,11 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | media files («медиафайлы») | media | a module's pictures and sound: PNG, JPEG, WebP and MP3 in the folder `media/` |
 | scene («сцена») | scene | the data a picture or a widget is drawn from, as JSON; a model writes a scene, never a drawing. A task's picture: its kind, of a closed list, and its members, which `picture-kit` checks, draws as SVG and words as its text alternative. A widget's: its stage and what the learner may change, by its kind's schema in `widgets` |
 | topic solver («решатель темы») | topic solver | `picture-kit`'s program proving a task's key from its scene or givens; not a template's solver |
+
+#### A module's package, the index and what a learner sees of a module
+
+| Term | In code and schemas | What it is |
+|---|---|---|
 | module package («пакет модуля») | module package | a signed, content-addressed version of a module; the platform reads it. Two parts — for the server and for the device —, and the package inventory names both by their digests |
 | canonical view («канонический вид») | canonical view | a module as one JSON object: each part of the module, the tasks and the lessons by local ID, the tier and the area of each skill and the numbers of each instance of a template. It is built only from the module's files and the format version of its module manifest; it is the server part. The schema is `canonical-view.schema.json` |
 | canonical text («канонический текст») | canonical text | a JSON value written by RFC 8785: keys in the order of code units, no whitespace, UTF-8. The package's digests are taken of it |

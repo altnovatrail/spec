@@ -2,7 +2,7 @@
 
 A brief, and its mockup, for the interactive lesson of the course "Olympiad Maths", grade 3, on the topic `pieces` of `olympiad-tasks-3`, "Pieces that fit". It carries on [lesson-2-pieces/](../lesson-2-pieces/README.md), with its kind, its set of six and its six stages, and teaches grade 3's step: a piece may be turned round and not turned over, so its mirror image is another piece; and the place where few pieces can lie is filled first. By the rule of lessons each step is deterministic: the child taps pieces or lays them, and the program draws the marks and gives the verdict on the device at once, with no AI, at «Проверить» or, for a single choice, at the tap; the pen draws on every step, and no stroke on the panel is read. Which topic stands on which kind is [the map of the lessons of grade 3](../course/lessons-grade-3.md). Where this brief differs from the documents, the documents win until a task changes them.
 
-What a lesson on the sheet is, which marks a tap puts, which parts take them and how a step's marks and states are judged are as in the grade 2 brief: the decision log's entries on the lesson on the sheet and on the taps of a lesson's step, and the format's check `marks`. What `cells` is — its scene, parts, moves, goals, panel and handles — is `widgets`' own architecture.
+What a lesson on the sheet is, which marks a tap puts, which parts take them and how a step's marks and states are judged are as in the grade 2 brief: the decision log's entries on the lesson on the sheet, on the taps of a lesson's step and on a step of words, a state of the kind and the marks that stay, and the format's check `marks`. What `cells` is — its scene, parts, moves, goals, panel and handles — is `widgets`' own architecture.
 
 ## The files
 
