@@ -209,7 +209,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1267 | `spec`: бриф урока `weighings` | Claude | — | T1217, T1213 |
 | [x] | T1268 | `spec`: бриф урока `tournaments` | Claude | — | T1217, T1213 |
 | [ ] | T1269 | `widgets` + `modules`: урок `digits` | Claude | — | T1233, T1202, T1198 |
-| [ ] | T1270 | `widgets` + `modules`: урок `patterns` | Claude | — | T1234, T1202, T1224 |
+| [x] | T1270 | `widgets` + `modules`: урок `patterns` | Claude | — | T1234, T1202, T1224 |
 | [ ] | T1271 | `widgets` + `modules`: урок `compare-groups` | Claude | — | T1235, T1202, T1198 |
 | [ ] | T1272 | `widgets` + `modules`: урок `lengths` | Claude | — | T1236, T1202, T1221 |
 | [ ] | T1273 | `widgets` + `modules`: урок `area` | Claude | — | T1237, T1202, T1221 |
@@ -287,10 +287,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 - **Не вышло:** урок без зелёных ворот не выпускается и назван; задачи темы выходят без него, если их ворота зелёные.
 - **Как проверить:** ключи доказаны; проверки модуля; обход шагов этого урока — ничего не спрятано на телефоне и iPad на двух языках; `/code-review high`.
 - **Разделы:** бриф; `modules` — уроки; T1140 — образец.
-
-#### T1270. `widgets` + `modules`: урок `patterns`
-
-Как T1269; бриф T1234, вид `line`.
 
 #### T1271. `widgets` + `modules`: урок `compare-groups`
 

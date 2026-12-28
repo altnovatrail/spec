@@ -45,12 +45,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 4:** `line`, a row of one step added by pairs from its ends.
 - **Step:** when the numbers have no one step, look at the row of the steps; odd numbers one after another, from 1, make a square. Technique `look-for-pattern`.
 - **Riddle:** 3, 4, 6, 9, 13: which comes next? 18.
-- **Key:** 4, 7, 12, 19, 28, the number at place 11: 1 the steps written (state: 3, 5, 7, 9); 2 single choice of the next step, 11 (9 the trap `wrong-rule`); 3 pick what each number is less 3, the squares 1, 4, 9, 16, 25; 4 single choice of the square at place 11, 121; 5 of the number, 124 (121 the trap `stopped-early`, 103 `off-by-one`).
+- **Key:** 4, 7, 12, 19, 28, the number at place 11: 1 the steps written (state: 3, 5, 7, 9); 2 single choice of the next step, 11 (9 the trap `wrong-rule`); 3 pick in words what each number is less 3, the squares 1, 4, 9, 16, 25; 4 on that row, a single choice of the number at place 11, 121; 5 of the number, 124 (121 the trap `stopped-early`, 103 `off-by-one`).
 - **Fork:** `doubled-the-place` — 2, 3, 5, 8, 12, place 10: twice place 5, 24 —, beside `wrong-rule`, 4 more each time, 32, against 2 and the nine steps 1 to 9, 47: each played by `suppose` at place 10; then what the nine steps make, 45.
 - **Kind:** `line`, number cards on places.
-- **Lacks:** Key — the row of the steps under the row. Сам — a rule of "times", the first place past a bound.
+- **Lacks:** nothing.
 - **Off:** houses of cards and other figures whose stages must be drawn; two rows in one.
-- **Сам:** a growing row to a far place; which stage takes so many tiles; the first number past a bound; a row that doubles beside one that steps.
+- **Сам:** a growing row to a far place, its steps told in words, then found; the place of a number; the first number past a bound.
 - **Узнай:** beside `clever-counting`, one long sum, and `remainders`, a row that repeats.
 
 ### `compare-groups`
