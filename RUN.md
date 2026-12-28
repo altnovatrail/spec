@@ -202,7 +202,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1260 | `spec`: бриф урока `missing-digits` | Claude | — | T1217, T1213 |
 | [ ] | T1261 | `spec`: бриф урока `largest-smallest` | Claude | — | T1217, T1213 |
 | [ ] | T1262 | `spec`: бриф урока `sure-to-get` | Claude | — | T1217, T1213 |
-| [ ] | T1263 | `spec`: бриф урока `motion` | Claude | — | T1217, T1213 |
+| [x] | T1263 | `spec`: бриф урока `motion` | Claude | — | T1217, T1213 |
 | [ ] | T1264 | `spec`: бриф урока `work-rate` | Claude | — | T1217, T1213 |
 | [ ] | T1265 | `spec`: бриф урока `true-and-false` | Claude | — | T1217, T1213 |
 | [x] | T1266 | `spec`: бриф урока `alternation` | Claude | — | T1217, T1213 |
@@ -343,10 +343,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1262. `spec`: бриф урока `sure-to-get`
 
 Как T1233; образец — `draft/lesson-3-sure-to-get/`.
-
-#### T1263. `spec`: бриф урока `motion`
-
-Как T1233; образец — `draft/lesson-4-motion/`.
 
 #### T1264. `spec`: бриф урока `work-rate`
 
