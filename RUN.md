@@ -214,7 +214,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1272 | `widgets` + `modules`: урок `lengths` | Claude | — | T1236, T1202, T1221 |
 | [ ] | T1273 | `widgets` + `modules`: урок `area` | Claude | — | T1237, T1202, T1221 |
 | [ ] | T1274 | `widgets` + `modules`: урок `cutting` | Claude | — | T1238, T1202, T1220 |
-| [ ] | T1275 | `widgets` + `modules`: урок `views` | Claude | — | T1239, T1202, T1222 |
+| [x] | T1275 | `widgets` + `modules`: урок `views` | Claude | — | T1239, T1202, T1222 |
 | [x] | T1276 | `widgets` + `modules`: урок `attributes` | Claude | — | T1240, T1202, T1223 |
 | [ ] | T1277 | `widgets` + `modules`: урок `averages` | Claude | — | T1241, T1202, T1198 |
 | [ ] | T1278 | `widgets` + `modules`: урок `fractions` | Claude | — | T1242, T1202, T1218 |
@@ -283,10 +283,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1274. `widgets` + `modules`: урок `cutting`
 
 Как T1269; бриф T1238, вид `cells`.
-
-#### T1275. `widgets` + `modules`: урок `views`
-
-Как T1269; бриф T1239, вид `solids`.
 
 #### T1277. `widgets` + `modules`: урок `averages`
 

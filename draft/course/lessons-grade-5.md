@@ -110,11 +110,11 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Step:** the way back: from the cubes without paint to the edge inside, one layer round it, and the whole cube is known. Technique `sort-by-place`.
 - **Riddle:** a painted cube is sawn, and just one small cube has no paint; how many small cubes are there? 27.
 - **Key:** 8 small cubes have no paint; how many have exactly two painted faces? 1 single choice of the edge inside, 2 (8 the wrong one); 2 a layer put round (state: wrapped); 3 single choice of the whole edge, 4 (3 the trap `inside-forgotten`, a layer on one side alone); 4 pick the cubes with two painted faces along one edge, two; 5 single choice of all, 24 (32 and 48 the trap `edge-with-corners`).
-- **Fork:** `first-found-not-best` — the fewest cubes, from the front 3, 1, 2, from the left 2, 3, 1: 12, both views added, or 14, every place filled —, against 6, one tower for both views: each played as its building with its two views; then a tap on the tower of 3, which serves both.
+- **Fork:** `first-found-not-best` — the fewest cubes, from the front 3, 1, 2, from the left 2, 3, 1: 12, both views added, or 14, every place filled —, against 6, one tower for both views: the two wrong ones each played as its building with its two views; then the child builds the house of 6.
 - **Kind:** `solids`, a block and its views.
-- **Lacks:** Key — a layer put round the bare cubes, a block of 64 sawn, the fewest cubes two views allow.
+- **Lacks:** nothing. The count of all the small cubes has no goal, and the Riddle does without.
 - **Off:** nets with numbers at a corner; a die in the hand.
-- **Сам:** the whole from the bare cubes, 27 of them; the bare ones from those with one face; the fewest cubes for three views; a cube with a hole through it, painted.
+- **Сам:** the edge of the whole from 27 bare cubes; those with two painted faces from the same; the most cubes for two views; the fewest for two others.
 - **Узнай:** beside `volume`, layers with no paint, and `cutting`, squares on a sheet.
 
 ### `attributes`
