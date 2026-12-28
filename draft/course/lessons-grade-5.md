@@ -226,13 +226,13 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 
 - **Grade 4:** `sums`, the last digit for 2, 5 and 10, the sum of the digits for 3 and 9.
 - **Step:** for 4 the last two digits decide, for 8 the last three; for 11 the sums of every second digit are equal or 11 apart; the test on the end goes first. Technique `last-digit-first`, beside `add-the-digits`.
-- **Riddle:** which of 214, 316 and 422 bricks can four carts share equally? 316.
-- **Key:** 52★ that 4 and 11 share: 1 cross out the digits that fail the test of 4, by 2★: 0, 4 and 8 stay; 2 single choice of what the first and the last digit must make beside the 2, 2 or 13; 3 the 8 laid (state: 528, 5 + 8 = 13); 4 single choice of why not 520, 5 and 2, 3 apart.
-- **Fork:** `ones-digit-decides` — 753★ shared by 8, "it ends in 8" —, beside `one-clue-only`, 2, for 32 is shared by 4 and by 8 but 532 is not, against 6: each played by `suppose` of the digit, the last three written out; then which digits were not needed, the 7.
+- **Riddle:** 31★ bricks, the last digit 0, 2, 4 or 8, which four carts share equally: 2.
+- **Key:** 52★ that 4 and 11 share: 1 cross out the digits that fail the test of 4, by 2★: 0, 4 and 8 stay; 2 single choice of what the first and the last digit must make beside the 2, 2 or 13; 3 the 8 laid (state: 528, 5 + 8 = 13); 4 single choice of the line that tells why not 520, 5 − 2 = 3, beside 20 ÷ 4 = 5 and 5 + 2 = 7.
+- **Fork:** `ones-digit-decides` — 753★ shared by 8, "it ends in 8" —, beside `wrong-part`, 2, two digits read, for 8 shares 32 but not 532, against 6: each a digit with its reason, played by `suppose`, the last three written out; then which digit was not needed, the 7.
 - **Kind:** `sums`, the figure number.
-- **Lacks:** Key — the tests of 4, 8, 11 and 25, the two sums of every second digit.
+- **Lacks:** nothing.
 - **Off:** numbers of five and six digits, circles of two tests, how many numbers pass.
-- **Сам:** a digit by 11; two hidden digits by 72; the largest of four cards by 4 and 9; the smallest by 25 and 3.
+- **Сам:** the largest of three cards by 4, 952; a digit by 11, 6; the largest of four of five cards by 75, 8250; the smallest by 72, 5904.
 - **Узнай:** beside `remainders`, something left over, and `digits`, a rule on the digits with no sharing.
 
 ### `primes-and-factors` (new)
