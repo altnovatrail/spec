@@ -462,13 +462,13 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 4:** `moves`, cups turned two at a time, the number that stands is even.
 - **Step:** find what a move cannot change: two numbers and their difference are both odd or both even in sum, so the sum of the board stays odd or stays even. Technique `odd-or-even`.
 - **Riddle:** 1, 2 and 3 on a board; two are wiped and their difference is written, until one is left; can it be 1? Never.
-- **Key:** 2, 3, 5, 6 and 9 on the board: 1 single choice of the sum, 25; 2 any two wiped (state: four numbers), the log writes the new sum; 3 another two (state: three numbers); 4 single choice of what the sums in the log have in common, all odd; 5 of whether 4 can be the last, never; 6 the board played to one number (state: one is left), and it is odd.
-- **Fork:** `few-tries-enough` — 1 to 7, "three tries ended in 2 and 4, so 0 never comes" —, beside `odd-for-even`, "0 is not odd, so never", against 28, even, and a way that ends in 0: each played as its log; then which of 1, 2, 3 and 5 can also be the last, 2.
+- **Key:** 2, 3, 5, 6 and 9 on the board: 1 single choice of the sum, 25; 2 two named numbers wiped, 9 and 6 (state: four numbers), the log writes the new sum; 3 the two threes (state: three numbers); 4 single choice of what the sums in the log have in common, all odd; 5 of whether 4 can be the last, never; 6 the board played to one number (state: one is left), and it is odd.
+- **Fork:** `few-tries-enough` — 1 to 7, "two tries ended in 4 and 6, so 0 never comes" —, beside `odd-for-even`, "0 is not odd, so never", against 28, even, and a way that ends in 0: each played as its log; then which of 1, 2, 3 and 5 can also be the last, 2.
 - **Kind:** `moves`, a board of numbers.
-- **Lacks:** Key — the board, two wiped and their difference written, the sum in the log.
+- **Lacks:** nothing.
 - **Off:** dominoes on a board of two colours, a knight's jumps, sheets cut into four.
-- **Сам:** can 0 be the last of 1 to 5; which can be the last; a board of four; cups three at a time.
-- **Узнай:** beside `paths`, lines at points, and `clever-counting`, a sum with signs.
+- **Сам:** cards that a robot swaps for their difference; chalk numbers, which can never be the last; a machine that makes a card of the sum and 2 more; clouds, where odd or even leaves two options and size decides.
+- **Узнай:** beside `paths`, roads that join villages, and `clever-counting`, a sum with signs.
 
 ### `weighings`
 
@@ -597,7 +597,7 @@ What the lessons ask of each kind, the topics after it. «Key» is required, «�
 
 ### `moves`
 
-- **Key, a board of numbers** — `alternation`. Scene `board`: 3 to 7 whole numbers, 1 to 20; what two of them become, their difference. Move `wipe`, two numbers tapped, both gone and the difference written; the log keeps the sum of the board after each. State: the numbers left, as a set. Goal `last`: whether a number can be the last one, "never" an option; the key by the search over all boards. Key's scene: 2, 3, 5, 6 and 9: 25; the last is 1, 3, 5, 7 or 9, never 0 or 4: 62 boards. Fork's scene: 1 to 7: 28; 0 can be the last: 314 boards; `suppose` plays a way to 0, and one to 2.
+- **Key, a board of numbers** — `alternation`. Scene `board`: 3 to 7 whole numbers, 1 to 99; what two of them become, their difference or their sum and so many more. Move `wipe`, two numbers tapped, both gone and the difference written; the log keeps the sum of the board after each. State: the numbers left, as a set. Goal `last`: whether a number can be the last one, "never" an option; the key by the search over all boards. Key's scene: 2, 3, 5, 6 and 9: 25; the last is 1, 3, 5, 7 or 9, never 0 or 4: 62 boards. Fork's scene: 1 to 7: 28; 0 can be the last: 314 boards; `suppose` plays a way to 0, and one to 2.
 - **What the gap does** — `motion`. The Key's and the Fork's roads are proven today with `waits`: a lorry of 60 km an hour and 2 hours later a car of 90: they are level 6 hours after the lorry starts; 480 km, a tractor of 40 and 3 hours later a bus of 80 towards it: 6 hours after the tractor starts. Asked beside it: `clock`, the hour the first starts, so that the log writes 6:00, 7:00; and `gap`, the way between the two drawn with its number after each hour and "30 less an hour" under it. Neither changes a state.
 - **Сам:** two trains that pass each other, each with its length: 120 m at 20 m a second towards 180 m at 30: 300 m, 50 a second, 6 seconds — `motion`; the mean speed of a way there and back told by the log: 60 km at 15, back at 30: 6 hours, 20 km an hour.
 - **Without a lesson of this grade**, for tasks of grade 4: riders who may not stay together, a wolf, a goat and a cabbage: 7 crossings; a raft with its own look and words.

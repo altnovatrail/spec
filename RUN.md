@@ -241,7 +241,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1299 | `widgets` + `modules`: урок `motion` | Claude | — | T1263, T1202, T1231 |
 | [ ] | T1300 | `widgets` + `modules`: урок `work-rate` | Claude | — | T1264, T1202, T1219 |
 | [ ] | T1301 | `widgets` + `modules`: урок `true-and-false` | Claude | — | T1265, T1202, T1227 |
-| [ ] | T1302 | `widgets` + `modules`: урок `alternation` | Claude | — | T1266, T1202, T1231 |
+| [x] | T1302 | `widgets` + `modules`: урок `alternation` | Claude | — | T1266, T1202, T1231 |
 | [ ] | T1303 | `widgets` + `modules`: урок `weighings` | Claude | — | T1267, T1202, T1226 |
 | [ ] | T1304 | `widgets` + `modules`: урок `tournaments` | Claude | — | T1268, T1202, T1230 |
 | [ ] | T1305 | Стенд: обход 5 класса на двух языках, правка найденного | Claude | — | T1212, T1214, T1216, T1232, T1269–T1304 |
@@ -367,10 +367,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1301. `widgets` + `modules`: урок `true-and-false`
 
 Как T1269; бриф T1265, вид `logic`.
-
-#### T1302. `widgets` + `modules`: урок `alternation`
-
-Как T1269; бриф T1266, вид `moves`.
 
 #### T1303. `widgets` + `modules`: урок `weighings`
 
