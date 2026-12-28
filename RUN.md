@@ -193,7 +193,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [ ] | T1251 | `spec`: бриф урока `excess-deficit` | Claude | — | T1217, T1213 |
 | [ ] | T1252 | `spec`: бриф урока `figure-counting` | Claude | — | T1217, T1213 |
 | [ ] | T1253 | `spec`: бриф урока `volume` | Claude | — | T1217, T1213 |
-| [ ] | T1254 | `spec`: бриф урока `clever-counting` | Claude | — | T1217, T1213 |
+| [x] | T1254 | `spec`: бриф урока `clever-counting` | Claude | — | T1217, T1213 |
 | [ ] | T1255 | `spec`: бриф урока `clocks` | Claude | — | T1217, T1213 |
 | [ ] | T1256 | `spec`: бриф урока `percents` | Claude | — | T1217, T1213 |
 | [ ] | T1257 | `spec`: бриф урока `enumeration` | Claude | — | T1217, T1213 |
@@ -363,10 +363,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1253. `spec`: бриф урока `volume`
 
 Как T1233; образец — `draft/lesson-4-views/`.
-
-#### T1254. `spec`: бриф урока `clever-counting`
-
-Как T1233; образец — `draft/lesson-4-patterns/`.
 
 #### T1255. `spec`: бриф урока `clocks`
 
