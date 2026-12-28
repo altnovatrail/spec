@@ -383,13 +383,13 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 
 - **Grade 4:** `sums`, a product by one digit, the last digit names the few that can be hidden.
 - **Step:** a number of one digit three times is that digit times 111, and 111 is 3 × 37: take the product apart, then fit the factors. Technique `factor-tree`.
-- **Riddle:** ★ × 1★ = 91: which two numbers? 7 and 13.
-- **Key:** AB × CB = DDD, letters alike are digits alike, and AB is the smaller number: 1 single choice of what DDD is, D × 111; 2 the 111 taken apart (state: 3 × 37 × D); 3 pick what one factor can be, 37 or 74; 4 single choice of the other for 37, a number of two digits that ends in 7 and is 3 × D, 27; 5 the figure filled (state: 27 × 37 = 999, the smaller first).
-- **Fork:** `half-checked` — ??? × ? = 2359: 3 at the end, for 3 × 3 is 9 —, beside 9, for 9 × 1 is 9, against 7, the one that goes in, 337: each played by `suppose` of the last factor, the rest ringed; then the hundreds of the other factor, 3.
+- **Riddle:** ? × 1★ = 91: which digit is at the question mark? 7, for 7 × 13.
+- **Key:** AB × CB = DDD, letters alike are digits alike, and AB is the smaller number: 1 single choice of what DDD is, 111 × D; 2 the 111 taken apart (state: 3 × 37 × D); 3 single choice of what one factor can be, 37 or 74, the praise ruling out 74; 4 single choice of the other for 37, a number of two digits that ends in 7 and is 3 × D, 27; 5 the figure filled (state: 27 × 37 = 999, the smaller first).
+- **Fork:** `half-checked` — ??? × ? = 2359: 3 at the end, for 3 × 3 is 9 —, beside 9, for 9 × 1 is 9, against 7, the one that goes in, 337: each played by `suppose` of the last factor, the rest ringed; then how one sees that only 7 fits: the whole product shared, not its end.
 - **Kind:** `sums`, two factors and their product.
 - **Lacks:** Key — both factors hidden, 111 taken apart. Сам — a product with its two rows.
 - **Off:** a division written out, which is read from below.
-- **Сам:** AB × 6 and one digit three times; ABAB as AB × 101; ★7 × 2★; both factors hidden, one digit long and two.
+- **Сам:** `★A × 7 = A★8`; `★4 × 12` and one digit three times; `★8 × 3★ = 1584`; `1A × BC = AAA`.
 - **Узнай:** beside `digits`, a number by the sum of its digits, and `divisibility`, one number shared.
 
 ### `largest-smallest` (new)
