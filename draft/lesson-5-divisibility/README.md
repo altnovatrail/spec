@@ -70,7 +70,7 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 
 ## What this lesson needs
 
-One thing is open, the touch in Сам (Д360): in a task whose answer is `choice`, `app` gives a touch on the sheet to the pen, not to the widget, so the child cannot lay the cards there, and the module's lesson promises it in no line, though the mockup's line in Сам does.
+One thing is open, the touch in Сам (Д360): in a task whose answer is `choice`, `app` gives a touch on the sheet to the pen, not to the widget, so the child cannot lay the cards there, and neither the module's lesson nor the mockup promises it in any line.
 
 The kind gave all the rest as it stands. The lesson is `lessons/divisibility.yaml` of `olympiad-tasks-5` in `modules`, with its four tasks `divisibility-sums-*`, the class `share-with-none-left` in grade 5's words and the Russian; `canvas`, `app`, `api`, `tutor` and the format gave nothing new.
 

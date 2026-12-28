@@ -378,8 +378,8 @@ function sceneOf(s) {
 // one's. The pen reads nothing here.
 var LAY = [
   { state: [1, 1], text: T('Tap the dashed place at the end of a list: the next divisor comes there.', 'Нажми пунктир в конце списка — там появится следующий делитель.') },
-  { state: [4, 1], text: T('The upper list is full. Now fill the lower one.', 'Верхний список готов. Теперь дополни нижний.') },
-  { state: [1, 4], text: T('The lower list is full. Now fill the upper one.', 'Нижний список готов. Теперь дополни верхний.') }
+  { state: [4, 1], text: T('The upper list is long enough. Now go on with the lower one.', 'В верхнем списке чисел уже хватит. Теперь продолжи нижний.') },
+  { state: [1, 4], text: T('The lower list is long enough. Now go on with the upper one.', 'В нижнем списке чисел уже хватит. Теперь продолжи верхний.') }
 ];
 var DASH = T('There is still a dashed place. Tap it.', 'Ещё остался пунктир. Нажми его.');
 var CHECK = {
@@ -435,7 +435,7 @@ var CHECK = {
   },
   'box-1': {
     from: [1, 1], state: [4, 4],
-    praise: T('Both lists are full. Now you can compare them.', 'Оба списка готовы. Теперь их можно сравнить.'),
+    praise: T('That is enough: we look for a long piece, so the smallest divisors can wait.', 'Этого хватит: мы ищем длинный кусок, и самые маленькие делители пока не нужны.'),
     wrong: LAY, otherwise: DASH
   },
   'box-2': {

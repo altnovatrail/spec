@@ -536,7 +536,7 @@ function reckon(text) {
 
 // The kind's own words, in the interface's language.
 var SAYS = {
-  en: { percent: function (n) { return n + '%'; }, up: function (p) { return p + ' more'; }, down: function (p) { return p + ' less'; }, cut: 'Cut into', add: function (p) { return 'Put on ' + p; }, take: function (p) { return 'Take off ' + p; }, part: 'a part', refused: { 'not-cut': 'First cut the strip into parts.', 'none-left': 'No more parts of this cut can go.', 'all-made': 'Every change is made already.' } },
+  en: { percent: function (n) { return n + ' %'; }, up: function (p) { return p + ' more'; }, down: function (p) { return p + ' less'; }, cut: 'Cut into', add: function (p) { return 'Put on ' + p; }, take: function (p) { return 'Take off ' + p; }, part: 'a part', refused: { 'not-cut': 'First cut the strip into parts.', 'none-left': 'No more parts of this cut can go.', 'all-made': 'Every change is made already.' } },
   ru: { percent: function (n) { return n + ' %'; }, up: function (p) { return 'на ' + p + ' больше'; }, down: function (p) { return 'на ' + p + ' меньше'; }, cut: 'Разрезать на', add: function (p) { return 'Добавить ' + p; }, take: function (p) { return 'Убрать ' + p; }, part: 'часть', refused: { 'not-cut': 'Сначала разрежь полоску на части.', 'none-left': 'Больше частей взять нельзя.', 'all-made': 'Все перемены уже сделаны.' } }
 };
 
@@ -620,7 +620,7 @@ function geom(sc, w, phone, lang, hidden, live) {
         }
         if (i && width > was && !step) { g.draw.push(P(rect(from + was, y, width - was, S.h), '#F6D58A', C.ink, 1), hatch(from + was, y, width - was, S.h)); }
         if (i && width < was) { g.draw.push(P(rect(from + width, y, was - width, S.h), null, C.muted, 1.25, '3 3')); }
-        if (!step) { var all = K.percent(100), z1 = Math.min(S.face, (width - 6) / reckon(all)); if (z1 >= 9) { text(all, from + width - reckon(all) * z1 / 2 - 4, y + S.h / 2, z1, C.ink); } }
+        if (!step) { var all = K.percent(100), z1 = Math.min(S.face, (width - 6) / reckon(all)); if (z1 >= 9) { text(all, from + width / 2, y + S.h / 2, z1, C.ink); var half = reckon(all) * z1 / 2, my = y + S.h / 2; if (width / 2 - half - 4 >= 14) { [-1, 1].forEach(function (w) { var e = from + width / 2 + w * (width / 2 - 4); g.draw.push(P('M' + (from + width / 2 + w * half) + ' ' + my + ' H' + e + ' M' + (e - w * 5) + ' ' + (my - 4) + ' L' + e + ' ' + my + ' L' + (e - w * 5) + ' ' + (my + 4), null, C.ink, 1.5)); }); } } }
         g.draw.push(P(rect(from, y, width, S.h), null, C.ink, 2));
         g.box['strip-' + at] = { x: from, y: y, w: width, h: S.h, kind: 'strip', parts: step ? step.into : 0 };
       }

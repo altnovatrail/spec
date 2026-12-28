@@ -931,7 +931,7 @@ class Component extends DCLogic {
     if (s.stage === 'recog') {
       // Two of the four are of today's class, and one tap on either answers: a single choice, judged at the tap.
       var pk = s.recog[0], RW = {
-        0: { en: 'There marbles pass from one child to the other, and no mean is told. It is the lesson “Start from ‘now’”.', ru: 'Там шарики переходят от Иды к Оле, а среднего нет. Это урок «От „стало“ к „было“».' },
+        0: { en: 'There marbles pass from one child to the other, and no mean is told. It is the lesson “Start from ‘now’”.', ru: 'Там шарики переходят от Иды к Лео, а среднего нет. Это урок «От „стало“ к „было“».' },
         2: { en: 'It asks how large one number can be. It is “The largest and the smallest”.', ru: 'Там спрашивают, каким большим может быть одно число. Это «Самое большое и самое маленькое».' }
       };
       s.ok = pk === 1 || pk === 3;
@@ -1102,7 +1102,7 @@ class Component extends DCLogic {
       v.instr = tx({ en: 'Tap one. Don’t solve it — just find it.', ru: 'Нажми одну. Решать не нужно — только найди.' });
       v.showThumbs = true;
       var TH = [
-        { en: 'Ida gives Ole 9 marbles, and now each has 30. How many did Ole have at first?', ru: 'Ида дала Оле 9 шариков, и у них стало по 30. Сколько было у Оле сначала?' },
+        { en: 'Ida gives Leo 9 marbles, and now each has 30. How many did Leo have at first?', ru: 'Ида дала Лео 9 шариков, и у них стало по 30. Сколько было у Лео сначала?' },
         { en: '6 short films have a mean of 10 minutes. With a long one the mean is 14. How long is the long film?', ru: '6 коротких мультфильмов идут в среднем по 10 минут. Вместе с длинным — по 14. Сколько идёт длинный?' },
         { en: 'Four different whole numbers make 30 together. How large can the largest of them be?', ru: 'Сумма четырёх разных целых чисел — 30. Каким самым большим может быть одно из них?' },
         { en: '4 short trains have a mean of 5 coaches, 2 long ones a mean of 11. What is the mean for all six?', ru: 'У 4 коротких поездов в среднем по 5 вагонов, у 2 длинных — по 11. Сколько в среднем у всех шести?' }

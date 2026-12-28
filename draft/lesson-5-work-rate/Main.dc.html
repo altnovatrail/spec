@@ -443,7 +443,7 @@ var STEPS = {
   fork: [
     { scene: 'fork', from: FRESH, hidden: [], point: ['worker-1', 'worker-2', 'worker-3'],
       instr: { en: 'In how many minutes is the gym clean?', ru: 'Через сколько минут зал чистый?' },
-      cue: { en: 'Three of them now. Try each number: the strip shows how much of the gym they sweep in that time.', ru: 'Теперь их трое. Попробуй каждое число: полоска покажет, сколько они подметут за это время.' },
+      cue: { en: 'Three of them now. Try each number and look at the strip: do they sweep just one gym in that time?', ru: 'Теперь их трое. Попробуй каждое число и посмотри на полоску: ровно ли один зал они подметут за это время?' },
       hint: { en: 'Which number can be shared equally by 6, by 9 and by 18? How many parts does each robot sweep in a minute?', ru: 'Какое число делится на 6, на 9 и на 18? Сколько частей за минуту подметёт каждый?' },
       fork: [
         { text: '11', suppose: 11, trap: true, say: { en: '11 is 6 + 9 + 18 shared by three. But the strip runs past its end: the gym is clean much sooner.', ru: '11 — это 6 + 9 + 18, если поделить на троих. Но полоска вышла за край: зал станет чистым намного раньше.' } },

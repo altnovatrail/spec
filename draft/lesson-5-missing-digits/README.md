@@ -71,7 +71,7 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 ## What this lesson needs that is not there yet
 
 1. **The robot's and the mosaic's texts, judged anew**: each twin changes the words that name the rows of a column, so it goes through the gates of help and of the blind solver again.
-2. **A touch in Сам** (Д360). In a task whose answer is `choice`, `app` gives a touch on the sheet to the pen, not to the widget: the child cannot lay the digits there until it is done, and the module's lesson promises it in no line, though the mockup's line in Сам does.
+2. **A touch in Сам** (Д360). In a task whose answer is `choice`, `app` gives a touch on the sheet to the pen, not to the widget: the child cannot lay the digits there until it is done, and neither the module's lesson nor the mockup promises it in any line.
 
 ## Where the work falls
 
