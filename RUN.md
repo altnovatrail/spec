@@ -210,7 +210,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1268 | `spec`: бриф урока `tournaments` | Claude | — | T1217, T1213 |
 | [x] | T1269 | `widgets` + `modules`: урок `digits` | Claude | — | T1233, T1202, T1198 |
 | [x] | T1270 | `widgets` + `modules`: урок `patterns` | Claude | — | T1234, T1202, T1224 |
-| [ ] | T1271 | `widgets` + `modules`: урок `compare-groups` | Claude | — | T1235, T1202, T1198 |
+| [x] | T1271 | `widgets` + `modules`: урок `compare-groups` | Claude | — | T1235, T1202, T1198 |
 | [x] | T1272 | `widgets` + `modules`: урок `lengths` | Claude | — | T1236, T1202, T1221 |
 | [ ] | T1273 | `widgets` + `modules`: урок `area` | Claude | — | T1237, T1202, T1221 |
 | [x] | T1274 | `widgets` + `modules`: урок `cutting` | Claude | — | T1238, T1202, T1220 |
@@ -254,10 +254,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 - **Не вышло:** тема без зелёных ворот вынимается из графа вместе с уроком, связи соседей чинятся, она названа в отчёте.
 - **Как проверить:** `just modules-check`; памятка есть на двух языках; две сборки байт в байт; задачи и картинки 1–4 классов — те же байты, кроме двух с плотом из T1232; `/code-review high`.
 - **Разделы:** R181; T1100 — образец.
-
-#### T1271. `widgets` + `modules`: урок `compare-groups`
-
-Как T1269; бриф T1235, вид `bars`.
 
 #### T1273. `widgets` + `modules`: урок `area`
 

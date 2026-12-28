@@ -59,10 +59,10 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Step:** write "before" and "after" as two lines and start from "after", where all have the same; each move goes back at both its places, the last one first. Technique `work-backwards`.
 - **Riddle:** two baskets hold 50 pears; 7 go from the first to the second, and they are equal; how many had the second? 18 (25 and 32 the wrong ones).
 - **Key:** three shelves, 120 books; 14 go from the first to the second, then 6 from the second to the third, and all are equal; the second at first? 1 single choice of each now, 40; 2 of the first at first, 54; 3 pick the two moves that touched the second; 4 single choice with the last one back, 46; 5 with the first one back, the 14 that came marked off the bar of 46, 32; 6 single choice of the third, 34, and the three make 120.
-- **Fork:** `one-side-undone` — three jars, 90 beads; 9 go from the first to the second, 15 from the second to the third, then equal; the second at first: 45, the 9 never given back —, beside `reversed-relation`, 24, against 36: each played by `suppose` of the unit, the brace of 45 breaks.
+- **Fork:** `stopped-early` — three jars, 90 beads; 9 go from the first to the second, 15 from the second to the third, then equal; the second at first: 45, the 9 never given back —, beside `reversed-relation`, 24, against 36: each played by `suppose` of the unit, the brace of 45 breaks.
 - **Kind:** `bars`, strips. **Lacks:** nothing.
-- **Off:** ages at two times, whose strips stand on an axis; a price told by equal rests.
-- **Сам:** two moves among three; a move and then "twice as many"; four boxes, one emptied by half; what one gave, from before and after.
+- **Off:** ages at two times, whose strips stand on an axis; an amount that falls short of whole parts.
+- **Сам:** two moves among three; the last move told first; two equal rests after buying; three gifts, one "twice as many".
 - **Узнай:** beside `ratio-sharing`, where neither is one part, and `excess-deficit`, one amount shared in two ways.
 
 ### `lengths`

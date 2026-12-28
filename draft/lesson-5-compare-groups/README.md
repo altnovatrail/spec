@@ -13,7 +13,7 @@ What a lesson on the sheet is, in any kind, is the decision log's entry on the l
 
 ## The lesson
 
-About 15 minutes, six stages, with small stories of things that change places: pears, books, beads. The title is its own, "Start from “now”", «От «стало» к «было»», 19 characters. The technique it gives is `work-backwards`, "Work backwards", «Иди с конца», of the module's catalog. Its tasks are of the class `compare-by-pairs`. The traps are the topic's mistakes `stopped-early`, `one-side-undone`, `reversed-relation` and `parts-miscounted`: by its catalog the line after only the last move is undone is `stopped-early`, as in its reference tasks, though the map calls the Fork's 45 `one-side-undone`; each option below called a trap turns the chip «Ловушка» on, every other wrong tap gets its words alone.
+About 15 minutes, six stages, with small stories of things that change places: pears, books, beads. The title is its own, "Start from “now”", «От «стало» к «было»», 19 characters. The technique it gives is `work-backwards`, "Work backwards", «Иди с конца», of the module's catalog. Its tasks are of the class `compare-by-pairs`. The traps are the topic's mistakes `stopped-early`, `one-side-undone`, `reversed-relation` and `parts-miscounted`: by its catalog the line after only the last move is undone is `stopped-early`, as in its reference tasks; each option below called a trap turns the chip «Ловушка» on, every other wrong tap gets its words alone.
 
 One word means one thing to the child: a line is what one holder had at one time, "at first" and "now" the two ends of the story, a move what goes from one to another, to undo a move is to give it back at both its places — «строка», «было», «стало», «вернуть назад». In Russian a move has no noun: «переставили», «пересыпали», «переложили». "Before" is no name of a line, for the middle line is before the last move too.
 
@@ -24,7 +24,7 @@ The panel shows one holder in three lines, from the top down in the order of tim
 | 1 Загадка | how many of 50 pears basket 2 had before 7 came to it and both held the same | a tap on a number, or «Пока не знаю» | nothing | `bars` | none |
 | 2 Ключ | six steps on three shelves of books: how many each holds now, shelf 1 at first, which moves changed shelf 2, the last move undone, the first undone, shelf 3 at first | a tap on a number, on an option, picks in the tutor's panel | step 1 at «Проверить», the others at the tap | `bars` | none |
 | 3 Развилка | tries three ways to get to jar 2 at first, then checks the sum of the three jars | a pick in the tutor's panel, then a tap on an option | the pick, then the option at the tap | `bars` | none |
-| 4 Сам | four tasks of the topic; the mockup shows the third, the lanterns | the pen, for the child's own work, and a tap for the answer | the answer, by the task's key | `bars` | the tasks' attempts |
+| 4 Сам | four tasks of the topic, each undone from the end; the mockup shows the third, the lanterns | the pen, for the child's own work, and a tap for the answer | the answer, by the task's key | `bars` | the tasks' attempts |
 | 5 Узнай | which of four tasks is like today's, without solving it; two are | a tap on a task | the tap, right on either | `cards` | none |
 | 6 Шкатулка | the pears again: how many each basket holds now, basket 2 at first, then why | a tap on a number, on an option, then a pick | step 1 at «Проверить», the others at the tap | `bars` | none |
 
@@ -41,7 +41,7 @@ The panel shows one holder in three lines, from the top down in the order of tim
 |---|---|---|---|---|
 | 1 | Заметить | taps one of 20, 40, 60, 100; the widget writes it on every shelf | the state `{"written": 40}`, which meets the scene's goal `value` | the state as the view lays it, `{"written": null}`, the first entry: «Лист пуст», no mistake counted, "Tap a number under the bars: it goes onto every shelf."; 60 — the trap `parts-miscounted`: "60 is 120 shared by 2 shelves. But 3 shelves hold the same now: 3 times 60 is 180."; 100: "100 is 120 without the books that moved. But they all stayed on the shelves."; 20: "20 is 14 and 6, the books that moved. How many does one shelf hold now?" |
 | 2 | Проба | taps how many shelf 1 had at first | `option-54` ringed | 26 — the trap `reversed-relation`: "26 is 14 fewer than now. But shelf 1 gave books away, so before that it had more."; 40: "40 is how many it holds now. Undo the move: the 14 books come back."; 60: "60 is 40, 14 and 6. But the 6 left shelf 2, not shelf 1." |
-| 3 | Заметить | "Which moves changed shelf 2?", a pick | "Both moves", the third | "Only the 14" — the trap `one-side-undone`: "The 14 came to shelf 2. But then 6 books left it too."; "Only the 6", the mistake `stopped-early`: "The 6 left shelf 2. But before that 14 books came to it." |
+| 3 | Заметить | "Which moves changed shelf 2?", a pick | "Both the 14 and the 6", the third | "Only the 14" — the trap `one-side-undone`: "The 14 came to shelf 2. But then 6 books left it too."; "Only the 6", the mistake `stopped-early`: "The 6 left shelf 2. But before that 14 books came to it." |
 | 4 | Проба | "How many just before the 6 left?", a pick | "46", the second | "34" — the trap `reversed-relation`: "34 is 6 fewer. But the 6 books left, so before that there were more."; "54": "54 is 40 and 14. But the 14 moved first. Undo the last move: the 6." |
 | 5 | Проба | taps how many shelf 2 had at first | `option-32` ringed, `others: ignored` | 46 — the trap `stopped-early`: "46 still has the 14 books of shelf 1 in it. Undo the first move too."; 26, the mistake `one-side-undone`: "26 is 40 without the 14. But the 6 books that left must come back too."; 60: "60 is 14 more than 46. But the 14 came, so before that there were fewer." |
 | 6 | Вывод | taps how many shelf 3 had at first | `option-34` ringed, `others: ignored` | 46 — the trap `reversed-relation`: "46 is 6 more than now. But the 6 came to shelf 3, so before that it had fewer."; 40: "40 is how many it holds now. Give the 6 books back to shelf 2."; 20: "20 is 40 without the 14 and the 6. But the 14 came to shelf 2, not to shelf 3." |
@@ -60,30 +60,31 @@ The panel shows one holder in three lines, from the top down in the order of tim
 
 ### Сам
 
-Four tasks of the class, rising in difficulty, each the twin of a task of the topic: its statement, key, options, traps and every other text kept, its scene strips, its slot `choice` mapped by `option_keys` from the proof; the scenes lay no options and play no move. One is there; the pool of the topic is not written yet, so the other three places are named by what they want, each with a scene of this brief's own numbers that shows the kind holds such a task. Those numbers are no task: the lesson takes the pool's.
+Four tasks of the class, rising in difficulty, each the twin of a task of the topic: its statement, key, options, traps, solution and every other text kept, English and Russian, compared field by field by a program; its scene strips, its slot `choice` mapped by `option_keys` from the proof. The scenes lay no options and play no move. Each task is undone from its end, each a story of another kind.
 
-| Place | Twin | The scene | Key, its place |
+| Place | Twin `compare-groups-bars-…`, difficulty | The scene | Key, its place of five |
 |---|---|---|---|
-| 1, difficulty 1 | wanted: one move, then all have the same; the total and the move told in words; the receiver asked | own numbers: 72 plums in three baskets, 5 go from A to C, then all are equal; A 1 part and 5, B 1 part, C untold; 72 by all; B 5 more than C; "?" under C | 19, wanted first |
-| 2, difficulty 2 | wanted: two moves that meet in the one asked, in the other order of the Key or not; how many each has now told in words | own numbers: Bo gets 12, then gives 7, now each has 35; three lines as in the Key, `"unit": 35` | 30, wanted second |
-| 3, difficulty 3, which the mockup shows | `compare-groups-bars-lanterns-for-a-garden-party`, of `compare-groups-lanterns-for-a-garden-party`, a reference task | Juno 8 parts and the untold rest, Kofi 3 parts and the same rest; 450 under Juno's, 250 under Kofi's; "?" over the rest | 130, third of five |
-| 4, difficulty 4 or 5 | wanted: four amounts, each changed another way, then all equal: one has some taken, one doubled, one halved, one untouched; the total at first told; none added to | own numbers: 105 kg in four sacks, 6 kg taken from sack 1, sack 2 doubled, sack 3 halved, now all equal the untouched sack 4; 2 parts and 6, 1, 4 and 2 parts; 105 by all; "?" under sack 3 | 44, wanted fourth |
+| 1 | `buttons-in-three-jars`, 2: 8 come to jar B, then 6 leave it; now 15 in each | jar B at first and the three jars now: beside the part of B that neither move touched stand the 8 that came, now, and the 6 it gave, at first; "?" under B at first | 13, second |
+| 2 | `lemons-in-three-baskets`, 2: the last move is told first, 9 come to basket A; before it 4 left | basket A at first and the three baskets at noon, 20, 13 and 10, laid as the jars; "?" under A at first | 15, third |
+| 3, which the mockup shows | `lanterns-for-a-garden-party`, 3: 450 and 250 coins, 8 and 3 lanterns, then equal rests | Juno 8 parts and the untold rest, Kofi 3 parts and the same rest; 450 under Juno's, 250 under Kofi's; "?" over the rest | 130, third |
+| 4 | `shells-that-change-hands`, 4: 5 come to Noam, he gives Taro as many as Taro has, 6 leave Taro; now 16 each | Noam at first and after the first gift, Taro after the second, two equal parts, and Taro now; the 5 and the 6 marked off; "?" under Noam at first | 22, fourth |
 
-- **Why these limits.** Place 1 wants its story in words, for strips hold four rows and a picture of "before" and "after" of three or more holders takes more. Place 2 wants the number each has now: with the total alone, the strips would need the sum of the lines "now" beside a line "at first". Place 4 wants no amount that was added to: before that it falls short of whole parts, and a strip has no missing piece.
-- **The reference tasks off the lesson**: `compare-groups-chairs-in-four-rows`, whose statement leaves the move, the total and the equality to its picture of four rows before and after; `compare-groups-buttons-in-three-jars`, whose statement says that the picture shows all three jars after the moves, and whose question is about before them; `compare-groups-the-oak-and-the-elm`, ages at two times; `compare-groups-last-round-of-a-quiz`, where 25 points won make an amount at first fall short.
-- No text of the lesson writes a leak phrase of the lanterns — "130 coins", its number in words and its Russian —, which `lesson.no-leaks` searches for. The lesson's task runs the same search once the other three are chosen.
+- **Why these.** The first repeats the Key's way on other things, the second asks which move was last, the third has no move but the same two lines, "at first" and an equal end, and the fourth undoes a doubling. None is of difficulty 1: the topic's tasks of that difficulty have nothing to undo.
+- **The two with a picture in the topic**, the buttons and the lemons, say that the picture shows the jars or the baskets after the moves: the strips stand for it and write the numbers which the topic's picture has the child count.
+- **Off the lesson**: `compare-groups-four-days-on-a-river`, where nothing is undone and the answer, 32, is the Key's; `compare-groups-chairs-in-four-rows`, whose statement leaves the move, the total and the equality to its picture of four rows before and after; `compare-groups-the-oak-and-the-elm`, ages at two times; `compare-groups-last-round-of-a-quiz` and `compare-groups-stamps-in-four-albums`, where an amount at first falls short of whole parts, which a strip cannot draw.
+- No text of the lesson writes a leak phrase of the four — the answer with its noun, "130 coins", or in words, in English and in Russian —, which `lesson.no-leaks` searches for.
 - The first rung of the lanterns' ladder is the task's leading question, "Who had more coins at first, and who bought more lanterns?". Until the debt row Д360 is closed, `app` gives a touch on the sheet of a task to the pen; these scenes play no move, so nothing is lost.
 
 ### Узнай
 
 "Which task is like today's?" Four cards of tasks of `cards`, in two groups of two, `tasks_1` and `tasks_2`: so they lie two by two on a phone too.
 
-1. "A drink has 2 parts of syrup to 7 parts of water. There are 45 spoons of it in all. How many are syrup?" — `ratio-sharing`: "There nobody has just 1 part: it is 2 parts to 7. It is “Ratios”."
+1. "A drink has 2 parts of syrup to 7 parts of water. There are 45 spoons of it in all. How many are syrup?" — `ratio-sharing`: "There nobody has just 1 part: it is 2 parts to 7. It is “What stays the same”."
 2. "Two boxes hold 64 pens. 8 pens go from the red box to the blue one. Now both hold the same. How many were in the red box?" — the class.
-3. "If each child takes 4 sweets, 9 are left over. If each takes 5, 3 are missing. How many children are there?" — `excess-deficit`: "There one heap of sweets is shared in two ways. It is “Too many, too few”."
+3. "If each child takes 4 sweets, 9 are left over. If each takes 5, 3 are missing. How many children are there?" — `excess-deficit`: "There one heap of sweets is shared in two ways. It is “For one and for all”."
 4. "Ada gives Bo 5 stamps, and Bo gives Kim 11. Now each of the three has 21. How many did Bo have at first?" — the class.
 
-One tap answers: a single choice, `pick: one`, whose `places` expect `loop` on both cards of the class, and either is right by the format. The instruction says "Tap one", for two are right, and the words of the right tap that there is one more like it. The signs shown then: something moves from one to another; "now all have the same"; it asks how many at first. A wrong card's words name its topic, since its lesson of grade 5 may have no title yet: the task that writes this lesson puts the title those lessons carry. The scene has no `choose` and no goal, since the kind refuses a goal two cards meet where a tap chooses one.
+One tap answers: a single choice, `pick: one`, whose `places` expect `loop` on both cards of the class, and either is right by the format. The instruction says "Tap one", for two are right, and the words of the right tap that there is one more like it. The signs shown then: something moves from one to another; "now all have the same"; it asks how many at first. A wrong card's words name the lesson of its topic by that lesson's title. The scene has no `choose` and no goal, since the kind refuses a goal two cards meet where a tap chooses one.
 
 ### Загадка and Шкатулка
 
@@ -93,14 +94,14 @@ One tap answers: a single choice, `pick: one`, whose `places` expect `loop` on b
 2. The scene `basket`: basket 2 at first and now, `"unit": 25` told, the 7 that came marked off the lower line; `option-18` right: "25 − 7 = 18. Check: 32 in basket 1 and 18 make 50."; 32 — the trap `reversed-relation`: "32 is 7 more than now. But the 7 came, so before that there were fewer. 32 is basket 1."; 25: "25 is how many it holds now. Give the 7 pears back."; 43: "43 is 50 without the 7. But 50 is both baskets."
 3. Why 18, a pick of four with no move, the options and the statement hidden: "It has 25 now, and 7 of them came from basket 1" and "My grown-up knows why now", «Взрослый уже знает почему», right; wrong "7 pears came, so at first it had 7 more", the trap `reversed-relation`: "They came later. Before that the basket had 7 fewer."; and "Only basket 1 changed: it gave 7 pears", the mistake `one-side-undone`: "Then basket 2 would have had 25 all the time. But the 7 pears went into it."
 
-Then the card of the technique: write two lines, start from "now", undo the moves, the last one first, each at both its places. The mockup shows an example, 40, + 6, 46, − 14, 32. In the module the entry `work-backwards` of `techniques.yaml` is one for all its tasks, so the lesson's example goes there only if `task.no-leaks` lets it.
+Then the card of the technique: write two lines, start from "now", undo the moves, the last one first, each at both its places. The mockup shows an example, 40, + 6, 46, − 14, 32. In the module the card shows the catalog's own example of `work-backwards`, in words: a number doubled, then three added, and undone from the end; the catalog writes no number of a task.
 
 ## The numbers, checked
 
 - **Why these.** In Ключ the shelf asked is the one both moves touched, so undoing one of them gives 46 and doing them again gives 48, neither of them 32; the three numbers at first, 54, 32 and 34, all differ, and none of them is 40. In Развилка the second move is the greater, so jar 2 had more at first than now, 36 to 30, where shelf 2 had fewer: "more" or "fewer" is not carried over from the Key, and has to be worked out.
 - **Against the topic.** No reference task has the numbers of the Key, the Fork or the riddle together, nor their keys. The pool is checked against them when it is written.
-- Every scene above, the lanterns and the three of own numbers among them, is read by the kind of `widgets` and, where it asks a number, solved to its key; each option of every scene is judged by it and only the key meets the goal; the states of the steps that write meet it for 40 and for 25 alone; each move of Развилка is legal, and 45 and 24 break the brace of 9 while 36 breaks none.
-- Every sentence is of 18 words at most; every statement of the lesson's own is of 36 at most and the lanterns' of 51; every number of the lesson's own is under 200.
+- Every scene above, the four of Сам among them, is read by the kind of `widgets` and, where it asks a number, solved to its key; each option of every scene is judged by it and only the key meets the goal; the states of the steps that write meet it for 40 and for 25 alone; each move of Развилка is legal, and 45 and 24 break the brace of 9 while 36 breaks none.
+- Every sentence is of 18 words at most; every statement of the lesson's own is of 36 at most and those of Сам of 60; every number of the lesson's own is under 200.
 
 ## The mechanics, beyond the first lesson
 
@@ -110,28 +111,17 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 - **The parts**, by the kind's names, on which the marks are put: a strip `"between"`, its extra part `"between-more"`, a brace by its place `"brace-1"`, a number to write `"number-40"`, an option `"option-32"`.
 - **The program's marks**: a green ring; an orange ring round each wrong part. A step of state gets no ring.
 - **Hints** show a part by `highlight`, never the answer: the riddle both baskets; Ключ's steps `brace-1`, `before-more`, `between`, `between-more`, `brace-1`, `brace-1`; Развилка's `brace-1` with `between-more`, then `brace-1`; Шкатулка's `brace-1` twice. The brace is named first where two parts are shown, for the tag «Подсказка» stands over the first and would cover the 9 from the second. The words are in the mockup's steps.
-- **The phone**, 390 × 844. The panel is 298 wide and at most 331 high, 434 on an iPad at 630 wide: that is `both` with its options; without them 285 and 376. The statements of Ключ and Развилка take five lines at most and an instruction one, in both languages, which leaves the options in sight with no scroll: a longer statement or a second line of the instruction would put them under the tutor's panel.
+- **The phone**, 390 × 844. The panel is 298 wide and at most 331 high, 434 on an iPad at 630 wide: that is `both` with its options; without them 285 and 376. The statements take six lines at most and an instruction one, in both languages; `app`'s player shows paper, panel and options whole at every moment of every step, on the phone and on both iPads: a longer statement would make the letters small.
 
-## What this lesson stands on, and what is open
+## What this lesson stands on
 
-- **`widgets`**: `bars` has all of Загадка, Ключ, Развилка and Шкатулка, with no change of its code; the lanterns too. The scenes stand among its vectors as `compare-groups-5-<scene>`, the four of Сам under the names of their pool tasks, and the four cards of Узнай among those of `cards`, `compare-groups-5-recog`.
+- **`widgets`**: `bars` has every scene of the lesson, with no change of its code. The scenes stand among its vectors as `compare-groups-5-<scene>`, the four of Сам under the names of their pool tasks, and the four cards of Узнай among those of `cards`, `compare-groups-5-recog`.
 - **`modules`**: `lessons/compare-groups.yaml` of `olympiad-tasks-5`, the class `compare-by-pairs` with grade 5's words, the four tasks of Сам, `compare-groups-bars-*`, and the Russian.
 - **The format, `canvas` and `app`**: nothing new.
 
 ## What this lesson needs that is not there yet
 
-- **Three tasks of the pool**, of the kinds wanted by places 1, 2 and 4 of Сам, whose statements tell in words all that the strips show, with the right answer first, second and fourth. If the pool gives no task of place 4, a third task of difficulty 3 or 4 whose story is undone from an equal end stands there.
-- **The titles of the neighbours** in Узнай, the lessons of `ratio-sharing` and `excess-deficit`.
-- **Two wishes for `bars`** that no scene waits on: a strip that falls short of whole parts, the missing piece dashed with its number, which would open `last-round-of-a-quiz` to Сам; and a brace over some of the strips and not all, so that the sum of the lines "now" could stand beside a line "at first".
-- **To look at in the lesson itself**: on a phone the open answer list of Сам covers the bars, as in the younger grades.
-
-## Where the work falls
-
-| Repository | The work |
-|---|---|
-| `widgets` | the vectors of the scenes above; no code |
-| `modules` | the lesson, the class's words, the four twins and their Russian |
-| `canvas`, `app`, the format | none |
+Nothing: the lesson is built, and every stage of it plays. Two wishes for `bars` stay that no scene waits on: a strip that falls short of whole parts, the missing piece dashed with its number, which would open `last-round-of-a-quiz` to Сам; and a brace over some of the strips and not all, so that the sum of the lines "now" could stand beside a line "at first".
 
 ## The adult's card
 
