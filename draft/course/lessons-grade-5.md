@@ -135,11 +135,11 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Before:** none; equal shares were `equal-groups`.
 - **Step:** a mean tells a sum: the mean times how many there are, whatever the numbers are. Technique `sum-from-mean`.
 - **Riddle:** two numbers have the mean 10, and one is 12; the other? 8.
-- **Key:** four numbers have the mean 15; a fifth comes, and the mean is 17; which is it? 1 single choice of what the four make, 60; 2 of how many there are now, 5; 3 of what they make now, 85 (68 the trap `parts-miscounted`); 4 of the fifth, 25 (17 the trap `number-from-text`, 2 `stopped-early`); 5 single choice, in words, of why it is 8 more than 17: it lifts the other four too, by 2 each.
-- **Fork:** `mean-of-means` — six boys have the mean 8, three girls 14: 11 —, against 48 + 42 = 90 shared by 9, 10: each played by `suppose` of the unit, nine units of 11 make 99; then why it lies nearer 8, the boys are more.
+- **Key:** four numbers have the mean 15; a fifth comes, and the mean is 17; which is it? 1 single choice of what the four make, 60; 2 a ring round everything the 17 counts, the fifth with the four; 3 of what they make now, 85 (68 the trap `parts-miscounted`); 4 of the fifth, 25 (17 the trap `number-from-text`, 19 `mean-of-means`, 85 `stopped-early`); 5 single choice, in words, of why it is 8 more than 17: it lifts the other four too, by 2 each.
+- **Fork:** `mean-of-means` — six small hives have the mean 8, three large ones 14: 11 —, and the 90 shared by the 2 groups, 45, against 48 + 42 = 90 shared by 9, 10: each played by `suppose` of the unit, nine units of 11 make 99; then why it lies nearer 8, the small ones are more.
 - **Kind:** `bars`, strips of equal units. **Lacks:** nothing.
 - **Off:** means of groups that share a member, two "if" about one next game.
-- **Сам:** a number taken away; two groups put together; five numbers in a row by their mean; how many games there were.
+- **Сам:** one joins, its number asked; one leaves, its number asked; one joins with its number told, the new mean asked; one is swapped for another by a told amount, the new mean asked.
 - **Узнай:** beside `compare-groups`, where things pass over, and `largest-smallest`, how large ONE can be.
 
 ### `fractions`
