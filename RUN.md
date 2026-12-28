@@ -177,7 +177,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1235 | `spec`: бриф урока `compare-groups` | Claude | — | T1217, T1213 |
 | [ ] | T1236 | `spec`: бриф урока `lengths` | Claude | — | T1217, T1213 |
 | [x] | T1237 | `spec`: бриф урока `area` | Claude | — | T1217, T1213 |
-| [ ] | T1238 | `spec`: бриф урока `cutting` | Claude | — | T1217, T1213 |
+| [x] | T1238 | `spec`: бриф урока `cutting` | Claude | — | T1217, T1213 |
 | [ ] | T1239 | `spec`: бриф урока `views` | Claude | — | T1217, T1213 |
 | [ ] | T1240 | `spec`: бриф урока `attributes` | Claude | — | T1217, T1213 |
 | [x] | T1241 | `spec`: бриф урока `averages` | Claude | — | T1217, T1213 |
@@ -291,10 +291,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1236. `spec`: бриф урока `lengths`
 
 Как T1233; образец — `draft/lesson-4-lengths/`.
-
-#### T1238. `spec`: бриф урока `cutting`
-
-Как T1233; образец — `draft/lesson-4-cutting/`.
 
 #### T1239. `spec`: бриф урока `views`
 
