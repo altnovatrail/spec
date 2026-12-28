@@ -195,7 +195,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1253 | `spec`: бриф урока `volume` | Claude | — | T1217, T1213 |
 | [x] | T1254 | `spec`: бриф урока `clever-counting` | Claude | — | T1217, T1213 |
 | [x] | T1255 | `spec`: бриф урока `clocks` | Claude | — | T1217, T1213 |
-| [ ] | T1256 | `spec`: бриф урока `percents` | Claude | — | T1217, T1213 |
+| [x] | T1256 | `spec`: бриф урока `percents` | Claude | — | T1217, T1213 |
 | [x] | T1257 | `spec`: бриф урока `enumeration` | Claude | — | T1217, T1213 |
 | [x] | T1258 | `spec`: бриф урока `gcd-lcm` | Claude | — | T1217, T1213 |
 | [ ] | T1259 | `spec`: бриф урока `squares-and-powers` | Claude | — | T1217, T1213 |
@@ -279,10 +279,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 - **Не вышло:** шаг, который не ужать без потери смысла, остаётся в `known.txt` и назван.
 - **Как проверить:** обход шагов этих уроков в трёх окнах на двух языках; ключи доказаны; проверки модулей; `/code-review high`.
 - **Разделы:** `app` — Д89.
-
-#### T1256. `spec`: бриф урока `percents`
-
-Как T1233; образец — `draft/lesson-4-fractions/`.
 
 #### T1259. `spec`: бриф урока `squares-and-powers`
 
