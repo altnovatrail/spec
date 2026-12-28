@@ -201,8 +201,8 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 4:** `balance`, two rows at once, what stands in both crossed out.
 - **Step:** add ALL the equalities: every thing stands in the sum equally often, so one of each is known before any of them. Technique `add-all-pairs`.
 - **Riddle:** x + x + y = 14 and x + y + y = 13; what is x + y? 9.
-- **Key:** x + y + z = 60, y + z + k = 66, z + k + x = 72, k + x + y = 54: 1 all four rows joined (state: 252); 2 single choice of how often each letter stands there, 3 (2 the trap `pairs-not-halved`, 4 the rows); 3 the sum shared (state: x + y + z + k and 84); 4 the first row taken off (state: k and 24); 5 single choice of x, 18, by the second row.
-- **Fork:** `pairs-not-halved` — two pens and a pad cost 70, a pen and two pads 80; one of each: 150 halved, 75 —, beside 10, the pad's lead, `answered-other-question`, against 50: each played by `suppose` of the sum of one of each; then how many pens lie in both rows together, 3.
+- **Key:** x + y + z = 60, y + z + k = 66, z + k + x = 72, k + x + y = 54: 1 all four rows joined (state: 252); 2 single choice of how often each letter stands there, 3 (4, the rows, the trap `parts-miscounted`; 2 a miscount too); 3 the sum shared (state: x + y + z + k and 84); 4 the first row taken off (state: k and 24); 5 single choice of x, 18, by the second row.
+- **Fork:** `parts-miscounted` — two pencils and a notebook cost 70, a pencil and two notebooks 80; one of each: 150 halved, 75 —, beside 10, the notebook's lead, `wrong-operation`, against 50: each played by `suppose` of the sum of one of each; then what a pencil costs, 20, where 50 is the trap `stopped-early`.
 - **Kind:** `balance`, rows.
 - **Lacks:** Key — all rows joined at once, a share by the number each thing stands there, letters for shapes, one of each as the question. Сам — a unit, "3 ×" before a shape.
 - **Off:** a basket whose weight is asked with a fruit that cannot be known.

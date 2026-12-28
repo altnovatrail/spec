@@ -13,9 +13,9 @@ What a lesson on the sheet is, in any kind, is the decision log's entry on the l
 
 ## The lesson
 
-About 15 minutes, six stages, with a small story: Vera hid a number behind each letter. Its title is "One of each", «Каждого по одному», 18 characters: what the sharing leaves in the new row. The technique it gives is `add-all-pairs`, "Add all the pairs", «Сложи все пары», which grade 3's lesson gave for a sum of pairs and a half; grade 5's words for it are below. Its tasks are of the module's class `shapes-stand-for-numbers`, whose title in grade 5 is proposed as "Things and letters for numbers", «Вещи и буквы вместо чисел». The class's signals: several equalities, none tells one thing alone · each thing stands in them equally often · what are all together, or one of them?
+About 15 minutes, six stages, with a small story: Vera hid a number behind each letter. Its title is "One of each", «Каждого по одному», 18 characters: what the sharing leaves in the new row. The technique it gives is `add-all-pairs`, "Add all the pairs", «Сложи все пары», which grade 3's lesson gave for a sum of pairs and a half; grade 5's words for it are below. Its tasks are of the module's class `shapes-stand-for-numbers`, whose title in grade 5 is "Things and letters for numbers", «Вещи и буквы вместо чисел». The class's signals: several equalities, none tells one thing alone · each thing stands in them equally often · what are all together, or one of them?
 
-The letters are x, y, z and k, set in italics as a book prints them. The statement says each time what they are: "Same letter, same number.", «Одинаковые буквы — одно число.»
+The letters are x, y, z and k, set in italics as a book prints them. The statement says each time what they are: "Same letter, same number.", «Одна буква — одно число.»
 
 The traps are the topic's mistakes. The one the lesson turns on is `parts-miscounted`, sharing by a number the child sees instead of the number of times each thing stands in the sum: by the 4 rows in Ключ, by the 2 rows in Развилка. `stopped-early` is the trap of Развилка's second step, and `pairs-not-halved`, the sum given unshared, that of Шкатулка's. Only what the lesson flags as a trap turns the chip «Ловушка» on; every other wrong tap or state gets its words alone.
 
@@ -30,7 +30,7 @@ The traps are the topic's mistakes. The one the lesson turns on is `parts-miscou
 
 **The new row** stands under the task's rows and above the "?" row, empty at first, with the kind's words "the added rows go here", «сюда складываются ряды». A row tapped goes into it, a second tap takes it out. The widget gathers the letters by kind and adds the totals; what the child decides is which rows go in. "Share", «Поделить», shares the new row by how often each letter stands in it, once that is the same for all; it writes no number, so the number stays the child's question of step 2. From a shared row a tap on a task's row takes that row off, and a second tap gives it back. A row that is in wears its number on violet, a row taken off in a violet ring.
 
-**Ключ**, "Same letter, same number. What is x + y + z + k?" — row 1: x + y + z = 60; row 2: y + z + k = 66; row 3: z + k + x = 72; row 4: k + x + y = 54; row 5, the "?". All four rows make 252, one of each letter 84; x = 18, y = 12, z = 30, k = 24. Three scenes with the same four rows, so that the "?" row always asks what the step asks: `key`, the "?" of x + y + z + k, steps 1 to 3; `key-k`, "k = ?", step 4; `key-x`, "x = ?", step 5.
+**Ключ**, "Same letter, same number. How much is x + y + z + k?" — row 1: x + y + z = 60; row 2: y + z + k = 66; row 3: z + k + x = 72; row 4: k + x + y = 54; row 5, the "?". All four rows make 252, one of each letter 84; x = 18, y = 12, z = 30, k = 24. Three scenes with the same four rows, so that the "?" row always asks what the step asks: `key`, the "?" of x + y + z + k, steps 1 to 3; `key_k`, "k = ?", step 4; `key_x`, "x = ?", step 5.
 
 | Step | Role | The child | Right | A wrong tap or state and the lesson's answer |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ The traps are the topic's mistakes. The one the lesson turns on is `parts-miscou
 
 A row taken off by mistake on step 3 or 4 leaves another letter with its number in the new row: row 2 leaves x and its 18, before step 5 asks for them. The kind writes that number by itself, and any letter asked last would have such a row; on step 5 a tap on row 2 is a way to the answer, not a leak. The mockup's wrong states take row 3 off, which leaves y.
 
-Steps 1, 3 and 4 have 16, 21 and 5 states the child can reach, and one of each is right; every other has words of its own above or the step's last ones. The numbers are hidden on steps 1 to 4, and the button stands on step 3 alone, so that nothing shares before the count is made. The hints: 1 "A row you tap goes into the new row. How many rows are there?", the new row ringed; 2 "Count the x first. Then count the y, the z and the k.", the new row ringed; 3 "Three of each are three equal parts of 252. What is one part?", the new row ringed; 4 "Cover k in the new row. Which row holds the letters that are left?", the k ringed; 5 "Cover x in the new row. Which row holds the other letters? Take its number off 84.", the x ringed.
+Steps 1, 3 and 4 have 16, 21 and 5 states the child can reach, and one of each is right; every other has words of its own above or the step's last ones. The numbers are hidden on steps 1 to 4, and the button stands on step 3 alone, so that nothing shares before the count is made. The hints: 1 "A row you tap goes into the new row. How many rows are there?", the new row ringed; 2 "Count the x first. Then count the y, the z and the k.", the new row ringed; 3 "Three of each are three equal parts of 252. What is one part?", the new row ringed; 4 "Cover k in the new row. Which row holds the letters that are left?", the new row ringed; 5 "Cover x in the new row. Which row holds the other letters? Take its number off 84.", the new row ringed: its letters are numbered anew once a row is taken off, so a ring on k or x alone would land on another letter.
 
 **Развилка**, "Each kind has one price, in coins. What do a pencil and a notebook cost together?", «У одинаковых вещей одна цена, в монетах. Сколько стоят вместе карандаш и тетрадь?» — row 1: 2 pencils + a notebook = 70; row 2: a pencil + 2 notebooks = 80; row 3, the "?". The step opens with both rows already added: three of each make 150. A pencil is 20, a notebook 30.
 
@@ -50,10 +50,10 @@ Steps 1, 3 and 4 have 16, 21 and 5 states the child can reach, and one of each i
   - "75 coins: half of 150" — the trap `parts-miscounted`; the panel writes "3 × 75 = 225, not 150": "There are two rows. But how many pencils are in the new row?";
   - "50 coins: 150 shared by 3" — right, "3 × 50 = 150": "Three pencils and three notebooks cost 150. One of each costs 150 ÷ 3 = 50.";
   - "10 coins: 80 − 70" — `wrong-operation`, "3 × 10 = 30, not 150": "A notebook is 10 dearer than a pencil. We need both together."
-- Step 2, "How many coins does one pencil cost on its own?", on the scene `fork-pencil`, the new row shared to a pencil and a notebook for 50; a single choice at the tap: `number-20`, "20! Row 1 has one pencil more than that: 70 − 50 = 20. A notebook costs 30."; 50, the trap `stopped-early`: "50 is a pencil and a notebook together. The question asks for a pencil."; 30: "30 is the notebook: 80 − 50. The question asks for a pencil."; 35: "35 is half of 70. But three things cost 70, and they are not alike."
+- Step 2, "How many coins does one pencil cost on its own?", on the scene `fork_pencil`, the new row shared to a pencil and a notebook for 50; a single choice at the tap: `number-20`, "20! Row 1 has one pencil more than that: 70 − 50 = 20. A notebook costs 30."; 50, the trap `stopped-early`: "50 is a pencil and a notebook together. The question asks for a pencil."; 30: "30 is the notebook: 80 − 50. The question asks for a pencil."; 35: "35 is half of 70. But three things cost 70, and they are not alike."
 - The hints: 1 "Count the pencils in the new row, and then the notebooks.", the new row ringed; 2 "Cover a pencil and a notebook in row 1: they cost 50 of the 70. What is left?", the two ringed.
 
-**Загадка and Шкатулка**, the same rows in two scenes, the first with no place for a new row, the second with it: "Same letter, same number. What is x + y?" — row 1: x + x + y = 14; row 2: x + y + y = 13; row 3: x + y = ?; the options 1, 9, 13, 27. x is 5, y is 4, both together 9.
+**Загадка and Шкатулка**, the same rows in two scenes, the first with no place for a new row, the second with it: "Same letter, same number. How much is x + y?" — row 1: x + x + y = 14; row 2: x + y + y = 13; row 3: x + y = ?; the options 1, 9, 13, 27. x is 5, y is 4, both together 9.
 
 - Загадка: "Vera hid a number behind each letter. What do x and y make together? Just try — there is no score." Its hint: "No row holds just x + y. Which number seems right?" The guess is answered «Запомнено».
 - Шкатулка, step 1, "The riddle’s rows again! Add them both.": the state `{"rows":[1,2],"off":[],"shared":1}`, a goal of the step's own, `joined` 3 of each letter, at «Проверить»; the button "Share" stays hidden, since a share taken here would show the answer of step 2. "Both rows are in the new row: 14 + 13 = 27." Its wrong states: none in, «Лист пуст», with the words of Ключ's step 1; one row in: "Row 2 is not in yet. Tap it too."
@@ -71,7 +71,7 @@ Steps 1, 3 and 4 have 16, 21 and 5 states the child can reach, and one of each i
 | `shape-sums-balance-two-long-paper-strips` | the pool's `shape-sums-two-long-paper-strips`, difficulty 2 | 2 × x + y = 77, y + 2 × n = 61, no letter alone to be known: x + y + n, 69 | the third |
 | `shape-sums-balance-three-bills-at-toy-stall` | the reference `shape-sums-three-bills-at-toy-stall`, difficulty 4 | three rows of four things, each thing four times in all: x + y | the second |
 
-The honey's row holds grams, and a row writes no unit, so its statement says besides: "The row is a balance, and its numbers are in grams." In the strips and the bills the statement writes "2 × x" and the row x + x, which the kind draws; the words of the task are not changed for it.
+The honey's row holds grams, and a row writes no unit, so its statement says besides: "Row 1 is a balance, and its numbers are in grams.", «Ряд 1 — это весы, и числа в нём — граммы.»: the row wears its number, 1. In the strips and the bills the statement writes "2 × x" and the row x + x, which the kind draws; the words of the task are not changed for it.
 
 Two references are not taken, since the kind refuses them: `shape-sums-code-circle-and-square`, which asks for two things that no row and no share tells apart, and `shape-sums-things-for-the-school-play`, whose rows hold things on both sides. Of the pool, `shape-sums-robot-in-three-of-four-weighings`, difficulty 3, is the whole way of Ключ and would stand third in place of the strips; the kind refuses its four toys in hundreds of grams, past the core's limit of work. The other tasks of difficulty 3 that add all the rows do not fit either: `shape-sums-toy-tortoise-steps` has a pentagon, which the kind does not draw, and its key 84 is a number of Ключ; `shape-sums-prizes-for-sports-day` turns on a weight in kilograms, and a row writes no unit. `shape-sums-toys-in-two-bags`, difficulty 4, the kind reads and proves, 630, with its football named `football`; its panel is 319 high on a phone, too tall under a statement of its length, so it is the spare.
 
@@ -80,7 +80,7 @@ The scenes of Сам have no place for a new row: the way is the child's, on the
 **Узнай**, a scene of `cards` with `"choose": {"many": true}`, four cards, two of them of the class; the check is `marks` with `tap` of `loop`, a ring on each of the two and on no other, judged at «Проверить» in whatever order they were tapped. "Two of these tasks are like today’s. No need to solve them — just tap both."
 
 - "The cards 1 to 5 lie on a cross. Its row and its column make the same. Which card can lie in the middle?" — "On the cross the middle card lies on two lines at once — it is “Lines that are equal”.", «Линии дают поровну», the lesson of `number-puzzles`;
-- "The same letter is the same number. x + y = 21, y + z = 27, x + z = 24. What is x + y + z?" — the class;
+- "x + y = 21, y + z = 27, x + z = 24. The same letter is the same number. What do x, y and z make together?" — the class;
 - "With 4 apples for each child, 7 are left over. With 5 for each, 3 are missing. How many children are there?" — "There the same apples are shared out in two ways — it is “For one and for all”.", «На одного и на всех», the lesson of `excess-deficit`;
 - "2 tables and a bench weigh 44 kg. A table and 2 benches weigh 40 kg. What do a table and a bench weigh together?" — the class.
 
@@ -96,32 +96,27 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 - **The panel keeps its place.** The statements of the steps of a stage take as many lines as one another and the blue line is one line, in both languages.
 - **The phone**, 390 × 844: the panel is 298 wide. Ключ's is 301 high on steps 1 to 3, 266 on step 4 and 315 with the numbers, Развилка's 198 and 212, Загадка's 215, Шкатулка's 212 with the numbers, each whole in sight under a statement of two or three lines. The three options of Ключ's step 2 do not fit under it at once and scroll in the tutor's panel: the first and a part of the second stand in sight.
 - **The iPad**, 630 wide: Ключ's 378 and 451 high, Развилка's 394 and 411, Загадка's 331. Шкатулка's last question is 411, 11 over the 400 the lessons keep to there; under its statement of one or two lines it stands whole, with its options, in every state of the mockup.
-- **The formulas** never break inside: a statement goes to the next line before x + y + z, in the mockup by spaces that do not break, which the lesson's file writes too.
+- **The formulas** never break inside. The mockup holds them by spaces that do not break; `app` and `cards` break a line at those as at any other, so the lesson's words are chosen for the line to end before the formula, on a phone and on an iPad: "How much is", «Чему равно», and the card asks about x, y and z, not x + y + z. Words changed there, or in a translation, are looked at in every window again. In the narrow English columns of the cards on an iPad an equality still breaks. The mockup keeps the first words, "What is x + y + z + k?" and «Одинаковые буквы — одно число.», and the card with its equalities last.
 - **The targets** are whole rows, the button, the numbers and the cards; no letter takes a tap.
 
 Every sentence of the lesson's own is 20 words at most.
 
 ## What this lesson needs that is not there yet
 
-1. **The kind's telling before its search, for four things in hundreds.** With it the robot's task takes the third place and the lesson has a task of difficulty 3. `balance` refuses the scene in `read`, though its rows tell the robot in the very steps of Ключ; and with smaller numbers it tells it only where the scene has a place for a new row. The lesson does not wait on it.
-2. **Vectors of the lesson's scenes that `widgets` has not**: `key-x`, `fork-pencil`, `box`, the steps' own goals and the four twins. The kind as built reads and proves each of them; the vectors it has are the riddle, Ключ's first scene, the k of step 4 and Развилка's first step.
-3. **The technique's words** above, its example and its picture, whose three pairs still say "two of them"; **the class's title** and its signals in grade 5's `classes.yaml`; and all of them in Russian.
-4. **A unit beside a number of a row**, Д119 of `widgets`: until then the honey's statement says that the numbers are grams.
+1. **The kind's telling before its search, for four things in hundreds.** With it the robot's task takes the third place and the lesson has a task of difficulty 3. `balance` refuses the scene in `read`, though its rows tell the robot in the very steps of Ключ; and with smaller numbers it tells it only where the scene has a place for a new row. The lesson does not wait on it, and has none of difficulty 3.
+2. **A unit beside a number of a row**, Д119 of `widgets`: until then the honey's statement says that the numbers are grams.
 
 `app` gives a touch on the sheet of a task whose answer is a choice to the pen, the debt row Д360. This lesson does not wait on it: its scenes of Сам take no tap.
 
 ## Where the work falls
 
-- `widgets`: the vectors of item 2; the telling of item 1, where the kind is opened again.
-- `modules`: the lesson `lessons/shape-sums.yaml`, its four twins, the class and the technique in their catalogs, the translation of all of them.
+- `widgets`: the scenes are the kind's vectors `shape-sums-5-*`; the telling of item 1 is left, for when the kind is opened again.
+- `modules`: the lesson `lessons/shape-sums.yaml`, its four twins, the class and the technique in their catalogs, with the technique's picture, two rows of pencils and notebooks and three rings, one of each in every ring; the translation of all of them.
 - `app` and `canvas`: nothing.
 
 ## What differs from the map
 
-- The trap of Ключ's step 2 and of the 75 is `parts-miscounted`, not `pairs-not-halved`: the topic calls the half of a sum that holds each thing three times a miscount, and keeps the other name for a sum left unshared, which is Шкатулка's trap.
 - Ключ has three scenes, not one, that differ in the "?" row and the numbers beside it alone.
-- Развилка's second step asks what a pencil costs. The map's, how many of each both rows hold, is answered by the panel itself, which writes "3 × 75".
-- The things are pencils and notebooks, which the kind draws, not pens and pads.
 - 63 is no option of Ключ: it is the key of the bills.
 
 ## The adult's card
