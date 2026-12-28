@@ -199,7 +199,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1257 | `spec`: бриф урока `enumeration` | Claude | — | T1217, T1213 |
 | [x] | T1258 | `spec`: бриф урока `gcd-lcm` | Claude | — | T1217, T1213 |
 | [ ] | T1259 | `spec`: бриф урока `squares-and-powers` | Claude | — | T1217, T1213 |
-| [ ] | T1260 | `spec`: бриф урока `missing-digits` | Claude | — | T1217, T1213 |
+| [x] | T1260 | `spec`: бриф урока `missing-digits` | Claude | — | T1217, T1213 |
 | [ ] | T1261 | `spec`: бриф урока `largest-smallest` | Claude | — | T1217, T1213 |
 | [ ] | T1262 | `spec`: бриф урока `sure-to-get` | Claude | — | T1217, T1213 |
 | [ ] | T1263 | `spec`: бриф урока `motion` | Claude | — | T1217, T1213 |
@@ -335,10 +335,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1259. `spec`: бриф урока `squares-and-powers`
 
 Как T1233; образец — `draft/lesson-4-calendar/`.
-
-#### T1260. `spec`: бриф урока `missing-digits`
-
-Как T1233; образец — `draft/lesson-4-missing-digits/`.
 
 #### T1261. `spec`: бриф урока `largest-smallest`
 
