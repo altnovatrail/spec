@@ -128,9 +128,10 @@ export interface PaperTask {
   readonly options?: readonly string[];
   /**
    * Whether the options stand open as the paper comes, with no button to open them, for a learner
-   * who answers by a tap alone; absent is `false`, and they wait behind their button. `true` on a
-   * paper of the same `statement` opens them, and `false` on it shuts none that are open. Given
-   * without options, or not a boolean, it is a TypeError.
+   * who answers by a tap alone, or under a statement that asks for one of them; absent is `false`,
+   * and they wait behind their button. `true` on a paper of the same `statement` opens them, and
+   * `false` on it shuts none that are open. Given without options, or not a boolean, it is a
+   * TypeError.
    */
   readonly optionsOpen?: boolean;
   /**

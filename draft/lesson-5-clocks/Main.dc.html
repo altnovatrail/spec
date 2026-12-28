@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson · Two wrong clocks, grade 5</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div lang="{{T.lang}}" style="position: relative; width: {{L.w}}px; height: {{L.h}}px; overflow: hidden; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; font-size: 14px; line-height: 1.4">
+
+<div style="position: absolute; left: 16px; top: 14px; height: 48px; max-width: {{L.barW}}px; box-sizing: border-box; display: flex; align-items: center; gap: 2px; padding: 0 14px 0 2px; border-radius: 24px; background: rgba(255,255,255,0.76); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); z-index: 5">
+<button type="button" aria-label="{{T.back}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center; color: #1D1D1F; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<button type="button" onClick="{{v.toggleStages}}" aria-haspopup="dialog" aria-expanded="{{v.stagesOpen}}" style="min-width: 0; height: 44px; border: 0; background: transparent; padding: 0 4px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer; font-family: inherit; text-align: left">
+<span style="font-size: 14px; font-weight: 600; line-height: 17px; color: #1D1D1F; white-space: nowrap">{{T.title}}</span>
+<span style="display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; line-height: 16px; color: #0066CC; white-space: nowrap">{{v.stageLine}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
+</button>
+<div style="display: flex; gap: 4px; margin-left: 8px" aria-hidden="true">
+<sc-for list="{{v.dots}}" as="d" hint-placeholder-count="6"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.bg}}"></span></sc-for>
+</div>
+</div>
+
+<sc-if value="{{v.canDraw}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: {{L.toolX}}px; top: {{L.toolY}}px; width: 52px; box-sizing: border-box; padding: 4px; display: flex; flex-direction: column; gap: 4px; border-radius: 26px; background: rgba(255,255,255,0.76); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); z-index: 4">
+<button type="button" onClick="{{v.pen}}" aria-label="{{T.pen}}" aria-pressed="{{v.penOn}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{v.penBg}}; color: {{v.penFg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path><path d="M13.5 6.5l3.5 3.5"></path></svg></button>
+<button type="button" onClick="{{v.eraser}}" aria-label="{{T.eraser}}" aria-pressed="{{v.eraserOn}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{v.eraserBg}}; color: {{v.eraserFg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12"></path><path d="M5.5 15.5l8-8 5 5-6.5 6.5h-3.5z"></path></svg></button>
+<button type="button" onClick="{{v.undo}}" aria-label="{{T.undo}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: #1D1D1F; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></button>
+</div>
+</sc-if>
+
+<div data-sheet="1" style="position: absolute; left: {{L.sheetX}}px; top: {{L.sheetY}}px; width: {{L.sheetW}}px; height: {{L.sheetH}}px; box-sizing: border-box; padding: {{L.pad}}px; border-radius: 18px; background-color: #FFFFFF; background-image: radial-gradient(circle, #C5CEDB 1px, transparent 1.4px); background-size: {{L.dot}}; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: {{L.gap}}px; overflow-x: hidden; overflow-y: {{L.sheetScroll}}">
+
+<sc-if value="{{v.showPaper}}" hint-placeholder-val="{{ true }}">
+<div style="flex: none; display: flex; flex-direction: column; gap: {{L.paperGap}}px; padding: {{L.paperPad}}; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: {{v.chip.bg}}; color: {{v.chip.fg}}">{{v.chip.text}}</span>
+<sc-if value="{{v.showLadder}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #3A3A3C">{{v.ladderText}}<span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{v.ladder}}" as="t" hint-placeholder-count="4"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.bg}}; box-shadow: {{t.ring}}"></span></sc-for></span></span>
+</sc-if>
+</div>
+<div style="font-size: {{L.stmt}}px; line-height: 1.25; font-weight: 700; letter-spacing: -0.3px"><sc-for list="{{v.segs}}" as="sg" hint-placeholder-count="1"><span data-hit="{{sg.hit}}">{{sg.t}}</span></sc-for></div>
+<sc-if value="{{v.hasInstr}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 7px; align-items: flex-start; min-height: {{L.instrMin}}px; font-size: {{L.instr}}px; line-height: 1.35; font-weight: 600; color: #0066CC"><svg style="flex: none; margin-top: 2px" width="{{L.instrIcon}}" height="{{L.instrIcon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10.5-10.5-3.5-3.5-10.5 10.5z"></path></svg><span>{{v.instr}}</span></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{v.showFigure}}" hint-placeholder-val="{{ true }}">
+<div data-widget="cycle" role="group" aria-label="{{v.widgetAria}}" style="position: relative; flex: none; width: {{G.W}}px; height: {{G.H}}px; margin: {{L.lineMargin}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<span aria-hidden="true" style="position: absolute; bottom: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap; z-index: 1">{{T.widgetTag}}</span>
+<svg width="{{G.W}}" height="{{G.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none" aria-hidden="true"><sc-for list="{{G.paths}}" as="pa" hint-placeholder-count="0"><path d="{{pa.d}}" fill="{{pa.fill}}" stroke="{{pa.stroke}}" stroke-width="{{pa.sw}}" stroke-linecap="round" opacity="{{pa.op}}"></path></sc-for><sc-for list="{{G.texts}}" as="tx" hint-placeholder-count="0"><text x="{{tx.x}}" y="{{tx.y}}" font-size="{{tx.size}}" font-weight="{{tx.weight}}" fill="{{tx.fill}}" text-anchor="middle" dominant-baseline="central" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">{{tx.t}}</text></sc-for></svg>
+<sc-for list="{{G.buttons}}" as="bt" hint-placeholder-count="0">
+<button type="button" data-hit="{{bt.id}}" onClick="{{bt.tap}}" aria-label="{{bt.aria}}" tabindex="{{bt.tab}}" style="position: absolute; left: {{bt.x}}px; top: {{bt.y}}px; width: {{bt.w}}px; height: {{bt.h}}px; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 8px; opacity: {{bt.op}}; background: #EEF0EA; box-shadow: inset 0 0 0 1px #8A948E; font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1; color: #1B2320; white-space: nowrap; cursor: {{bt.cursor}}">{{bt.text}}</button>
+</sc-for>
+<svg width="{{G.W}}" height="{{G.H}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true"><sc-for list="{{G.marks}}" as="mk" hint-placeholder-count="0"><path d="{{mk.d}}" fill="none" stroke="{{mk.stroke}}" stroke-width="{{mk.sw}}" stroke-dasharray="{{mk.dash}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg>
+<sc-if value="{{G.hasSay}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 12px; right: 12px; top: 6px; padding: 5px 10px; border-radius: 10px; background: #F3EEFF; box-shadow: 0 1px 4px rgba(0,0,0,0.12); font-size: 12px; font-weight: 600; line-height: 15px; text-align: center; color: #6E3CBC; z-index: 2">{{G.say}}</span></sc-if>
+<span role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{G.say}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{v.showThumbs}}" hint-placeholder-val="{{ false }}">
+<div data-widget="cards" role="group" aria-label="{{T.cardsAria}}" style="position: relative; flex: none; display: flex; flex-direction: column; gap: {{L.wGap}}px; padding: {{L.wPad}}; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.06)">
+<span aria-hidden="true" style="position: absolute; top: -9px; right: 14px; height: 18px; padding: 0 8px; border-radius: 9px; background: #F2F2F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.1); font-size: 10.5px; font-weight: 600; line-height: 18px; color: #8E8E93; white-space: nowrap">{{T.cardsTag}}</span>
+<div style="flex: none; display: grid; grid-template-columns: {{v.thumbCols}}; gap: {{L.thumbGap}}px">
+<sc-for list="{{v.thumbs}}" as="t" hint-placeholder-count="3">
+<button type="button" data-hit="{{t.hit}}" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="min-width: 0; box-sizing: border-box; padding: {{L.thumbPad}}; border: 0; border-radius: 14px; background: #F5F5F7; box-shadow: {{t.ring}}; font-family: inherit; color: #1D1D1F; text-align: left; font-size: {{L.thumbFont}}px; font-weight: 600; line-height: 1.35; cursor: pointer">{{t.text}}</button>
+</sc-for>
+</div>
+<sc-if value="{{v.showSigns}}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: {{L.wGap}}px; border-top: 1px solid #E5E5EA">
+<span style="font-size: 13px; font-weight: 700; color: #1F7A35">{{T.signsHead}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{v.signs}}" as="sg" hint-placeholder-count="4"><span style="font-size: {{L.signFont}}px; font-weight: 600; line-height: 18px; padding: 6px 10px; border-radius: 10px; background: #E3F5E8">{{sg.text}}</span></sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{v.showTrick}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: center; margin: auto 0; width: {{L.trickW}}px; max-width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: {{L.trickPad}}px; border-radius: 22px; background: #F7F2FE; box-shadow: 0 0 0 1px #D9C8F5, 0 12px 32px rgba(103,61,201,0.14)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 4px 10px; border-radius: 999px; background: #5B2FB0; color: #FFFFFF">{{T.newTrick}}</span>
+<span style="font-size: 12.5px; font-weight: 600; color: #5B2FB0">{{T.firstInBox}}</span>
+</div>
+<div style="font-size: {{L.trickTitle}}px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15">{{T.trick}}</div>
+<div style="font-size: 15px; line-height: 1.4; color: #3A3A3C">{{T.trickText}}</div>
+<div style="align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 6px 12px 8px; border-radius: 10px; background-color: #FFFDF6; background-image: linear-gradient(#DCE6F2 1px, transparent 1px), linear-gradient(90deg, #DCE6F2 1px, transparent 1px); background-size: 18px 18px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.12); font-family: 'Caveat', 'Comic Sans MS', cursive; font-size: {{L.trickHand}}px; font-weight: 700; line-height: 1.15; color: #23308C"><sc-for list="{{T.trickHand}}" as="hl" hint-placeholder-count="2"><div>{{hl.t}}</div></sc-for></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">{{T.whenHead}}</span>
+<span style="font-size: 14.5px; line-height: 1.4">{{T.when}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12.5px; font-weight: 700; color: #5B2FB0">{{T.exampleHead}}</span>
+<span style="font-size: 14.5px; line-height: 1.4">{{T.example}}</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{v.isEnd}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 0">
+<div style="width: {{L.endCircle}}px; height: {{L.endCircle}}px; border-radius: 50%; background: #E3F5E8; color: #248A3D; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+<h1 style="margin: {{L.endTitleMt}}px 0 0; height: {{L.endTitleH}}px; font-size: {{L.endTitleF}}px; line-height: {{L.endTitleH}}px; font-weight: 700; letter-spacing: -0.6px">{{T.complete}}</h1>
+<div style="margin-top: 4px; font-size: 15px; line-height: 20px; color: #6E6E73">{{T.endSub}}</div>
+<div style="margin-top: {{L.endGap}}px; display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{v.doneChips}}" as="dc" hint-placeholder-count="6"><span style="display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 13px; font-weight: 600; background: #F5F5F7; color: #3A3A3C"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#248A3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{dc.text}}</span></sc-for>
+</div>
+<div style="margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #F7F2FE">
+<span style="flex: none; width: 36px; height: 36px; border-radius: 10px; background: #5B2FB0; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<span style="font-size: 14.5px; line-height: 1.35">{{T.endBox}} <b>{{T.trick}}</b></span>
+</div>
+<div style="margin-top: auto; display: flex; gap: 10px">
+<button type="button" style="flex: 1; height: 52px; border: 0; border-radius: 14px; background: rgba(118,118,128,0.12); color: #1D1D1F; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{T.home}}</button>
+<button type="button" onClick="{{v.restart}}" style="flex: 1; height: 52px; border: 0; border-radius: 14px; background: #0071E3; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{T.nextLesson}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-for list="{{v.paths}}" as="p" hint-placeholder-count="0">
+<svg width="{{L.sheetW}}" height="{{L.sheetH}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true"><path d="{{p.d}}" style="fill: none; stroke: #1D1D1F; stroke-width: {{L.inkW}}px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+</sc-for>
+<sc-if value="{{v.hasLive}}" hint-placeholder-val="{{ false }}">
+<svg width="{{L.sheetW}}" height="{{L.sheetH}}" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible" aria-hidden="true"><path d="{{v.live}}" style="fill: none; stroke: #1D1D1F; stroke-width: {{L.inkW}}px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+</sc-if>
+
+<sc-if value="{{v.canDraw}}" hint-placeholder-val="{{ true }}">
+<div data-ink="1" data-w="{{L.sheetW}}" onPointerDown="{{inkDown}}" onPointerMove="{{inkMove}}" onPointerUp="{{inkUp}}" onPointerCancel="{{inkUp}}" aria-label="{{v.inkAria}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; cursor: {{v.cursor}}"></div>
+</sc-if>
+
+<sc-if value="{{v.showOpts}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{v.optsOpen}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="{{T.answerOptions}}" style="position: absolute; right: {{L.optsRight}}px; bottom: 14px; width: {{L.optsW}}px; display: flex; flex-direction: column; gap: {{L.optGap}}px; padding: 6px; border-radius: 20px; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.10); z-index: 2">
+<sc-for list="{{v.opts}}" as="o" hint-placeholder-count="5">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" aria-disabled="{{o.off}}" style="min-height: {{L.optSize}}px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 14px; background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.25; text-align: left; text-decoration: {{o.strike}}; cursor: {{o.cursor}}">{{o.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<button type="button" onClick="{{v.toggleOpts}}" aria-label="{{T.answerOptions}}" aria-expanded="{{v.optsOpenAttr}}" style="position: absolute; right: 14px; bottom: 14px; width: 52px; height: 52px; border: 0; border-radius: 26px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,113,227,0.35); cursor: pointer; z-index: 2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle></svg></button>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: {{L.panelX}}px; top: {{L.panelY}}px; width: {{L.panelW}}px; height: {{L.panelH}}px; box-sizing: border-box; padding: {{L.panelPad}}px; border-radius: {{L.panelRadius}}; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 12px; z-index: 3">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: none; width: {{L.avatar}}px; height: {{L.avatar}}px; border-radius: 50%; overflow: hidden; display: flex"><svg width="{{L.avatar}}" height="{{L.avatar}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFE3C2"></circle><path d="M7.5 6.5L17 13l-7.5 6.5z" fill="#F76707"></path><path d="M32.5 6.5L23 13l7.5 6.5z" fill="#F76707"></path><path d="M9.4 9.7l5.1 3.6-4 3.5z" fill="#FFD8A8"></path><path d="M30.6 9.7l-5.1 3.6 4 3.5z" fill="#FFD8A8"></path><path d="M7 20.5C7 14.5 12.5 11.5 20 11.5s13 3 13 9c0 6.5-6 12-13 12s-13-5.5-13-12z" fill="#F76707"></path><path d="M7.6 22.5c3.9-.5 8.9 1.5 12.4 6 3.5-4.5 8.5-6.5 12.4-6-1.4 6-6.4 10-12.4 10s-11-4-12.4-10z" fill="#FFFFFF"></path><circle cx="15" cy="20.3" r="1.7" fill="#1D1D1F"></circle><circle cx="25" cy="20.3" r="1.7" fill="#1D1D1F"></circle><ellipse cx="20" cy="28.4" rx="1.9" ry="1.4" fill="#1D1D1F"></ellipse></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 17px; font-weight: 700; line-height: 20px">{{T.tutor}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.cueSub}}</span>
+</div>
+<button type="button" aria-label="{{T.readAloud}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(0,113,227,0.10); color: #0071E3; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
+</div>
+
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{v.showSteps}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 12.5px; font-weight: 600; color: #3A3A3C">{{v.stepText}}</span>
+<span style="display: flex; gap: 3px" aria-hidden="true"><sc-for list="{{v.stepBars}}" as="sb" hint-placeholder-count="4"><span style="width: 22px; height: 5px; border-radius: 3px; background: {{sb.bg}}"></span></sc-for></span>
+<span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 3px 9px; border-radius: 999px; background: {{v.roleBg}}; color: {{v.roleFg}}">{{v.role}}</span>
+</div>
+</sc-if>
+<sc-if value="{{v.trapAlone}}" hint-placeholder-val="{{ false }}">
+<span style="align-self: flex-start; font-size: 12px; font-weight: 700; line-height: 16px; padding: 3px 9px; border-radius: 999px; background: #FFF1EB; color: #C93400">{{T.trap}}</span>
+</sc-if>
+
+<sc-for list="{{v.bubbles}}" as="b" hint-placeholder-count="2">
+<div style="align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 4px 18px 18px 18px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06); font-size: {{L.bubbleFont}}px; line-height: 1.4; color: #1D1D1F">{{b.text}}</div>
+</sc-for>
+
+<sc-if value="{{v.verdict.show}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 11px 14px; border-radius: 14px; background: {{v.verdict.bg}}">
+<span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: {{v.verdict.fg}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{v.verdict.fg}}"></span>{{v.verdict.title}}</span>
+<span style="font-size: 15px; line-height: 1.4; color: #1D1D1F">{{v.verdict.text}}</span>
+<sc-if value="{{v.verdict.hasRung}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 1.4; color: #1D1D1F"><span style="flex: none; margin-top: 1px; font-size: 11.5px; font-weight: 700; line-height: 16px; padding: 1px 7px; border-radius: 999px; background: rgba(255,204,0,0.20); color: #9A5B00">{{v.verdict.rungLabel}}</span>{{v.verdict.rung}}</span>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{v.callAdult}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: #FBE5EC; color: #8A1F43; font-size: 15px; font-weight: 600; line-height: 1.35"><svg style="flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3"></circle><path d="M3.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"></path><circle cx="17" cy="10" r="2.2"></circle><path d="M15 20c0-2.4 1-4.2 2.5-4.9 2.1.4 3.5 2.4 3.5 4.9"></path></svg>{{T.callAdult}}</div>
+</sc-if>
+
+<sc-if value="{{v.hasChoices}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px">
+<sc-if value="{{v.hasCaption}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12.5px; font-weight: 600; color: #6E6E73">{{v.choicesCaption}}</span></sc-if>
+<div style="display: flex; flex-direction: {{v.choicesDir}}; gap: 8px">
+<sc-for list="{{v.choices}}" as="ch" hint-placeholder-count="3">
+<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="flex: {{v.choicesFlex}}; min-width: 0; min-height: {{L.choiceH}}px; box-sizing: border-box; padding: {{L.choicePad}}; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: {{v.choicesAlign}}; cursor: pointer">{{ch.text}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{v.pointing}}" hint-placeholder-val="{{ false }}">
+<span style="align-self: flex-start; max-width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: 14px; background: rgba(118,118,128,0.10); font-size: 11.5px; font-weight: 600; line-height: 14px; color: #8E8E93"><span style="flex: none; width: 7px; height: 7px; border-radius: 4px; background: #0071E3"></span>{{v.pointText}}</span>
+</sc-if>
+<sc-if value="{{v.showDemo}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 4px; align-self: flex-start; padding: 3px; border-radius: 16px; background: rgba(118,118,128,0.10)">
+<span style="font-size: 11.5px; font-weight: 600; color: #8E8E93; padding: 0 4px 0 8px">{{T.demo}}</span>
+<button type="button" onClick="{{v.demoWrong}}" style="height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: #FFFFFF; color: #C93400; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">{{T.demoWrong}}</button>
+<button type="button" onClick="{{v.demoRight}}" style="height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: #FFFFFF; color: #1F7A35; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">{{T.demoRight}}</button>
+</div>
+</sc-if>
+<div style="display: flex; gap: 10px">
+<sc-if value="{{v.showHint}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{v.askHint}}" style="flex: none; height: 52px; padding: 0 16px; border: 0; border-radius: 14px; background: rgba(255,204,0,0.20); color: #9A5B00; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{T.hint}}</button>
+</sc-if>
+<button type="button" onClick="{{v.primary}}" aria-disabled="{{v.primaryOff}}" style="flex: 1; min-width: 0; height: 52px; border: 0; border-radius: 14px; background: {{v.primaryBg}}; color: {{v.primaryFg}}; font-family: inherit; font-size: 16px; font-weight: 600; cursor: {{v.primaryCursor}}">{{v.primaryLabel}}</button>
+</div>
+</div>
+
+<sc-if value="{{v.popOpen}}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="{{T.close}}" onClick="{{v.closePop}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; padding: 0; background: {{L.scrim}}; z-index: 20; cursor: default"></button>
+<div role="dialog" aria-label="{{v.popTitle}}" style="{{v.popStyle}} box-sizing: border-box; overflow-y: auto; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 18px 48px rgba(0,0,0,0.18); z-index: 21; display: flex; flex-direction: column; gap: 12px; padding: 18px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 17px; font-weight: 700; line-height: 22px">{{v.popTitle}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{v.popSub}}</span>
+</div>
+<button type="button" aria-label="{{T.close}}" onClick="{{v.closePop}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(118,118,128,0.12); color: #6E6E73; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+
+<sc-if value="{{v.popIsStages}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{v.notEnd}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{v.stageItems}}" as="si" hint-placeholder-count="6">
+<button type="button" onClick="{{si.jump}}" aria-current="{{si.current}}" aria-disabled="{{si.shut}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 12px; background: {{si.bg}}; font-family: inherit; text-align: left; cursor: {{si.cursor}}; color: #1D1D1F">
+<span style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: {{si.dotBg}}; color: {{si.dotFg}}; box-shadow: {{si.dotRing}}"><sc-if value="{{si.isShut}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if><sc-if value="{{si.notShut}}" hint-placeholder-val="{{ true }}">{{si.mark}}</sc-if></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; line-height: 19px; color: {{si.nameFg}}">{{si.name}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{si.desc}}</span>
+</span>
+<span style="flex: none; font-size: 12.5px; color: #6E6E73">{{si.mins}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{v.isEnd}}" hint-placeholder-val="{{ false }}">
+<ul aria-label="{{T.stagesAll}}" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{v.stageItems}}" as="si" hint-placeholder-count="6">
+<li style="box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; color: #1D1D1F">
+<span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: #34C759; color: #FFFFFF">✓</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; line-height: 19px">{{si.name}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{si.desc}}</span>
+</span>
+<span style="flex: none; font-size: 12.5px; color: #6E6E73">{{si.mins}}</span>
+</li>
+</sc-for>
+</ul>
+<span style="padding: 0 10px; font-size: 13px; line-height: 18px; color: #6E6E73">{{T.stagesAgain}}</span>
+</sc-if>
+<button type="button" onClick="{{v.openAdult}}" aria-haspopup="dialog" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 10px; border: 0; border-top: 0.5px solid rgba(60,60,67,0.18); border-radius: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; color: #1D1D1F">
+<span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #FCE8EF; color: #B3305A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3"></circle><circle cx="17" cy="10" r="2.2"></circle><path d="M3.5 19.5c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5"></path><path d="M15 15.2c.6-.3 1.3-.5 2-.5 2.1 0 3.6 1.5 4 4.3"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; line-height: 19px">{{T.forAdult}}</span>
+<span style="font-size: 12.5px; line-height: 16px; color: #6E6E73">{{T.adultRow}}</span>
+</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-if>
+
+<sc-if value="{{v.popIsAdult}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{v.adult}}" as="sec" hint-placeholder-count="8">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 13px; font-weight: 700; line-height: 16px; color: #B3305A">{{sec.title}}</span>
+<sc-if value="{{sec.hasText}}" hint-placeholder-val="{{ true }}"><span style="font-size: 14.5px; line-height: 1.45">{{sec.text}}</span></sc-if>
+<sc-if value="{{sec.hasDrawing}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 4px 10px 6px; border-radius: 8px; background-color: #FFFDF6; background-image: linear-gradient(#DCE6F2 1px, transparent 1px), linear-gradient(90deg, #DCE6F2 1px, transparent 1px); background-size: 16px 16px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.12); font-family: 'Caveat', 'Comic Sans MS', cursive; font-size: 21px; font-weight: 700; line-height: 1.15; color: #23308C"><sc-for list="{{T.adultHand}}" as="hl" hint-placeholder-count="3"><div>{{hl.t}}</div></sc-for></div>
+</sc-if>
+<sc-if value="{{sec.hasItems}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{sec.items}}" as="it" hint-placeholder-count="3"><span style="display: flex; gap: 8px; font-size: 14.5px; line-height: 1.45"><span style="flex: none; color: #B3305A" aria-hidden="true">•</span><span>{{it.text}}</span></span></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<a href="#" style="font-size: 14.5px; font-weight: 600; color: #0066CC; text-decoration: none">{{T.memo}}</a>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"lang":{"editor":"enum","options":["en","ru"],"default":"en"},"at":{"editor":"enum","options":["riddle","riddle-picked","riddle-hint","stages","key-1","key-1-trap","key-1-hint","key-1-right","key-2","key-2-trap","key-2-hint","key-2-right","key-3","key-3-trap","key-3-hint","key-3-right","key-4","key-4-wrong","key-4-hint","key-4-right","key-5","key-5-trap","key-5-half","key-5-hint","key-5-right","fork","fork-trap","fork-sum","fork-hint","fork-right","fork-2","fork-2-trap","fork-2-hint","fork-2-right","solo","solo-wrong","solo-right","recog","recog-one","recog-wrong","recog-right","box","box-wrong","box-hint","box-why","box-trap","box-right","box-card","end","end-stages","end-adult"],"default":"riddle"},"$preview":{"width":1194,"height":834}}'>
+// The pen's stroke as a smooth path: quadratic curves through the midpoints of the points.
+function toD(pts) {
+  var f = function (n) { return Math.round(n * 10) / 10; };
+  if (pts.length === 1) { return 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]) + ' l0.1 0'; }
+  var d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+  for (var i = 1; i < pts.length - 1; i++) {
+    var a = pts[i], b = pts[i + 1];
+    d += ' Q' + f(a[0]) + ' ' + f(a[1]) + ' ' + f((a[0] + b[0]) / 2) + ' ' + f((a[1] + b[1]) / 2);
+  }
+  var l = pts[pts.length - 1];
+  return d + ' L' + f(l[0]) + ' ' + f(l[1]);
+}
+function mk(pts) {
+  var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+  var bb = [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
+  return { d: toD(pts), pts: pts, bb: bb };
+}
+
+var r1 = function (x) { return Math.round(x * 10) / 10; };
+var rrect = function (x, y, w, h, r) {
+  return 'M' + r1(x + r) + ' ' + r1(y) + 'H' + r1(x + w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + r1(x + w) + ' ' + r1(y + r) + 'V' + r1(y + h - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + r1(x + w - r) + ' ' + r1(y + h) +
+    'H' + r1(x + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + r1(x) + ' ' + r1(y + h - r) + 'V' + r1(y + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + r1(x + r) + ' ' + r1(y) + 'Z';
+};
+var circle = function (cx, cy, r) { return 'M' + r1(cx - r) + ' ' + r1(cy) + 'A' + r1(r) + ' ' + r1(r) + ' 0 1 0 ' + r1(cx + r) + ' ' + r1(cy) + 'A' + r1(r) + ' ' + r1(r) + ' 0 1 0 ' + r1(cx - r) + ' ' + r1(cy) + 'Z'; };
+var seg = function (a, b) { return 'M' + r1(a.x) + ' ' + r1(a.y) + 'L' + r1(b.x) + ' ' + r1(b.y); };
+
+// Whether a text of two languages, {en, ru}, or one: the lesson's words are the module's, English, and its translation.
+var pickLang = function (x, lang) { return x && typeof x === 'object' && !Array.isArray(x) ? x[lang] : x; };
+
+// The interface's words, as app's dictionaries give them in each language, and the mockup's own notes.
+var UI = {
+  en: { lang: 'en', title: 'Two wrong clocks', back: 'Back', pen: 'Pen', eraser: 'Eraser', undo: 'Undo', tutor: 'Tutor', readAloud: 'Read aloud', hint: 'Hint', check: 'Check', next: 'Next', nextStep: 'Next step', toBox: 'Put it in the box', trap: 'Trap', correct: 'Correct', notYet: 'Not yet', empty: 'The sheet is empty', kept: 'Kept', callAdult: 'Call a grown-up — solve this task together.', answerOptions: 'Answer options', close: 'Close', stagesTitle: 'The stages of the lesson', stagesSub: 'about 15 minutes · go back to any passed', stagesDoneSub: 'about 15 minutes · all passed', stagesAll: 'The stages of the lesson, all passed', stagesAgain: 'To go through a stage again, repeat the lesson from the lessons of its module.', forAdult: 'For the grown-up', adultRow: 'How to help with this lesson · a 2-minute read', adultSub: 'Two wrong clocks · a 2-minute read', memo: 'The memo: how to help with any task ›', complete: 'Lesson complete', endSub: 'Two wrong clocks · all 6 stages', endBox: 'The trick of the lesson:', home: 'Back to Home', nextLesson: 'Next lesson', newTrick: 'Trick', firstInBox: 'in your box', trick: 'One minute together', whenHead: 'When it helps', exampleHead: 'Example', widgetTag: 'mockup · widget “Cycle” · MCP', cardsTag: 'mockup · widget “Cards” · MCP', cardsAria: 'Widget “Cards”: task cards', demo: 'mockup · tap for the child', demoWrong: 'with a mistake', demoRight: 'right', signsHead: 'How to spot it', stepOf: function (n) { return 'Step ' + n + ' of 5'; }, stageOf: function (name, n) { return name + ' · ' + n + ' of 6'; }, doneLine: 'Lesson complete · 6 of 6', leads: function (name) { return 'leads the lesson · ' + name; }, endLead: 'lesson complete', taskOf: 'Task 4 of 4', pointed: 'mockup · the hint rings a part of the widget', which: 'Which trick helped?', whyCaption: 'Why 9 minutes?', keptLine: function (n) { return 'Your guess: ' + n + '. Now let’s find out together.'; }, tried: function (n) { return 'Your answer is ' + n + '. '; }, rung: function (n) { return 'Hint ' + n; }, roles: ['Notice', 'Try', 'Try', 'Record', 'Conclude'], names: { first: '1st clock', second: '2nd clock' }, heads: ['h', 'Right', '1st', '2nd', 'Apart'], before: 'Both clocks were set at the start: they go no further back.', farDrift: function (n) { return 'The clock goes no further than ' + n + ' hours from its start.'; }, stages: ['Riddle', 'Key', 'Fork', 'On your own', 'Recognize', 'Box'], mins: function (n) { return n + ' min'; } },
+  ru: { lang: 'ru', title: 'Двое неверных часов', back: 'Назад', pen: 'Ручка', eraser: 'Ластик', undo: 'Отменить', tutor: 'Наставник', readAloud: 'Прочитать вслух', hint: 'Подсказка', check: 'Проверить', next: 'Дальше', nextStep: 'Следующий шаг', toBox: 'Положить в шкатулку', trap: 'Ловушка', correct: 'Верно', notYet: 'Пока нет', empty: 'Лист пуст', kept: 'Запомнено', callAdult: 'Позови взрослого — решите эту задачу вместе.', answerOptions: 'Варианты ответа', close: 'Закрыть', stagesTitle: 'Этапы урока', stagesSub: 'около 15 минут · пройденные можно повторить', stagesDoneSub: 'около 15 минут · все пройдены', stagesAll: 'Этапы урока, все пройдены', stagesAgain: 'Чтобы пройти этап ещё раз, повторите урок со страницы уроков его модуля.', forAdult: 'Для взрослого', adultRow: 'Как помочь с этим уроком · 2 минуты чтения', adultSub: 'Двое неверных часов · 2 минуты чтения', memo: 'Памятка: как помочь с любой задачей ›', complete: 'Урок пройден', endSub: 'Двое неверных часов · все 6 этапов', endBox: 'Приём урока:', home: 'На главную', nextLesson: 'Следующий урок', newTrick: 'Приём', firstInBox: 'в шкатулке', trick: 'Одна минута вместе', whenHead: 'Когда пригодится', exampleHead: 'Пример', widgetTag: 'макет · виджет «Цикл» · MCP', cardsTag: 'макет · виджет «Карточки» · MCP', cardsAria: 'Виджет «Карточки»: карточки задач', demo: 'макет · нажать за ребёнка', demoWrong: 'с ошибкой', demoRight: 'верно', signsHead: 'Как узнать такую задачу', stepOf: function (n) { return 'Шаг ' + n + ' из 5'; }, stageOf: function (name, n) { return name + ' · ' + n + ' из 6'; }, doneLine: 'Урок пройден · 6 из 6', leads: function (name) { return 'ведёт урок · ' + name; }, endLead: 'урок пройден', taskOf: 'Задача 4 из 4', pointed: 'макет · подсказка обводит часть виджета', which: 'Какой приём помог?', whyCaption: 'Почему 9 минут?', keptLine: function (n) { return 'Твоя догадка — ' + n + '. Теперь разберёмся вместе.'; }, tried: function (n) { return 'Твой ответ — ' + n + '. '; }, rung: function (n) { return 'Подсказка ' + n; }, roles: ['Заметить', 'Проба', 'Проба', 'Запись', 'Вывод'], names: { first: '1-е часы', second: '2-е часы' }, heads: ['ч', 'Верно', '1-е', '2-е', 'Между'], before: 'Раньше начала часы не идут.', farDrift: function (n) { return 'Дальше ' + { 7: 'семи', 8: 'восьми' }[n] + ' часов от начала часы не идут.'; }, stages: ['Загадка', 'Ключ', 'Развилка', 'Самостоятельно', 'Узнавание', 'Шкатулка'], mins: function (n) { return n + ' мин'; } }
+};
+
+// A time "H:MM" as [hour, minutes]. In a scene of two clocks that part one count is the whole state, `h`, the hours gone
+// from the start; beside it a fork's option may suppose the minutes the two are apart, `sup`.
+var timeText = function (t) { return t[0] + ':' + (t[1] < 10 ? '0' : '') + t[1]; };
+var minutesOn = function (t, by) {
+  var m = (((t[0] % 12) * 60 + t[1] + by) % 720 + 720) % 720, h = Math.floor(m / 60);
+  return [h === 0 ? 12 : h, m % 60];
+};
+// The key of Сам's task the mockup shows, the two slow clocks of the hut.
+var SOLO_KEY = '9:10';
+
+// The scenes of `cycle` as the module will write them. Ключ, Развилка and Шкатулка stand on two wrong clocks that part:
+// the time both are set right at, the minutes each goes ahead of the right time in an hour, below 0 behind it, whether
+// the table tells the right time or keeps a "?" for it, and the hours it has lines for. Сам's fourth task stands on the
+// dial, two clocks that only stand. The riddle and Узнай are cards of `cards`.
+var SCENES = {
+  key: { drift: { start: [9, 0], first: 4, second: -2, told: false, within: 8 } },
+  fork: { drift: { start: [8, 0], first: 11, second: 3, told: true, within: 5 } },
+  solo: { clocks: [{ id: 'W', t: [6, 50], name: { en: 'Wooden', ru: 'Деревянные' } }, { id: 'G', t: [6, 20], name: { en: 'Glass', ru: 'Стеклянные' } }] },
+  box: { drift: { start: [11, 0], first: 2, second: -1, told: true, within: 7 } }
+};
+function sceneOf(s) { return s.stage === 'box' && s.boxed ? null : (SCENES[s.stage] || null); }
+// The time a clock of the two shows so many hours on from the start, or "right" the right time; and the minutes between them.
+var driftTime = function (d, clock, hours) { return minutesOn(d.start, hours * (60 + (clock === 'right' ? 0 : d[clock]))); };
+var driftApart = function (d, hours) { return Math.abs(d.first - d.second) * hours; };
+
+// The hours gone that the view of each step lays.
+var VIEW = { 'key-1': 0, 'key-2': 0, 'key-3': 1, 'key-4': 1, 'key-5': 7, 'fork-1': 0, 'fork-2': 4, 'box-1': 0 };
+
+// The options picked in the tutor's panel: short numbers in one row, reasons in words one a line. `h` is what the option
+// lays: the hours its hop comes to; with `sup`, the minutes apart the widget supposes then. An option with neither is
+// told in words.
+var FORKS = {
+  'key-1': [
+    { text: '18', say: { en: '18 is 46 take away 28: so much is missing from a whole hour. Take it from 60.', ru: '18 — это 46 минус 28: столько не хватает до целого часа. Вычти это из 60.' } },
+    { text: '42', right: true, say: { en: '42! From 3:46 to 4:46 is 60 minutes, and 4:28 is 18 earlier.', ru: '42! От 3:46 до 4:46 — 60 минут, а 4:28 на 18 раньше.' } },
+    { text: '82', trap: true, say: { en: '82 is 428 take away 346, as if an hour had 100 minutes. It has 60.', ru: '82 — это 428 минус 346, будто в часе 100 минут. А в нём 60.' } },
+    { text: '102', say: { en: 'From 3:46 to 4:46 is one hour, and 4:28 comes before that.', ru: 'От 3:46 до 4:46 — ровно час, а 4:28 ещё раньше.' } }
+  ],
+  'key-2': [
+    { text: '2', say: { en: 'The first clock alone runs 4 minutes off. The gap cannot be smaller than that.', ru: 'Одни только первые уходят на 4 минуты. Меньше между ними быть не может.' } },
+    { text: '4', trap: true, say: { en: '4 is the first clock alone. The second does not keep time either: it falls behind.', ru: '4 — это одни первые часы. Но и вторые идут неверно: они отстают.' } },
+    { text: '6', right: true, h: 1, say: { en: '6! The first goes 4 ahead, the second falls 2 behind. The gap opens from both sides.', ru: '6! Первые ушли на 4 вперёд, вторые отстали на 2: расходятся в обе стороны.' } },
+    { text: '42', say: { en: '42 is what all the hours have brought. Here only one goes by.', ru: '42 набралось за всё время. А здесь пройдёт только один час.' } }
+  ],
+  'key-3': [
+    { text: '5', trap: true, say: { en: '5 is 9 take away 4. But that brings only 30 minutes.', ru: '5 — это 9 минус 4. Но тогда наберётся только 30 минут.' } },
+    { text: '6', say: { en: '6 is the minutes of one hour. How many sixes make 42?', ru: '6 — это минуты за один час. А сколько шестёрок в 42?' } },
+    { text: '7', right: true, say: { en: '7! 7 sixes are 42, so 7 hours have gone.', ru: '7! Семь раз по 6 — это 42. Значит, прошло 7 часов.' } },
+    { text: '21', say: { en: '21 would do if one hour brought 2 minutes. It brings 6.', ru: '21 — если бы за час набиралось 2 минуты. А набирается 6.' } }
+  ],
+  'key-5': [
+    { text: '3:32', say: { en: 'The second clock has lost 14 minutes. So go on from 3:46, not back.', ru: 'Вторые отстали на 14 минут. Значит, от 3:46 иди вперёд, а не назад.' } },
+    { text: '4:00', right: true, say: { en: '4:00! 28 minutes back from 4:28, and 14 on from 3:46: the same time.', ru: '4:00! От 4:28 — 28 минут назад, от 3:46 — 14 вперёд. Время одно и то же.' } },
+    { text: '4:07', half: true, say: { en: '4:07 is just halfway. But the first clock goes wrong twice as fast as the second.', ru: '4:07 — это ровно посередине. Но первые ошибаются вдвое быстрее вторых.' } },
+    { text: '4:24', trap: true, say: { en: 'That takes off 4 minutes, for one hour alone. But 7 hours have gone.', ru: '4 минуты — это только за один час. А прошло 7 часов.' } }
+  ],
+  'fork-1': [
+    { text: '8', h: 4, sup: 8, say: { en: '8 is after one hour alone. Look at the table: the gap grows every hour.', ru: '8 — это только за один час. Смотри в таблицу: каждый час становится больше.' } },
+    { text: '32', right: true, h: 4, say: { en: '32! In one hour the first gets 8 further ahead: 11 take away 3. 4 hours make 32.', ru: '32! За час первые отрываются на 8: 11 минус 3. За 4 часа — на 32.' } },
+    { text: '44', trap: true, h: 4, sup: 44, say: { en: '44 is the first clock alone. But the second runs ahead too, behind the first.', ru: '44 — это одни первые часы. А вторые тоже уходят вперёд, вслед за ними.' } },
+    { text: '56', sum: true, h: 4, sup: 56, say: { en: '56 comes if you add 11 and 3. You add when one clock gains and one loses. Here both gain.', ru: '56 выходит, если сложить 11 и 3. Складывают, когда одни спешат, а другие отстают. А тут спешат и те и другие.' } }
+  ],
+  'fork-2': [
+    { text: { en: 'The second clock falls behind.', ru: 'Вторые часы отстают.' }, say: { en: 'Look at the last line. It is 12:00, and the second clock shows 12:12: it is ahead too.', ru: 'Смотри последнюю строку: на самом деле 12:00, а на вторых 12:12. Они тоже впереди.' } },
+    { text: { en: 'Both run ahead, the second one slower.', ru: 'И те и другие спешат, но вторые меньше.' }, right: true, say: { en: 'Yes! Both go wrong the same way: take away. Opposite ways: add.', ru: 'Да! Ошибаются в одну сторону — вычитай, в разные — складывай.' } },
+    { text: { en: 'Only the first clock goes wrong.', ru: 'Ошибаются только первые часы.' }, trap: true, say: { en: 'Then they would be 11 apart after one hour. Line 1 says 8.', ru: 'Тогда через час между ними было бы 11. А в строке 1 стоит 8.' } }
+  ]
+};
+
+// The steps that expect the widget's state, the hours gone, compared whole at «Проверить». The state the step's view laid
+// is «Лист пуст», with its words; a wrong state the module names gets its own; the first that matches.
+var STATES = {
+  'key-4': {
+    want: 7,
+    empty: { en: 'Tap «1 h ▶» until the clocks show 4:28 and 3:46.', ru: 'Нажимай «1 ч ▶», пока на часах не будет 4:28 и 3:46.' },
+    praise: { en: '4:28 and 3:46, just as Nils sees them! 7 hours have gone.', ru: '4:28 и 3:46 — всё сошлось! Прошло 7 часов.' },
+    wrong: [
+      { h: 5, text: { en: 'They are only 30 apart. Go on.', ru: 'Между ними только 30. Иди дальше.' } },
+      { h: 6, text: { en: 'They are 36 apart. One hour more.', ru: 'Между ними 36. Ещё один час.' } },
+      { h: 8, text: { en: 'They are 48 apart: one hour too many. Tap «◀ 1 h».', ru: 'Между ними 48: один час лишний. Нажми «◀ 1 ч».' } }
+    ],
+    otherwise: { en: 'Look at the last column: it must say 42.', ru: 'Смотри в последний столбик: там должно быть 42.' }
+  },
+  'box-1': {
+    want: 3,
+    empty: { en: 'Tap «1 h ▶» until 3 hours have gone.', ru: 'Нажимай «1 ч ▶», пока не пройдёт 3 часа.' },
+    praise: { en: '9 minutes!', ru: '9 минут!' },
+    wrong: [
+      { h: 1, text: { en: 'One hour has gone: 3 minutes apart. Go on.', ru: 'Прошёл один час: между ними 3 минуты. Иди дальше.' } },
+      { h: 2, text: { en: 'Two hours have gone: 6 minutes apart. One hour more.', ru: 'Прошло 2 часа: между ними 6 минут. Ещё один час.' } },
+      { h: 4, text: { en: 'That is one hour too many. Tap «◀ 1 h».', ru: 'Один час лишний. Нажми «◀ 1 ч».' } }
+    ],
+    otherwise: { en: 'Look at the first column: it must say 3.', ru: 'Смотри в первый столбик: там должно быть 3.' }
+  }
+};
+// The riddle: three friends, each a card with a number of minutes.
+var FRIENDS = [
+  { id: 'ada', n: 6, en: 'Ada: 6 minutes', ru: 'Ада: 6 минут' },
+  { id: 'ben', n: 9, en: 'Ben: 9 minutes', ru: 'Бен: 9 минут' },
+  { id: 'cleo', n: 3, en: 'Cleo: 3 minutes', ru: 'Клео: 3 минуты' }
+];
+// Узнай: four cards of tasks, two of today's class, the second and the fourth. The others are named by their lessons.
+var RECOG = [1, 3];
+var FIND = {
+  cards: [
+    { en: 'A lorry leaves at 6:00, 50 km in an hour. A car follows at 8:00, 75 km in an hour. When does it catch up?', ru: 'Грузовик выехал в 6:00, за час 50 км. Машина — за ним в 8:00, за час 75 км. Когда догонит?' },
+    { en: 'The kitchen clock gains 5 minutes each hour, the hall clock loses 3. Both were right at noon. When are they 40 minutes apart?', ru: 'Часы на кухне за час уходят вперёд на 5 минут, в зале — отстают на 3. В полдень они были верны. Когда они разойдутся на 40 минут?' },
+    { en: 'Today is Tuesday. Which day of the week will it be in 100 days?', ru: 'Сегодня вторник. Какой день недели будет через 100 дней?' },
+    { en: 'Two clocks were set right together. One gains 9 minutes each hour, the other 2. Now they show 5:45 and 5:10. What is the real time?', ru: 'Двое часов верно поставили вместе. За час одни спешат на 9 минут, другие на 2. На них 5:45 и 5:10. Который час на самом деле?' }
+  ],
+  empty: { en: 'Tap the two tasks that are like today’s.', ru: 'Нажми две задачи, похожие на сегодняшние.' },
+  wrong: {
+    0: { en: 'There a car catches up on the road, and no clock goes wrong. It is Towards and after.', ru: 'Там машина догоняет грузовик, а часы верны. Это «Навстречу и вдогонку».' },
+    2: { en: 'There the days go round, week after week. It is The remainder is enough.', ru: 'Там дни идут по кругу, неделя за неделей. Это «Остаток вместо числа».' }
+  },
+  missing: { en: 'One is found! One more is like it.', ru: 'Одна есть! Найди ещё одну такую же.' },
+  praise: { en: 'Yes! Two clocks go wrong at once: ask what one hour does to both.', ru: 'Да! Неверны и те и другие часы: спроси, что один час делает и с теми, и с другими.' }
+};
+var holds = function (list, n) { return (list || []).indexOf(n) >= 0; };
+// The signs of the lesson's class, as Узнай and the adult's card show them.
+var SIGNS = {
+  en: ['two clocks go wrong at once', 'both were right at one moment', 'after how many hours are they so far apart?', 'two wrong faces: what is the real time?'],
+  ru: ['неверны сразу двое часов', 'когда-то и те и другие были верны', 'через сколько часов они разойдутся на столько-то?', 'сколько времени на самом деле?']
+};
+
+// The dial of Сам, in CSS px, as `widgets` draws it for two clocks of which one is counted from: on a phone a panel of
+// 298 by 220, each clock 117 across, on an iPad 630 by 324, each 200; under a clock its name, and under the first the room
+// its buttons would take. The shares of a clock's size its face is laid by are the kind's; a face under 171 across writes
+// 12, 3, 6 and 9 alone.
+var DIAL = {
+  phone: { W: 298, H: 220, across: 117, x: [74.5, 223.5], y: 78.5, name: 159.5, text: 14 },
+  ipad: { W: 630, H: 324, across: 200, x: [191, 439], y: 128, name: 256, text: 16 }
+};
+var SH = { ring: 0.39, number: 0.07, markFrom: 0.455, markTo: 0.485, markW: 0.012, longL: 0.33, longW: 0.015, shortL: 0.22, shortW: 0.04, hub: 0.025 };
+var BTN_H = 36, EDGE = 4, LEAST_NUMBER = 12;
+var numberSize = function (z) { return Math.max(LEAST_NUMBER, SH.number * z); };
+var writes = function (z, h) { return h % 3 === 0 || SH.number * z >= LEAST_NUMBER; };
+var atAngle = function (c, a, d) { return { x: c.x + d * Math.sin(a), y: c.y - d * Math.cos(a) }; };
+var hourAngle = function (h) { return h * Math.PI / 6; };
+function geomDial(sc, phone) {
+  var S = phone ? DIAL.phone : DIAL.ipad;
+  return { W: S.W, H: S.H, clocks: sc.clocks.map(function (c, i) { return { id: c.id, t: c.t, name: c.name, centre: { x: S.x[i], y: S.y }, size: S.across, label: { x: S.x[i], y: S.name, size: S.text } }; }) };
+}
+// Where a clock's hands point at a time: each from the hub, the long hand a whole turn for each hour, the short
+// hand on its way between two numbers as the minutes go.
+function handsAt(c, t) {
+  var hourTurn = hourAngle((t[0] % 12) + t[1] / 60), minuteTurn = t[1] * Math.PI / 30;
+  return { short: atAngle(c.centre, hourTurn, SH.shortL * c.size), long: atAngle(c.centre, minuteTurn, SH.longL * c.size) };
+}
+// The sizes of the panel of two clocks that part, in CSS px, as `widgets` draws it: on a phone the two clocks stand one
+// over the other at the left, on an iPad side by side; at their right the two buttons over the table, whose every line
+// has its room from the start, so nothing moves as it fills.
+var DRIFT = {
+  phone: { W: 298, top: 6, across: 88, name: 12, named: 17, between: 4, aside: 10, table: 230, heading: 17, line: [14, 20], text: 14, btn: 68 },
+  ipad: { W: 630, top: 12, across: 180, name: 16, named: 24, between: 16, aside: 20, table: 240, heading: 24, line: [18, 26], text: 16, btn: 72 }
+};
+var HEAD = 12, UNDER = 6, BTN_GAP = 16;
+function geomDrift(sc, phone) {
+  var S = phone ? DRIFT.phone : DRIFT.ipad, d = sc.drift, n = phone ? 1 : 2, left = n * S.across + (n - 1) * S.between;
+  var wide = Math.min(S.table, S.W - 2 * EDGE - left - S.aside), x0 = (S.W - left - S.aside - wide) / 2;
+  var clocks = ['first', 'second'].map(function (id, i) {
+    var at = { x: x0 + S.across / 2 + (phone ? 0 : i * (S.across + S.between)), y: S.top + S.across / 2 + (phone ? i * (S.across + S.named + S.between) : 0) };
+    return { id: id, centre: at, size: S.across, name: { x: at.x, y: at.y + S.across / 2 + S.named / 2 } };
+  });
+  var end = clocks[1].centre.y + S.across / 2 + S.named, tx = x0 + left + S.aside, ty = S.top + BTN_H + UNDER, count = d.within + 1;
+  var line = Math.min(S.line[1], Math.max(S.line[0], (end - ty - S.heading) / count)), lines = [];
+  for (var h = 0; h < count; h++) { lines.push({ hours: h, box: { x: tx, y: ty + S.heading + h * line, w: wide, h: line } }); }
+  var table = { x: tx, y: ty, w: wide, h: S.heading + count * line }, mid = tx + wide / 2, btn = Math.min(S.btn, (wide - BTN_GAP) / 2);
+  return {
+    W: S.W, H: Math.max(end, table.y + table.h) + S.top, S: S, clocks: clocks, table: table, lines: lines, heading: { x: tx, y: ty, w: wide, h: S.heading }, text: Math.min(S.text, line - 2, (wide * 0.87 / 4 - 8) / (0.68 * 5)),
+    buttons: { back: { x: mid - BTN_GAP / 2 - btn, y: S.top, w: btn, h: BTN_H }, on: { x: mid + BTN_GAP / 2, y: S.top, w: btn, h: BTN_H } }
+  };
+}
+// The five cells of a line of the table: the hours gone, the right time, what each clock shows and the minutes between.
+function cellsOf(b) {
+  var hours = b.w * 0.13, each = (b.w - hours) / 4, out = [{ x: b.x, y: b.y, w: hours, h: b.h }];
+  for (var i = 0; i < 4; i++) { out.push({ x: b.x + hours + i * each, y: b.y, w: each, h: b.h }); }
+  return out;
+}
+
+class Component extends DCLogic {
+  fromAt(at) {
+    var mk = function (stage, step, more) { return Object.assign({ stage: stage, step: step, pick1: 'ada' }, more || {}); };
+    var A = {
+      'riddle': { stage: 'riddle' }, 'riddle-picked': { stage: 'riddle', pick1: 'ada' }, 'riddle-hint': { stage: 'riddle', hint: true },
+      'stages': mk('key', 2, { pop: 'stages' }),
+      'solo': mk('solo', 1), 'solo-wrong': mk('solo', 1, { tried: ['8:30'], opts: true }), 'solo-right': mk('solo', 1, { tried: ['8:30', '9:10'] }),
+      'recog': mk('recog', 1), 'recog-one': mk('recog', 1), 'recog-wrong': mk('recog', 1), 'recog-right': mk('recog', 1),
+      'box': mk('box', 1), 'box-wrong': mk('box', 1), 'box-hint': mk('box', 1, { hint: true }), 'box-why': mk('box', 1), 'box-trap': mk('box', 1, { explain: 1 }), 'box-right': mk('box', 1, { explain: 2 }),
+      'box-card': mk('box', 1, { ok: true, explain: 2, boxed: true }),
+      'end': mk('end', 1), 'end-stages': mk('end', 1, { pop: 'stages' }), 'end-adult': mk('end', 1, { pop: 'adult' })
+    };
+    if (A[at]) { return A[at]; }
+    // A step of Ключ or Развилка: as it opens, with its hint, or with an option picked.
+    var m = /^(key|fork)(?:-(\d))?(?:-(trap|half|sum|hint|right|wrong))?$/.exec(at);
+    if (!m) { return A.riddle; }
+    var step = Number(m[2] || 1), f = FORKS[m[1] + '-' + step], more = {};
+    if (m[3] === 'hint') { more.hint = true; }
+    else if (m[3] && f) { f.forEach(function (o, i) { if (o[m[3]]) { more.pick = i; } }); }
+    return mk(m[1], step, more);
+  }
+  // The places that open with hours let go by or cards tapped: the demo's, checked. Every other step opens on its view's state.
+  demoOf(at) {
+    var D = { 'key-4-wrong': 'wrong', 'key-4-right': 'right', 'recog-one': 'one', 'recog-wrong': 'wrong', 'recog-right': 'right', 'box-wrong': 'wrong', 'box-why': 'right', 'box-trap': 'right', 'box-right': 'right' };
+    return D[at] || null;
+  }
+  defaults() {
+    return { stage: 'riddle', step: 1, tool: 'pen', ink: {}, turns: {}, live: null, verdict: null, ok: false, wrongN: 0, pick1: null, pick: null, tried: [], rings: [], bad: [], opts: false, hint: false, explain: null, boxed: false, tech: null, pop: null, role: null, say: '' };
+  }
+  // A step done by a pick, not by a check, is done by what was picked, so that the pen, the undo and the clock's
+  // buttons stop on it as on a step a check found right.
+  cur() {
+    var s = Object.assign(this.defaults(), this.fromAt(this.props.at || 'riddle'), this.state || {});
+    if (s.stage === 'riddle') { s.ok = s.pick1 !== null; }
+    if (s.stage === 'solo') { s.ok = (s.tried || []).indexOf(SOLO_KEY) >= 0; }
+    var f = this.forkOf(s);
+    if (f && s.pick !== null) { s.ok = !!f[s.pick].right; s.role = f[s.pick].trap ? 'trap' : null; }
+    return s;
+  }
+  // The step's options picked in the tutor's panel: Ключ's steps but the fourth, and both of Развилка's.
+  forkOf(s) { return FORKS[s.stage + '-' + s.step] || null; }
+  put(patch) { this.setState(Object.assign({}, this.cur(), patch)); }
+  later(fn, ms) { this.timers = this.timers || []; this.timers.push(setTimeout(fn, ms)); }
+  phone() { return (this.props.device || 'ipad') === 'phone'; }
+  lang() { return this.props.lang === 'ru' ? 'ru' : 'en'; }
+  tx(x) { return pickLang(x, this.lang()); }
+
+  componentDidMount() {
+    var d = this.demoOf(this.props.at || 'riddle'), self = this;
+    if (d) { this.later(function () { self.runDemo(d, true); }, 80); }
+  }
+  componentWillUnmount() { (this.timers || []).forEach(function (t) { clearTimeout(t); }); }
+
+  // The parts of the panel in the sheet's own units, whatever the canvas's zoom.
+  measure(el) {
+    var R = el.getBoundingClientRect();
+    if (!R.width) { return null; }
+    var k = Number(el.getAttribute('data-w')) / R.width;
+    var sheet = el.closest('[data-sheet]') || el.parentElement;
+    var T = {};
+    sheet.querySelectorAll('[data-hit]').forEach(function (n) {
+      var id = n.getAttribute('data-hit');
+      if (!id) { return; }
+      var r = n.getBoundingClientRect();
+      T[id] = { x: (r.left - R.left) * k, y: (r.top - R.top) * k, w: r.width * k, h: r.height * k };
+    });
+    return T;
+  }
+
+  // The state the step open now expects, by its name, or null where it waits on a pick or on nothing.
+  stateKey(s) { var k = s.stage + '-' + s.step; return !s.boxed && STATES[k] ? k : null; }
+  // The widget's state now: the hours gone, with the minutes the two are supposed apart. An option picked lays its own; a
+  // step the child has not moved the clocks on yet stands on its view's state.
+  turnOf(s) {
+    var k = s.stage + '-' + s.step, f = this.forkOf(s), o = f && s.pick !== null ? f[s.pick] : null;
+    if (o && o.h !== undefined) { return { h: o.h, sup: o.sup || null }; }
+    return (s.turns || {})[s.stage] || { h: VIEW[k] || 0 };
+  }
+  // The widget takes a tap on its two buttons alone, on a step that expects its state: no clock and no line of the table
+  // takes one, and Сам's clocks only stand.
+  takesWidget(s, id) {
+    var sc = sceneOf(s);
+    return !!sc && !!sc.drift && !s.ok && !!this.stateKey(s) && (id === 'back' || id === 'on');
+  }
+  tapPart(id) {
+    var s = this.cur(), ui = UI[this.lang()], sc = sceneOf(s);
+    if (!this.takesWidget(s, id)) { return; }
+    var h = this.turnOf(s).h + (id === 'back' ? -1 : 1);
+    // A hop past the start or the table's last line is refused, and the widget says so in a line over the panel's foot.
+    if (h < 0) { this.put({ say: ui.before }); return; }
+    if (h > sc.drift.within) { this.put({ say: ui.farDrift(sc.drift.within) }); return; }
+    var turns = Object.assign({}, s.turns); turns[s.stage] = { h: h };
+    this.put({ turns: turns, say: '', verdict: null, role: null });
+  }
+  // A stage entered afresh starts clean: the widget's state and the ink.
+  cleared(s, stage) {
+    var out = {};
+    ['turns', 'ink'].forEach(function (k) { out[k] = Object.assign({}, s[k]); out[k][stage] = k === 'turns' ? null : []; });
+    return out;
+  }
+  // The sheet's Undo takes the last stroke alone, no turn of the clocks.
+  undo() {
+    var s = this.cur(), st = s.stage;
+    if (s.ok) { return; }
+    var all = Object.assign({}, s.ink); all[st] = (s.ink[st] || []).slice(0, -1);
+    this.put({ ink: all });
+  }
+
+  // The demo's hours and picks: a mistake worth seeing, or the right ones.
+  runDemo(kind, check) {
+    var s = this.cur(), wrong = kind === 'wrong', f = this.forkOf(s);
+    if (f) { var at = 0; f.forEach(function (o, i) { if (wrong ? o.trap : o.right) { at = i; } }); this.put({ pick: at }); return; }
+    var WRONG = { 'key-4': 8, 'box-1': 2 };
+    var patch = { verdict: null, ok: false, role: null, say: '', bad: [] }, k = this.stateKey(s), turns = Object.assign({}, s.turns);
+    if (k) { turns[s.stage] = { h: wrong ? WRONG[k] : STATES[k].want }; patch.turns = turns; }
+    if (s.stage === 'recog') { patch.rings = { one: [1], wrong: [1, 0], right: RECOG }[kind]; }
+    if (s.stage === 'solo') { patch.tried = wrong ? ['8:30'] : [SOLO_KEY]; }
+    else if (check) { Object.assign(patch, this.judgeStep(Object.assign({}, s, patch))); }
+    this.put(patch);
+  }
+
+  // The verdict on a step that expects the widget's state: the hours gone, compared whole; nothing is corrected.
+  judgeStep(s) {
+    var ui = UI[this.lang()], self = this;
+    if (s.stage === 'recog') {
+      var bad = s.rings.filter(function (n) { return RECOG.indexOf(n) < 0; });
+      var no = function (t) { return { verdict: { kind: 'no', title: ui.notYet, text: self.tx(t) }, ok: false, bad: bad, wrongN: (s.wrongN || 0) + 1 }; };
+      if (!s.rings.length) { return { verdict: { kind: 'info', title: ui.empty, text: this.tx(FIND.empty) }, bad: [] }; }
+      if (bad.length) { return no(FIND.wrong[bad[0]]); }
+      return s.rings.length < RECOG.length ? no(FIND.missing) : { verdict: { kind: 'ok', title: ui.correct, text: this.tx(FIND.praise) }, ok: true, bad: [] };
+    }
+    var k = this.stateKey(s), sk = STATES[k], got = this.turnOf(s).h;
+    if (got === (VIEW[k] || 0)) { return { verdict: { kind: 'info', title: ui.empty, text: this.tx(sk.empty) } }; }
+    if (got === sk.want) { return { verdict: { kind: 'ok', title: ui.correct, text: this.tx(sk.praise) }, ok: true, role: null }; }
+    var nm = sk.wrong.filter(function (w) { return w.h === got; })[0];
+    return { verdict: { kind: 'no', title: ui.notYet, text: this.tx(nm ? nm.text : sk.otherwise) }, ok: false, role: nm && nm.trap ? 'trap' : null, wrongN: (s.wrongN || 0) + 1 };
+  }
+
+  inkDown = (e) => {
+    var el = e.currentTarget;
+    this.inkEl = el;
+    var r = el.getBoundingClientRect();
+    var k = Number(el.getAttribute('data-w')) / r.width;
+    var p = [(e.clientX - r.left) * k, (e.clientY - r.top) * k];
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
+    var s = this.cur();
+    if (s.tool === 'eraser') { this.erasing = { r: r, k: k }; this.eraseAt(p); return; }
+    this.ink = { r: r, k: k, pts: [p] };
+    this.setState(Object.assign({}, s, { live: toD(this.ink.pts) }));
+  };
+  inkMove = (e) => {
+    if (this.erasing) { var er = this.erasing; this.eraseAt([(e.clientX - er.r.left) * er.k, (e.clientY - er.r.top) * er.k]); return; }
+    var ink = this.ink;
+    if (!ink) { return; }
+    var p = [(e.clientX - ink.r.left) * ink.k, (e.clientY - ink.r.top) * ink.k];
+    var l = ink.pts[ink.pts.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 1.5) { return; }
+    ink.pts.push(p);
+    this.setState(Object.assign({}, this.cur(), { live: toD(ink.pts) }));
+  };
+  // A press released within 10 px over a part that takes a tap now is a tap, with no stroke: the widget's move. Anything else is a stroke, scratch: no step of this lesson reads the pen.
+  // Of the parts a tap may take, the one whose box, grown to 24 by 24 where it is smaller, holds the press and
+  // whose middle is nearest — so of two gaps' turned frames whose boxes overlap, the one the press is nearer.
+  inkUp = () => {
+    if (this.erasing) { this.erasing = null; return; }
+    var ink = this.ink;
+    if (!ink) { return; }
+    this.ink = null;
+    var s = this.cur(), self = this;
+    var st = mk(ink.pts);
+    var T = this.inkEl && this.measure(this.inkEl);
+    if (Math.max(st.bb[2] - st.bb[0], st.bb[3] - st.bb[1]) < 10) {
+      var q = ink.pts[0];
+      var takes = function (id) { return self.takesWidget(s, id); };
+      var best = null, bd = Infinity;
+      Object.keys(T || {}).filter(takes).forEach(function (id) {
+        var r = T[id], px = Math.max(0, (24 - r.w) / 2), py = Math.max(0, (24 - r.h) / 2);
+        if (q[0] < r.x - px || q[0] > r.x + r.w + px || q[1] < r.y - py || q[1] > r.y + r.h + py) { return; }
+        var dd = Math.hypot(q[0] - (r.x + r.w / 2), q[1] - (r.y + r.h / 2));
+        if (dd < bd) { bd = dd; best = id; }
+      });
+      if (best) { this.setState(Object.assign({}, s, { live: null })); this.tapPart(best); return; }
+    }
+    var all = Object.assign({}, s.ink); all[s.stage] = (all[s.stage] || []).concat([st]);
+    this.setState(Object.assign({}, s, { ink: all, live: null }));
+  };
+  eraseAt(p) {
+    var s = this.cur();
+    if (s.ok) { return; }
+    var list = s.ink[s.stage] || [];
+    var keep = list.filter(function (st) { return !st.pts.some(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) < 12; }); });
+    if (keep.length !== list.length) { var all = Object.assign({}, s.ink); all[s.stage] = keep; this.setState(Object.assign({}, s, { ink: all })); }
+  }
+
+  renderVals() {
+    var self = this;
+    var phone = this.phone(), lang = this.lang(), ui = UI[lang], ru = lang === 'ru';
+    var tx = function (x) { return pickLang(x, lang); };
+    var s = this.cur();
+    var set = function (patch) { self.put(patch); };
+    // Сам's fourth task, the twin of clocks-hill-hut-two-slow: its options, key and traps with the task's own words, and
+    // its ladder — the task's leading question, then the mockup's own two rungs.
+    var ANS = ['9:10', '7:10', '8:50', '8:30', '8:10'], KEY = SOLO_KEY;
+    var TRAP = {
+      '7:10': { en: 'Go back to the morning now.', ru: 'Теперь вернись к утру.' },
+      '8:50': { en: 'The wooden clock is not right either.', ru: 'Деревянные тоже идут неверно.' },
+      '8:30': { en: 'Both clocks lose, so both are behind.', ru: 'Отстают и те и другие.' },
+      '8:10': { en: 'Past a whole hour, the hour changes.', ru: 'После целого часа меняется и час.' }
+    };
+    var RUNG = [
+      { en: 'Is the real time in the evening earlier or later than what the two clocks show?', ru: 'Вечером на самом деле раньше или позже, чем показывают эти часы?' },
+      { en: 'How many minutes apart are the two clocks? And how many does one hour bring?', ru: 'Сколько минут между часами сейчас? А сколько набирается за один час?' },
+      { en: 'Find how many hours have gone. Put the wooden clock right, then go back by those hours.', ru: 'Узнай, сколько часов прошло. Исправь деревянные часы, а потом вернись на столько часов назад.' }
+    ];
+    var tried = s.tried || [], lastTry = tried[tried.length - 1];
+    if (s.stage === 'riddle') {
+      var picked = FRIENDS.filter(function (f) { return f.id === s.pick1; })[0];
+      s.verdict = picked ? { kind: 'keep', title: ui.kept, text: ui.keptLine(picked.n + (ru ? (picked.n === 3 ? ' минуты' : ' минут') : ' minutes')) } : null;
+    }
+    if (s.stage === 'solo') {
+      var wrongs = tried.filter(function (x) { return x !== KEY; });
+      s.wrongN = wrongs.length;
+      s.verdict = lastTry === undefined ? null : (s.ok ? { kind: 'ok', title: ui.correct, text: tx({ en: '9:10! 30 minutes apart, 3 every hour. Now it is really 7:10, and 10 hours before that it was 9:10.', ru: '9:10! Между часами 30 минут, за час набирается 3. Сейчас на самом деле 7:10, а 10 часов назад было 9:10.' }) }
+        : { kind: 'no', title: ui.notYet, text: ui.tried(lastTry) + tx(TRAP[lastTry]), rung: { label: ui.rung(Math.min(wrongs.length, 3)), text: tx(RUNG[Math.min(wrongs.length, 3) - 1]) } });
+    }
+
+    var L = phone ? {
+      w: 390, h: 844, barW: 358, sheetScroll: 'auto', sheetX: 68, sheetY: 72, sheetW: 306, sheetH: 430, pad: 12, gap: 10, dot: '16px 16px',
+      paperPad: '10px 12px', paperGap: 6, stmt: 16, instr: 13.5, instrIcon: 14, instrMin: 18, lineMargin: '0 -8px',
+      panelX: 0, panelY: 514, panelW: 390, panelH: 330, panelPad: 16, panelRadius: '28px 28px 0 0',
+      toolX: 8, toolY: 170, wGap: 8, wPad: '10px 6px 8px', optsRight: 72, optsW: 210, optGap: 4, optSize: 40, inkW: 2.4,
+      thumbGap: 8, thumbPad: '10px 12px', thumbFont: 14, signFont: 12.5, trickW: 282, trickPad: 14, trickTitle: 22, trickHand: 19, avatar: 36, bubbleFont: 15, choiceH: 40, choicePad: '8px 12px',
+      endCircle: 48, endTitleMt: 12, endTitleH: 32, endTitleF: 26, endGap: 18, scrim: 'rgba(0,0,0,0.25)'
+    } : {
+      w: 1194, h: 834, barW: 700, sheetScroll: 'hidden', sheetX: 84, sheetY: 78, sheetW: 678, sheetH: 740, pad: 24, gap: 18, dot: '24px 24px',
+      paperPad: '14px 18px', paperGap: 8, stmt: 24, instr: 16, instrIcon: 17, instrMin: 22, lineMargin: '0',
+      panelX: 778, panelY: 78, panelW: 400, panelH: 740, panelPad: 20, panelRadius: '28px',
+      toolX: 16, toolY: 318, wGap: 16, wPad: '18px 16px 16px', optsRight: 76, optsW: 240, optGap: 6, optSize: 48, inkW: 3,
+      thumbGap: 14, thumbPad: '16px 18px', thumbFont: 17, signFont: 14, trickW: 470, trickPad: 22, trickTitle: 28, trickHand: 24, avatar: 44, bubbleFont: 16.5, choiceH: 48, choicePad: '11px 14px',
+      endCircle: 56, endTitleMt: 14, endTitleH: 36, endTitleF: 30, endGap: 28, scrim: 'transparent'
+    };
+
+    var DESC = [
+      { en: 'tap a friend, as you think — no score', ru: 'кто прав, как думаешь? — без оценки' },
+      { en: 'two wrong clocks: find the real time', ru: 'двое неверных часов: сколько времени' },
+      { en: 'both run ahead — what changes?', ru: 'спешат и те и другие: что изменится' },
+      { en: 'tasks on the sheet, a ladder of hints', ru: 'задачи на листе, лесенка подсказок' },
+      { en: 'find tasks like today’s, without solving', ru: 'найди похожие задачи, не решая' },
+      { en: 'the riddle again: go by hours, and why', ru: 'снова загадка: иди по часам, объясни' }
+    ];
+    var CHIP = [{ bg: '#FFF0E0', fg: '#A14700' }, { bg: '#E5F0FF', fg: '#0058B8' }, { bg: '#E5F0FF', fg: '#0058B8' }, { bg: '#E3F5E8', fg: '#1F7A35' }, { bg: '#E3F5E8', fg: '#1F7A35' }, { bg: '#F1EBFD', fg: '#5B2FB0' }];
+    var ST = ['riddle', 'key', 'fork', 'solo', 'recog', 'box'].map(function (k, j) { return { key: k, name: ui.stages[j], desc: tx(DESC[j]), mins: ui.mins([2, 5, 2, 4, 1, 1][j]), chip: CHIP[j] }; });
+    var idx = 6;
+    for (var i = 0; i < ST.length; i++) { if (ST[i].key === s.stage) { idx = i; } }
+    var isEnd = s.stage === 'end';
+    var cur = isEnd ? null : ST[idx];
+
+    // A hint shows a part by the widget's highlight: a clock, a line of the table or a button.
+    var POINT = { 'key-2': ['first', 'second'], 'key-3': ['line-1'], 'key-4': ['on'], 'key-5': ['first'], 'fork-1': ['first', 'second'], 'fork-2': ['line-4'], 'box-1': ['on'] };
+    var pointAt = s.hint && !s.ok ? (POINT[s.stage + '-' + s.step] || []) : [];
+    var plain = function (t) { return [{ t: t, hit: '' }]; };
+
+    var stateNow = this.stateKey(s);
+    var drawStage = !isEnd && s.stage !== 'riddle' && s.stage !== 'recog' && !(s.stage === 'box' && s.boxed);
+    var v = {
+      stageLine: isEnd ? ui.doneLine : ui.stageOf(cur.name, idx + 1),
+      dots: ST.map(function (x, j) { return { w: j === idx ? 22 : 14, bg: j < idx ? '#34C759' : (j === idx ? '#0071E3' : 'rgba(118,118,128,0.24)') }; }),
+      stagesOpen: s.pop === 'stages' ? 'true' : 'false',
+      toggleStages: function () { set({ pop: s.pop === 'stages' ? null : 'stages' }); },
+      openAdult: function () { set({ pop: 'adult' }); },
+      closePop: function () { set({ pop: null }); },
+      restart: function () { self.setState(Object.assign(self.defaults(), { stage: 'riddle' })); },
+      canDraw: drawStage, cursor: s.tool === 'eraser' ? 'cell' : 'crosshair',
+      inkAria: stateNow ? tx({ en: 'Sheet: the pen is a draft; the buttons take both clocks on or back by an hour', ru: 'Лист: перо — черновик; кнопки ведут и те и другие часы на час вперёд или назад' }) : tx({ en: 'Sheet: the pen is a draft', ru: 'Лист: перо — черновик' }),
+      pen: function () { set({ tool: 'pen' }); }, eraser: function () { set({ tool: 'eraser' }); },
+      penOn: s.tool === 'pen' ? 'true' : 'false', eraserOn: s.tool === 'eraser' ? 'true' : 'false',
+      penBg: s.tool === 'pen' ? '#0071E3' : 'transparent', penFg: s.tool === 'pen' ? '#FFFFFF' : '#1D1D1F',
+      eraserBg: s.tool === 'eraser' ? '#0071E3' : 'transparent', eraserFg: s.tool === 'eraser' ? '#FFFFFF' : '#1D1D1F',
+      undo: function () { self.undo(); },
+      demoWrong: function () { self.runDemo('wrong', false); },
+      demoRight: function () { self.runDemo('right', false); },
+      paths: (s.ink[s.stage] || []).map(function (st) { return { d: st.d }; }),
+      hasLive: !!s.live, live: s.live || '',
+      showPaper: !isEnd, chip: cur ? { text: cur.name, bg: cur.chip.bg, fg: cur.chip.fg } : { text: '', bg: '', fg: '' },
+      showLadder: false, ladderText: '', ladder: [], segs: [], hasInstr: true, instr: '',
+      showFigure: false, showThumbs: false, thumbs: [], thumbCols: '1fr', showSigns: false, signs: [],
+      showTrick: false, widgetAria: '', isEnd: isEnd, notEnd: !isEnd, showOpts: false, optsOpen: false, optsOpenAttr: 'false', opts: [], toggleOpts: null,
+      doneChips: ST.map(function (x) { return { text: x.name }; }),
+      cueSub: isEnd ? ui.endLead : ui.leads(cur.name),
+      showSteps: false, stepText: ui.stepOf(s.step), stepBars: [], role: '', roleBg: '#E5F0FF', roleFg: '#0058B8', trapAlone: false,
+      bubbles: [], callAdult: false,
+      pointing: false, pointText: '', hasChoices: false, choicesCaption: '', hasCaption: true, choicesDir: 'column', choicesFlex: 'none', choicesAlign: 'left', choices: []
+    };
+
+    var choice = function (text, picked, state, pick) {
+      var c = { bg: '#FFFFFF', fg: '#1D1D1F', ring: 'inset 0 0 0 1px #D1D1D6' };
+      if (picked && state === 'right') { c = { bg: '#E3F5E8', fg: '#1F5F2C', ring: 'inset 0 0 0 2px #248A3D' }; }
+      if (picked && state === 'wrong') { c = { bg: '#FFF1EB', fg: '#9F2A00', ring: 'inset 0 0 0 2px #C93400' }; }
+      if (picked && state === 'neutral') { c = { bg: '#E5F0FF', fg: '#0058B8', ring: 'inset 0 0 0 2px #0071E3' }; }
+      return { text: text, pick: pick, pressed: picked ? 'true' : 'false', bg: c.bg, fg: c.fg, ring: c.ring };
+    };
+    var steps = function (at) {
+      v.showSteps = true;
+      var trap = s.role === 'trap';
+      v.role = trap ? ui.trap : ui.roles[at - 1];
+      v.roleBg = trap ? '#FFF1EB' : '#E5F0FF'; v.roleFg = trap ? '#C93400' : '#0058B8';
+      v.stepBars = ui.roles.map(function (x, j) { return { bg: j < at ? '#0071E3' : 'rgba(118,118,128,0.24)' }; });
+    };
+
+    var sc = sceneOf(s);
+    var cue = [], hintText = '', nextLabel = ui.next, nextOff = false, afterOk = [];
+    // Numbers and times to pick stand side by side in one row, so that on a phone the clocks, the table and they all are
+    // in sight together; reasons in words stand one a line.
+    var numbers = function (f) {
+      var words = typeof f[0].text !== 'string';
+      v.hasChoices = true; v.hasCaption = !phone && !words; v.choicesDir = words ? 'column' : 'row'; v.choicesFlex = words ? 'none' : '1 1 0'; v.choicesAlign = words ? 'left' : 'center';
+      v.choices = f.map(function (o, j) { return choice(tx(o.text), s.pick === j, o.right ? 'right' : 'wrong', function () { if (s.ok) { return; } set({ pick: j, verdict: null, hint: false }); }); });
+      if (s.pick !== null) { afterOk.push(tx(f[s.pick].say)); }
+    };
+    var thumb = function (hit, text, on, ring, pick) {
+      return { hit: hit, text: text, pressed: on ? 'true' : 'false', ring: on ? ring : '0 0 0 0.5px rgba(0,0,0,0.12)', pick: pick };
+    };
+    var RIDDLE = { en: 'Nils sets two clocks right at 11:00. Each hour the first gains 2 minutes, the second loses 1. How many minutes apart are they after 3 hours?', ru: 'В 11:00 Нильс верно ставит двое часов. За час первые уходят вперёд на 2 минуты, вторые отстают на 1. На сколько минут они разойдутся за 3 часа?' };
+
+    if (s.stage === 'riddle') {
+      v.segs = plain(tx(RIDDLE));
+      v.instr = tx({ en: 'Tap the friend you agree with.', ru: 'Нажми на того, с кем согласишься.' });
+      cue = [tx({ en: 'Nils mends old clocks. Today two of them go wrong at once, each in its own way. Which friend is right? Just guess — there is no score.', ru: 'Нильс чинит старые часы. Сегодня неверны сразу двое, и каждые по-своему. Кто из друзей прав? Просто угадай — здесь нет оценки.' })];
+      v.showThumbs = true;
+      v.thumbs = FRIENDS.map(function (f) { return thumb(f.id, tx(f), s.pick1 === f.id, '0 0 0 3px #0071E3', function () { set({ pick1: s.pick1 === f.id ? null : f.id }); }); });
+      nextOff = !s.ok;
+      hintText = tx({ en: 'What do the two clocks show at 12:00, after one hour?', ru: 'Что покажут те и другие часы в 12:00, через один час?' });
+    }
+
+    if (s.stage === 'key') {
+      v.segs = plain(tx({ en: 'Nils sets two more clocks right at 9:00. Each hour the first gains 4 minutes, the second loses 2. In the afternoon they show 4:28 and 3:46. What is the real time?', ru: 'В 9:00 Нильс верно ставит ещё двое часов. За час первые уходят вперёд на 4 минуты, вторые отстают на 2. Днём на них 4:28 и 3:46. Который час на самом деле?' }));
+      var KS = [
+        { instr: { en: 'How far is it from 3:46 to 4:28?', ru: 'Сколько минут от 3:46 до 4:28?' }, cue: { en: 'On the sheet it is still 9:00. Later both clocks are wrong, so believe neither. How big is the gap between them?', ru: 'На листе пока 9:00. А днём неверны и те и другие. Сколько же минут между ними? Выбери число.' }, hint: { en: 'From 3:46 to 4:46 is a whole hour. How much earlier is 4:28?', ru: 'От 3:46 до 4:46 — целый час. А 4:28 на сколько раньше?' }, caption: { en: 'Minutes between them', ru: 'Между ними, минут' } },
+        { instr: { en: 'How far apart after one hour?', ru: 'Сколько между ними через час?' }, cue: { en: 'The 42 minutes did not come at once. Start again from 9:00: what does one hour do to both clocks? Pick a number, and the hour goes by.', ru: '42 минуты набрались не сразу. Начни снова с 9:00: что один час делает и с теми, и с другими? Выбери число — и час пройдёт.' }, hint: { en: 'What does the first clock show at 10:00? And the second?', ru: 'Что в 10:00 покажут первые часы? А вторые?' }, caption: { en: 'Minutes apart after one hour', ru: 'Через час между ними, минут' } },
+        { instr: { en: 'After how many hours is it 42?', ru: 'Через сколько часов будет 42?' }, cue: { en: 'One hour puts 6 minutes between them, and every hour brings 6 more. Work it out first, then we let the hours go by.', ru: 'Через час между ними 6 минут, и каждый час добавляет ещё 6. Сначала посчитай, а потом проверим по часам.' }, hint: { en: 'Count in sixes: 6, 12, 18 and on to 42.', ru: 'Считай шестёрками: 6, 12, 18 — и так до 42.' }, caption: { en: 'Hours gone', ru: 'Прошло часов' } },
+        { instr: { en: 'Tap «1 h ▶» until they are 42 apart.', ru: 'Нажимай «1 ч ▶» до 42 минут.' }, cue: { en: 'Is it really 7? Let the hours go by. The last column of the table says how far apart the clocks are.', ru: 'Точно 7? Пусть часы идут. Последний столбик таблицы говорит, сколько минут между ними.' }, hint: { en: 'Every tap brings 6 minutes more. Stop when the last column says 42.', ru: 'Каждое нажатие — ещё 6 минут. Остановись, когда в конце строки будет 42.' } },
+        { instr: { en: 'So what is the real time?', ru: 'Который час на самом деле?' }, cue: { en: 'Now put each clock right by itself: the first ran ahead, the second fell behind. Both must give the same time.', ru: 'Исправь каждые часы отдельно: первые ушли вперёд, вторые отстали. Время должно выйти одно и то же.' }, hint: { en: 'How far ahead is the first clock after 7 hours? Take that off 4:28.', ru: 'На сколько минут первые ушли вперёд за 7 часов? Вычти это из 4:28.' }, caption: { en: 'The real time', ru: 'На самом деле' } }
+      ];
+      var ks = KS[s.step - 1];
+      v.instr = tx(ks.instr); cue = [tx(ks.cue)]; hintText = tx(ks.hint);
+      steps(s.step);
+      if (self.forkOf(s)) { v.choicesCaption = tx(ks.caption); numbers(self.forkOf(s)); }
+      nextLabel = s.step < 5 ? ui.nextStep : ui.next;
+    }
+
+    if (s.stage === 'fork') {
+      v.segs = plain(tx({ en: 'Two more clocks are set right at 8:00. Both gain: each hour the first 11 minutes, the second 3. How far apart are they after 4 hours?', ru: 'Ещё двое часов верно поставили в 8:00. За час первые уходят вперёд на 11 минут, вторые — на 3. На сколько минут они разойдутся за 4 часа?' }));
+      if (s.step === 1) {
+        v.instr = tx({ en: 'Pick a number: the table writes it down.', ru: 'Выбери число для таблицы.' });
+        cue = [tx({ en: 'Look out: this time both clocks run ahead! What does one hour do to them? Try every number you like.', ru: 'Осторожно: теперь вперёд уходят и те и другие! Что с ними делает один час? Можно попробовать каждое число.' })];
+        hintText = tx({ en: 'After one hour they show 9:11 and 9:03. How far apart is that?', ru: 'Через час на них 9:11 и 9:03. Сколько минут между ними?' });
+        v.choicesCaption = tx({ en: 'Minutes apart after 4 hours', ru: 'Через 4 часа между ними, минут' });
+      } else {
+        v.instr = tx({ en: 'Why take away 3, and not add it?', ru: 'Почему 11 минус 3, а не плюс 3?' });
+        cue = [tx({ en: 'Before, you added 4 and 2. Here 3 is taken from 11. What has changed?', ru: 'Раньше 4 и 2 складывали. А здесь из 11 вычли 3. Что изменилось?' })];
+        hintText = tx({ en: 'Read the last line: the right time first, then what each clock shows.', ru: 'Прочитай последнюю строку: сначала верное время, потом те и другие часы.' });
+      }
+      numbers(self.forkOf(s));
+      nextLabel = s.step === 1 ? ui.nextStep : ui.next;
+    }
+
+    if (s.stage === 'solo') {
+      // On a phone the answer's button lies over the sheet's foot: the sheet scrolls past it.
+      if (phone) { L.lineMargin = '0 -8px 62px'; }
+      v.showLadder = true; v.ladderText = ui.taskOf;
+      v.ladder = [0, 1, 2, 3].map(function (j) { return { bg: j === 3 ? '#0071E3' : '#34C759', ring: 'none' }; });
+      v.segs = plain(tx({ en: 'Two clocks hang in an empty hut on a hill. The wooden clock loses 2 minutes each hour, and the glass clock loses 5. One morning Kofi climbed up, set both clocks right at the same moment and went home. In the evening of the same day, Mina looks in and sees what the picture shows. At what time did Kofi set the clocks?', ru: 'В пустой хижине на холме висят двое часов. Деревянные за каждый час отстают на 2 минуты, а стеклянные — на 5. Однажды утром Кофи поднялся туда, в один и тот же момент верно поставил те и другие и ушёл домой. Вечером того же дня в хижину заглянула Мина и увидела то, что на картинке. Во сколько Кофи поставил часы?' }));
+      v.instr = tx({ en: 'Write as you like: it is all notes.', ru: 'Пиши как удобно: это черновик.' });
+      cue = [tx({ en: 'Your turn. The pen is yours for notes. The answer goes in the blue button.', ru: 'Твоя очередь. Ручкой можно писать черновик. Ответ — в синей кнопке.' })];
+      nextOff = !s.ok;
+      v.showOpts = true; v.optsOpen = !!s.opts; v.optsOpenAttr = s.opts ? 'true' : 'false';
+      v.toggleOpts = function () { set({ opts: !s.opts }); };
+      v.opts = ANS.map(function (n) {
+        var was = tried.indexOf(n) >= 0, right = was && n === KEY, bad = was && !right, off = s.ok || bad;
+        return {
+          label: n, pressed: was ? 'true' : 'false', off: off ? 'true' : 'false', cursor: off ? 'default' : 'pointer',
+          bg: right ? '#248A3D' : (bad ? '#FFF1E6' : '#FFFFFF'), fg: right ? '#FFFFFF' : (bad ? '#A04100' : '#1D1D1F'),
+          ring: right ? 'none' : (bad ? 'inset 0 0 0 2px #FF9500' : '0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.08)'),
+          strike: bad ? 'line-through' : 'none',
+          pick: function () { if (off) { return; } set({ tried: tried.concat([n]), hint: false }); }
+        };
+      });
+      hintText = tx({ en: 'Trick: One minute together. What does one hour do to both clocks?', ru: 'Приём «Одна минута вместе»: что один час делает и с теми, и с другими часами?' });
+      if (s.ok) {
+        v.hasChoices = true; v.choicesCaption = ui.which;
+        var TECH = [['one-minute-together', { en: 'One minute together', ru: 'Одна минута вместе' }], ['work-backwards', { en: 'Work backwards', ru: 'Иди с конца' }], ['make-a-table', { en: 'Make a table', ru: 'Составь таблицу' }]];
+        v.choices = TECH.map(function (t) { return choice(tx(t[1]), s.tech === t[0], 'neutral', function () { set({ tech: t[0] }); }); });
+        if (s.tech) { cue = [tx({ en: 'Good. That trick goes with you to the next task.', ru: 'Хорошо. Этот приём пойдёт с тобой в следующую задачу.' })]; }
+      }
+    }
+
+    if (s.stage === 'recog') {
+      v.segs = plain(tx({ en: 'Which two tasks are like today’s?', ru: 'Какие две задачи похожи на сегодняшние?' }));
+      v.instr = tx({ en: 'Tap both. No need to solve them.', ru: 'Нажми обе. Решать не нужно.' });
+      v.showThumbs = true;
+      if (!phone) { v.thumbCols = '1fr 1fr'; }
+      v.thumbs = FIND.cards.map(function (t, j) {
+        return thumb('th' + j, tx(t), holds(s.rings, j), holds(s.bad, j) ? '0 0 0 3px #FF9F0A' : '0 0 0 3px #1D8F4E', function () { if (s.ok) { return; } set({ rings: holds(s.rings, j) ? s.rings.filter(function (x) { return x !== j; }) : s.rings.concat([j]), verdict: null, bad: [] }); });
+      });
+      cue = [tx({ en: 'Two of the four are like today’s. Tap both, then Check.', ru: 'Из четырёх задач две похожи на сегодняшние. Нажми обе, потом «Проверить».' })];
+      hintText = tx({ en: 'Where do two things go wrong at once?', ru: 'Где сразу двое ошибаются?' });
+      if (s.ok) { v.showSigns = true; v.signs = tx(SIGNS).map(function (t) { return { text: t }; }); }
+    }
+
+    if (s.stage === 'box') {
+      // The lesson's file cannot name the riddle's guess: Шкатулка does not recall it. Its steps have no role, so
+      // `app` shows them no step bar; a trap turns the chip «Ловушка» on alone.
+      if (!s.boxed) {
+        v.segs = plain(tx(RIDDLE));
+        v.instr = tx({ en: 'Tap «1 h ▶» until 3 hours have gone.', ru: 'Пусть пройдёт 3 часа.' });
+        cue = [tx({ en: 'The riddle again! Now you have the clocks and the table. Go on hour by hour: what does each hour bring?', ru: 'Снова загадка! Теперь есть часы и таблица. Иди час за часом и смотри, сколько минут добавляет каждый.' })];
+        hintText = tx({ en: 'The first column of the table counts the hours. Stop at 3.', ru: 'Часы считает первый столбик таблицы. Остановись на 3.' });
+        if (s.ok) {
+          // The reason is a step of its own, a fork of words: the praise of the clocks goes before it.
+          v.instr = tx({ en: 'Why are they 9 minutes apart?', ru: 'Почему между ними 9 минут?' });
+          cue = [tx({ en: '9 minutes! Why? Tell your grown-up — or choose the reason.', ru: '9 минут! Почему? Расскажи взрослому — или выбери причину.' })];
+          s.verdict = null;
+          v.hasChoices = true; v.choicesCaption = ui.whyCaption; v.hasCaption = !phone;
+          var EX = [
+            [{ en: 'The second catches up 1 minute each hour.', ru: 'Вторые каждый час догоняют на 1 минуту.' }, 'wrong'],
+            [{ en: 'The first runs ahead 2 minutes each hour.', ru: 'Первые каждый час уходят на 2 минуты.' }, 'wrong'],
+            [{ en: 'One hour brings 2 and 1: 3 minutes.', ru: 'За час набирается 2 и ещё 1: 3 минуты.' }, 'right'],
+            [{ en: 'My grown-up knows why already', ru: 'Взрослый уже знает почему' }, 'right']
+          ];
+          v.choices = EX.map(function (e, j) { return choice(tx(e[0]), s.explain === j, e[1], function () { set({ explain: j }); }); });
+          if (s.explain === 0) { afterOk.push(tx({ en: 'It falls behind, so the gap grows. Line 1 of the table says 3.', ru: 'Они отстают, и разница только растёт. В строке 1 таблицы — 3.' })); }
+          if (s.explain === 1) { s.role = 'trap'; afterOk.push(tx({ en: 'That alone makes only 6. The second clock goes wrong too.', ru: 'Так выйдет только 6. Но и вторые часы идут неверно.' })); }
+          if (s.explain >= 2) { afterOk.push(tx({ en: 'That’s it! 3 minutes each hour, 3 hours: 9. Always ask what one hour does to both.', ru: 'Вот так! По 3 минуты за час, 3 часа — 9. Всегда спрашивай, что один час делает и с теми, и с другими.' })); }
+          nextLabel = ui.toBox;
+          nextOff = !(s.explain >= 2);
+        }
+      } else {
+        sc = null;
+        v.segs = plain(tx({ en: 'Your trick box', ru: 'Твоя шкатулка приёмов' }));
+        v.hasInstr = false;
+        v.showTrick = true;
+        cue = [tx({ en: 'A trick for your box: one minute together. When two change at once, ask what one minute or one hour does to both.', ru: 'Приём в шкатулку: одна минута вместе. Когда меняются сразу двое, спроси, что одна минута или один час делает с обоими.' })];
+      }
+    }
+
+    // The panel of the two clocks that part, or of Сам's dial, laid from its geometry and what the lesson asks of it now.
+    var G = { W: 0, H: 0, paths: [], texts: [], buttons: [], marks: [], hasSay: false, say: '' };
+    if (sc) {
+      var g = sc.drift ? geomDrift(sc, phone) : geomDial(sc, phone);
+      v.showFigure = true;
+      var by = self.turnOf(s), paths = [], texts = [], byId = {};
+      G = Object.assign(G, { W: g.W, H: r1(g.H), hasSay: !!s.say, say: s.say || '' });
+      var label = function (x, y, size, weight, fill, t) { texts.push({ x: r1(x), y: r1(y), size: r1(size), weight: weight, fill: fill, t: t }); };
+      var face = function (c) {
+        var z = c.size;
+        paths.push({ d: circle(c.centre.x, c.centre.y, z / 2), fill: '#FFFFFF', stroke: '#8A948E', sw: 1.5, op: 1 });
+        for (var h = 1; h <= 12; h++) {
+          var a = hourAngle(h), np = atAngle(c.centre, a, SH.ring * z);
+          paths.push({ d: seg(atAngle(c.centre, a, SH.markFrom * z), atAngle(c.centre, a, SH.markTo * z)), fill: 'none', stroke: '#1B2320', sw: r1(Math.max(1, SH.markW * z)), op: 1 });
+          if (writes(z, h)) { label(np.x, np.y, numberSize(z), 600, '#1B2320', String(h)); }
+        }
+      };
+      var drawHands = function (c, t) {
+        var tips = handsAt(c, t), z = c.size;
+        paths.push({ d: seg(c.centre, tips.short), fill: 'none', stroke: '#1B2320', sw: r1(Math.max(3, SH.shortW * z)), op: 1 });
+        paths.push({ d: seg(c.centre, tips.long), fill: 'none', stroke: '#1B2320', sw: r1(Math.max(1.5, SH.longW * z)), op: 1 });
+        paths.push({ d: circle(c.centre.x, c.centre.y, SH.hub * z), fill: '#1B2320', stroke: 'none', sw: 0, op: 1 });
+      };
+      var button = function (id, bx, text, aria) {
+        var live = self.takesWidget(s, id);
+        byId[id] = { box: bx };
+        G.buttons.push({ id: id, x: r1(bx.x), y: r1(bx.y), w: r1(bx.w), h: bx.h, text: text, tab: live ? '0' : '-1', cursor: live ? 'pointer' : 'default', op: live ? '1' : '0.45', tap: live ? function () { self.tapPart(id); } : null, aria: aria });
+      };
+      if (sc.drift) {
+        // Two wrong clocks that part. Minutes apart supposed that the hours do not give are orange in their cell.
+        var d = sc.drift, hourWord = ru ? '1 ч' : '1 h', off = !!by.sup;
+        var own = function (size, room, t) { return Math.min(size, room / (0.68 * t.length)); };
+        g.clocks.forEach(function (c) {
+          face(c);
+          drawHands(c, driftTime(d, c.id, by.h));
+          label(c.name.x, c.name.y, own(g.S.name, c.size + (phone ? 2 * EDGE : g.S.between), ui.names[c.id]), 600, '#1B2320', ui.names[c.id]);
+          byId[c.id] = { clock: c };
+        });
+        var tb = g.table;
+        paths.push({ d: rrect(tb.x, tb.y, tb.w, tb.h, 6), fill: '#FFFFFF', stroke: '#8A948E', sw: 1, op: 1 });
+        cellsOf(g.heading).forEach(function (b, i) { label(b.x + b.w / 2, b.y + b.h / 2, own(HEAD, b.w - 4, ui.heads[i]), 600, '#5C6660', ui.heads[i]); });
+        g.lines.forEach(function (ln) {
+          var b = ln.box, n = ln.hours;
+          byId['line-' + n] = { box: b };
+          paths.push({ d: seg({ x: b.x, y: b.y }, { x: b.x + b.w, y: b.y }), fill: 'none', stroke: '#8A948E', sw: 1, op: 0.45 });
+          if (n > by.h) { return; }
+          var hot = off && n === by.h, row = [String(n), d.told ? timeText(driftTime(d, 'right', n)) : '?', timeText(driftTime(d, 'first', n)), timeText(driftTime(d, 'second', n)), String(hot ? by.sup : driftApart(d, n))];
+          cellsOf(b).forEach(function (q, i) {
+            var last = hot && i === 4;
+            if (last) { paths.push({ d: rrect(q.x + 2, q.y + 1, q.w - 4, q.h - 2, 4), fill: '#C93400', stroke: 'none', sw: 0, op: 1 }); }
+            label(q.x + q.w / 2, q.y + q.h / 2, g.text, 600, last ? '#FFFFFF' : '#1B2320', row[i]);
+          });
+        });
+        button('back', g.buttons.back, '◀ ' + hourWord, ru ? 'На час назад' : '1 hour back');
+        button('on', g.buttons.on, hourWord + ' ▶', ru ? 'На час вперёд' : '1 hour on');
+        v.widgetAria = (ru ? 'Виджет «Цикл», двое часов и таблица: первые ' : 'Widget “Cycle”, two clocks and a table: the first ') + timeText(driftTime(d, 'first', by.h)) + (ru ? ', вторые ' : ', the second ') + timeText(driftTime(d, 'second', by.h));
+      } else {
+        v.widgetAria = (ru ? 'Виджет «Цикл», двое часов: ' : 'Widget “Cycle”, two clocks: ') + g.clocks.map(function (c) { return tx(c.name) + ' ' + timeText(c.t); }).join('; ');
+        g.clocks.forEach(function (c) { face(c); drawHands(c, c.t); label(c.label.x, c.label.y, c.label.size, 600, '#1B2320', tx(c.name)); });
+      }
+      G.paths = paths; G.texts = texts;
+      // The widget's dashed outline of a hint, round a clock, a line of the table or a button.
+      G.marks = pointAt.map(function (id) {
+        var p = byId[id], b = p.box, o = /^line/.test(id) ? 1 : 3;
+        return { d: b ? rrect(b.x - o, b.y - o, b.w + 2 * o, b.h + 2 * o, /^line/.test(id) ? 5 : 10) : circle(p.clock.centre.x, p.clock.centre.y, p.clock.size / 2 + 2), stroke: '#0071E3', sw: 2.5, dash: '7 5' };
+      });
+    }
+
+    if (isEnd) { cue = [tx({ en: 'Well done! Two clocks go wrong at once? Ask what one hour does to both.', ru: 'Отлично! Неверны и те и другие часы? Спроси, что один час делает и с теми, и с другими.' })]; }
+
+    // On a phone the panel is low: a verdict, a hint or an option's words take the place of the step's opening line,
+    // which the instruction on the sheet says already.
+    var aside = phone && s.stage !== 'solo' && !(s.stage === 'box' && s.ok) && (s.verdict || afterOk.length || (s.hint && !s.ok));
+    v.bubbles = (aside ? [] : cue).map(function (t) { return { text: t }; });
+    if (phone && s.stage === 'solo' && s.verdict) { v.bubbles = []; }
+    if (phone && s.stage === 'box' && s.explain !== null) { v.bubbles = []; }
+    if (s.hint && hintText && !s.ok) { v.bubbles.push({ text: hintText }); }
+    v.pointing = pointAt.length > 0 && !(phone && self.forkOf(s));
+    v.pointText = ui.pointed;
+
+    var V = s.verdict;
+    var VC = { ok: ['#E3F5E8', '#1F7A35'], no: ['#FFF1EB', '#C93400'], info: ['#F2F2F7', '#6E6E73'], keep: ['#E5F0FF', '#0058B8'] };
+    v.verdict = V ? { show: true, title: V.title, text: V.text, bg: VC[V.kind][0], fg: VC[V.kind][1], hasRung: !!V.rung, rungLabel: V.rung ? V.rung.label : '', rung: V.rung ? V.rung.text : '' } : { show: false, title: '', text: '', bg: '', fg: '', hasRung: false, rungLabel: '', rung: '' };
+    afterOk.forEach(function (t) { v.bubbles.push({ text: t }); });
+    v.callAdult = !s.ok && (s.wrongN || 0) >= 3;
+    // A trap on a step with no role, Развилка's or Шкатулка's, turns the chip «Ловушка» on alone.
+    v.trapAlone = s.role === 'trap' && s.stage !== 'key';
+
+    // Check judges a step that expects the widget's state; a pick is judged at once.
+    var canCheck = !s.ok && (!!stateNow || s.stage === 'recog');
+    v.showHint = !isEnd && !s.ok && !s.hint && !!hintText;
+    v.showDemo = (drawStage || s.stage === 'recog') && !s.ok && !(phone && self.forkOf(s));
+    v.askHint = function () { set({ hint: true }); };
+    if (canCheck) {
+      v.primaryLabel = ui.check;
+      v.primary = function () { self.check(); };
+      nextOff = false;
+    } else if (isEnd) {
+      v.primaryLabel = ui.nextLesson; v.primary = v.restart; nextOff = false;
+    } else {
+      if (self.forkOf(s) && !s.ok) { nextOff = true; }
+      v.primaryLabel = nextLabel;
+      v.primary = function () {
+        if (nextOff) { return; }
+        var fresh = { verdict: null, ok: false, wrongN: 0, hint: false, role: null, pick: null, pop: null, say: '', bad: [] };
+        // A stage entered afresh opens at its first step, with nothing of an earlier pass.
+        var enter = function (stage) { return Object.assign(fresh, { stage: stage, step: 1 }, self.cleared(s, stage)); };
+        // The next step opens on its own view, where the step before ended.
+        var step = function (n) { var turns = Object.assign({}, s.turns); turns[s.stage] = null; return Object.assign(fresh, { step: n, turns: turns }); };
+        if (s.stage === 'riddle') { set(enter('key')); }
+        else if (s.stage === 'key') { set(s.step < 5 ? step(s.step + 1) : enter('fork')); }
+        else if (s.stage === 'fork') { set(s.step === 1 ? step(2) : Object.assign(enter('solo'), { tried: [], opts: false, tech: null })); }
+        else if (s.stage === 'solo') { set(Object.assign(enter('recog'), { rings: [] })); }
+        else if (s.stage === 'recog') { set(Object.assign(enter('box'), { boxed: false, explain: null })); }
+        else if (s.stage === 'box') {
+          if (!s.boxed) { set({ boxed: true, verdict: null }); }
+          else { set(enter('end')); }
+        }
+      };
+    }
+    v.primaryOff = nextOff ? 'true' : 'false';
+    v.primaryBg = nextOff ? 'rgba(118,118,128,0.12)' : '#0071E3';
+    v.primaryFg = nextOff ? '#8E8E93' : '#FFFFFF';
+    v.primaryCursor = nextOff ? 'default' : 'pointer';
+
+    // The stages' pop-over, and the adult's card from its foot, which opens in the place of the stages.
+    v.popOpen = !!s.pop;
+    v.popIsStages = s.pop === 'stages'; v.popIsAdult = s.pop === 'adult';
+    v.popTitle = s.pop === 'stages' ? ui.stagesTitle : ui.forAdult;
+    v.popSub = s.pop !== 'stages' ? ui.adultSub : (isEnd ? ui.stagesDoneSub : ui.stagesSub);
+    if (phone) { v.popStyle = 'position: absolute; left: 0; bottom: 0; width: 390px; max-height: 640px; border-radius: 28px 28px 0 0;'; }
+    else if (s.pop === 'stages') { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 400px; max-height: 620px; border-radius: 18px;'; }
+    else { v.popStyle = 'position: absolute; left: 16px; top: 68px; width: 460px; max-height: 700px; border-radius: 18px;'; }
+
+    // A stage passed and the current one open afresh; a later one is shut; on the end the stages are a list with no action.
+    v.stageItems = ST.map(function (x, j) {
+      var state = j < idx ? 'done' : (j === idx ? 'now' : 'todo'), shut = state === 'todo' && !isEnd;
+      return {
+        name: (j + 1) + ' · ' + x.name, desc: x.desc, mins: x.mins, current: state === 'now' ? 'step' : 'false',
+        bg: state === 'now' ? '#E5F0FF' : 'transparent', shut: shut ? 'true' : 'false', isShut: shut, notShut: !shut, cursor: shut ? 'default' : 'pointer', nameFg: shut ? '#6E6E73' : '#1D1D1F',
+        mark: state === 'done' ? '✓' : String(j + 1),
+        dotBg: state === 'done' ? '#34C759' : (state === 'now' ? '#0071E3' : '#FFFFFF'),
+        dotFg: state === 'todo' ? '#6E6E73' : '#FFFFFF',
+        dotRing: state === 'todo' ? 'inset 0 0 0 1.5px #C7C7CC' : 'none',
+        jump: shut ? function () { set({ pop: null }); } : function () { set(Object.assign({ stage: x.key, step: 1, pop: null, hint: false, verdict: null, ok: false, wrongN: 0, role: null, tech: null, explain: null, boxed: false, tried: [], rings: [], bad: [], opts: false, pick: null, say: '' }, self.cleared(s, x.key))); }
+      };
+    });
+    var sec = function (title, text, items, drawing) { return { title: title, hasText: !!text, text: text || '', hasItems: !!items, items: (items || []).map(function (t) { return { text: t }; }), hasDrawing: !!drawing }; };
+    var AD = ru ? {
+      heads: ['Идея урока', 'Как нарисовать на бумаге', 'Как узнать такую задачу', 'Спрашивать, а не подсказывать', 'Частые ошибки и что сказать', 'Не стоит', 'Игра на 5 минут без экрана', 'Как хвалить'],
+      idea: 'Когда неверны сразу двое часов, не ищут, каким верить. Спрашивают, что один час делает и с теми, и с другими: если одни спешат, а другие отстают, ошибки складывают, если спешат и те и другие — вычитают. Сколько раз это число входит в разницу между часами, столько часов и прошло. Потом каждые часы исправляют отдельно, и время должно совпасть.',
+      draw: 'Запишите, на сколько часы расходятся за один час, потом — на сколько разошлись сейчас. Затем исправьте и те и другие.',
+      ask: ['«Что один час делает с первыми часами? А со вторыми?»', '«Они расходятся в разные стороны или идут в одну?»', '«Сколько раз это число входит в разницу?»', '«Первые впереди или позади? А вторые?»'],
+      mistakes: ['Берёт ошибку одних часов, 4 вместо 6: «А вторые в это время что делали?»', 'Спешат и те и другие, а числа складывает, 14 вместо 8: «Куда идут вторые, вперёд или назад?»', 'Исправляет часы на минуты одного часа, 4:24: «А сколько часов прошло?»', 'Берёт середину, 4:07: «Они ошибаются одинаково быстро?»', 'От 4:28 отнимает 3:46 как обычные числа, 82: «А сколько от 3:46 до 4:46?»'],
+      avoid: ['начинать с вопроса, какие часы верные: никакие', 'сразу давать правило «сложи или вычти»: сначала один час для каждых', 'писать «минус две минуты» и переходить на 16:00'],
+      game: '«Торопыга и копуша». Встаньте рядом. На каждый хлопок один делает 2 шага вперёд, другой — 1 шаг назад. На сколько шагов вы разойдётесь за 3 хлопка? Угадайте, потом проверьте. А если оба идут вперёд?',
+      praise: 'Путь, а не ответ: «Здорово, что вопрос был сразу и про те, и про другие часы».'
+    } : {
+      heads: ['Today’s idea', 'How to draw it on paper', 'How to spot such a task', 'Ask, don’t tell', 'Frequent mistakes, and what to say', 'Please don’t', 'A game for 5 minutes, no screen', 'How to praise'],
+      idea: 'When two clocks go wrong at once, do not look for the one to believe. Ask what one hour does to both: if one gains and one loses, the errors add; if both gain, take one from the other. As often as that number goes into the gap between the clocks, so many hours have gone. Then put each clock right by itself, and both must tell the same time.',
+      draw: 'Write how far the clocks come apart in one hour, then how far apart they are now. Then put both of them right.',
+      ask: ['“What does one hour do to the first clock? And to the second?”', '“Do they go opposite ways or the same way?”', '“How many times does that go into the gap?”', '“Is the first clock ahead or behind? And the second?”'],
+      mistakes: ['Takes the error of one clock alone, 4 and not 6: “And what did the second one do meanwhile?”', 'Both gain, but the numbers are added, 14 and not 8: “Which way does the second one go?”', 'Puts a clock right by the minutes of one hour, 4:24: “And how many hours have gone?”', 'Takes the middle, 4:07: “Do they go wrong equally fast?”', 'Takes 3:46 from 4:28 like plain numbers, 82: “And how long is it from 3:46 to 4:46?”'],
+      avoid: ['begin by asking which clock is right: neither is', 'give the rule “add or take away” at once: one hour for each clock comes first', 'write “minus two minutes”, or go on to 16:00'],
+      game: '“Hurry and Dawdle.” Stand side by side. At each clap one takes 2 steps forward, the other 1 step back. How many steps apart are you after 3 claps? Guess, then try it. And if both go forward?',
+      praise: 'The way, not the answer: “You asked about both of them at once.”'
+    };
+    AD.spot = tx(SIGNS);
+    v.adult = [
+      sec(AD.heads[0], AD.idea),
+      sec(AD.heads[1], AD.draw, null, true),
+      sec(AD.heads[2], null, AD.spot),
+      sec(AD.heads[3], null, AD.ask),
+      sec(AD.heads[4], null, AD.mistakes),
+      sec(AD.heads[5], null, AD.avoid),
+      sec(AD.heads[6], AD.game),
+      sec(AD.heads[7], AD.praise)
+    ];
+    var T = Object.assign({}, ui, {
+      trickText: tx({ en: 'Find what one minute or one hour does to the two together: add what both do, or take away what one undoes. Then see how many such minutes or hours the whole takes.', ru: 'Найди, что меняется у обоих вместе за одну минуту или час: сложи то, что делают оба, или вычти, что один портит. Потом посмотри, сколько таких минут или часов нужно на всё.' }),
+      trickHand: (ru ? ['1 ч: 2 + 1 = 3', '3 ч: 3 × 3 = 9'] : ['1 h: 2 + 1 = 3', '3 h: 3 × 3 = 9']).map(function (t) { return { t: t }; }),
+      when: tx({ en: 'two clocks go wrong at once · two work, fill or walk together', ru: 'неверны сразу двое часов · двое вместе работают, наливают, идут' }),
+      example: tx({ en: 'One clock gains 2 minutes each hour, the other loses 1. Every hour brings 3 minutes between them, and 3 hours bring 9.', ru: 'Одни часы за час уходят вперёд на 2 минуты, другие отстают на 1. За час между ними набирается 3 минуты, за 3 часа — 9.' }),
+      adultHand: (ru ? ['1 ч: 4 + 2 = 6', '4:28 и 3:46: 42 = 7 × 6, 7 ч', '4:28 − 28 мин = 4:00', '3:46 + 14 мин = 4:00'] : ['1 h: 4 + 2 = 6', '4:28 and 3:46: 42 = 7 × 6, 7 h', '4:28 − 28 min = 4:00', '3:46 + 14 min = 4:00']).map(function (t) { return { t: t }; })
+    });
+
+    return { T: T, L: L, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
+  }
+}
+</script>
+</body>
+</html>

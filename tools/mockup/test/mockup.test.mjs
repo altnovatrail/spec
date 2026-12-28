@@ -936,7 +936,7 @@ test("a module's task on the phone reads at 16 px: its paper across the screen b
   // is its title, three lines of the tutor's words and a row of buttons under them, 16 px of gap above it.
   const W = 390, VH = 844, CARD = 180;
   const states = ["module-task", "module-task-options", "module-task-option-checking", "module-task-option-wrong", "module-task-option-correct", "module-task-option-used-up"];
-  for (const name of [...states, "module-choice-wrong", "module-choice-correct", "module-long"]) {
+  for (const name of [...states, "module-choice-wrong", "module-choice-correct", "module-long", "module-choice-these"]) {
     const { app, frame } = await drawState(name, "phone");
     const v = app.find("Main")[0].comp.renderVals();
     assert.deepEqual([v.clip.left, v.clip.left + v.clip.w], [84, W - 16], `${name}: the paper 16 px off the tool bar, which ends at 68, and off the edge`);
@@ -953,6 +953,11 @@ test("a module's task on the phone reads at 16 px: its paper across the screen b
       for (const chip of frame.querySelectorAll(".ph-topt")) assert.equal(chip.style.height, "44px", `${name}: ${chip.textContent} 44 high`);
     }
     if (v.vShow) assert.ok(v.tr.y + v.tr.h <= VH - v.vB - CARD, `${name}: the paper ends above the card, ${v.tr.y + v.tr.h}`);
+  }
+  // Under a statement that asks for one of these the options stand open as the task comes, as those a learner opened elsewhere.
+  for (const [name, stands] of [["module-choice", false], ["module-choice-these", true]]) {
+    const { tr } = (await drawState(name, "phone")).app.find("Main")[0].comp.renderVals();
+    assert.deepEqual([tr.reveal, tr.choice], [!stands, stands], `${name}: the button or the options`);
   }
   // The options' button in the statement's proportion, as on the iPad, whose sizes stay.
   const ipad = (await drawState("module-task", "ipad")).app.find("Main")[0].comp.renderVals().tr;

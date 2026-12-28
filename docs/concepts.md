@@ -318,7 +318,7 @@ flowchart LR
 - A template is enumerated whole: there are no more than 10,000 combinations, and `module-kit` builds each instance and checks it by all the rules of a task already when checking the module — the key, the trap values, the leak. An attempt gets one instance: its number is chosen by the platform's generator from the attempt's seed, from the place of randomness `template`, the task's ID, `instance` ([format text](../format/README.md)). On an attempt Starlark does not run, and the seed and the numbers that are not in the open fields of the instance do not go to the device.
 - A template's key is a placeholder of a parameter, of a derived number or of a solver's result. A **solver** is a program in Starlark in the field `template.solver`, which computes the key by enumeration when there is no formula, like the solvers of standalone ([format text](../format/README.md)). Its function `solve` gets only the numbers of the open fields of the instance — it solves the task that the learner sees — and returns its results. The results stand only in the key, the trap values, the solution and the leak phrases, and everything that the learner sees before the solution `spec` builds without the solver. The budget is 100,000,000 steps for all the instances of a template, and only `module-kit` runs the solver, when checking the module. The predicate of a check is not a solver but an expression in the slot check itself.
 - A template is one task: a lesson names it as a task, and the learner model and the engine see one task, whichever instance falls. A page of independent items cannot be described by a template v0 — it has too many combinations, and a template has no parameters of an item.
-- Tasks are generated with the help of AI only when a module is prepared, and the author checks them. There is no generation on the fly, as there was in standalone. The module of grade 1 of the course "Olympiad Maths" is so written, and grades 2 to 4 by the same path: AI agents write its tasks from the idea of each topic, a topic solver proves each key, gates check each task, and none enters the module without a verdict `good`: on grade 1 the author's, given for the whole grade, on grades 2 to 4 set once agents have read each task, the author walking grade 2 on the stand before its release, and grades 3 and 4 after theirs.
+- Tasks are generated with the help of AI only when a module is prepared, and the author checks them. There is no generation on the fly, as there was in standalone. The module of grade 1 of the course "Olympiad Maths" is so written, and grades 2 to 5 by the same path: AI agents write its tasks from the idea of each topic, a topic solver proves each key, gates check each task, and none enters the module without a verdict `good`: on grade 1 the author's, given for the whole grade, on grades 2 to 5 set once agents have read each task, the author walking grade 2 on the stand before its release, and grades 3 to 5 after theirs.
 
 ### 9.4. Provenance
 
@@ -531,6 +531,8 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 
 ### 15.1. Modules, their versions and the index
 
+#### A module, its format and its vectors
+
 | Term | In code and schemas | What it is |
 |---|---|---|
 | module («модуль») | module | a versioned set of content by one author |
@@ -571,6 +573,11 @@ The **engine** chooses what comes next: a lesson or a task — for a new skill, 
 | media files («медиафайлы») | media | a module's pictures and sound: PNG, JPEG, WebP and MP3 in the folder `media/` |
 | scene («сцена») | scene | the data a picture or a widget is drawn from, as JSON; a model writes a scene, never a drawing. A task's picture: its kind, of a closed list, and its members, which `picture-kit` checks, draws as SVG and words as its text alternative. A widget's: its stage and what the learner may change, by its kind's schema in `widgets` |
 | topic solver («решатель темы») | topic solver | `picture-kit`'s program proving a task's key from its scene or givens; not a template's solver |
+
+#### A module's package, the index and what a learner sees of a module
+
+| Term | In code and schemas | What it is |
+|---|---|---|
 | module package («пакет модуля») | module package | a signed, content-addressed version of a module; the platform reads it. Two parts — for the server and for the device —, and the package inventory names both by their digests |
 | canonical view («канонический вид») | canonical view | a module as one JSON object: each part of the module, the tasks and the lessons by local ID, the tier and the area of each skill and the numbers of each instance of a template. It is built only from the module's files and the format version of its module manifest; it is the server part. The schema is `canonical-view.schema.json` |
 | canonical text («канонический текст») | canonical text | a JSON value written by RFC 8785: keys in the order of code units, no whitespace, UTF-8. The package's digests are taken of it |
