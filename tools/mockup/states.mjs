@@ -498,6 +498,7 @@ export const STATES = [
   { name: "module-choice-wrong", title: "A wrong option: Not yet, the last answer", from: "module-choice", shows: "Answer removed December", run: (t) => (t.v().tr.open(), t.v().tr.opts[0].pick()) },
   { name: "module-choice-correct", title: "The right option on the last answer: Correct", from: "module-choice-wrong", shows: "You chose January", run: (t) => opt(t, "January").pick() },
   { name: "module-long", title: "A task whose statement is three lines, with its picture", from: "module-choice-correct", shows: "How many dots are there in row 10", run: (t) => t.v().next() },
+  { name: "module-choice-these", title: "A task that asks for one of these: its options open as it comes, with no button", from: "module-long", shows: "Which of these can be the number of beads?", run: (t) => t.v().next() },
   { name: "solve-kept", title: "A page from the solving history, its work kept", from: "home-pages", shows: "1 / ", run: (t) => t.v().pages[0].open() },
   { name: "legal-access", title: "The page Accessibility", from: "home-help", shows: "WCAG 2.2", run: (t) => t.v().openAccess() },
   { name: "map", title: "The skill map of a module", from: "subjects", shows: "Enumeration", run: (t) => t.v().hs.catOn[0].map() },
