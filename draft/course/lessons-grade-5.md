@@ -449,12 +449,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 4:** `logic`, each says one true and one false thing.
 - **Step:** sentences that speak of the count: at most one count is true, so suppose a count and let it count itself. Technique `suppose-and-check`.
 - **Riddle:** Zip says "Dot lies", Dot says "We both lie"; how many lie? One, Dot.
-- **Key:** five say how many of the five lie: exactly 1, 2, 3, 3 and 5: 1 single choice of how many different counts can be true, one at most; 2 suppose 5 lie: the last one speaks the truth, so not 5; 3 suppose 2: one speaks the truth and four lie, not 2; 4 suppose 3 and mark all five (state: the third and the fourth true); 5 single choice of the liars, 3.
-- **Fork:** `rule-unchecked` — four say "at least 1, 2, 3, 4 of us lie": 3, as if at most one were true —, beside 4, `trusted-a-liar`, the last one believed, against 2: each played by `suppose` of the count, the sentences it makes true ticked; then who speaks the truth, the first two.
+- **Key:** five say how many of the five lie: exactly 1, 2, 3, 3 and 5: 1 single choice of how many different counts can be true, one at most; 2 suppose 5 lie and tap the one who speaks the truth then, the last, so not 5; 3 suppose 2 and mark all five, one true and four false; 4 single choice of whether 2 fits, no: four lie; 5 suppose 3 and mark all five, the third and the fourth true; 6 check 1 and 4 in the head and tap how many lie, 3.
+- **Fork:** `rule-unchecked` — four say "at least 1, 2, 3, 4 of us lie": 3, as if at most one were true —, beside 4, `trusted-a-liar`, the last one believed, against 2: each played by `suppose` of the count, the sentences it makes true ticked; then why two different counts are true at once.
 - **Kind:** `logic`, tellers.
 - **Lacks:** Key — five tellers, sentences on the count of liars, a count supposed.
 - **Off:** friends in rows who all call their neighbours liars; a sheet whose sentences speak of the sheet.
-- **Сам:** exactly one is wrong; two who call each other liars among four; a list of counts of those who tell the truth; "at least" among five.
+- **Сам:** exactly one of four is wrong; two pairs who call each other liars and an "at least"; two who say opposite things in other words; two counts and an "or" among five.
 - **Узнай:** beside `ordering`, where every clue is true, and `weighings`, answers of a balance.
 
 ### `alternation`
