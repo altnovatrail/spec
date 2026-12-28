@@ -359,12 +359,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Before:** grade 4 found the first number in two lists of steps.
 - **Step:** ask first whether the number goes INTO those told or they go into IT: a largest shared divisor, or the first shared multiple. Technique `two-lists`.
 - **Riddle:** ribbons of 12 and 8 cm cut into equal pieces, as long as can be, nothing left; how long is a piece? 4 cm.
-- **Key:** planks of 72 and 48 cm cut into equal pieces, as long as can be; how many pieces? 1 single choice of what a piece's length does, goes into both; 2 the divisors of each written from the largest (state: 72, 36, 24 and 48, 24); 3 a ring on the number in both, 24; 4 single choice of the pieces of the first plank, 3; 5 of all the pieces, 5 (24 the trap `answered-other-question`).
-- **Fork:** `factor-for-multiple` — a lamp blinks every 12 seconds, another every 20; together again after 4 —, beside `product-not-least`, 240, against 60: each held by `suppose` against both lists; then which way the number goes, 12 and 20 go into it.
+- **Key:** planks of 72 and 48 cm cut into equal pieces, as long as can be; how many pieces? 1 single choice of what a piece's length does, goes into both; 2 the divisors of each written from the largest (state: 72, 36, 24, 18 and 48, 24, 16, 12); 3 a ring on the number in both, 24; 4 single choice of the pieces of the first plank, 3; 5 of all the pieces, 5 (24 the trap `answered-other-question`).
+- **Fork:** `factor-for-multiple` — a lighthouse blinks every 12 seconds, another every 20; together again after 4 —, beside `product-not-least`, 240, against the first number both go into: a wrong one held by `suppose` against both lists; then the number tapped, 60.
 - **Kind:** `line`, two lists.
-- **Lacks:** Key — a list of the divisors of a number, the largest first.
-- **Off:** a sheet cut into squares, a cube of bricks, three numbers at once.
-- **Сам:** bunches all alike; two that meet again; how often in an hour; rests taken off first.
+- **Lacks:** nothing.
+- **Off:** a sheet cut into squares, a cube of bricks, how often in an hour, rests taken off first.
+- **Сам:** two towers of one height, 180; bags of discs and ribbons, as many of each, 9; beds all alike of three plants, 20 in a bed; a square of posters, 35.
 - **Узнай:** beside `remainders`, something left over, and `primes-and-factors`, one number.
 
 ### `squares-and-powers` (new)
@@ -545,7 +545,7 @@ What the lessons ask of each kind, the topics after it. «Key» is required, «�
 
 - **Key, the row of the steps** — `patterns`. Scene: the open row as now, with `steps`, a second row whose cards stand between the places. Move `step`, the next step written, from the left; `suppose` of a number as now. State: the steps written. Goals: `pattern` as now, and the step after a place. Key's scene: 4, 7, 12, 19, 28: 3, 5, 7, 9; place 11: 124, proven today; options 103, 121 and 124. Fork's scene: 2, 3, 5, 8, 12: place 10: 47, proven today; 24 doubles place 5, 32 goes on by 4.
 - **Key, a row with signs** — `clever-counting`. Scene: a row of 4 to 12 number cards, + and − in turn, the first with none. Move `pair`, two neighbours joined under one arc with what they leave, the sign of each kept; a second tap parts them. State: the pairs. Goal: the row's value; the solver lists the pairs from the left alone, so twelve cards are seven states. Key's scene: 50 − 45 + 40 − 35 + 30 − 25 + 20 − 15 + 10 − 5: five pairs of 5, 25; 275 takes every sign for a plus. Fork's scene: 21 − 19 + 17 − 15 + 13 − 11 + 9 − 7 + 5: four pairs of 2, and the 5 alone, 13; 8 leaves it out, 3 takes it off. On a phone the row stands in two lines, no pair cut by the turn.
-- **Key, divisors from the largest** — `gcd-lcm`. Scene: `lists` as now, a list told by a number whose divisors it holds, the largest first, six cards of room. Move `next` as now. Goal `common`, the first card in both. State: the lengths of both lists. Key's scene: 72, 36, 24, 18 and 48, 24, 16: 24; then 3 and 2 pieces, 5. Fork's scene, proven today: by 12 and by 20: 60; 4 and 240 held against both lists by `suppose`.
+- **Key, divisors from the largest** — `gcd-lcm`. Scene: `lists` as now, a list told by a number whose divisors it holds, the largest first, four cards of room. Move `next` as now. Goal `common`, the first card in both, or by `want` how many times it goes into one list's number, or their sum or product. State: the lengths of both lists. Key's scene: 72, 36, 24, 18 and 48, 24, 16, 12: 24; then 3 and 2 pieces, 5. Fork's scene, proven today: by 12 and by 20: 60; 4 and 240 held against both lists by `suppose`.
 - **Сам:** a row that doubles or trebles beside one that steps; the first place whose number passes a bound; three lists.
 - **Words:** "the steps", "Next step", "leaves 5", "divisors of 72" — «прибавки», «Следующая прибавка», «остаётся 5», «делители числа 72».
 
