@@ -424,12 +424,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 4:** `moves`, a train and a bridge.
 - **Step:** do not watch the two, watch the gap: what one hour does to it, in each stretch of the time. Technique `close-the-gap`.
 - **Riddle:** a walker goes 6 km in an hour; an hour later a runner follows, 12 km in an hour; how long does the runner run? One hour.
-- **Key:** a lorry leaves at 6:00, 60 km in an hour; a car follows at 8:00, 90 km in an hour: 1 two hours played (state: the gap 120); 2 single choice of what the next hour does to the gap, 30 less (150 the trap `chase-as-meeting`); 3 of the hours of the car, 4; 4 played to the end (state: they are level); 5 single choice of the hour, 12:00 (10:00 the trap `now-for-then`, four hours from 6:00).
-- **Fork:** `now-for-then` — 480 km; a tractor at 7:00, 40 km in an hour, towards it a bus at 10:00, 80 km in an hour: 480 shared by 120, 4 hours, as if both left at 10:00 with the whole way between them —, beside `chase-as-meeting`, 360 shared by 40, 9, against 360 shared by 120, 3: each played as its hours; then the hour, 13:00.
+- **Key:** a lorry leaves at 6:00, 60 km in an hour; a car follows at 8:00, 90 km in an hour: 1 two hours played (state: the gap 120); 2 single choice of what the next hour does to the gap, 30 less (150 the trap `chase-as-meeting`); 3 of the hours of the car, 4; 4 of the time, 12:00 (10:00 the trap `now-for-then`, four hours from 6:00); 5 played to the end (state: they are level).
+- **Fork:** `now-for-then` — 480 km; a bus at 8:00, 80 km in an hour, towards it a tractor at 11:00, 40 km in an hour: 15:00, 480 shared by 120 from 11:00 on, as if both left then with the whole way between them —, beside 12:00 and 17:00, 240 shared by 40, against 13:00: each played as its hours; then what the gap did each hour before 11:00, 80 less.
 - **Kind:** `moves`, a road with two movers.
-- **Lacks:** Key — the hour of the day in the log, the gap written after each hour; the scenes are proven today. Сам — two trains.
-- **Off:** a turn at the ends and a second meeting; a road told by the gap at its end.
-- **Сам:** a chase with a late start; a meeting with a late start; two trains that pass, 6 seconds; a mean speed there and back, 20 km in an hour.
+- **Lacks:** nothing.
+- **Off:** a turn at the ends and a second meeting; a road told by the gap at its end; the mean speed there and back, which the kind does not tell.
+- **Сам:** a chase with a late start, 20 minutes; the gap at a told hour, 18 km; a meeting with a late start, 14:00; two trains, the length of one asked, 330 m.
 - **Узнай:** beside `work-rate`, parts of a job, and `clocks`, minutes between two faces.
 
 ### `work-rate` (new)

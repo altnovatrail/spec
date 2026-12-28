@@ -238,7 +238,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [ ] | T1296 | `widgets` + `modules`: урок `missing-digits` | Claude | — | T1260, T1202, T1225 |
 | [ ] | T1297 | `widgets` + `modules`: урок `largest-smallest` | Claude | — | T1261, T1202, T1229 |
 | [ ] | T1298 | `widgets` + `modules`: урок `sure-to-get` | Claude | — | T1262, T1202, T1229 |
-| [ ] | T1299 | `widgets` + `modules`: урок `motion` | Claude | — | T1263, T1202, T1231 |
+| [x] | T1299 | `widgets` + `modules`: урок `motion` | Claude | — | T1263, T1202, T1231 |
 | [ ] | T1300 | `widgets` + `modules`: урок `work-rate` | Claude | — | T1264, T1202, T1219 |
 | [ ] | T1301 | `widgets` + `modules`: урок `true-and-false` | Claude | — | T1265, T1202, T1227 |
 | [ ] | T1302 | `widgets` + `modules`: урок `alternation` | Claude | — | T1266, T1202, T1231 |
@@ -395,10 +395,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1298. `widgets` + `modules`: урок `sure-to-get`
 
 Как T1269; бриф T1262, вид `boxes`.
-
-#### T1299. `widgets` + `modules`: урок `motion`
-
-Как T1269; бриф T1263, вид `moves`.
 
 #### T1300. `widgets` + `modules`: урок `work-rate`
 
