@@ -6,7 +6,7 @@ What a lesson on the sheet is, in any kind, is the decision log's entry on the l
 
 ## The files
 
-- `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en`, the default, or `ru`; and `at`, the place in the lesson it opens at: `riddle`, `riddle-picked`, `riddle-hint`, `stages`; `key-1` to `key-5`, each with its `-hint` and `-right`; `key-1-trap`, `key-2-trap`, `key-3-trap`, `key-5-trap`; `key-4-wrong`, one hour too many; `key-5-half`, the time halfway, a wrong pick that is no trap; `fork`, `fork-trap`, `fork-sum`, the two numbers added, `fork-hint`, `fork-right`, `fork-2`, `fork-2-trap`, `fork-2-hint`, `fork-2-right`; `solo`, `solo-wrong`, `solo-right`; `recog`, `recog-one`, one card found, `recog-wrong`, `recog-right`; `box`, `box-wrong`, `box-hint`, `box-why`, `box-trap`, `box-right`, `box-card`; `end`, `end-stages`, `end-adult`. The lesson's words and the interface's labels follow `lang`: the English are the module's, the Russian what the module's translation would give. In the script are the scenes, the steps, each with its words and its check, the judge, the panel laid by the kind's sizes, and the class `Component`.
+- `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en`, the default, or `ru`; and `at`, the place in the lesson it opens at: `riddle`, `riddle-picked`, `riddle-hint`, `stages`; `key-1` to `key-5`, each with its `-hint` and `-right`; `key-1-trap`, `key-2-trap`, `key-3-trap`, `key-5-trap`; `key-4-wrong`, one hour too many; `key-5-half`, the time halfway, a wrong pick that is no trap; `fork`, `fork-trap`, `fork-sum`, the two numbers added, `fork-hint`, `fork-right`, `fork-2`, `fork-2-trap`, `fork-2-hint`, `fork-2-right`; `solo`, `solo-wrong`, `solo-right`; `recog`, `recog-one`, one card found, `recog-wrong`, `recog-right`; `box`, `box-wrong`, `box-hint`, `box-why`, `box-trap`, `box-right`, `box-card`; `end`, `end-stages`, `end-adult`. The lesson's words and the interface's labels follow `lang`; where they differ from `lessons/clocks.yaml` of `olympiad-tasks-5` and its translation, those win. In the script are the scenes, the steps, each with its words and its check, the judge, the panel laid by the kind's sizes, and the class `Component`.
 - Eight boards, each importing `Main` at one place. In Russian on an iPad: `Klyuch-lovushka` (`key-2-trap`), `Razvilka` (`fork-trap`), `Sam` (`solo-wrong`), `Konec-vzroslyy` (`end-adult`); in Russian at 390 × 844: `Phone-klyuch` (`key-5-right`), `Phone-sam` (`solo`); in English on an iPad: `En-klyuch` (`key-4-right`), `En-razvilka` (`fork-right`).
 - The panel is the mockup's own drawing by the kind's sizes; the widget's look is `widgets`'. Buttons that take no tap on a step are drawn pale; the built widget leaves them out.
 - In the mockup a mouse is both the pen and the finger: a press that stays put over a part that takes a tap now is a tap, anything else a stroke; «нажать за ребёнка» puts a step's taps, wrong or right.
@@ -86,7 +86,7 @@ Four cards of tasks of `cards`, two of the class, taken together at «Прове
 - "Today is Tuesday. Which day of the week will it be in 100 days?" — "There the days go round, week after week. It is The remainder is enough.";
 - "Two clocks were set right together. One gains 9 minutes each hour, the other 2. Now they show 5:45 and 5:10. What is the real time?" — the class.
 
-One found: "One is found! One more is like it." Both: "Yes! Two clocks go wrong at once: ask what one hour does to both." Then the signs of the class: two clocks go wrong at once; both were right at one moment; after how many hours are they so far apart?; two wrong faces: what is the real time? "Towards and after", «Навстречу и вдогонку», and "The remainder is enough", «Остаток вместо числа», are the titles of grade 5's lessons of `motion` and `remainders` in their briefs; the lesson's task takes the titles those two lessons have by then.
+A tap puts a ring on a card. One found: "One is found! One more is like it." Both: "Yes! Two clocks go wrong at once: ask what one hour does to both." Then the signs of the class: two clocks go wrong at once; both were right at one moment; after how many hours are they so far apart?; two wrong faces: what is the real time? "Towards and after", «Навстречу и вдогонку», and "The remainder is enough", «Остаток вместо числа», are the titles of grade 5's lessons of `motion` and `remainders`.
 
 ### Загадка and Шкатулка
 
@@ -108,7 +108,7 @@ Then the card of the technique. In the module it is the catalog's, with no examp
 - **Загадка** is 3 hours and 9 minutes, not 10 hours and 30: "10 hours" is a leak phrase of the hut of Сам, and "5 hours" one of the submarine; the lesson would have to say them. For the same reason no line says "5 hours", "6 hours", a leak phrase of the twins' alarm clocks, "9 hours" or "8 minutes each hour", of the tin and the cork clock. It stands on `cards`, for the panel of clocks that part takes no guess.
 - **Сам** has two of the map's ideas, the hours and the time until two clocks are so far apart, and leaves out 8:37 less 19 minutes and the minutes a clock gains in an hour: the dial counts in fives, and no goal of the kind asks the second. In their place stand two wrong faces read back, today's Key.
 - **Узнай** has the map's two neighbours and two cards of the class.
-- No text of the lesson outside Сам holds a key or an English leak phrase of the four tasks or of the spares. The Russian phrases come with the translation of the pool, and the leak check of the lesson reads both.
+- No text of the lesson outside Сам holds a key or an English leak phrase of the four tasks or of the spares. The leak check of the lesson reads the English and the Russian phrases, and is green.
 - Every scene above was given to the kind's own solver and proven to its key. The moves of the picks and steps are legal: Ключ's 7 hours alone, of 0 to 8, meet the goal, Развилка's hop meets its goal and its three suppositions do not, Шкатулка's 3 hours alone meet theirs.
 - Every sentence is of 22 words at most, every statement of 110 at most.
 
@@ -126,19 +126,18 @@ The sheet, the tool bar, «Проверить», the verdicts and their rings, t
 
 ## What this lesson needs that is not there yet
 
-No stage waits on the kind: two wrong clocks, "?" for the right time, the goals `gap` and `right-at` by two faces, and the minutes supposed are in `cycle` by its schema 1.12. What is open concerns Сам:
+No stage waits on the kind. What is open concerns Сам, and each is a wish:
 
-1. **The colour of a clock on the dial**, a wish: the submarine's clocks are green and red in the task's picture, and the dial gives a clock a name but no colour of its rim. The names "Green" and "Red" hold the task without it.
-2. **The names of two clocks that part**, a wish: the panel calls the tin and the cork clock "1st clock" and "2nd clock". Both show 8:15, so nothing is read wrong; the order is the task's own.
-3. **Single minutes on the dial**, a wish, the debt row Д121 of `widgets`: with them the baker's clock could be a twin.
+1. **The colour of a clock on the dial**: the submarine's clocks are green and red in the task's picture, and the dial gives a clock a name but no colour of its rim. The names "Green" and "Red" hold the task without it.
+2. **The names of two clocks that part**: the panel calls the tin and the cork clock "1st clock" and "2nd clock". Both show 8:15, so nothing is read wrong; the order is the task's own.
+3. **Single minutes on the dial**, the debt row Д121 of `widgets`: with them the baker's clock could be a twin.
 4. **The minutes of an hour from two faces, and when both clocks are right again**, the debt row Д128 of `widgets`.
 
 ## Where the work falls
 
-- **`widgets`**: the scenes among the vectors of `cycle`, Ключ's, Развилка's and Шкатулка's, as far as they are not there already, the four of Сам under the names of their twins, and the riddle and Узнай among those of `cards`; the lesson's walk in the browser.
-- **`modules`**: `lessons/clocks.yaml` of `olympiad-tasks-5`, the class `count-on-the-clock` with grade 5's title, description and signals, the four tasks of Сам and the Russian.
-- **The format, `canvas` and `app`**: nothing new.
-- **To look at in the lesson itself**: on a phone the hut's statement takes nine lines in English and eleven in Russian, so its clocks are partly below the fold and the open answer list covers them; the sheet scrolls. The four reasons of "why" want the smaller sheet that the younger lessons take there.
+- **`widgets`**: the vectors `clocks-5-key`, `-fork` and `-box` of `cycle`, the four of Сам under the names of their twins, and `clocks-5-riddle` and `-recog` of `cards`; the lesson's walk in the browser.
+- **`modules`**: `lessons/clocks.yaml` of `olympiad-tasks-5`, the class `count-on-the-clock`, "Tasks on two wrong clocks", «Двое неверных часов», the four tasks of Сам and the Russian.
+- **On a phone** the hut's statement takes nine lines in English and eleven in Russian, so its clocks are partly below the fold and the sheet scrolls.
 
 ## The adult's card
 

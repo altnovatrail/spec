@@ -230,7 +230,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1288 | `widgets` + `modules`: урок `figure-counting` | Claude | — | T1252, T1202, T1220 |
 | [x] | T1289 | `widgets` + `modules`: урок `volume` | Claude | — | T1253, T1202, T1222 |
 | [ ] | T1290 | `widgets` + `modules`: урок `clever-counting` | Claude | — | T1254, T1202, T1224 |
-| [ ] | T1291 | `widgets` + `modules`: урок `clocks` | Claude | — | T1255, T1202, T1228 |
+| [x] | T1291 | `widgets` + `modules`: урок `clocks` | Claude | — | T1255, T1202, T1228 |
 | [ ] | T1292 | `widgets` + `modules`: урок `percents` | Claude | — | T1256, T1202, T1218 |
 | [x] | T1293 | `widgets` + `modules`: урок `enumeration` | Claude | — | T1257, T1202, T1230 |
 | [x] | T1294 | `widgets` + `modules`: урок `gcd-lcm` | Claude | — | T1258, T1202, T1224 |
@@ -290,10 +290,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1290. `widgets` + `modules`: урок `clever-counting`
 
 Как T1269; бриф T1254, вид `line`.
-
-#### T1291. `widgets` + `modules`: урок `clocks`
-
-Как T1269; бриф T1255, вид `cycle`.
 
 #### T1292. `widgets` + `modules`: урок `percents`
 

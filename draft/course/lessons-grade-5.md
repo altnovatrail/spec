@@ -317,13 +317,13 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 
 - **Grade 4:** `cycle`, a right clock and a wrong one, so many minutes for each hour.
 - **Step:** two clocks go wrong at once: ask what one hour does to BOTH; the errors add when one gains and one loses. Technique `one-minute-together`.
-- **Riddle:** one clock gains 2 minutes an hour, another loses 1; how far apart are they after 10 hours? 30 minutes.
-- **Key:** right at 9:00, one gains 4 an hour, the other loses 2; they show 4:28 and 3:46: 1 single choice of how far apart they are, 42; 2 one hour on for both (state: 10:04 and 9:58), single choice of what an hour does, 6 (2 the trap `one-mover-only`); 3 of the hours, 7; 4 the hours played (state: seven); 5 single choice of the true time, 4:00.
-- **Fork:** `one-mover-only` — both gain, 8 and 3 minutes; apart after 4 hours: 32 —, beside `drift-once`, 5, and 44, the Key's sum carried over, against 20: each laid by `suppose` on the two clocks; then why taken from each other, both run the same way.
+- **Riddle:** one clock gains 2 minutes an hour, another loses 1; how far apart are they after 3 hours? 9 minutes.
+- **Key:** right at 9:00, one gains 4 an hour, the other loses 2; they show 4:28 and 3:46: 1 single choice of how far apart they are, 42; 2 single choice of what an hour does, 6, which plays it: 10:04 and 9:58 (4 the trap `one-mover-only`); 3 of the hours, 7; 4 the hours played (state: seven); 5 single choice of the true time, 4:00.
+- **Fork:** `one-mover-only` — both gain, 11 and 3 minutes; apart after 4 hours: 44 —, beside `drift-once`, 8, and 56, the Key's sum carried over, against 32: each laid by `suppose` on the two clocks; then why taken from each other, both run the same way.
 - **Kind:** `cycle`, clocks that part.
-- **Lacks:** Key — two wrong clocks, single minutes of error, the hours and the true time by both faces. Сам — a hop of a minute, the gain read off two faces.
+- **Lacks:** Сам — a hop of a minute, the gain read off two faces.
 - **Off:** when both are right again after days, the hands of one clock.
-- **Сам:** apart after so many hours; the hours until they are an hour apart; 8:37 less 19 minutes; how much a clock gains an hour.
+- **Сам:** the real time when two slow clocks are so far apart; the hours until one that gains and one that loses are; the real time, and when both were set, by two wrong faces.
 - **Узнай:** beside `motion`, a gap between two movers, and `remainders`, days round a week.
 
 ### `percents` (new)
