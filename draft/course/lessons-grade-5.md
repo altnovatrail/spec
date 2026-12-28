@@ -32,12 +32,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 
 - **Grade 4:** `sums`, the rule for the last place speaks first.
 - **Step:** a number of two digits is ten times its first digit and its second, so a rule on the whole number becomes a rule on its digits. Technique `split-tens-ones`.
-- **Riddle:** which of 63, 72 and 36 falls by 27 when its digits change places? 63.
-- **Key:** a number and both its digits added make 102: 1 single choice of what the first digit is worth in all, 11 of it (10 the trap `digit-for-value`); 2 of the second, 2 of it; 3 pick the first digits that leave an even rest below 20 under 102, 8 alone; 4 the column filled (state: 87, 8 and 7); 5 single choice of the number, 87.
-- **Fork:** `digit-for-value` — a 5 written behind a number makes it 230 larger: 23, as if the number only moved, against 25 —, beside `swapped-digits`, 52: each laid by `suppose` in the column, 235 − 23 ringed; then why, the number was taken ten times and 5 more.
+- **Riddle:** a number that ends in 3 falls by 27 when its digits change places: its first digit? 6, for 63.
+- **Key:** a number and both its digits added make 102: 1 single choice of what the first digit is worth in all, 11 of it (10 the trap `digit-for-value`); 2 of the second, 2 of it; 3 pick the first digits that leave an even rest below 20 under 102, 8 alone; 4 the column filled (state: 87, 8 and 7); 5 single choice of how any number of two digits is written, 10 × A + B.
+- **Fork:** `digit-for-value` — a 5 written behind a number makes it 230 larger: 23, as if the number only moved, against 25 —, beside `answered-other-question`, 255, words alone; the number starts with 2, and 23 and 25 are laid by `suppose` in the column, which works out 212 and 230; then why, the number was taken ten times and 5 more.
 - **Kind:** `sums`, the column with letters. **Lacks:** nothing.
 - **Off:** cards struck out of a row, digits counted in the pages of a book, a counter whose number reads the same from both ends.
-- **Сам:** a number so many times the sum of its digits; a digit struck out at the end; a number of three digits turned round; two digits by their sum and the number turned.
+- **Сам:** a 0 written behind a number; a digit struck out at the end; how many numbers of two digits grow by so much when turned; how many of three digits are so many times what is left without the first.
 - **Узнай:** beside `missing-digits`, a written sum with holes, and `divisibility`, a digit chosen so that a number shares out.
 
 ### `patterns`
