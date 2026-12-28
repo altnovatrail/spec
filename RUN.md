@@ -188,7 +188,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1246 | `spec`: бриф урока `shape-sums` | Claude | — | T1217, T1213 |
 | [x] | T1247 | `spec`: бриф урока `ratio-sharing` | Claude | — | T1217, T1213 |
 | [x] | T1248 | `spec`: бриф урока `divisibility` | Claude | — | T1217, T1213 |
-| [ ] | T1249 | `spec`: бриф урока `primes-and-factors` | Claude | — | T1217, T1213 |
+| [x] | T1249 | `spec`: бриф урока `primes-and-factors` | Claude | — | T1217, T1213 |
 | [ ] | T1250 | `spec`: бриф урока `remainders` | Claude | — | T1217, T1213 |
 | [ ] | T1251 | `spec`: бриф урока `excess-deficit` | Claude | — | T1217, T1213 |
 | [x] | T1252 | `spec`: бриф урока `figure-counting` | Claude | — | T1217, T1213 |
@@ -279,10 +279,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 - **Не вышло:** шаг, который не ужать без потери смысла, остаётся в `known.txt` и назван.
 - **Как проверить:** обход шагов этих уроков в трёх окнах на двух языках; ключи доказаны; проверки модулей; `/code-review high`.
 - **Разделы:** `app` — Д89.
-
-#### T1249. `spec`: бриф урока `primes-and-factors`
-
-Как T1233; образец — `draft/lesson-4-divisibility/`.
 
 #### T1250. `spec`: бриф урока `remainders`
 
