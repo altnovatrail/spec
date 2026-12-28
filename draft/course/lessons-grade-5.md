@@ -410,12 +410,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 3:** `boxes`, the unluckiest handful from a bag.
 - **Step:** share the things out evenly, the unluckiest sharing: some box holds that many, and one more if anything is left. Technique `boxes-evenly`.
 - **Riddle:** 50 children; how many at least were born in one and the same month, for sure? 5.
-- **Key:** 22 balls lie in 6 boxes; what does some box hold for sure? 1 one into every box, three times (state: 18); 2 single choice of what is still in the hand, 4; 3 the four put in (state: four boxes hold 4); 4 single choice of what is sure, 4 (3 the trap `rest-left-out`, 22 `lucky-case`); 5 of the fewest balls for a sure 5, 25.
-- **Fork:** `off-by-one` — 42 children and 7 weekdays: 6 and "always one more", 7 —, beside `number-from-text`, 7 days, told in words, against 6, for nothing is left over: each played as its rounds; then from how many children on 7 are sure, 43.
+- **Key:** 20 balls lie in 6 boxes; what does some box hold for sure? 1 one into every box, three times (state: 18); 2 single choice of what is still in the hand, 2; 3 the two put in (state: two boxes hold 4); 4 single choice of what is sure, 4 (3 the trap `rest-left-out`, 20 `lucky-case`); 5 the fewest balls for a sure 5 laid (state: 25; 30 the trap `off-by-one`).
+- **Fork:** `off-by-one` — 42 children and 7 notes: 6 and "always one more", 7 —, beside `lucky-case`, all 42 on one note, told in words, against 6, for nothing is left over: the first and the last played as their rounds; then from how many children on 7 are sure, 43.
 - **Kind:** `boxes`, things into boxes.
 - **Lacks:** Key — things put in by rounds, what is sure, the fewest that make it sure. Сам — left and right things of a colour.
 - **Off:** boxes that must be found first, as remainders or pairs; cards whose number helps.
-- **Сам:** what is sure for months; the fewest for a sure number; gloves, 6 for a pair; a box that takes only so many.
+- **Сам:** birds on trees, what is sure; the fewest buttons for a sure 4 by weekdays; caps with nothing left over; balls of three colours for three friends.
 - **Узнай:** beside `attributes`, those who cannot, and `largest-smallest`, no two alike.
 
 ### `motion`
