@@ -371,12 +371,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Before:** grade 4 took whole parts off a row that repeats.
 - **Step:** only the last digit is multiplied on, and the last digits go round a ring: take off the whole rounds. Technique `whole-parts-off`.
 - **Riddle:** ten twos multiplied, 2 × 2 × … × 2; what is the last digit? 4.
-- **Key:** 17 taken 35 times: 1 single choice of the digit that decides, the 7; 2 the last digits written until the first comes again (state: 7, 9, 3, 1); 3 single choice of the ring's length, 4; 4 the whole rounds jumped (state: 32), 3 are left; 5 single choice of the last digit, 3 (1 the trap `off-by-one`, 7 the first of the ring).
-- **Fork:** `no-rest-is-first` — 8 taken 20 times: 20 is five whole rounds, nothing left, "so the first, 8" —, beside `wrong-rule`, 0, "20 of anything ends in 0", against the last of the ring, 6: each played on the ring, round by round; then the digit after 21 of them, 8.
+- **Key:** 53 taken 34 times: 1 single choice of why × 3 is enough, the 50 part ends in 0; 2 the last digits written until the first comes again (state: 3, 9, 7, 1); 3 single choice of the factors the whole rounds leave over, 2; 4 of the last digit, 9 (7 the trap `off-by-one`); 5 all 34 counted on the ring as a check (state: 34).
+- **Fork:** `no-rest-is-first` — 47 taken 40 times: 40 is ten whole rounds, nothing left, "so the first, 7" —, beside 0, the last digit of 47 × 40, against the last of the ring, 1: each laid beside the whole count; then the digit after 41 of them, 7.
 - **Kind:** `cycle`, a ring.
-- **Lacks:** Key — a ring of last digits written by "times", jumps by whole rounds.
+- **Lacks:** nothing. Put off: the last digit of two or three products together.
 - **Off:** squares between two numbers, tiles added to a square, a square among numbers by its tree.
-- **Сам:** a last digit with a rest; with none; the last digit of a sum of two; a number of two digits taken so many times.
+- **Сам:** a last digit with a rest, 4; with none, 6; of two products multiplied, 8; of three products added, 2.
 - **Узнай:** beside `remainders`, rests of a sum, and `patterns`, squares that grow.
 
 ### `missing-digits`
@@ -574,7 +574,7 @@ What the lessons ask of each kind, the topics after it. «Key» is required, «�
 ### `cycle`
 
 - **Key, a ring of remainders** — `remainders`. Scene `ring`: 3 to 12 places, 0 at the top; what is laid is told as rests. Move `jump`, on by a number, each jump an arc in its colour, the place it lands on the rest. State: the jumps. Goals: the rest of a sum, of so many jumps alike, of a chain of both. Key's scene: 9 places, rests 7 and 5: sum: 7 and 5 on, 3, and 12 is no place; product: 5 jumps of 7: 7, 5, 3, 1, 8. Fork's scene: 5 places, 4, 3 and 4 left over: 4, 2, 1: 1; 11 is all of them, 2 the full rows they make.
-- **Key, the ring of last digits** — `squares-and-powers`. Scene `ring` with `times`, a digit 2 to 9: places are empty until written. Move `times`, the last digit multiplied on and its last digit laid on the next place, the ring closed where the first comes again; `jump` by whole rounds. State: the places written, the rounds jumped. Goals: the length of the ring; the last digit at a place to 10 000. Key's scene: 17 taken 35 times: 7, 9, 3, 1; 32 are whole rounds, the third place, 3. Fork's scene: 8 taken 20 times: 8, 4, 2, 6; nothing left over, so the last place, 6; 8 is the first.
+- **Key, the ring of last digits** — `squares-and-powers`. Scene `ring` with `times`, a digit 2 to 9: places are empty until written. Move `times`, the last digit multiplied on and its last digit laid on the next place, the ring closed where the first comes again; `jump` by whole rounds. State: the places written, the rounds jumped. Goals: the length of the ring; the last digit at a place to 10 000. Key's scene: 17 taken 35 times: 7, 9, 3, 1; 32 are whole rounds, the third place, 3. Fork's scene: 8 taken 20 times: 8, 4, 2, 6; nothing left over, so the last place, 6; 8 is the first. The lesson takes others, 53 taken 34 times and 47 taken 40 times.
 - **Key, two wrong clocks** — `clocks`. Scene: `drift` with two clocks, each gaining or losing 1 to 20 minutes an hour, in single minutes; the true time hidden or told. Move `hour` as now, on both; the table writes both and how far apart. Goals: the minutes apart after so many hours; the hours by the two faces; the true time. State: the hours gone. Key's scene: right at 9:00, one gains 4, one loses 2, they show 4:28 and 3:46: 42 apart, 6 an hour, 7 hours, 4:00. Fork's scene: both gain, 8 and 3, after 4 hours: 20 apart; 44 adds, 32 lets one go wrong, 5 is one hour.
 - **Сам:** a hop of a single minute on a clock, 8:37 less 19: 8:18; how much a clock gains an hour, read off two faces; both clocks right again on one face.
 - **Words:** "Jump on 7", "left over", "Times 7", "last digit", "apart: 42 minutes" — «Прыжок на 7», «остаток», «Умножить на 7», «последняя цифра», «между ними 42 минуты».

@@ -6,7 +6,7 @@ Which topic of grade 5 stands on which kind is [the map of the lessons of grade 
 
 ## The files
 
-- `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en`, the default, or `ru`; and `at`, the place it opens at: `riddle`, `riddle-picked`, `riddle-hint`, `stages`; `key-1` to `key-5`, each with `-wrong`, `-hint` and `-right`, `key-2-empty`, `key-4-trap`; `fork`, `fork-trap`, `fork-wrong`, `fork-hint`, `fork-right`, `fork-2` with `-wrong`, `-hint` and `-right`; `solo`, `solo-wrong`, `solo-right`; `recog`, `recog-wrong`, `recog-right`; `box`, `box-wrong`, `box-hint`, `box-counted`, the ten factors judged right, `box-2`, `box-2-wrong`, `box-right`, `box-card`; `end`, `end-stages`, `end-adult`. The words and the labels follow `lang`: the English are the module's, the Russian what its translation would give. In the script are the scenes, the steps with their options, states and words, the ring laid by the kind's own sizes, and the class `Component`.
+- `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en`, the default, or `ru`; and `at`, the place it opens at: `riddle`, `riddle-picked`, `riddle-hint`, `stages`; `key-1` to `key-5`, each with `-wrong`, `-hint` and `-right`, `key-2-empty`, `key-4-trap`; `fork`, `fork-trap`, `fork-wrong`, `fork-hint`, `fork-right`, `fork-2` with `-wrong`, `-hint` and `-right`; `solo`, `solo-wrong`, `solo-right`; `recog`, `recog-wrong`, `recog-right`; `box`, `box-wrong`, `box-hint`, `box-counted`, the ten factors judged right, `box-2`, `box-2-wrong`, `box-right`, `box-card`; `end`, `end-stages`, `end-adult`. The words and the labels follow `lang`. The module's `lessons/squares-and-powers.yaml` and its translation started from them and win where they differ: in Russian a whole round is «полный круг», and the question of Шкатулка's last step says that a 4 stands at the end, for «последняя цифра 4» would give away the first task of Сам. In the script are the scenes, the steps with their options, states and words, the ring laid by the kind's own sizes, and the class `Component`.
 - Eight boards, each importing `Main` at one place. In Russian on an iPad: `Klyuch-lovushka` (`key-4-trap`), `Razvilka` (`fork-trap`), `Sam` (`solo-wrong`), `Konec-vzroslyy` (`end-adult`); in Russian at 390 × 844: `Phone-klyuch` (`key-5-right`), `Phone-sam` (`solo`); in English on an iPad: `En-klyuch` (`key-2-right`), `En-razvilka` (`fork-right`).
 - In the mockup a mouse is both the pen and the finger: a press that stays put over a button of the ring is a tap, anything else a stroke; «нажать за ребёнка» makes a step's taps, wrong or right.
 - The mockup draws neither «Пока не знаю» on the riddle nor the ladder's later rungs until they are asked for; `app` gives both.
@@ -15,7 +15,7 @@ Which topic of grade 5 stands on which kind is [the map of the lessons of grade 
 
 About 15 minutes, six stages. The technique is `whole-parts-off`, "Take the whole turns off", «Убери целые повторы», of the module's catalog; the class is `follow-the-last-digit`, new, with the signals below. The title is "The last digit", «Последняя цифра», 15 characters: it says what is asked and not how it is found. The traps are the topic's mistakes `off-by-one` and `no-rest-is-first`; each option below that turns the chip «Ловушка» on is flagged so, every other wrong tap gets its words alone.
 
-One word means one thing to the child: the numbers multiplied are factors, the last digits stand on a ring, one time round it is a whole round, and what does not fill a round is left over — «множители», «круг», «целый круг», «остались».
+One word means one thing to the child: the numbers multiplied are factors, the last digits stand on a ring, one time round it is a whole round, and what does not fill a round is left over — «множители», «круг», «полный круг», «остались», the words of the module's dictionary and of the topic's tasks; the mockup still says «целый круг».
 
 | Stage | What the child does | How | What is checked | Kind | Evidence |
 |---|---|---|---|---|---|
@@ -34,8 +34,8 @@ One word means one thing to the child: the numbers multiplied are factors, the l
 
 | Step | Role | The child | Right | A wrong tap or state and the lesson's answer |
 |---|---|---|---|---|
-| 1 | Заметить | picks why the button says × 3 and not × 53 | "The 50 part always ends in 0." | "3 is less than 50.": "It is less, but that does not help yet. What does the 50 put in the last place?"; "We can add the 50 part later.": "Nothing is added later: 53 is multiplied by 53. What does the 50 give in the last place?" |
-| 2 | Проба | taps × 3 until the first 3 comes again | the state `{"times": 5, "count": 0}`, with the step's own goal `length`, its key 4 | nothing written, the state the view lays and the first entry: «Лист пуст», no mistake counted, "The ring is empty. Press × 3: the first press writes 3."; one digit: "That is the 3 of 53. What is 3 × 3? Press × 3."; four: "There are four digits. Which one comes after the 1? Press × 3 once more."; two or three: "The first 3 has not come again yet. Press × 3 again."; any other, a ring closed and counted on: "The ring is ready, but you have begun to count too. Press Undo until the middle shows 0." |
+| 1 | Заметить | picks why 53 is multiplied on by × 3 alone | "The 50 part always ends in 0." | "3 is less than 50.": "It is less, but that does not help yet. What does the 50 put in the last place?"; "We can add the 50 part later.": "Nothing is added later: 53 is multiplied by 53. What does the 50 give in the last place?" |
+| 2 | Проба | taps × 3 until the first 3 comes again | the state `{"times": 5, "count": 0}`, by the step's own goal `length`, its key 4 | nothing written, the state the view lays and the first entry: «Лист пуст», no mistake counted, "The ring is empty. Press × 3: the first press writes 3."; one digit: "That is the 3 of 53. What is 3 × 3? Press × 3."; four: "There are four digits. Which one comes after the 1? Press × 3 once more."; two or three: "The first 3 has not come again yet. Press × 3 again."; any other, a ring closed and counted on: "The ring is ready, but you have begun to count too. Press Undo until the middle shows 0." |
 | 3 | Проба | picks how many factors the whole rounds leave over: 8, 2 or 6 | "2" | "8": "8 is the number of whole rounds: 8 × 4 = 32. How many factors are left after them?"; "6": "6 factors hold one more whole round. Take it off too." |
 | 4 | Вывод | picks the last digit: 3, 7, 9 or 1 | "9" | "7" — the trap `off-by-one`: "That is one place too far. The first of the two stands on the 3 itself."; "3": "The count stops on 3 when one factor is left. But 2 are left."; "1": "The whole rounds end on the 1. There are 2 more factors." |
 | 5 | Запись | counts all 34 factors on the ring, whole rounds and then ones | the state `{"times": 5, "count": 34}`, which meets the scene's goal | 0, the view's own state and the first entry: "Nothing is counted yet. Press 1 under “Rounds”."; 32: "32 is all the whole rounds. Count the 2 factors that are left too."; any other: "In the middle you see how many are counted. It must be 34." |
@@ -67,7 +67,7 @@ Four tasks of the class on `cycle`, each the twin of a task of the topic, with e
 
 The right answers stand first, fourth, fifth and fourth. Every scene has the three operations `times`, `jump` and `suppose` and the goal `last-digit`.
 
-**The two that ask more than one product.** The ring holds one product, so the scene of the lock and of the pots proves one part of the answer, and the rest is by hand; `option_keys` says for each option which digit of the ring gives it. Lock, the first product giving 9: `9` → 1, `1` → 9, `6` → 4, `2` → 8, `8` → 2. Pots, the other two giving 4 and 1, so 5 more: `1` → 6, `0` → 5, `8` → 3, `2` → 7, `4` → 9. The child has the ring for that one product and the pen for the others. "What this lesson needs" names the goal that would prove the whole.
+**The two that ask more than one product.** The ring holds one product, so the scene of the lock and of the pots proves one part of the answer, and the rest is by hand; `option_keys` says for each option which digit of the ring gives it. Lock, the first product giving 9: `9` → 1, `1` → 9, `6` → 4, `2` → 8, `8` → 2. Pots, the other two giving 4 and 1, so 5 more: `1` → 6, `0` → 5, `8` → 3, `2` → 7, `4` → 9. The child has the ring for that one product and the pen for the others. The goal that would prove the whole is put off, a debt of `widgets`.
 
 The bubbles' ladder: the first rung is the task's leading question; the second, "Only the 2 of 12 matters. Write the last digits until the 2 comes again.", and the third, "How many minutes does one round take? Take the whole rounds off 300.", are the mockup's own. On the sheet an empty ring keeps four dashed places, whatever its length, so the picture tells nothing of it, and "0 of 300" repeats a number of the statement.
 
@@ -98,7 +98,7 @@ Then the card of the technique, on this last step alone the button «Полож�
 ## What differs from the map
 
 - **53 taken 34 times in Ключ, not 17 taken 35 times.** The reference task of the lock multiplies seventeens, 7, 9, 3, 1, and takes 28 as a factor 35 times: the map's scene would have done a half of each of its two products. There 3 factors are left over and the last digit is 3 as well, so a child who takes the rest for the digit would be right by a wrong way; here 2 are left and the digit is 9. The 50 of 53 also makes the first step's reason plain.
-- **Step 1 asks why the last digit is enough**, not which digit decides: the ring's button says × 3 from the first step and would answer that, and no step can hide a button of a ring.
+- **Step 1 asks why the last digit is enough**, not which digit decides: the next step's button says × 3 and would answer that. The ring lays no button while a step is a pick, so the step says × 3 in its own line.
 - **Step 3 asks the factors left over**, not the ring's length: the closed ring shows four digits, so the length is read, not thought.
 - **Step 5 counts all 34 as a check, after the answer**, where the map jumped 32 first: a count of 32 meets no goal of the kind, and the format wants a step's state to meet one. The count also lets the child see that whole rounds bring them back to the 1.
 - **47 taken 40 times in Развилка, not 8 taken 20 times.** The bubbles of Сам are whole rounds with the answer 6, as the map's fork was; the lesson would have given that answer away. The trap is the same.
@@ -121,19 +121,11 @@ The sheet, the tool bar, «Проверить», the verdicts, the tutor's panel
 - **Options in one row** where they are digits; on a phone the words over them keep the room of three lines, and in Развилка the room of the chip «Ловушка» too, so the options stand still from tap to tap.
 - **The phone**, 390 × 844: in the paper's points the ring's panel is 310 high in Ключ and Шкатулка and 292 in Развилка, with the 44 of the buttons over it and the line of the refusal under it; the riddle's cards 184 in English and 194 in Russian, Узнай's 282; the ring in Сам 224. On an iPad 394, 164, 198 in English and 324 in Russian, and 326. Every statement of the lesson's own is of three lines on a phone and every instruction of two at most, so the panel stays in its place from step to step. The mockup draws the steps on the ring at 0.84 there, as `app` makes a step smaller until the whole of it is in sight.
 
-## What this lesson needs that is not there yet
+## What this lesson needs
 
-- **`widgets`, for Сам alone; the lesson can be built without it**: a goal `last-digit` of two or three products multiplied together or added, as the solver of the module already has it. With it the scenes of the lock and of the pots prove the whole answer, and their `option_keys` go.
-- **`widgets`, vectors**: the scenes `key`, `key` with the goal `length`, `fork`, `fork_next` and `box`, and the four of Сам, among the kind's vectors under their names.
-- **`widgets`, wishes that hold nothing here**: a goal of the whole rounds alone, for a step that stops at 32; a step that hides a button of a ring.
-- **`modules`**: nothing: `list-of-fours` and `three-magic-pots` have passed the gates of help, blind solving and originality. If a text of theirs changes, the twin changes with it.
+Nothing holds the lesson. `cycle` gives every step as it stood; its scenes are vectors of `widgets`, `squares-and-powers-5-key`, `-key-length`, `-fork`, `-fork-next` and `-box`, the four of Сам as `squares-and-powers-cycle-…`, and the two of `cards`, `squares-and-powers-5-riddle` and `-recog`. The lesson is `lessons/squares-and-powers.yaml` of `olympiad-tasks-5` in `modules`, with its four tasks, its class `follow-the-last-digit` and the Russian; `app` and `canvas` gave nothing new.
 
-## Where the work falls
-
-- **`modules`**: `lessons/squares-and-powers.yaml` of `olympiad-tasks-5`; the class `follow-the-last-digit` with its signals; the four tasks `squares-and-powers-cycle-*`; the Russian of all of it. The bubbles' Russian in the mockup is its own, until the topic's translation is written.
-- **`widgets`**: the vectors, and the goal above if it is taken.
-- **`spec`**, `app`, `canvas`: nothing new.
-- **To look at in the lesson itself**: on a phone the first option alone of Ключ's step 1 and of Шкатулка's last stands whole in the tutor's panel, the second peeps out from under it; the bubbles' statement takes eight lines there, so the foot of the ring is under the fold.
+Put off, a debt of `widgets`: a goal `last-digit` of two or three products multiplied together or added. With it the scenes of the lock and of the pots prove the whole answer, and what their `option_keys` say by hand goes.
 
 ## The adult's card
 
@@ -142,6 +134,6 @@ The sheet, the tool bar, «Проверить», the verdicts, the tutor's panel
 - **Spot such a task**, the class's signals: one number is multiplied by itself very many times; only the last digit is asked; so many times more at every step, minute or press; the product is too long to write down.
 - **Ask, don't tell**: "Which digit of the factor decides the last one?", "Which digit has come again?", "How many factors are there in one round?", "How many whole rounds fit, and how many are left?"
 - **Mistakes and what to say**: multiplies the factor by how many there are, 53 × 34 — "Is 53 added again and again, or multiplied?"; thinks that the last digit never changes — "What is 3 × 3?"; nothing is left over, and gives the first digit of the ring — "Where does one whole round end?"; goes one place too far — "Which digit does the first of the left-over factors stand on?"
-- **Please don't**: work the product out on a calculator; say how long the ring is, let the child write until a digit comes again; learn a table of rings by heart.
+- **Please don't**: work the product out on a calculator; say how long the ring is, let the child write until a digit comes again; memorize a table of rings.
 - **A game, five minutes, no screen**: one names a digit from 2 to 9 and a number of factors up to 40; the other writes the ring and finds the last digit. Then swap. Fives and sixes have a ring of one digit, fours and nines a ring of two: who notices it first?
 - **How to praise**: the way, not the answer — "You never worked out the whole product. The last digits and what was left over were enough."
