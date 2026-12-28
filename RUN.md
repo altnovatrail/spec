@@ -243,7 +243,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1301 | `widgets` + `modules`: урок `true-and-false` | Claude | — | T1265, T1202, T1227 |
 | [x] | T1302 | `widgets` + `modules`: урок `alternation` | Claude | — | T1266, T1202, T1231 |
 | [x] | T1303 | `widgets` + `modules`: урок `weighings` | Claude | — | T1267, T1202, T1226 |
-| [ ] | T1304 | `widgets` + `modules`: урок `tournaments` | Claude | — | T1268, T1202, T1230 |
+| [x] | T1304 | `widgets` + `modules`: урок `tournaments` | Claude | — | T1268, T1202, T1230 |
 | [ ] | T1305 | Стенд: обход 5 класса на двух языках, правка найденного | Claude | — | T1212, T1214, T1216, T1232, T1269–T1304 |
 | [ ] | T1306 | Закрытие эпика: гейт, отгрузка, деплой, учёт, замер | Claude | — | T1305 |
 
@@ -314,10 +314,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1300. `widgets` + `modules`: урок `work-rate`
 
 Как T1269; бриф T1264, вид `bars`.
-
-#### T1304. `widgets` + `modules`: урок `tournaments`
-
-Как T1269; бриф T1268, вид `tree`.
 
 #### T1305. Стенд: обход 5 класса на двух языках, правка найденного
 

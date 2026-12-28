@@ -487,13 +487,13 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Before:** grade 4 halved the matches of all against all.
 - **Step:** count the points of ALL teams at once: a match gives 3, a draw only 2. Technique `points-of-all`.
 - **Riddle:** three teams, each plays each, 3 points for a win, no draw; how many points in all? 9.
-- **Key:** five teams, 27 points in all, 3 for a win, 1 each for a draw; how many draws? 1 single choice of the matches, 10 (20 the trap `pairs-not-halved`); 2 of the points with no draw, 30; 3 one match made a draw (state: one draw), single choice of what it took off, 1; 4 draws made until all have 27 (state: three draws); 5 single choice, 3.
-- **Fork:** `draw-as-win` — four teams, two draws, the Ants 9, the Bees 4, the Cats 2; the Dogs? 18 less 15, 3 —, beside `one-clue-only`, 0, "the last loses all", against 16 less 15, 1: each played in the table, a draw with 3 points ringed; then with whom the Dogs drew, the Cats.
+- **Key:** five teams, 27 points in all, 3 for a win, 1 each for a draw; how many draws? 1 single choice of the matches, 10 (20 the trap `pairs-not-halved`); 2 of the points with no draw, 30; 3 the match of the Foxes and the Bees made a draw (state), a point gone; 4 single choice of the draws, 3; 5 the check: two named matches more made draws, all have 27 (state).
+- **Fork:** `draw-as-win` — four teams, three draws, the Foxes 7, the Bees 4, the Cats 3; the Dogs? 18 less 14, 4 —, beside `one-clue-only`, 0, "the others took all", against 15 less 14, 1: each laid as a table, a number told that it does not keep ringed; then the three matches left filled in, the one table that fits (state).
 - **Kind:** `tree`, a table of matches.
-- **Lacks:** Key — the table of matches, a draw set, the points of all.
+- **Lacks:** nothing more: the table of matches is built.
 - **Off:** groups and a knock-out, the most points one can still have.
-- **Сам:** points in all with 2 for a win; the draws of six teams; the last team's points; how many matches a knock-out has.
-- **Узнай:** beside `enumeration`, how many pairs, and `paths`, lines at a point.
+- **Сам:** one team's points with 2 for a win; the draws of four teams by the points of each; one team's points, the draws to be found first, twice.
+- **Узнай:** beside `enumeration`, two chosen for two places, and `paths`, lines at a point.
 
 ## The kinds
 
