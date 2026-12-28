@@ -475,12 +475,11 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 4:** `balance`, three heaps, one thing known to be lighter.
 - **Step:** each way the weighings can come out stands for one answer: count the ways, and choose a weighing where each of them tells something. Technique `grow-a-tree`, beside `worst-case`.
 - **Riddle:** three rings, one of another weight, nobody knows lighter or heavier; how many weighings find it for sure? 2.
-- **Key:** six rings, one of another weight; is it lighter or heavier? 1 two against two (state), weighed; 2 level: single choice of where the odd one is, among the two beside; 3 those two against two true ones, single choice of what a lower pan says, heavier; 4 the other way, the first weighing tilted: the two of the lower pan against each other (state), single choice of what level says now, the odd one is lighter; 5 single choice of the fewest weighings, 2 (1 the trap `misread-balance`, "a tilt tells it").
+- **Key:** six rings, one of another weight; is it lighter or heavier? 1 two against two (state), weighed; 2 level: single choice of where the odd one is, among the two beside; 3 those two against two true ones, single choice of what a lower pan says, heavier; 4 the other way, the first weighing tilted: the two of the lower pan against each other (state); 5 single choice of what level says now, the odd one is lighter; 6 single choice of the fewest weighings, 2 (1 the trap `misread-balance`, "a tilt tells it").
 - **Fork:** `lucky-case` — ten lanterns, one lighter: 2 weighings, as for nine, the tenth hoped to be a true one —, beside `first-found-not-best`, 5, one against one in turn, against 3, for two weighings come out in 9 ways and there are ten lanterns: each played as its first weighing with the worst answer; then for how many lanterns two are enough, 9.
 - **Kind:** `balance`, things alike.
-- **Lacks:** Key — a thing of which nobody knows lighter or heavier, the kind asked, a weighing given at the start. Сам — the most things for so many weighings.
 - **Off:** weights on both pans, bags with one coin more from each.
-- **Сам:** which of four; who can still be odd after two weighings; the most for two weighings; the kind among five.
+- **Сам:** which of five after two weighings; how many of eleven can still be odd after two; which of ten after three; the fewest more for which of eleven and its kind, one weighing given.
 - **Узнай:** beside `shape-sums`, what things weigh, and `true-and-false`, who can be wrong.
 
 ### `tournaments` (new)
