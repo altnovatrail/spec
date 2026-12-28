@@ -181,7 +181,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [ ] | T1239 | `spec`: бриф урока `views` | Claude | — | T1217, T1213 |
 | [ ] | T1240 | `spec`: бриф урока `attributes` | Claude | — | T1217, T1213 |
 | [x] | T1241 | `spec`: бриф урока `averages` | Claude | — | T1217, T1213 |
-| [ ] | T1242 | `spec`: бриф урока `fractions` | Claude | — | T1217, T1213 |
+| [x] | T1242 | `spec`: бриф урока `fractions` | Claude | — | T1217, T1213 |
 | [ ] | T1243 | `spec`: бриф урока `paths` | Claude | — | T1217, T1213 |
 | [ ] | T1244 | `spec`: бриф урока `number-puzzles` | Claude | — | T1217, T1213 |
 | [ ] | T1245 | `spec`: бриф урока `ordering` | Claude | — | T1217, T1213 |
@@ -291,10 +291,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1240. `spec`: бриф урока `attributes`
 
 Как T1233; образец — `draft/lesson-4-attributes/`.
-
-#### T1242. `spec`: бриф урока `fractions`
-
-Как T1233; образец — `draft/lesson-4-fractions/`.
 
 #### T1243. `spec`: бриф урока `paths`
 
