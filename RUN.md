@@ -191,7 +191,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [ ] | T1249 | `spec`: бриф урока `primes-and-factors` | Claude | — | T1217, T1213 |
 | [ ] | T1250 | `spec`: бриф урока `remainders` | Claude | — | T1217, T1213 |
 | [ ] | T1251 | `spec`: бриф урока `excess-deficit` | Claude | — | T1217, T1213 |
-| [ ] | T1252 | `spec`: бриф урока `figure-counting` | Claude | — | T1217, T1213 |
+| [x] | T1252 | `spec`: бриф урока `figure-counting` | Claude | — | T1217, T1213 |
 | [ ] | T1253 | `spec`: бриф урока `volume` | Claude | — | T1217, T1213 |
 | [x] | T1254 | `spec`: бриф урока `clever-counting` | Claude | — | T1217, T1213 |
 | [x] | T1255 | `spec`: бриф урока `clocks` | Claude | — | T1217, T1213 |
@@ -327,10 +327,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1251. `spec`: бриф урока `excess-deficit`
 
 Как T1233; образец — `draft/lesson-4-legs-and-ears/`.
-
-#### T1252. `spec`: бриф урока `figure-counting`
-
-Как T1233; образец — `draft/lesson-2-figure-counting/`.
 
 #### T1253. `spec`: бриф урока `volume`
 
