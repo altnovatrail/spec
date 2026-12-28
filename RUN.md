@@ -178,7 +178,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1236 | `spec`: бриф урока `lengths` | Claude | — | T1217, T1213 |
 | [x] | T1237 | `spec`: бриф урока `area` | Claude | — | T1217, T1213 |
 | [x] | T1238 | `spec`: бриф урока `cutting` | Claude | — | T1217, T1213 |
-| [ ] | T1239 | `spec`: бриф урока `views` | Claude | — | T1217, T1213 |
+| [x] | T1239 | `spec`: бриф урока `views` | Claude | — | T1217, T1213 |
 | [ ] | T1240 | `spec`: бриф урока `attributes` | Claude | — | T1217, T1213 |
 | [x] | T1241 | `spec`: бриф урока `averages` | Claude | — | T1217, T1213 |
 | [x] | T1242 | `spec`: бриф урока `fractions` | Claude | — | T1217, T1213 |
@@ -279,10 +279,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 - **Не вышло:** шаг, который не ужать без потери смысла, остаётся в `known.txt` и назван.
 - **Как проверить:** обход шагов этих уроков в трёх окнах на двух языках; ключи доказаны; проверки модулей; `/code-review high`.
 - **Разделы:** `app` — Д89.
-
-#### T1239. `spec`: бриф урока `views`
-
-Как T1233; образец — `draft/lesson-4-views/`.
 
 #### T1240. `spec`: бриф урока `attributes`
 
