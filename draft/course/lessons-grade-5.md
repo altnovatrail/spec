@@ -279,12 +279,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 2:** `cells`, figures counted one by one, by their size.
 - **Step:** a rectangle is made by two upright lines and two level ones: count the pairs of each and multiply. Technique `two-lines-each-way`.
 - **Riddle:** three squares in a row; how many rectangles, the large ones too? 6.
-- **Key:** a grid of 2 rows by 4: 1 one rectangle made by its four lines (state: any two and two); 2 single choice of the upright lines, 5 (4, the columns, the wrong one); 3 of their pairs, 10 (20 the trap `pairs-not-halved`); 4 of the pairs of level lines, 3; 5 of the rectangles, 30 (8 the trap `only-small`, 13 the pairs added).
+- **Key:** a grid of 2 rows by 4: 1 the four lines round one rectangle painted yellow (state: those four, for a step compares one state); 2 single choice of the upright lines, 5 (4, the columns, the wrong one); 3 of their pairs, 10 (20 the trap `pairs-not-halved`); 4 of the pairs of level lines, 3; 5 of the rectangles, 30 (8 the trap `only-small`, 13 the pairs added).
 - **Fork:** `pairs-not-halved` — a grid of 3 by 3: 4 × 3 and 4 × 3, 144 —, beside `only-small`, 9, against 6 × 6, 36: each played as the lines it picks, the same rectangle twice; then how many times the 144 counts one rectangle, 4.
-- **Kind:** `cells`, a grid by its lines.
-- **Lacks:** Key — lines picked, the rectangle between them, the pairs of lines counted. Сам — squares by size, those that hold a cell.
+- **Kind:** `cells`, a grid by its lines; the Riddle on `dots`, for the numbered ends of the lines would show the way before the guess.
+- **Lacks:** nothing.
 - **Off:** triangles from a corner, squares aslant on dots, a grid with a corner gone.
-- **Сам:** the segments of a line; rectangles of another grid; squares of 2 by 5, 14; rectangles that hold the middle of 3 by 3, 16.
+- **Сам:** the rectangles of 2 by 6, 63, and of 3 by 5, 90; the squares of 3 by 6, 32; the rectangles of 5 by 4 that leave a painted cell out, 102.
 - **Узнай:** beside `enumeration`, choices of people, and `patterns`, a figure that grows.
 
 ### `volume` (new)
