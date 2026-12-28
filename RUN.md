@@ -239,7 +239,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1297 | `widgets` + `modules`: урок `largest-smallest` | Claude | — | T1261, T1202, T1229 |
 | [x] | T1298 | `widgets` + `modules`: урок `sure-to-get` | Claude | — | T1262, T1202, T1229 |
 | [x] | T1299 | `widgets` + `modules`: урок `motion` | Claude | — | T1263, T1202, T1231 |
-| [ ] | T1300 | `widgets` + `modules`: урок `work-rate` | Claude | — | T1264, T1202, T1219 |
+| [x] | T1300 | `widgets` + `modules`: урок `work-rate` | Claude | — | T1264, T1202, T1219 |
 | [x] | T1301 | `widgets` + `modules`: урок `true-and-false` | Claude | — | T1265, T1202, T1227 |
 | [x] | T1302 | `widgets` + `modules`: урок `alternation` | Claude | — | T1266, T1202, T1231 |
 | [x] | T1303 | `widgets` + `modules`: урок `weighings` | Claude | — | T1267, T1202, T1226 |
@@ -266,10 +266,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1287. `widgets` + `modules`: урок `excess-deficit`
 
 Как T1269; бриф T1251, вид `bars`.
-
-#### T1300. `widgets` + `modules`: урок `work-rate`
-
-Как T1269; бриф T1264, вид `bars`.
 
 #### T1305. Стенд: обход 5 класса на двух языках, правка найденного
 

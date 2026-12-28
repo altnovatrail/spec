@@ -71,8 +71,9 @@ Four tasks of the class. Each is the twin of a task of the topic: its statement,
 Of the five reference tasks the blanket alone fits the kind: the others ask what part is done, for a time alone, have one who leaves, or have three stretches of work. The three of the pool had passed their help, blind and originality checks when they were chosen; no task of difficulty 4 or 5 fits, so Сам ends at 3.
 
 - **The hay**: its words give the small tractor's time as "twice as long", and the panel writes 20 h. That takes the first, easy step of the way from the child; it is accepted, for the kind draws no time unknown.
-- **The blanket and the books** say "The bars show how many hours …". The panel of a job writes the times in lines beside one strip, so their twins say "The picture shows how many hours …", and the two are read, judged and solved blind anew.
-- Their picture also names the workers by colour, Green and Yellow, Blue and Yellow; the kind has no colour of a worker yet, "What this lesson needs" says it.
+- **The blanket and the books** say "The bars show how many hours …". The panel of a job writes the times in lines beside one strip, so their twins say "The picture shows how many hours …"; and the blanket's leading question, which told the machines by the length of their bars, asks "the green one or the yellow one?". The two are to be read, judged and solved blind anew.
+- Their picture names the workers by colour, Green and Yellow, Blue and Yellow, and each worker's `color` draws its sample and its parts so.
+- In Russian the tractors are «Большой трактор» and «Малый трактор»: a name on the panel is of 16 characters at most, and «Маленький трактор» is longer.
 
 ### Узнай
 
@@ -83,7 +84,7 @@ Four cards of `cards`, two of them of the class; the child rings both and taps �
 - "Two boats are 60 km apart. They sail towards each other, 8 km and 12 km in an hour. When do they meet?" — `motion`: "There the way is told in km, and two come nearer each other. That is “Towards and after”.";
 - "A tap fills a tub in 15 minutes, and an open drain empties it in 20. Both are open. When is it full?" — the class.
 
-The praise: "Yes! In both, each one’s own time for the whole is told, and they work at once. A drain works too, only the other way." The titles are those of the mockups of the two lessons, «Доля остатка» and «Навстречу и вдогонку» in Russian.
+The praise: "Yes! In both, each one’s own time for the whole is told, and they work at once. A drain works too, only the other way." The titles are those of the two lessons, «Доля остатка» and «Навстречу и вдогонку» in Russian.
 
 ### Загадка and Шкатулка
 
@@ -103,32 +104,24 @@ Then the card of the technique, the catalog's in the module; the mockup shows an
 - **Загадка** has 4 and 4 with 2, not the map's 6 and 6 with 3, for 3 is now the answer of Развилка.
 - Every scene of `bars` above, the four of Сам among them, was read and proven to its key by the kind's own solver, and each key equals a count of its own, hour by hour: 2, 4, 3 and 2; 8, 5, 12 and 10. Of the four cuts of Ключ only 12 meets the step's goal, and an hour is refused at the other three; of the hours only 4 meet the scene's goal, a fifth is refused. The four supposed times are legal moves; none ends the scene, the option judges. In Шкатулка an hour goes by at the cut in 4 alone. The scene of Узнай is read by `cards` in both languages.
 - By hand: 9 and 18 go into 18, 6 too, 3 + 2 + 1 = 6; the painters need 10 days; the tub 60 minutes; the boats 3 hours; the barrel held 60 litres.
-- No scene repeats the times of a reference task, or of a task of the pool as it stood on the day of writing, its simpler cases read too; no text of the lesson outside Сам holds one of the four's leak phrases in English. The Russian phrases come with the translation, and the leak check of the lesson reads both.
+- No scene repeats the times of a reference task, or of a task of the pool as it stood on the day of writing, its simpler cases read too; no text of the lesson outside Сам holds one of the four's leak phrases, in English or in Russian.
 - Every sentence is of 22 words at most.
 
 ## The mechanics, beyond the first lesson
 
 The sheet, the tool bar, «Проверить», the verdicts, the tutor's panel, the stages' pop-over with «Для взрослого» at its foot, the end and the phone's layout are the younger grades', unchanged. What differs:
 
-- **The widget** is one panel of `bars` in its mode `job`: a line for each worker with its sample and its time alone, the strip of the whole job, the row of cuts, the counter of hours with − and +, and a line for a refusal. The first worker is blue, the second orange and hatched, the third yellow with a line along it, a drain a dashed sample, so they are told apart with no colour.
+- **The widget** is one panel of `bars` in its mode `job`: a line for each worker with its sample and its time alone, the strip of the whole job, the row of cuts, the counter of hours with − and +, and a line for a refusal. The first worker is blue, the second orange and hatched, the third yellow with a line along it, a drain a dashed sample; a worker's `color` changes the colour alone, not the hatching or the line, so they are told apart with no colour.
 - **A tap on a card** cuts the strip anew and takes the hours back to 0. No card is a mistake by itself: the verdict comes at «Проверить».
 - **Hints** show a part by `highlight`, never the answer: the riddle `worker-1` with `worker-2`; Ключ's steps `worker-1` with `worker-2`, `worker-1`, `job`, `hour`, `job`; Развилка's the three workers, then `worker-1`; Шкатулка's `worker-1` with `worker-2`.
 - **The heights**, reckoned from the kind's sizes, for a panel 298 wide on a phone and 630 on an iPad: Загадка 192 and 262, Ключ and Шкатулка some 233 and 314 with the line of refusals, Развилка 169 and 236, Сам's bath 146 and 204. All are far under what a phone shows whole.
 - **On a phone** the right option of a list stands first or second, for of a long list the tutor's panel shows two and a part of the third, the rest by a scroll.
 
-## What this lesson needs that is not there yet
+## What this lesson needs
 
-- **Of the kind, nothing** for Загадка, Ключ, Развилка, Узнай and Шкатулка: the mode `job`, its goals `together` and `rate`, its moves `slice`, `hour` and `suppose` and its hidden parts are built.
-- **A colour of a worker**, `color`, as the strips have it, for two twins of Сам: the blanket's machines are Green and Yellow, the library's robots Blue and Yellow, and the kind draws the first blue and the second orange whatever they are called. No task of the pool stands in for them: the one whose colours the kind would hit, the park's machines, Blue and Orange, has the key 6 hours, which Ключ says, and the only other late start of two times needs a cut in 60 parts.
-- **The vectors** of the lesson in `widgets` hold the map's numbers; the lesson's task writes this lesson's.
-- **To be looked at in `app`'s player on a phone**: the cards that cut and the − and + are 36 × 34 in the panel's own points and shrink with the sheet, in the mockup to about 30; and the room of the hidden cards stays blank on four steps of Ключ, on purpose, for nothing moves, but it may read as a hole.
-- **The titles of the lessons on `fractions` and `motion`** in Узнай, to be read again in `lessons/*.yaml`.
+Nothing is open in the kind or the module. `bars` has a `color` for each who does the job, red, blue, green or yellow, and the lesson's scenes as vectors, `work-rate-5-riddle`, `-key`, `-cut`, `-fork` and `-box`, with `work-rate-5-recog` of `cards` and the four of Сам under the names of their tasks. The lesson is `lessons/work-rate.yaml` of `olympiad-tasks-5` in `modules`, with its four tasks, its class `work-together` and the Russian; the format, `canvas` and `app` gave nothing new. The module's words win over the mockup's where they differ, which is in a few lines of the Russian.
 
-## Where the work falls
-
-- **`widgets`**: `color` of a worker in the mode `job`; the vectors `work-rate-5-riddle`, `-key`, `-fork`, `-box` and `-recog` and the four of Сам under their names, and the lesson's walk in the browser; the vectors of the map's numbers may go.
-- **`modules`**: `lessons/work-rate.yaml` of `olympiad-tasks-5`, the class `work-together` with its title, description and signals — each one's time for the whole job alone; they work at once, or one comes later; how large the job is, nobody says —, the four tasks of Сам and the Russian. The module's words win over the mockup's where they differ: the Russian of the bath is the mockup's own until the topic is translated.
-- **The format, `canvas` and `app`**: nothing new, unless the look on a phone asks for it.
+On a phone, 390 × 844, and on two iPads app's sweep played every step in both languages, wrong first: the statement's first line and the picture were hidden at no moment. The cards that cut and − and + are about 30 across there. The room of the hidden cards stays blank on four steps of Ключ, on purpose: the counter keeps its place, and nothing moves from step to step.
 
 ## The adult's card
 
