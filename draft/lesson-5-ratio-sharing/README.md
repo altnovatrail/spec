@@ -1,6 +1,6 @@
 # The interactive lesson «What stays the same», grade 5
 
-A brief and a mockup for an interactive lesson of the course "Olympiad Maths", grade 5, on the topic `ratio-sharing` of `olympiad-tasks-5`. Grade 4's lesson of the topic, [lesson-4-ratio-sharing/](../lesson-4-ratio-sharing/README.md), is its model, not its text: there one ratio, never called so, was told by "3 parts to 5", and the child asked how many parts a number covers. Here the word ratio and the sign 2 : 3 stand, and there are two ratios of one story, before and after something came, went or passed over. A part of the one is not as large as a part of the other, so parts of the two may not be counted together; the child looks for what has not changed, cuts it into the same number of parts in both rows, and only then counts. It keeps the shape of the younger grades — six stages on the sheet, every complex component one panel of a standard widget kind — and the rule of lessons: each step is deterministic, the child tapping the panel or an option and the program giving the verdict on the device at once, with no AI; the pen draws on every step, and nothing reads it. The kind is `bars` in its mode `ratio`. Where this brief differs from the documents, the documents win until a task changes them.
+A brief and a mockup for an interactive lesson of the course "Olympiad Maths", grade 5, on the topic `ratio-sharing` of `olympiad-tasks-5`. Grade 4's lesson of the topic, [lesson-4-ratio-sharing/](../lesson-4-ratio-sharing/README.md), is its model, not its text: there one ratio, never called so, was told by "3 parts to 5", and the child asked how many parts a number covers. Here the word ratio and the sign 2 : 3 stand, and there are two ratios of one story, before and after something came, went or passed over. A part of the one is not as large as a part of the other, so parts of the two may not be counted together; the child looks for what has not changed, cuts it into the same number of parts in both rows, and only then counts. It keeps the shape of the younger grades — six stages on the sheet, every complex component one panel of a standard widget kind — and the rule of lessons: each step is deterministic, the child tapping the panel or an option and the program giving the verdict on the device at once, with no AI; the pen draws on every step, and nothing reads it. The kind is `bars` in its mode `ratio`. The lesson is built: `lessons/ratio-sharing.yaml` of `olympiad-tasks-5` in `modules`; its words are the ones that stand, and where the mockup's differ, the mockup is the older. Where this brief differs from the documents, the documents win until a task changes them.
 
 What a lesson on the sheet is, what a step of state and a fork are and how each is judged are the entries of the decision log and the format's lesson; this brief says what this lesson adds to them, and what is open. Which topic of grade 5 stands on which kind is [the map of the lessons of grade 5](../course/lessons-grade-5.md).
 
@@ -9,7 +9,7 @@ What a lesson on the sheet is, what a step of state and a fork are and how each 
 - `Main.dc.html` — the whole lesson, one component, with its props `device`, `ipad` or `phone`; `lang`, `en`, the default, or `ru`; and `at`, the place in the lesson it opens at: `riddle`, `riddle-picked`, `riddle-hint`, `stages`; `key-1` to `key-5`, each with its `-hint` and `-right`, `key-1-wrong`, `key-2-wrong`, `key-2-over`, `key-3-trap`, `key-4-trap`, `key-5-trap`; `fork`, `fork-trap`, `fork-over`, `fork-hint`, `fork-right`, `fork-2`, `fork-2-wrong`, `fork-2-hint`, `fork-2-right`; `solo`, `solo-wrong`, `solo-right`; `recog`, `recog-wrong`, `recog-right`; `box`, `box-wrong`, `box-hint`, `box-right`, `box-2`, `box-2-trap`, `box-2-hint`, `box-2-right`, `box-why`, `box-why-wrong`, `box-card`; `end`, `end-stages`, `end-adult`. In the script are the scenes, the steps, each with its words in both languages and its check as the module's file would write it — a state of the widget or a pick —, the panel laid by the kind's sizes, and the class `Component`.
 - Eight boards, each importing `Main` at one place. In Russian on an iPad: `Klyuch-lovushka` (`key-3-trap`), `Razvilka` (`fork-trap`), `Sam` (`solo-wrong`), `Konec-vzroslyy` (`end-adult`); in Russian at 390 × 844: `Phone-klyuch` (`key-2`), `Phone-sam` (`solo`); in English on an iPad: `En-klyuch` (`key-2-right`), `En-razvilka` (`fork-right`).
 - In the mockup a mouse is both the pen and the finger; «нажать за ребёнка» makes a step's taps, wrong or right.
-- The panel is the mockup's own drawing of the mode; the look of a strip, a cut and a bracket is `widgets`' own.
+- The panel is the mockup's own drawing of the mode; the look of a strip, a cut and a bracket is `widgets`' own. The words of Шкатулка and the Russian of the cuts are the mockup's first ones: the lesson speaks of the dogs' strip, «полоска собак», since a part of a dog beside a button that cuts reads badly, and says «совпали» of equal numbers of parts.
 
 ## The lesson
 
@@ -42,7 +42,7 @@ One scene for all five steps: `{"ratio": {"kinds": [{"id": "red", "label": "Red"
 | 4 | Проба | picks how many beads are in one part | "9" — "Right: 27 ÷ 3 = 9. And every other part holds 9 beads too." | "27" — the trap `one-part-for-several`: "27 is all 3 new parts together, not one of them."; "3": "3 is how many parts came. How many beads are in each?" |
 | 5 | Вывод | picks how many beads there were at first | "90" — "4 + 6 = 10 parts, and 10 × 9 = 90. Check: 36 red and 54 blue; with 27 more, 63 red to 54 blue is 7 : 6." | "45" — the trap `parts-miscounted`: "45 is 5 parts of 9. But the 5 parts of 2 : 3 are cut now, so there are more."; "54": "54 is only the blue beads. Add the red ones."; "117": "117 is after the 27 beads came. The question is about before." |
 
-The options of the picks stand in the tutor's panel, not in the widget: with a row of options of its own the panel is 373 high on a phone, over what a phone shows at once. Each is of 12 characters at most, so they stand in one row.
+The options of the picks stand in the tutor's panel, not in the widget, which then draws no cards that cut, their room kept: with a row of options of its own the panel is 373 high on a phone, over what a phone shows at once. Each is of 12 characters at most, so they stand in one row.
 
 ### Развилка
 
@@ -56,7 +56,7 @@ The options of the picks stand in the tutor's panel, not in the widget: with a r
 
 ### Сам
 
-Four tasks of the class, each the twin of a reference task of the topic, which are final: its statement, key, options and order, traps, techniques, leading question, simpler case and leak phrases are kept, its slot `choice` mapped by `option_keys` from the proof. The scenes lay no options and play no move: the child cuts with the pen. The keys stand third, second, fourth and fifth.
+Four tasks of the class, each the twin of a reference task of the topic, which are final: its statement, key, options and order, traps, techniques, leading question, simpler case and leak phrases are kept, its slot `choice` mapped by `option_keys` from the proof. The scenes lay no options and play no move: the child cuts with the pen. The keys stand third, second, fourth and fifth. The Russian is that of the topic's translation.
 
 | Task | Twin of | Difficulty | The scene | Key |
 |---|---|---|---|---|
@@ -78,7 +78,7 @@ Four cards of `cards`, two of them of the class; the child rings both and taps �
 - "Red and blue cups are in the ratio 1 : 3. Put in 10 red ones, and it is 2 : 3. How many are blue?" — the class;
 - "A third of a rope is cut off, then a half of the rest. 20 metres are left. How long was the rope?" — `fractions`: "There is one rope, and each part is taken of what is left. That is “A part of the rest”."
 
-The praise names what stays in each: "In one the gap in years stays, in the other the blue cups." The first title is that of the brief of `compare-groups`, «От „стало“ к „было“» in Russian; the second is that of the brief of `fractions`, «Доля остатка»: whoever builds the lesson reads both in `lessons/*.yaml`.
+The praise names what stays in each: "In one the gap in years stays, in the other the blue cups." The two titles are those of the lessons `compare-groups`, «От „стало“ к „было“» in Russian, and `fractions`, «Доля остатка».
 
 ### Загадка and Шкатулка
 
@@ -86,9 +86,9 @@ The praise names what stays in each: "In one the gap in years stays, in the othe
 
 Шкатулка, after Узнай, asks it again in three steps on the same ratios, with `split` and no options:
 
-1. Cut until the dogs match: the state `{"split": {"before": 1, "after": 2}}`, which meets the goal `amount`: "The dogs have 2 parts above and 2 below. Now you may count parts."; the view's own state, before 1, after 1, the first entry, «Лист пуст»: "Tap a number under a row: it cuts every part of that row."; before 2, after 1: "Now the dogs have 4 parts above and 1 below. Tap 1 again, and cut the other row."; before 1, after 3: "Now the dogs have 2 parts above, but 3 below. That is too many."; before 2, after 4, which matches too: "The dogs match: 4 and 4. But larger parts will do too: tap 1 above, and cut below again."; any other: "Count the dogs’ parts above and below. The two numbers must be the same."
-2. How many dogs, the cards hidden: "6", right, "2 parts of 3 dogs make 6. Check: 3 cats and 3 more are 6 too."; "3" — the trap `stopped-early`: "3 is one part. How many parts are the dogs?"; "9": "9 is the cats and dogs together at first. The question is about the dogs."
-3. Why 6, a pick of four: "The dogs stayed: 2 parts of 3" and "My grown-up knows why now", right: "That’s it! What stays the same is the measure for both rows."; "All parts were alike from the start" — the trap `parts-miscounted`: "Not before the cut: one part below was 2 small ones."; "The cats stayed the same": "3 cats came, so there are more cats now. Who did not change?"
+1. Cut until the dogs’ strips match: the state `{"split": {"before": 1, "after": 2}}`, which meets the goal `amount`: "The dogs’ strip has 2 parts above and 2 below. Now you may count parts."; the view's own state, before 1, after 1, the first entry, «Лист пуст»: "Tap a number under a row: it cuts every part of that row."; before 2, after 1: "Now the dogs’ strip has 4 parts above and 1 below. Tap 1 again, and cut the other row."; before 1, after 3: "Now the dogs’ strip has 2 parts above, but 3 below. That is too many."; before 2, after 4, which matches too: "The dogs’ strips match: 4 and 4. But larger parts will do too: tap 1 above, and cut below again."; any other: "Count the parts of the dogs’ strip above and below. The two numbers must be the same."
+2. How many dogs, the cards hidden: "6", right, "2 parts, 3 dogs in each, make 6. Check: 3 cats and 3 more are 6 too."; "3" — the trap `stopped-early`: "3 is one part. How many parts are in the dogs’ strip?"; "9": "9 is the cats and dogs together at first. The question is about the dogs."
+3. Why 6, a pick of four: "The dogs stayed: 2 parts, 3 in each" and "My grown-up knows why now", right: "That’s it! What stays the same is the measure for both rows."; "All parts were alike from the start" — the trap `parts-miscounted`: "Not before the cut: one part below was 2 small ones."; "The cats stayed the same": "3 cats came, so there are more cats now. Who did not change?"
 
 Then the card of the technique, the catalog's in the module; the mockup shows an example too, the beads of Ключ.
 
@@ -99,7 +99,7 @@ Then the card of the technique, the catalog's in the module; the mockup shows an
 - **Развилка** keeps the map's thought, both together stay, and its 2 : 1 after, not its 5 : 1, 12 and 72: the boats, a task of Сам, start from 5 : 1 too, and their small part is 12. The kind has no guess, `suppose`, in this mode, so a number tried plays the cut it stands for, and the trap, which stands for none, is answered in words.
 - Every scene of `bars` above, the four of Сам among them, was read and proven to its key by the kind's own solver, over every state a child can reach: 6, 90, 126 and 6; 48, 60, 120 and 80. The states each step expects meet the scene's goal; beside them only the finer cuts named above meet it. Both moves of Развилка are legal; that of 84 does not meet the goal, that of 126 does. The scene of Узнай is read by `cards`.
 - By hand: 36 : 54 is 2 : 3, 63 : 54 is 7 : 6; 98 : 28 is 7 : 2, 84 : 42 is 2 : 1. Of the ages, 6 and 24, then 12 and 30; of the cups, 10 and 30, then 20 and 30; the jars, 47 and 23; the rope, 60 metres.
-- No scene repeats the ratios and the number of a reference task, or of a task of the pool as it stood; no text of the lesson outside Сам holds a key of the four or one of their leak phrases in English. The Russian phrases come with the translation, and the leak check of the lesson reads both.
+- No scene repeats the ratios and the number of a reference task, or of a task of the pool as it stood; no text of the lesson outside Сам holds a key of the four or one of their leak phrases in English. The leak check of `modules` reads the Russian ones too.
 - Every sentence is of 20 words at most, every number under 1000.
 
 ## The mechanics, beyond the first lesson
@@ -109,21 +109,17 @@ The sheet, the tool bar, «Проверить», the verdicts, the tutor's panel
 - **The widget** is one panel of `bars` in its mode `ratio`: the two amounts by their colours, the row before, the change in words, the row after, and under the rows whether the parts are of one size. In Сам's first task alone it is the mode `strips`.
 - **A tap on a card** `split-before-3` cuts every part of its row anew; the same number again is refused, and 1 takes the cut away. No card is a mistake by itself: the verdict comes at «Проверить».
 - **Hints** show a part by `highlight`, never the answer: the riddle `before`; Ключ's steps `change`, `before-blue` with `after-blue`, `before-red` with `after-red`, `after-red`, `before`; Развилка's `change`, then `before` with `after`; Шкатулка's `before-dogs` with `after-dogs`, then `after-dogs`.
-- **The phone**, 390 × 844: by the kind's own layout the panel, 298 wide, is 327 high in Ключ and Шкатулка, 301 in Загадка and 277 in Развилка; on an iPad 444, 406 and 376. With the statement, four lines in both languages, and the instruction, one line, a step comes to about 500, near the greatest height a phone shows whole.
+- **The phone**, 390 × 844: by the kind's own layout the panel, 298 wide, is 327 high in Ключ and Шкатулка, 301 in Загадка and 277 in Развилка; on an iPad 444, 406 and 376. With the statement, four lines in both languages, and the instruction, one line, a step comes to about 500, near the greatest height a phone shows whole. In `app`'s player every step stands whole on two iPads and a phone in both languages, the least letters 13.2 px; the cards that cut are 28 × 27 at the smallest. The boats' statement is the longest of Сам, 13 lines in Russian: with its panel about 527 at the full size of letters, which the sheet shrinks a little.
 
-## What this lesson needs that is not there yet
+## What is open
 
-- **Of the kind, nothing** for the Riddle, the Key, the Fork, Узнай and the Box: the mode `ratio`, its goal `amount`, its move `split` and its hidden parts are built. The vectors there are of the map's numbers; the lesson's task adds this lesson's.
-- **To be looked at in `app`'s player on a phone**: the cards that cut are 32 × 30 in the panel's own points and shrink with the sheet. In the mockup they come to about 25 high and in a smaller sheet would fall under 24; if they do in `app`, the kind needs taller cards on a phone. Between a step of picks and the step of cuts the mockup scales the sheet anew, because the tutor's panel is taller on a pick; `app`'s own fit decides whether the panel keeps its size.
-- **The room of the hidden cards** stays blank on four steps of Ключ. That is on purpose, for nothing moves; whether it reads as a hole is for the look in `app`.
-- **In Развилка the cards stay in sight and take a tap** while a pick is asked: `app` returns the scene to its position at the next option, and no verdict reads the cut. It is to be tried in the player.
-- **Wishes for Сам alone, which do not hold the lesson**: an answer that is a ratio, and three amounts joined by two ratios, for the sheep and the geese and their like in the pool.
+- **Wishes for Сам alone, which did not hold the lesson**: an answer that is a ratio, and three amounts joined by two ratios, for the sheep and the geese and their like in the pool.
+- **A tap on the panel in Сам** goes to the pen, so its tasks promise none.
 
-## Where the work falls
+## Where the lesson stands
 
-- **`widgets`**: the vectors `ratio-sharing-5-riddle`, `-key`, `-fork`, `-box` and `-recog` and the four of Сам under their names, and the lesson's walk in the browser; the vectors of the map's numbers may go. The kind's code is unchanged.
-- **`modules`**: `lessons/ratio-sharing.yaml` of `olympiad-tasks-5`, the class `share-in-parts` with grade 5's title, description and signals — a ratio before, another after; some come, go or pass over; ages now and in some years —, the four tasks of Сам and the Russian. The module's words win over the mockup's where they differ: the Russian of the boats is the mockup's own until the topic is translated.
-- **The format, `canvas` and `app`**: nothing new, unless the look on a phone asks for it.
+- **`widgets`**: the scenes are the vectors `ratio-sharing-5-riddle`, `-key`, `-shells` and `-box` of `bars`, `ratio-sharing-5-recog` of `cards` and the four of Сам under their names, the lesson played in the browser by `template/bars-ratio-sharing-5.engines.test.ts`. The scene of Развилка is named by its shells, since `ratio-sharing-5-fork` is the mode's own scene of the map's first numbers. The kind's code is unchanged.
+- **`modules`**: the lesson, the class `share-in-parts` with grade 5's title, description and signals, the four tasks of Сам and the Russian.
 
 ## The adult's card
 

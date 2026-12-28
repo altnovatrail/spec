@@ -213,12 +213,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 4:** `bars`, how many parts the known number covers.
 - **Step:** two ratios in one story have parts of two sizes: find what does not change, and cut it into as many parts in both. Technique `draw-bars`.
 - **Riddle:** there are 1 cat to 2 dogs; 3 cats come, and there are as many cats as dogs; how many dogs? 6.
-- **Key:** red to blue 2 : 3; 8 red come, and it is 5 : 6; how many beads were there at first? 1 single choice of what has not changed, the blue ones; 2 every part of "before" cut in 2 (state: 4 : 6); 3 single choice of the parts that came, 1 (3 the trap `parts-miscounted`, read off 2 and 5 uncut); 4 of a part, 8; 5 of all at first, 80 (88 the wrong one, those after).
-- **Fork:** `parts-miscounted` — Ann to Ben 5 : 1; she gives him 12, and it is 2 : 1; how many have both? 12 taken for one of the three parts, 36 —, against both together the same, 6 parts and 6, one small part 12, 72: each played by `suppose` of the part; then what stayed the same, both together.
+- **Key:** red to blue 2 : 3; 27 red come, and it is 7 : 6; how many beads were there at first? 1 single choice of what has not changed, the blue ones; 2 every part of "before" cut in 2 (state: 4 : 6); 3 single choice of the parts that came, 3 (5 the trap `parts-miscounted`, read off 2 and 7 uncut); 4 of a part, 9 (27 the trap `one-part-for-several`); 5 of all at first, 90 (45 the trap `parts-miscounted`, 117 those after).
+- **Fork:** `parts-miscounted` — Lena to Tom 7 : 2; she gives him 14, and it is 2 : 1; how many have both? 14 taken for one of the three parts, 42, words alone —, beside 84, the row after cut in 2, 6 parts against 9, and against both together the same, 9 parts and 9, one small part 14, 126: each number plays its cut by `split`; then what stayed the same, both together.
 - **Kind:** `bars`, two rows of strips.
 - **Lacks:** Key — two ratios before and after, what stays, every part cut in so many, the sign `3 : 5`.
 - **Off:** three amounts by two ratios; a mixture with more water.
-- **Сам:** one comes, the other stays; both together stay; the gap stays, 2 : 5 and 5 : 8, 21 at first; a ratio of three with one of them told.
+- **Сам:** a ratio of three with the gap of two of them told; some leave, the other stays; both together stay; the gap stays, 3 : 1 and 8 : 5.
 - **Узнай:** beside `fractions`, parts of one whole, and `compare-groups`, "all have the same".
 
 ### `divisibility`
