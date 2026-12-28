@@ -173,13 +173,13 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 
 - **Grade 4:** `sums`, a triangle whose sides' sum is told: what is too many are the corners.
 - **Step:** no sum is told, only that the lines are equal: the largest cards go where they count twice, the sum must share out, and the rest must fit. Technique `all-against-lines`.
-- **Riddle:** 1, 2 and 3 stand in the corners of a triangle, 4, 5 and 6 go between them, and all sides are equal; what does a side make? 9.
-- **Key:** the cards 2 to 7, the largest side: 1 single choice of all the cards, 27; 2 pick the places counted twice, the corners; 3 the three largest cards laid there (state: 5, 6 and 7); 4 single choice of the three sides together, 45; 5 of a side, 15 (18 the corners, `stopped-early`); 6 the middles filled (state: 4, 2 and 3), for a bound is only an answer with its example.
-- **Fork:** `bound-without-example` — a cross with 1, 3, 4, 5 and 7, both lines equal: the 7 in the middle, "the largest counts twice" —, beside the 5, against the 4, which leaves 16, 8 and 8: each played by `suppose` in the middle, 13 and 15 have no half; then the line, 12.
+- **Riddle:** 1, 2 and 3 stand in the corners of a triangle, 4, 5 and 6 go between them, and all sides are equal; which card goes between 1 and 2? 6, for a side makes 9.
+- **Key:** the cards 2 to 7, the largest side: 1 single choice of all the cards, 27; 2 pick the places counted twice, the corners; 3 pick the three largest cards, 5, 6 and 7; 4 on the triangle with them laid, single choice of the three sides together, 45; 5 of a side, 15 (18 the corners, `stopped-early`); 6 the middles filled (state: 4, 2 and 3), for a bound is only an answer with its example.
+- **Fork:** `bound-without-example` — a cross with 1, 3, 4, 5 and 7, both lines equal: the 7 in the middle, "the largest counts twice" —, beside the 5, against the 4, which leaves 16, 8 and 8: each played by `suppose` in the middle, 13 and 15 have no half; then single choice of why only the 4 fits: only 20 + 4 shares in two.
 - **Kind:** `sums`, the magic figures.
 - **Lacks:** Key — a triangle and a cross whose lines are only equal, the largest and the smallest line. Сам — a star.
 - **Off:** frames that tell sums in a square; products along the lines.
-- **Сам:** the smallest side of the same triangle, 12; a cross with the largest line; a wall whose middle counts three times; a star half laid.
+- **Сам:** a star half laid; the smallest side of a triangle; the largest line of a cross of nine; the smallest side of a triangle of four a side.
 - **Узнай:** beside `shape-sums`, equalities of things, and `largest-smallest`, numbers in no figure.
 
 ### `ordering`

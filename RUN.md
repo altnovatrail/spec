@@ -219,7 +219,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1277 | `widgets` + `modules`: урок `averages` | Claude | — | T1241, T1202, T1198 |
 | [ ] | T1278 | `widgets` + `modules`: урок `fractions` | Claude | — | T1242, T1202, T1218 |
 | [x] | T1279 | `widgets` + `modules`: урок `paths` | Claude | — | T1243, T1202, T1221 |
-| [ ] | T1280 | `widgets` + `modules`: урок `number-puzzles` | Claude | — | T1244, T1202, T1225 |
+| [x] | T1280 | `widgets` + `modules`: урок `number-puzzles` | Claude | — | T1244, T1202, T1225 |
 | [x] | T1281 | `widgets` + `modules`: урок `ordering` | Claude | — | T1245, T1202, T1227 |
 | [x] | T1282 | `widgets` + `modules`: урок `shape-sums` | Claude | — | T1246, T1202, T1226 |
 | [x] | T1283 | `widgets` + `modules`: урок `ratio-sharing` | Claude | — | T1247, T1202, T1218 |
@@ -262,10 +262,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1278. `widgets` + `modules`: урок `fractions`
 
 Как T1269; бриф T1242, вид `bars`.
-
-#### T1280. `widgets` + `modules`: урок `number-puzzles`
-
-Как T1269; бриф T1244, вид `sums`.
 
 #### T1285. `widgets` + `modules`: урок `primes-and-factors`
 
