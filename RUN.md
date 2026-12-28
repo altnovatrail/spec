@@ -111,7 +111,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | 26 | `gcd-lcm` ✦ | Общие делители и кратные | 3 | `primes-and-factors` | `timeline`, `enumerate` | почти ничего | Лист 84 × 60 см режут без остатка на равные квадраты, самые большие из возможных. Сколько выйдет квадратов? → 35 | 11 · 8 | сторона — общий делитель; встреча — общее кратное | `line` |
 | 27 | `squares-and-powers` ✦ | Квадраты и степени | 3 | `remainders`, `primes-and-factors` | `enumerate`, `growth` | последняя цифра у суммы степеней, подсказка «квадрат» | Семёрку умножили саму на себя: в произведении 50 семёрок. Какой цифрой оно кончается? → 9 | 14 · 7 | последние цифры ходят по кругу | `cycle` |
 | 28 | `missing-digits` | Ребусы | 3 | `digits`, `divisibility` | `column`, `codes` | два неизвестных множителя, деление столбиком | АБ × 6 = ВВВ, разные буквы — разные цифры. Какое число АБ? → 37 | 22 · 13 | ВВВ — это 111, взятое В раз: разложить и подобрать | `sums` |
-| 29 | `largest-smallest` ✦ | Самое большое и самое маленькое | 3 | `averages`, `number-puzzles` | `magic`, `rects`, `enumerate` | граница и пример в разборе | Сумма пяти разных натуральных чисел — 50. Каким самым маленьким может быть наибольшее из них? → 12 | 20 · 11 | сначала граница: меньше нельзя, потом пример: так можно | `sums` |
+| 29 | `largest-smallest` ✦ | Самое большое и самое маленькое | 3 | `averages`, `number-puzzles` | `magic`, `rects`, `enumerate` | граница и пример в разборе | Сумма пяти разных натуральных чисел — 50. Каким самым маленьким может быть наибольшее из них? → 12 | 20 · 11 | сначала граница: меньше нельзя, потом пример: так можно | `boxes` |
 | 30 | `sure-to-get` ✦ | Наверняка: принцип ящиков | 3 | `remainders` | `groups` | n вещей по m ящикам | В школе 370 детей. Какое самое большое число детей, о котором можно сказать наверняка: столько родилось в одном месяце? → 31 | 9 · 8 | разложить поровну по ящикам — и ещё одну | `boxes` |
 | 31 | `motion` | Навстречу и вдогонку | 3 | `ratio-sharing` | `motion`, `bars` | остановки, средняя скорость | Пешеход вышел в 8:00 и идёт 5 км в час. В 10:00 за ним выехал велосипедист, 15 км в час. В котором часу он догонит? → 11 | 9 · 5 | скорость сближения: что меняется между ними за час | `moves` |
 | 32 | `work-rate` ✦ | Работа вместе | 3 | `fractions`, `ratio-sharing` | `bars` | рисунок долей работы за час | Один насос наполняет бак за 6 часов, другой — за 3. За сколько часов наполнят вместе? → 2 | 3 · 3 | какая доля работы готова за один час | `bars` |
@@ -229,19 +229,19 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [ ] | T1287 | `widgets` + `modules`: урок `excess-deficit` | Claude | — | T1251, T1202, T1219 |
 | [ ] | T1288 | `widgets` + `modules`: урок `figure-counting` | Claude | — | T1252, T1202, T1220 |
 | [ ] | T1289 | `widgets` + `modules`: урок `volume` | Claude | — | T1253, T1202, T1222 |
-| [ ] | T1290 | `widgets` + `modules`: урок `clever-counting` | Claude | — | T1254, T1202, T1198 |
+| [ ] | T1290 | `widgets` + `modules`: урок `clever-counting` | Claude | — | T1254, T1202, T1224 |
 | [ ] | T1291 | `widgets` + `modules`: урок `clocks` | Claude | — | T1255, T1202, T1228 |
 | [ ] | T1292 | `widgets` + `modules`: урок `percents` | Claude | — | T1256, T1202, T1218 |
 | [ ] | T1293 | `widgets` + `modules`: урок `enumeration` | Claude | — | T1257, T1202, T1230 |
-| [ ] | T1294 | `widgets` + `modules`: урок `gcd-lcm` | Claude | — | T1258, T1202, T1198 |
+| [ ] | T1294 | `widgets` + `modules`: урок `gcd-lcm` | Claude | — | T1258, T1202, T1224 |
 | [ ] | T1295 | `widgets` + `modules`: урок `squares-and-powers` | Claude | — | T1259, T1202, T1228 |
 | [ ] | T1296 | `widgets` + `modules`: урок `missing-digits` | Claude | — | T1260, T1202, T1225 |
-| [ ] | T1297 | `widgets` + `modules`: урок `largest-smallest` | Claude | — | T1261, T1202, T1198 |
+| [ ] | T1297 | `widgets` + `modules`: урок `largest-smallest` | Claude | — | T1261, T1202, T1229 |
 | [ ] | T1298 | `widgets` + `modules`: урок `sure-to-get` | Claude | — | T1262, T1202, T1229 |
 | [ ] | T1299 | `widgets` + `modules`: урок `motion` | Claude | — | T1263, T1202, T1231 |
 | [ ] | T1300 | `widgets` + `modules`: урок `work-rate` | Claude | — | T1264, T1202, T1219 |
 | [ ] | T1301 | `widgets` + `modules`: урок `true-and-false` | Claude | — | T1265, T1202, T1227 |
-| [ ] | T1302 | `widgets` + `modules`: урок `alternation` | Claude | — | T1266, T1202, T1198 |
+| [ ] | T1302 | `widgets` + `modules`: урок `alternation` | Claude | — | T1266, T1202, T1231 |
 | [ ] | T1303 | `widgets` + `modules`: урок `weighings` | Claude | — | T1267, T1202, T1226 |
 | [ ] | T1304 | `widgets` + `modules`: урок `tournaments` | Claude | — | T1268, T1202, T1230 |
 | [ ] | T1305 | Стенд: обход 5 класса на двух языках, правка найденного | Claude | — | T1212, T1214, T1216, T1232, T1269–T1304 |
@@ -539,7 +539,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 
 #### T1261. `spec`: бриф урока `largest-smallest`
 
-Как T1233; образец — `draft/lesson-4-number-puzzles/`.
+Как T1233; образец — `draft/lesson-3-sure-to-get/`.
 
 #### T1262. `spec`: бриф урока `sure-to-get`
 
@@ -687,7 +687,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 
 #### T1297. `widgets` + `modules`: урок `largest-smallest`
 
-Как T1269; бриф T1261, вид `sums`.
+Как T1269; бриф T1261, вид `boxes`.
 
 #### T1298. `widgets` + `modules`: урок `sure-to-get`
 
