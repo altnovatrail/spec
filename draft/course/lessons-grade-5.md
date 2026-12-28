@@ -345,13 +345,13 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 
 - **Grade 4:** `tree`, all with all, and the pairs halved.
 - **Step:** multiply the choices place by place; if the order does not matter, share by the orders of one set. Technique `multiply-by-places`.
-- **Riddle:** 3 caps and 4 scarves; how many ways to put on one of each? 12 (7 the wrong one).
-- **Key:** a flag of three stripes, five colours, all different: 1 single choice of the colours for the first stripe, 5; 2 one branch opened (state: the second place), single choice of what is left, 4; 3 the third place opened (state), 3; 4 single choice of the flags, 60 (12 the trap `choices-added`); 5 of how many flags hold red, white and green, 6.
-- **Fork:** `order-counted` — a set of three pencils of the five colours: 60 —, beside `choices-added`, 12, against 60 shared by 6, 10: each played as the ends it counts, six of them framed as one set; then what makes the flag another thing, its stripes have places.
+- **Riddle:** 3 stickers of animals and 4 of plants, one of each on a cover; how many covers? 12 (7 the wrong one).
+- **Key:** a flag of three stripes, five colours, all different: 1 single choice of the colours left for the second stripe, 4; 2 the second and the third place opened (state); 3 single choice of the flags, 60 (12 the trap `choices-added`); 4 the flags of red, green and blue framed (state); 5 single choice of how many they are, 6.
+- **Fork:** `order-counted` — a set of three marbles of the five colours: 60 —, beside `choices-added`, 12, against 60 shared by 6, 10: each played as the ends it counts, six of them framed as one set; then what makes the flag another thing, its stripes have places.
 - **Kind:** `tree`, choices by places.
-- **Lacks:** Key — one branch for all like it with its count, the ends of one set framed.
+- **Lacks:** nothing.
 - **Off:** shortest ways through streets, amounts from a purse, "at least one", counted by those without.
-- **Сам:** things of each kind, one of each; numbers from cards with no 0 in front; three of seven; a place with a rule filled first.
+- **Сам:** four places, nothing used up; four stripes of six colours, all different; a number whose first digit has a rule, filled first; three lamps of nine, in any order.
 - **Узнай:** beside `figure-counting`, pairs of lines, and `tournaments`, matches with points.
 
 ### `gcd-lcm` (new)
@@ -590,7 +590,7 @@ What the lessons ask of each kind, the topics after it. «Key» is required, «�
 
 ### `tree`
 
-- **Key, choices multiplied** — `enumeration`. Scene `choices`: two to four places, each with 1 to 12 choices, the choices told by a group and by whether one is used up; one branch is drawn at each place, the others folded, "× 5". Moves: `open`, the next place, with a choice of how many go on from here; `same`, the ends that hold one set framed together, where the scene says that the order does not matter. State: the places open, the frame. Goals: the ends; the sets, the ends shared by the orders of one. Key's scene: a flag of 3 stripes, 5 colours, all different: 5, 4, 3: 60; 12 adds. Fork's scene: a set of 3 of the 5 pencils: 6 orders of each, 10; 60 counts the orders.
+- **Key, choices multiplied** — `enumeration`. Scene `choices`: two to four places, each with 1 to 12 choices, the choices told by a group and by whether one is used up; one branch is drawn at each place, the others folded, "× 5". Moves: `open`, the next place, with a choice of how many go on from here; `same`, the ends that hold one set framed together, where the scene says that the order does not matter. State: the places open, the frame. Goals: the ends; the sets, the ends shared by the orders of one. Key's scene: a flag of 3 stripes, 5 colours, all different: 5, 4, 3: 60; 12 adds. Fork's scene: a set of 3 of the 5 marbles: 6 orders of each, 10; 60 counts the orders.
 - **Key, a table of matches** — `tournaments`. Scene `matches`: 3 to 6 teams, a square table, each match two cells that fill together; points for a win and a draw, 3 and 1 or 2 and 1; told: the total, or points of some teams, the count of draws. Moves: a match set to a win of one, of the other, or a draw, a tap going round. The points of each team and of all are written. State: the matches set. Goals: `matches`; `total` with no draw; `draws` from the total; `points` of a team. Verdict of the first three by the counts; of a team's points by all results of four teams, 729, no larger table asked. Key's scene: 5 teams, 10 matches, 30 with no draw, 27: 3 draws; the state any three draws. Fork's scene: 4 teams, 6 matches, 2 draws, so 16 points: Ants 9, Bees 4, Cats 2, the Dogs 1, and one table of results does it; 3 gives a draw three points in all.
 - **Сам:** a place filled first by its rule; two cases added; one branch for eleven players; a knock-out, a match for each team that goes home.
 - **Words:** "Open the next place", "all the other branches are alike", "win", "draw", "points in all" — «Открыть следующее место», «остальные ветки такие же», «победа», «ничья», «очков у всех».
