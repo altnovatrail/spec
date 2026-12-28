@@ -375,8 +375,8 @@ var SOLO_SC = {
   tellers: [
     fox('tib', T('Tib', 'Тиб'), T('I do not have the bell.', 'Колокольчик не у меня.'), { prize: 'not-here' }),
     fox('gub', T('Gub', 'Габ'), T('Tib or Bip has the bell.', 'Колокольчик у Тиба или у Бипа.'), { or: [{ prize: 'in', at: 'tib' }, { prize: 'in', at: 'bip' }] }),
-    fox('zob', T('Zob', 'Зоп'), T('Bip is lying.', 'Бип лжёт.'), { is: 'liar', of: 'bip' }),
-    fox('bip', T('Bip', 'Бип'), T('Zob is lying.', 'Зоп лжёт.'), { is: 'liar', of: 'zob' })
+    fox('zob', T('Zob', 'Зеб'), T('Bip is lying.', 'Бип лжёт.'), { is: 'liar', of: 'bip' }),
+    fox('bip', T('Bip', 'Бип'), T('Zob is lying.', 'Зеб лжёт.'), { is: 'liar', of: 'zob' })
   ],
   is: 'one-false', rule: T('Exactly one of them is lying.', 'Ровно один из них лжёт.'), prize: 'bell', marks: true, box: ['tib', 'gub', 'zob', 'bip', 'untold'], words: { untold: T('It cannot be told', 'Нельзя сказать') }, goal: { where: 'prize' }
 };
@@ -916,7 +916,7 @@ class Component extends DCLogic {
       zob: T('Look for the bell, not for a liar.', 'Ищи колокольчик, а не лжеца.'),
       untold: T('Two foxes quarrel. Now read the other two.', 'Две лисы спорят. Теперь прочитай, что говорят две другие.')
     };
-    var RUNG = [T('Read what Zob and Bip say about each other. Can they both be right?', 'Прочитай, что Зоп и Бип говорят друг о друге. Могут ли оба быть правы?'), T('Suppose that Zob tells the truth, then suppose that Zob lies. How many of the two lie each time?', 'Предположи, что Зоп говорит правду, а потом — что Зоп лжёт. Сколько из этих двоих лгут каждый раз?'), T('The one who lies is Zob or Bip. So what the other two say is true. Read their words again.', 'Лжёт или Зоп, или Бип. Значит, слова двух других — правда. Прочитай их ещё раз.')];
+    var RUNG = [T('Read what Zob and Bip say about each other. Can they both be right?', 'Прочитай, что Зеб и Бип говорят друг о друге. Могут ли оба быть правы?'), T('Suppose that Zob tells the truth, then suppose that Zob lies. How many of the two lie each time?', 'Предположи, что Зеб говорит правду, а потом — что Зеб лжёт. Сколько из этих двоих лгут каждый раз?'), T('The one who lies is Zob or Bip. So what the other two say is true. Read their words again.', 'Лжёт или Зеб, или Бип. Значит, слова двух других — правда. Прочитай их ещё раз.')];
     var tried = s.tried || [], lastTry = tried[tried.length - 1];
     if (s.stage === 'riddle') {
       s.ok = !!s.pick1;

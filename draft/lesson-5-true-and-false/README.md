@@ -120,7 +120,7 @@ The kind's own solver read every scene of the lesson in both languages: the ridd
 
 1. **The title of the lesson of `weighings`** in Узнай, "Lighter or heavier?", «Легче или тяжелее?», is that of its brief; that of `ordering`, "Suppose it is so", «Предположим, что так», is its lesson's own. Once `lessons/weighings.yaml` stands, its words win.
 2. **A touch in Сам** (Д360 `spec`): until it is done the child writes ✓ and ✗ in the squares by the pen, and nothing of them is read.
-3. **Two names**: Zip and Ed are not in the table of names of `picture-kit`, which gives a name its Russian; the lesson's translation writes «Зип» and «Эд» itself. Zob of the foxes is «Зоп» there and in the pool's task, which sounds rude to a child's ear in Russian; another spelling, as «Зоб» or «Зеб», is a change of the table and of every translation that holds it.
+3. **Two names**: Zip and Ed are not in the table of names of `picture-kit`, which gives a name its Russian; the lesson's translation writes «Зип» and «Эд» itself. Zob of the foxes is «Зеб» in the table and in every translation: the sound kept letter for letter is a rude word or a goitre in Russian.
 
 ## Where the work falls
 
