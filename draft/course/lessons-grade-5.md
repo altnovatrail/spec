@@ -96,13 +96,13 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 4:** `cells`, the count of squares says which pieces can make a board.
 - **Step:** count the squares: how many parts there can be at most; only then draw, for the count allows and the drawing shows. Technique `count-in-order`.
 - **Riddle:** how many dominoes lie on 3 by 3 squares at most? 4.
-- **Key:** a sheet of 5 by 5, stickers of 2 by 3: 1 single choice of the squares, 25; 2 of the stickers there can be, 4 and a square over (5 the trap `squares-not-counted`); 3 the first two laid at two corners (state: two lie); 4 the other two (state: four lie, any way); 5 a ring on the square left bare, the middle one.
-- **Fork:** `few-tries-enough` — 4 by 4 and strips of 3: four laid and no room, "so 4" —, beside `squares-not-counted`, 6, against 16 = 5 × 3 + 1, 5: each played as its strips on the sheet; then which square stays bare, a corner.
+- **Key:** a sheet of 5 by 5, stickers of 2 by 3: 1 single choice of the squares, 25; 2 of the stickers there can be, 4 and a square over (5 the trap `squares-not-counted`); 3 the top right corner covered beside a sticker laid already (state: two lie); 4 the two lower corners (state: four lie; the mirror has its own words); 5 a ring on the square left bare, the middle one.
+- **Fork:** `few-tries-enough` — 4 by 4 and corners of 3 squares: four laid and no room, "so 4" —, beside `squares-not-counted`, 6, against 16 = 5 × 3 + 1, 5; then two more laid beside three, five in all.
 - **Kind:** `cells`, pieces on a sheet, the most copies.
-- **Lacks:** nothing. Сам — the fewest squares, a crooked piece turned.
+- **Lacks:** nothing.
 - **Off:** a figure cut into three parts that make a square; cuts through a stack.
-- **Сам:** the most pieces on another sheet; the fewest squares of 4 by 7; a sheet one corner short; which board so many equal pieces never cover, by the count.
-- **Узнай:** beside `area`, how much a figure covers, and `alternation`, dominoes on two colours.
+- **Сам:** the right cut into five flags, and into six plots round a pond; the fewest square tiles of 5 by 6; the most postcards of 2 by 3 on 5 by 7.
+- **Узнай:** beside `area`, how much a figure covers, and `alternation`, numbers wiped on a board.
 
 ### `views`
 
