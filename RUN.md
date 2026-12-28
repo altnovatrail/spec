@@ -142,12 +142,12 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1200 | `picture-kit`: числа, проценты и русский язык сцен 5 класса | Claude | — | T1196, T1197 |
 | [x] | T1201 | `picture-kit`: сцены и решатели тем 5 класса | Claude | — | T1199, T1200 |
 | [x] | T1202 | `modules`: эталонные задачи тем 5 класса | Claude | — | T1201 |
-| [ ] | T1203 | `modules`: пулы 5 класса — темы 1–6 | Claude | — | T1202 |
-| [ ] | T1204 | `modules`: пулы 5 класса — темы 7–12 | Claude | — | T1202 |
-| [ ] | T1205 | `modules`: пулы 5 класса — темы 13–18 | Claude | — | T1202 |
-| [ ] | T1206 | `modules`: пулы 5 класса — темы 19–24 | Claude | — | T1202 |
-| [ ] | T1207 | `modules`: пулы 5 класса — темы 25–30 | Claude | — | T1202 |
-| [ ] | T1208 | `modules`: пулы 5 класса — темы 31–36 | Claude | — | T1202 |
+| [x] | T1203 | `modules`: пулы 5 класса — темы 1–6 | Claude | — | T1202 |
+| [x] | T1204 | `modules`: пулы 5 класса — темы 7–12 | Claude | — | T1202 |
+| [x] | T1205 | `modules`: пулы 5 класса — темы 13–18 | Claude | — | T1202 |
+| [x] | T1206 | `modules`: пулы 5 класса — темы 19–24 | Claude | — | T1202 |
+| [x] | T1207 | `modules`: пулы 5 класса — темы 25–30 | Claude | — | T1202 |
+| [x] | T1208 | `modules`: пулы 5 класса — темы 31–36 | Claude | — | T1202 |
 | [ ] | T1209 | `modules`: перевод 5 класса — общие части и темы 1–12 | Claude | — | T1203, T1204 |
 | [ ] | T1210 | `modules`: перевод 5 класса — темы 13–24 | Claude | — | T1205, T1206 |
 | [ ] | T1211 | `modules`: перевод 5 класса — темы 25–36 | Claude | — | T1207, T1208 |
@@ -246,34 +246,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [ ] | T1304 | `widgets` + `modules`: урок `tournaments` | Claude | — | T1268, T1202, T1230 |
 | [ ] | T1305 | Стенд: обход 5 класса на двух языках, правка найденного | Claude | — | T1212, T1214, T1216, T1232, T1269–T1304 |
 | [ ] | T1306 | Закрытие эпика: гейт, отгрузка, деплой, учёт, замер | Claude | — | T1305 |
-
-#### T1203. `modules`: пулы 5 класса — темы 1–6
-
-- **Цель:** у тем 1–6 (`digits`, `patterns`, `compare-groups`, `lengths`, `area`, `cutting`) по 21 задаче пула, каждая прошла все ворота и имеет вердикт `good`.
-- **Сделать:** агент на тему, из замысла и эталонов; трудности 1 ×3, 2 ×6, 3 ×7, 4 ×4, 5 ×1; доля картинок — по шапке замысла, в классе не меньше 45 %, и после каждого пула доля класса пересчитана; каждая попытка записана; читает агент, который не писал, вердикт ставит оркестратор; не прошедшее — правка или `drop`.
-- **Не вышло:** тема, у которой меньше 21 задачи пула, не выпускается и названа, остальные идут дальше.
-- **Как проверить:** ворота и вердикт у каждой; отчёт картинок, трудностей и попыток; `just xrepo test modules`.
-- **Разделы:** T1202; T1091 — образец.
-
-#### T1204. `modules`: пулы 5 класса — темы 7–12
-
-Как T1203: темы `views`, `attributes`, `averages`, `fractions`, `paths`, `number-puzzles`.
-
-#### T1205. `modules`: пулы 5 класса — темы 13–18
-
-Как T1203: темы `ordering`, `shape-sums`, `ratio-sharing`, `divisibility`, `primes-and-factors`, `remainders`.
-
-#### T1206. `modules`: пулы 5 класса — темы 19–24
-
-Как T1203: темы `excess-deficit`, `figure-counting`, `volume`, `clever-counting`, `clocks`, `percents`.
-
-#### T1207. `modules`: пулы 5 класса — темы 25–30
-
-Как T1203: темы `enumeration`, `gcd-lcm`, `squares-and-powers`, `missing-digits`, `largest-smallest`, `sure-to-get`.
-
-#### T1208. `modules`: пулы 5 класса — темы 31–36
-
-Как T1203: темы `motion`, `work-rate`, `true-and-false`, `alternation`, `weighings`, `tournaments`.
 
 #### T1209. `modules`: перевод 5 класса — общие части и темы 1–12
 
