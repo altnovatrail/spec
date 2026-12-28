@@ -253,12 +253,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Grade 4:** `line`, two lists for two rests.
 - **Step:** the rest stands in place of the number: add or multiply the rests, and share once more. Technique `work-with-rests`.
 - **Riddle:** two heaps leave 4 and 3 over in fives; what do both leave together? 2.
-- **Key:** by 9 one number leaves 7, another 5: 1 a jump of 7 and one of 5 round the ring (state: place 3); 2 single choice of what the sum leaves, 3 (12 the trap `rests-not-reduced`); 3 the product as 5 jumps of 7, played (state: 7, 5, 3, 1, 8); 4 single choice of what the product leaves, 8; 5 check with 16 and 14, the smallest after 7 and 5: 30 leaves 3.
-- **Fork:** `rests-not-reduced` — in rows of 5 three classes leave 4, 3 and 4: 11 —, beside `quotient-for-rest`, 2, the full rows of the 11, against 1: each played on the ring of 5, where 11 is no place; then how many more make the last row full, 4.
+- **Key:** by 9 one number leaves 7, another 5: 1 a jump of 5 round the ring, after the one of 7 that lies there (state: jumps 7 and 5); 2 single choice of what the sum leaves, 3 (12 the trap `rests-not-reduced`); 3 the product as 5 jumps of 7, played (state: five jumps, by 7, 5, 3, 1, 8); 4 single choice of what the product leaves, 8; 5 of the two numbers to check with, 16 and 14: 30 leaves 3, 224 leaves 8.
+- **Fork:** `rests-not-reduced` — on trays of 8 three batches of rolls leave 7, 4 and 2: 13 —, beside `quotient-for-rest`, 1, the new full tray, against 5: each supposed on the ring of 8, where 13 is no place; then how many more make the last tray full, 3.
 - **Kind:** `cycle`, a ring.
 - **Lacks:** Key — a ring of 3 to 12 places, jumps by a number.
-- **Off:** weekdays past several months, a number that leaves the same in fours, sixes and nines.
-- **Сам:** the rest of a sum of three; of a product; a day after 25 times 18 days; a number taken off, the rest gone back.
+- **Off:** a number that leaves the same in fours, sixes and nines.
+- **Сам:** the rest of a sum of three; of a product of two; a weekday of a later date in a leap year; the rest of a product of three.
 - **Узнай:** beside `gcd-lcm`, "together again", and `squares-and-powers`, a last digit.
 
 ### `excess-deficit` (new)

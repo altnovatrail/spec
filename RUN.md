@@ -225,7 +225,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [ ] | T1283 | `widgets` + `modules`: урок `ratio-sharing` | Claude | — | T1247, T1202, T1218 |
 | [ ] | T1284 | `widgets` + `modules`: урок `divisibility` | Claude | — | T1248, T1202, T1225 |
 | [ ] | T1285 | `widgets` + `modules`: урок `primes-and-factors` | Claude | — | T1249, T1202, T1220 |
-| [ ] | T1286 | `widgets` + `modules`: урок `remainders` | Claude | — | T1250, T1202, T1228 |
+| [x] | T1286 | `widgets` + `modules`: урок `remainders` | Claude | — | T1250, T1202, T1228 |
 | [ ] | T1287 | `widgets` + `modules`: урок `excess-deficit` | Claude | — | T1251, T1202, T1219 |
 | [ ] | T1288 | `widgets` + `modules`: урок `figure-counting` | Claude | — | T1252, T1202, T1220 |
 | [ ] | T1289 | `widgets` + `modules`: урок `volume` | Claude | — | T1253, T1202, T1222 |
@@ -311,10 +311,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1285. `widgets` + `modules`: урок `primes-and-factors`
 
 Как T1269; бриф T1249, вид `cells`.
-
-#### T1286. `widgets` + `modules`: урок `remainders`
-
-Как T1269; бриф T1250, вид `cycle`.
 
 #### T1287. `widgets` + `modules`: урок `excess-deficit`
 
