@@ -121,13 +121,13 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 
 - **Grade 4:** `cards`, three circles filled from the middle outwards.
 - **Step:** count those who have NOT: together they are at most the sum, so at least the others have everything; and draw the example. Technique `count-those-without`.
-- **Riddle:** of 10 children 8 swim and 7 skate; how many at least do both? 5.
-- **Key:** 45 children, 39 swim, 37 skate, 34 cycle; how many at least do all three? 1 beside each circle those who cannot (state: 6, 8, 11); 2 single choice of how many lack something at most, 25; 3 of the least that do all, 20; 4 the example filled, each child who lacks something lacks one thing (state: 11, 8 and 6 in the parts of two, 20 in the middle); 5 single choice of why not 19: 26 would lack something, and the three numbers make 25.
-- **Fork:** `shared-once` — 24 children, 18, 17 and 19: the lists added and the 24 taken off once, 30, more than there are —, beside `bound-without-example`, 17, the most there can be, against 6, 7 and 5, so 6: each laid by `suppose` in the middle; then the sum of those who cannot, 18.
+- **Riddle:** of 12 parrots 8 talk and 9 whistle; how many at least do both? 5.
+- **Key:** 45 robots, 39 swim, 37 skate, 34 cycle; how many at least do all three? 1 beside each circle those who cannot (state: 6, 8, 11); 2 single choice of how many lack something at most, 25; 3 of the least that do all, 20; 4 the example, 20 in the middle, each robot that lacks something lacking one thing: the part where the 11 stand, by a tap, and then 8 and 6 drawn the same way; 5 single choice of why not 19: 26 would lack something, and the three numbers make 25.
+- **Fork:** `shared-once` — 24 pencil cases, 19 with a ruler, 18 with a rubber, 20 with glue: the lists added and the 24 taken off once, 33, more than there are —, beside `answered-other-question`, 18, the most there can be, against 5, 6 and 4, so 9: each laid by `suppose`; then the sum of those that lack something, 15.
 - **Kind:** `cards`, three circles in a box.
 - **Lacks:** Key — the number of those who cannot, written beside a circle; the scenes are proven today. Сам — totals to 1000, the most in exactly two.
 - **Off:** creatures sorted by signs, which grade 4 has.
-- **Сам:** two circles told by who cannot; three with some who can do nothing; the most in none; each picked exactly two.
+- **Сам:** those outside all three; the fewest with all three; the fewest with two and not the third, some with none; the fewest with two or three.
 - **Узнай:** beside `sure-to-get`, the unluckiest sharing, and `ordering`, who has the thing.
 
 ### `averages` (new)
