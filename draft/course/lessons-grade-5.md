@@ -305,10 +305,10 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Before:** grade 4 added a row of one step by pairs from its ends.
 - **Step:** look before you count: put neighbours together, each with its own sign, and count the pairs and what stays alone. Technique `regroup`.
 - **Riddle:** 9 − 8 + 7 − 6 + 5 − 4: how much? 3.
-- **Key:** 50 − 45 + 40 − 35 and on to 10 − 5: 1 the first two joined (state: 5); 2 single choice of what the next two leave, 5 (75 the trap `minus-as-plus`); 3 the rest joined (state: five pairs); 4 single choice of the pairs, 5 (10 the numbers); 5 of the whole, 25 (275 the trap `minus-as-plus`).
-- **Fork:** `middle-unpaired` — 21 − 19 + 17 − 15 + 13 − 11 + 9 − 7 + 5: 8, the last one forgotten —, beside 3, the last one taken off, against 13: each played as its pairs, the 5 ringed; then the sign of the 5, plus.
+- **Key:** 50 − 45 + 40 − 35 and on to 10 − 5: 1 single choice of what the first two leave, 5, before any arc says it; 2 of what the next two leave, 5 (75 the trap `minus-as-plus`); 3 the rest joined (state: five pairs); 4 single choice of the pairs, 5 (10 the numbers); 5 of the whole, 25 (275 the trap `minus-as-plus`).
+- **Fork:** `middle-unpaired` — 21 − 19 + 17 − 15 + 13 − 11 + 9 − 7 + 5: 8, the last one forgotten —, beside 3, the last one taken off, against 13: each played as its pairs, the 5 ringed; then single choice of the whole, 13.
 - **Kind:** `line`, a row of cards with signs.
-- **Lacks:** Key — signs in turn before the cards, neighbours joined.
+- **Lacks:** nothing.
 - **Off:** a common factor, two brackets one from the other, two pluses and two minuses in turn: they are read, not laid.
 - **Сам:** a row with signs, an even count; an odd count; neighbours that make one number; a row by pairs from its ends whose count is found first.
 - **Узнай:** beside `patterns`, which number stands at a place, and `averages`, a mean.
