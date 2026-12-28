@@ -331,11 +331,11 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Step:** a percent is of the whole of now: after each change the strip is a new whole and is cut anew. Technique `one-hundredth-first`.
 - **Riddle:** 40 stickers; 50 % go, then 50 % of the rest; how many stay? 10 (0 the wrong one).
 - **Key:** a price of 600 goes up by 20 %, then down by 10 %: 1 the strip cut into parts of 20 % and one put on (state: 720); 2 single choice of what 10 % is taken from, the 720; 3 the new strip cut into parts of 10 %, one taken off (state: 648); 4 single choice of the 10 %, 72 (60 the trap `percent-of-the-old`); 5 of the price, 648 (660 the trap).
-- **Fork:** `percent-of-the-old` — 20 % off, and the price is 240; before? 288, 20 % of the 240 put back —, beside 260, twenty coins put back, against 240 as four parts of 20 %, 300: each played by `suppose` of the first price; then what percent the 240 is, 80.
+- **Fork:** `reversed-relation` — 20 % off, and the price is 440; before? 528, 20 % of the 440 put back —, beside 460, twenty coins put back, against 440 as four parts of 20 %, 550: each played by `suppose` of the first price; then what percent the 440 is, 80.
 - **Kind:** `bars`, a strip and its changes.
-- **Lacks:** Key — parts of a percent with their sign, one put on or taken off, the next strip a new whole.
+- **Lacks:** nothing.
 - **Off:** what percent one amount is of another, water that dries, votes in a circle.
-- **Сам:** down, then up; up twice; the first price from the last; what is left after 25 %.
+- **Сам:** what is left after 30 %; by how much a price went down, from the price now; up, then down; the first number from the last, down and then up.
 - **Узнай:** beside `fractions`, one whole and its rest, and `ratio-sharing`, two amounts.
 
 ## Tier 3 — hard problems

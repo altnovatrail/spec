@@ -231,7 +231,7 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 | [x] | T1289 | `widgets` + `modules`: урок `volume` | Claude | — | T1253, T1202, T1222 |
 | [x] | T1290 | `widgets` + `modules`: урок `clever-counting` | Claude | — | T1254, T1202, T1224 |
 | [x] | T1291 | `widgets` + `modules`: урок `clocks` | Claude | — | T1255, T1202, T1228 |
-| [ ] | T1292 | `widgets` + `modules`: урок `percents` | Claude | — | T1256, T1202, T1218 |
+| [x] | T1292 | `widgets` + `modules`: урок `percents` | Claude | — | T1256, T1202, T1218 |
 | [x] | T1293 | `widgets` + `modules`: урок `enumeration` | Claude | — | T1257, T1202, T1230 |
 | [x] | T1294 | `widgets` + `modules`: урок `gcd-lcm` | Claude | — | T1258, T1202, T1224 |
 | [x] | T1295 | `widgets` + `modules`: урок `squares-and-powers` | Claude | — | T1259, T1202, T1228 |
@@ -270,10 +270,6 @@ Course grade 5 in one epic, across repositories (R166): branch `e63`, clones `.e
 #### T1287. `widgets` + `modules`: урок `excess-deficit`
 
 Как T1269; бриф T1251, вид `bars`.
-
-#### T1292. `widgets` + `modules`: урок `percents`
-
-Как T1269; бриф T1256, вид `bars`.
 
 #### T1296. `widgets` + `modules`: урок `missing-digits`
 
