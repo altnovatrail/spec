@@ -239,12 +239,12 @@ The limits stay as grade 4 set them: no lesson of grade 5 asks a number past 10 
 - **Before:** none; grade 4 shared by one digit.
 - **Step:** split the number into primes, then put them together into the factors the task wants. Technique `factor-tree`.
 - **Riddle:** three children's ages multiply to 110, and nobody is 1; how old is the oldest? 11.
-- **Key:** two numbers below 30 multiply to 546: 1 a 2 split off (state: 2 and 273); 2 the tree finished (state: 2, 3, 7, 13); 3 single choice of what the 13 can stand with, 2 alone, for 39 is past 30 (`half-checked`); 4 the primes put into two trays (state: 26 and 21); 5 single choice of the smaller, 21.
+- **Key:** two numbers below 30 multiply to 546: 1 the tree grown to its end, whichever prime comes first (state: 2, 3, 7, 13); 2 single choice of what the 13 can stand with, 2 alone, for 39 is past 30 (`half-checked`); 3 the primes put into two trays (state: 26 and 21); 4 single choice of the smaller, 21.
 - **Fork:** `half-checked` — two numbers multiply to 400, and neither ends in 0: 80 and 5 —, beside `factor-lost`, 8 and 25, against 16 and 25: each played as its trays, the 0 ringed, a 2 left on the tree; then why, a 2 and a 5 in one tray make a 0.
 - **Kind:** `cells`, a tree and its trays.
 - **Lacks:** Key — the tree of factors, the trays with their rule. Сам — a sieve that leaves the prime itself.
 - **Off:** how many divisors a number has, the smallest number with so many.
-- **Сам:** two numbers in a row by their product; a hidden number in a tree; three ages by product and sum; which numbers to 100 are prime, by the sieve.
+- **Сам:** the one prime from 91 to 99, by the sieve; two numbers in a row by their product, their sum asked; two sides by their product, each at least 20; four numbers by product and sum.
 - **Узнай:** beside `divisibility`, a test with no tree, and `gcd-lcm`, what two numbers share.
 
 ### `remainders`
