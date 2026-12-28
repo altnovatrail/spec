@@ -554,7 +554,7 @@ var UI = {
     tricks: 'Приёмы', tricksSub: 'Олимпиадная математика · 3 приёма', isNew: 'новый', from: 'из урока «{title}»', forAdult: 'Для взрослого', adultSub: 'Ряд из прибавок · 2 минуты чтения',
     adultTitles: ['Идея урока', 'Как нарисовать на бумаге', 'Как узнать такую задачу', 'Спрашивать, а не подсказывать', 'Частые ошибки и что сказать', 'Не стоит', 'Игра на 5 минут без экрана', 'Как хвалить'], memo: 'Памятка: как помочь с любой задачей ›',
     complete: 'Урок пройден', allStages: 'Ряд из прибавок · все 6 этапов', endBox: 'В шкатулке новый приём:', newTrick: 'Новый приём', inBoxNow: 'в шкатулке их теперь 3', whenUseful: 'Когда пригодится', example: 'Пример',
-    trick: 'Ищи, что повторяется', trickDesc: 'Ряд растёт каждый раз не поровну? Запиши прибавки между числами и прочитай их как новый ряд. Повторение — там: каждая прибавка больше прежней на 2, или на 1, или на 5.', trickWhen: 'Ряд растёт всё быстрее · спрашивают далёкое число · или место, где стоит число', trickExample: '4, 7, 12, 19, 28: прибавки 3, 5, 7, 9, поэтому каждое число на 3 больше, чем 1, 4, 9, 16, 25',
+    trick: 'Ищи, что повторяется', trickDesc: 'Ряд растёт каждый раз не поровну? Запиши прибавки между числами и прочитай их как новый ряд. Повторение — там: каждая прибавка больше прежней на 2, или на 1, или на 5.', trickWhen: 'Ряд растёт всё быстрее · спрашивают далёкое число · или место, где стоит число', trickExample: '4, 7, 12, 19, 28: прибавки 3, 5, 7, 9, поэтому каждое число на 3 больше, чем 1, 4, 9, 16, 25',
     options: 'Варианты', answers: 'Варианты ответа', task: 'Задача 1 из 4', rung: 'Подсказка {n}', whichTrick: 'Какой приём помог?', signsTitle: 'Признаки класса — так узнают растущие прибавки', callAdult: 'Позови взрослого — решите эту задачу вместе.', told: 'Взрослый уже знает почему', toldDone: 'Взрослый уже знает почему ✓', mine: 'мой выбор',
     cardsAria: 'Виджет «Карточки»: карточки задач', place: 'Карточка {t}', nextGap: 'Следующая прибавка', again: 'Заново', ringed: 'обведено', optionsOf: 'Варианты: {t}',
     widget: 'Виджет «Линия»: {what}', rowOf: 'карточек в ряду — {n}', withBox: ' и варианты',
@@ -978,7 +978,7 @@ class Component extends DCLogic {
         { kind: 'row', text: T('Beads go yellow, blue, blue, again and again. What colour is bead 70?', 'Бусины: жёлтая, синяя, синяя — и снова так же. Какого цвета бусина 70?') },
         { kind: 'hall', text: T('The rows of a hall have 10, 12, 16, 22, 30 seats and so on. How many seats has row 16?', 'В рядах зала 10, 12, 16, 22, 30 мест и так далее. Сколько мест в ряду 16?') },
         { kind: 'minus', text: T('How much is 60 − 58 + 56 − 54 and so on, down to 4 − 2?', 'Сколько будет 60 − 58 + 56 − 54 и так далее до 4 − 2?') },
-        { kind: 'vine', text: T('On day 1 a vine has 3 leaves. Then 2 more grow, then 4, then 6. How many are there on day 12?', 'В день 1 на лозе 3 листа. Потом вырастают ещё 2, потом 4, потом 6. Сколько их в день 12?') }
+        { kind: 'vine', text: T('On day 1 a vine has 3 leaves. Then 2 more grow, then 4, then 6, and so on. How many are there on day 12?', 'В день 1 на лозе 3 листа. Потом вырастают ещё 2, потом 4, 6 и так далее. Сколько их в день 12?') }
       ];
       v.thumbs = TH.map(function (t, j) {
         var on = (s.recog || []).indexOf(j) >= 0, wrong = on && s.judged && CLASS.indexOf(j) < 0;
@@ -1090,10 +1090,11 @@ class Component extends DCLogic {
       marks.forEach(function (m) { var a = boxOf(m.place); if (a) { G.rings.push(Object.assign(around(a, a, 6), { r: 12, bw: RW })); } });
       G.wrong = (s.rings || []).map(function (id) { var a = boxOf(id); return a ? Object.assign(around(a, a, isThing(id) ? 8 : 1), { r: isThing(id) ? '15px' : '9px' }) : null; }).filter(Boolean);
       var clampX = function (x) { return Math.max(54, Math.min(g.W - 54, x)); };
+      // The hint's tag stands on the top edge of the first part shown, as canvas lays it: the number of a place stays in sight.
       G.shown = pointAt.map(function (id, i) {
         var a = boxOf(id); if (!a) { return null; }
         var b = around(a, a, phone ? 4 : 6);
-        return { x: b.x, y: b.y, w: b.w, h: b.h, r: '10px', hasTag: i === 0, tagX: r2(clampX(b.x + b.w / 2)), tagY: r2(isGap(id) ? b.y - 17 : b.y + b.h + 4) };
+        return { x: b.x, y: b.y, w: b.w, h: b.h, r: '10px', hasTag: i === 0, tagX: r2(clampX(b.x + b.w / 2)), tagY: r2(b.y - (isGap(id) ? 17 : 13)) };
       }).filter(Boolean);
     }
 
@@ -1199,7 +1200,7 @@ class Component extends DCLogic {
       sec(4, null, ['Goes on adding the same number: “Was the step before it the same?”', 'Doubles the number for twice the place: “Try it on near places, 2 and 4.”', 'Takes as many steps as the place says: “How many gaps are there from the first to this one?”', 'Forgets the first number: “What did the row start with?”']),
       sec(5, null, ['give a formula', 'write out the whole row for the child', 'say the answer']),
       sec(6, 'Put down one button. Add 3 to make a square of 2 by 2, then 5 for a square of 3 by 3. How many come next? Say the number first, then check it. How many buttons does the whole square of 6 by 6 take?'),
-      sec(7, 'The way, not the answer: “You looked at how the steps themselves grow — that is the trick.”')
+      sec(7, 'The way, not the answer: “You looked at how the steps themselves grow.”')
     ];
 
     return { L: L, U: U, v: v, G: G, inkDown: this.inkDown, inkMove: this.inkMove, inkUp: this.inkUp };
