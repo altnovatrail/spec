@@ -1326,7 +1326,9 @@ Read 2026-12-29. Apple, [Xcode and Apple SDKs Agreement](https://www.apple.com/l
 
 Read 2026-12-29:
 - [OAuth 2.0 Policies](https://developers.google.com/identity/protocols/oauth2/policies): "A developer must not direct a Google OAuth 2.0 authorization request to an embedded user-agent under the developer's control"; "you should not use a "web" client type for your native Android or iOS app";
-- [OAuth 2.0 for iOS & Desktop Apps](https://developers.google.com/identity/protocols/oauth2/native-app): "Developers should instead use iOS libraries such as Google Sign-In for iOS or OpenID Foundation's AppAuth for iOS".
+- [OAuth 2.0 for iOS & Desktop Apps](https://developers.google.com/identity/protocols/oauth2/native-app): "Developers should instead use iOS libraries such as Google Sign-In for iOS or OpenID Foundation's AppAuth for iOS"; "The `client_secret` is not applicable to requests from clients registered as Android, iOS, or Chrome applications";
+- [OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect): `prompt=select_account` — "The authorization server prompts the user to select a user account";
+- [Manage OAuth Clients](https://support.google.com/cloud/answer/15549257): for iOS "you will need the application's Bundle ID and, optionally, its Apple App Store ID and Team ID".
 
 ### 15.9. GitHub: machines with macOS
 

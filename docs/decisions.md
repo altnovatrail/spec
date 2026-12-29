@@ -6702,18 +6702,21 @@ What a session stops knowing — why and when a decision changed — is in git (
 — *Consequence:* `docs/product.md`; `docs/architecture.md`; `docs/concepts.md`; `docs/repositories.md`; `deployment/`; `tools/deployment/`; `app`; `api`; `infra`.
 
 **R209. In the app for iOS a person signs in with Google through the system's own window, by AppAuth for iOS; Google's token goes to Firebase, which holds the session as on the site.**
-- **The library** is AppAuth-iOS of the OpenID Foundation, under Apache-2.0: one Swift package with no dependencies, pinned by its revision. It opens the system's window `ASWebAuthenticationSession`, holds the exchange to PKCE and returns Google's token.
+- **The library** is AppAuth-iOS of the OpenID Foundation, under Apache-2.0: one Swift package with no dependencies, pinned by its revision. It opens the system's window `ASWebAuthenticationSession` and makes the request of the exchange, with PKCE. The app reads Google's answer itself: the library refuses a token issued more than ten minutes from the device's time, and a tablet with a wrong clock would never sign in. Firebase checks the token by its own clock.
 - **The token** goes to Firebase Authentication by `signInWithCredential`, in the page. Firebase starts in the native shell without `browserPopupRedirectResolver`, and no script of Google's loads.
 - **The screens do not change.** The shell is one more implementation of `app`'s sign-in service; the fresh sign-in before an account's deletion and the revocation of the link with Google go through it too.
-- **The client.** Google's client for the app is of the type iOS, in the same project; the site keeps its own of the type web.
+- **The client.** Google's client for the app is of the type iOS, in the same project; the site keeps its own of the type web. The Firebase project has no app for iOS: the page signs in by the parameters of the web app. A build for development has a client and a Bundle ID of its own, so that it never replaces the app on a device, with its data.
+- **The window asks which account every time** and shares its sign-in with Safari.
 
-— *Why:* Google forbids the sign-in inside a page the app controls and a client of the type web in an app, and names two libraries for iOS, its own and AppAuth (sources 15.8). The session is Firebase's already, so a library is needed for the window and the token alone. On simulators Firebase kept a user signed in by `signInWithCredential` through a new launch, while the site's button waited for a window that never opened (measurements 14 app).
+— *Why:* Google forbids the sign-in inside a page the app controls and a client of the type web in an app, and names two libraries for iOS, its own and AppAuth (sources 15.8). The session is Firebase's already, so a library is needed for the window and the token alone. On simulators Firebase kept a user signed in by `signInWithCredential` through a new launch, while the site's button waited for a window that never opened (measurements 14 app). On a family's iPad whoever is signed in to Google in Safari would otherwise sign in here with no question.
 
 — *Rejected:*
 - Google Sign-In for iOS — it holds a session of its own beside Firebase's and brings AppAuth with three more packages, App Check among them;
 - the protocol in Swift of our own — code of security that a library maintained for it holds already;
 - `@capgo/capacitor-social-login` — MPL-2.0, outside category A, and other services' sign-ins with it;
-- `@capacitor-firebase/authentication` — the whole of Firebase for iOS beside the one in the page.
+- `@capacitor-firebase/authentication` — the whole of Firebase for iOS beside the one in the page;
+- an app for iOS in the Firebase project — one more key that nothing reads;
+- a window that shares nothing with Safari — a password at every sign-in.
 
 — *Consequence:* `docs/architecture.md`; `docs/repositories.md`; `app`; `infra`.
 
