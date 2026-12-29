@@ -1263,3 +1263,84 @@ Read 2026-12-23. Pascual, Soler and Salas, [In a split second: Handwriting pause
 ### 14.2. A model that marks with a reference solution in its prompt
 
 Read 2026-12-23. [Towards Fully Automated Exam Grading: Fairness-Aware Recognition of Handwritten Answers with Foundation Models](https://arxiv.org/html/2606.11477v1), arXiv 2606.11477v1, a preprint, 61 exams and 3141 positions. Table 2, FP — "wrong answer scored as correct" —, the plain prompt against the one with a hint: GPT-5.2 5 and 80, Grok-4.3 1 and 193, Qwen3-VL-30B 4 and 32, Gemini 3.1 Flash-Lite 1 and 11, Gemini 3.5 Flash 1 and 16. "The cost is an increase in FP for some models — a hint bias in which the model over-trusts the provided reference and accepts wrong answers". The hint lowered the correct answers scored as wrong in each of the five: 144 to 27 at GPT-5.2, 239 to 39 at Grok-4.3.
+
+## 15. The app for iOS
+
+### 15.1. Apple: the App Review Guidelines
+
+Read 2026-12-29. Apple, [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), "Last Updated: October 16, 2026":
+- **2.2** "Any app submitted for beta distribution via TestFlight should be intended for public distribution and should comply with the App Review Guidelines";
+- **2.5.2** an app may not "download, install, or execute code which introduces or changes features or functionality of the app";
+- **4.2** "Your app should include features, content, and UI that elevate it beyond a repackaged website";
+- **4.7** mini apps in HTML5 and JavaScript are allowed, and "You are responsible for all such software"; 4.7.2 — an app "may not extend or expose native platform APIs or technologies to the software without prior permission from Apple"; 4.7.4 asks for an index of that software with universal links, 4.7.5 — for a way to restrict what exceeds the app's age rating;
+- **4.8** an app that signs in by Google Sign-In must also offer a login service that limits the data to the name and the email, lets the email stay private and tracks nothing for advertising;
+- **5.1.1(iii)** "Where possible, use the out-of-process picker or a share sheet"; **5.1.1(v)** an app with accounts offers the deletion of an account within the app;
+- **5.1.2(i)** "You must clearly disclose where personal data will be shared with third parties, including with third-party AI, and obtain explicit permission before doing so";
+- **2.3.8** the terms "For Kids" and "For Children" are reserved to the Kids Category, whose rules are 1.3 and 5.1.4.
+
+### 15.2. Apple: the Developer Program for a company
+
+Read 2026-12-29. Apple, [Enrollment](https://developer.apple.com/programs/enroll/), no date on the page:
+- "The Apple Developer Program is 99 USD per membership year";
+- a company is a legal entity with a D-U-N-S number: "We do not accept DBAs, fictitious business names, trade names, or branches";
+- "Your organization's website must be publicly available and functional, and its domain name must be associated with your organization. Links to social media webpages or websites that contain minimal content or display a message from a domain registrar won't be accepted.";
+- "Your work email address needs to associated with your organization's domain name.";
+- of an individual: "Your name will be displayed as the seller name".
+
+### 15.3. Apple: TestFlight, its testers, builds and data
+
+Read 2026-12-29, no dates on the pages:
+- [TestFlight](https://developer.apple.com/testflight/): "Designate up to 100 members of your development team who hold the Account Holder, Admin, App Manager, Developer, or Marketing role as beta testers"; external testers are up to 10,000, their first build approved by App Review;
+- [TestFlight overview](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview): "You can test a build for up to 90 days"; "If you invite external testers, your beta build may require review"; Add internal testers, beside it, names no review. No page read says in words that there is none;
+- [testflight.apple.com](https://testflight.apple.com/): "When the testing period is over, you'll no longer be able to open the beta build."; "Feedback you submit through TestFlight is also provided to Apple"; "Apple will collect and send crash logs, your personal information such as name and email address, usage information, and any feedback you submit to the developer";
+- [View tester feedback](https://developer.apple.com/help/app-store-connect/test-a-beta-version/view-tester-feedback): "You can disable the ability for tester groups to take screenshots and submit feedback directly from your beta app"; "All testers can still send email feedback using the TestFlight app".
+
+### 15.4. Apple: who may test, and children
+
+Read 2026-12-29:
+- [TestFlight Terms of Service](https://www.apple.com/legal/internet-services/itunes/testflight/us/terms.html), 06/21/2023: "Children under the age of 13, or equivalent minimum age in the relevant jurisdiction, are not permitted to use TestFlight."; from 13 to 17 the terms are reviewed with a parent; "Apple and the Application Provider will automatically collect crash logs and usage data" and "you may not opt-out"; a tester may not "display any Beta App to unauthorized third parties";
+- [Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/), 7.4: a build goes inside to "Your Authorized Developers or Your App Store Connect users who are members of Your company or organization, but solely for their internal use in testing, evaluating and/or developing"; of external testers: "if Your Application is primarily intended for children, You must verify that Your Beta Testers are of the age of majority in their jurisdiction".
+
+Neither text speaks of a child who uses an adult's device. That the ban covers such a child too is NovaTrail's reading, not a quote.
+
+### 15.5. Apple: roles, keys and what uploads a build
+
+Read 2026-12-29, no dates on the pages:
+- [Program roles](https://developer.apple.com/help/account/access/roles/), a table: builds are uploaded by the Account Holder, Admin, App Manager and Developer; distribution certificates and profiles are created by the first three; API keys are generated by the Account Holder and Admin; the cloud-managed distribution certificate goes to the Account Holder and Admin by role, to an App Manager and a Developer by a separate permission;
+- [Creating API Keys for App Store Connect API](https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api): team keys "can access all apps, regardless of their role"; "keys with the Admin role have broad permissions and can do things like create new users and delete users"; the private key is downloaded once.
+
+Whether a team key of a lesser role than Admin signs with a cloud-managed certificate, the pages read do not say.
+
+### 15.6. Apple: the identifier, the versions and encryption
+
+Read 2026-12-29, no dates on the pages:
+- [CFBundleIdentifier](https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleidentifier): "After you upload a build to App Store Connect, you can't change the bundle ID"; [CFBundleShortVersionString](https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleshortversionstring) is three integers, [CFBundleVersion](https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleversion) one to three;
+- [Export compliance documentation for encryption](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption): for an app whose encryption is "limited to that within the Apple operating system" — "No documentation required in App Store Connect.";
+- [Upcoming requirements](https://developer.apple.com/support/upcoming-requirements/): since April 28, 2026 an app uploaded is built with Xcode 26 or later and an SDK of iOS 26 or later.
+
+### 15.7. Apple: the terms of Xcode
+
+Read 2026-12-29. Apple, [Xcode and Apple SDKs Agreement](https://www.apple.com/legal/sla/docs/xcode.pdf), its mark EA2002, read by the preamble and the license's sections on permitted uses and restrictions: "USE OF APPLE SOFTWARE IS GOVERNED BY THIS AGREEMENT AND IS AUTHORIZED ONLY FOR EXECUTION ON AN APPLE-BRANDED PRODUCT RUNNING MACOS"; the license is "limited, non-exclusive, personal, revocable, non-sublicensable, non-transferable, and internal use", and Xcode may not be redistributed.
+
+### 15.8. Google: signing in from an app
+
+Read 2026-12-29:
+- [OAuth 2.0 Policies](https://developers.google.com/identity/protocols/oauth2/policies): "A developer must not direct a Google OAuth 2.0 authorization request to an embedded user-agent under the developer's control"; "you should not use a "web" client type for your native Android or iOS app";
+- [OAuth 2.0 for iOS & Desktop Apps](https://developers.google.com/identity/protocols/oauth2/native-app): "Developers should instead use iOS libraries such as Google Sign-In for iOS or OpenID Foundation's AppAuth for iOS".
+
+### 15.9. GitHub: machines with macOS
+
+Read 2026-12-29, the pages change in place:
+- [Actions limits](https://docs.github.com/en/actions/reference/limits): on the plan Free at most 5 macOS jobs run at once; "During periods of high demand, jobs that run on macOS runners may take longer to start";
+- [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners): `macos-26` and `xcode-27` run on Apple silicon with 3 cores and 7 GB, "free and unlimited" for public repositories;
+- [actions/runner-images](https://github.com/actions/runner-images): "when a new patch version is released, the previous patch version will be replaced". The image `xcode-27` 20261216.0451.1 holds Xcode 27.2 (27B52) and simulators of iOS 27.0–27.3; `macos-26` holds Xcode 26.6 (17F113) and the simulators of iOS 26; `macos-15`, 20261215.0602.1, holds Xcode 16.0 to 26.3 and simulators of iOS 18 and 26.
+
+### 15.10. US states: the laws on app stores
+
+Read 2026-12-29:
+- Texas, [SB 2420](https://capitol.texas.gov/tlodocs/89R/billtext/html/SB02420F.htm), effective January 1, 2026: an app store is "a publicly available Internet website, software application, or other electronic service that distributes software applications from the owner or developer of a software application to the user of a mobile device"; a developer's duties concern each store "through which the developer makes the software application available";
+- Louisiana, [HB 570, Act 481 of 2025](https://legis.la.gov/legis/ViewDocument.aspx?d=1427667), effective July 1, 2026: the store is "a publicly available website, software application, or electronic service that allows users to download applications from third-party developers onto a mobile device"; a developer verifies the age category and a parent's consent for a minor; a fine of up to $10,000 a violation after 45 days to cure;
+- Utah, [SB 142](https://le.utah.gov/Session/2025/bills/enrolled/SB0142.pdf), the enrolled copy: the store is "a publicly available website, software application, or electronic service that allows users to download apps from third-party developers onto a mobile device"; the duties of stores and developers (13-75-201, 13-75-202) in effect since May 6, 2026, a harmed minor's or parent's civil action (13-75-401) from December 31, 2026, $1,000 or the actual damages a violation.
+- California, AB 1043: not read, leginfo.legislature.ca.gov answered 403.
+
+None of the three read names TestFlight or a beta version. That a build for the company's own users alone is not distribution through a publicly available store is NovaTrail's reading, not a lawyer's. Whether a later act or a court changed or suspended any of them was not looked up.

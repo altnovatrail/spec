@@ -98,7 +98,8 @@ export interface ReadingVector {
  */
 export interface Case {
   /**
-   * The origin where app is open, as the URL Standard serializes it.
+   * The origin where app is open, as the URL Standard serializes it, or the address of the native
+   * shell app is open in, such as capacitor://localhost.
    */
   readonly origin: string;
   /**

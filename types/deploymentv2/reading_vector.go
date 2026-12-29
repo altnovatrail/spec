@@ -16,7 +16,8 @@ type ReadingVector struct {
 
 // Case is the type of reading-vector.schema.json#/$defs/case.
 type Case struct {
-	// The origin where app is open, as the URL Standard serializes it.
+	// The origin where app is open, as the URL Standard serializes it, or the address of the native
+	// shell app is open in, such as capacitor://localhost.
 	Origin string `json:"origin"`
 	// The file as JSON reads it: any JSON value, not only one the schema accepts.
 	File json.RawMessage `json:"file"`
