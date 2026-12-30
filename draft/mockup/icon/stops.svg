@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>NovaTrail: the stops to the star</title>
+<defs>
+<linearGradient id="ground" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="1024"><stop offset="0" stop-color="#5B5FE0"/><stop offset="1" stop-color="#0A5FC4"/></linearGradient>
+<linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="490" y1="150" x2="800" y2="630"><stop offset="0" stop-color="#FFD66B"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#ground)"/>
+<circle cx="206" cy="574" r="46" fill="#FFFFFF"/>
+<circle cx="268" cy="716" r="60" fill="#FFFFFF"/>
+<circle cx="414" cy="806" r="76" fill="#FFFFFF"/>
+<circle cx="610" cy="776" r="92" fill="#FFFFFF"/>
+<path d="M646 152L688.9 286.5L775.4 260.6L749.5 347.1L884 390L749.5 432.9L775.4 519.4L688.9 493.5L646 628L603.1 493.5L516.6 519.4L542.5 432.9L408 390L542.5 347.1L516.6 260.6L603.1 286.5Z" fill="url(#gold)" stroke="url(#gold)" stroke-width="26" stroke-linejoin="round"/>
+</svg>

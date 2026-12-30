@@ -1,6 +1,7 @@
 // mockup: the named states of the interface mockup, which the page opens by its address —
-// ?screen=<name>&device=ipad|phone|desktop — and the test draws, each on its devices: the iPad and the phone, and a computer
-// where desktop says so — the sign-in's steps and the cognitive map.
+// ?screen=<name>&device=ipad|phone|desktop|app-ipad|app-phone — and the test draws, each on its devices: the iPad and the phone, and a computer
+// where desktop says so — the sign-in's steps and the cognitive map; the app for iOS, app-ipad and app-phone, where app says so,
+// and a state of only: "app" on the app alone.
 //
 // A state is reached the way the learner or the adult reaches it in Play: from the state named by
 // from, by the steps of run, which call the handlers that renderVals of Main.dc.html gives its
@@ -218,16 +219,16 @@ const check = next;
 
 export const STATES = [
   // Sign-in, by invitation, of a grown-up alone.
-  { name: "signin", title: "Sign-in", shows: "Sign in with Google", desktop: true, run: () => {} },
+  { name: "signin", app: true, title: "Sign-in", shows: "Sign in with Google", desktop: true, run: () => {} },
   { name: "signin-language", title: "Sign-in, the language", from: "signin", shows: "Русский", desktop: true, run: (t) => t.v().toggleLang() },
   { name: "signin-signing", title: "Sign-in, Google's window open", from: "signin", shows: "Accounts are for grown-ups", desktop: true, run: (t) => t.c.setState({ auth: "signing" }) },
   { name: "signin-link-left", title: "Sign-in past the account's deletion, the link with Google maybe left", from: "signin", shows: "Account deleted.", desktop: true, run: (t) => t.c.setState({ linkLeft: true }) },
-  { name: "invite", title: "The invite code, empty", from: "signin", shows: "Tap the boxes to paste the code", desktop: true, run: (t) => t.v().signIn() },
+  { name: "invite", app: true, title: "The invite code, empty", from: "signin", shows: "Tap the boxes to paste the code", desktop: true, run: (t) => t.v().signIn() },
   { name: "invite-filled", title: "The invite code, accepted", from: "invite", shows: "Code accepted", desktop: true, run: (t) => t.v().fillCode() },
   { name: "agree", title: "18 or older, and the texts", from: "invite-filled", shows: "I am 18 or older", desktop: true, run: (t) => t.v().codeNext() },
   { name: "agree-ticked", title: "18 or older, and the texts, ticked", from: "agree", shows: "Create account", desktop: true, run: (t) => (t.v().toggle18(), t.v().toggleTerms()) },
   { name: "wait", title: "Waiting on the sky", from: "signin", shows: "Loading", run: (t) => t.c.setState({ screen: "wait", waitOn: "sky" }) },
-  { name: "legal-privacy", title: "The gist of the Privacy Policy", from: "agree", shows: "Privacy Policy", run: (t) => t.v().openPrivacy() },
+  { name: "legal-privacy", app: true, title: "The gist of the Privacy Policy", from: "agree", shows: "Privacy Policy", run: (t) => t.v().openPrivacy() },
   { name: "legal-terms", title: "The gist of the Terms of Use", from: "agree", shows: "Terms of Use", run: (t) => t.v().openTerms() },
 
   // The owner's profile, after "Create account" (CreateOwnerProfile).
@@ -247,8 +248,8 @@ export const STATES = [
   },
 
   // "Who's learning?" and home, in the first slice: the owner's profile alone.
-  { name: "wait-home", title: "Waiting on the page", from: "signin", shows: "Loading", run: (t) => t.c.setState({ screen: "wait", waitOn: "page" }) },
-  { name: "who", title: "Who's learning?", from: "owner-filled", shows: "Add a learner", run: (t) => t.v().ownerDone() },
+  { name: "wait-home", app: true, title: "Waiting on the page", from: "signin", shows: "Loading", run: (t) => t.c.setState({ screen: "wait", waitOn: "page" }) },
+  { name: "who", app: true, title: "Who's learning?", from: "owner-filled", shows: "Add a learner", run: (t) => t.v().ownerDone() },
   // The children's profiles, up to three: Add a learner, its PIN at the first child, the steps and the owner's mark.
   { name: "add-pin", title: "Add a learner: the PIN for grown-ups set at the first child", from: "who", shows: "Set a PIN for grown-ups", run: (t) => t.v().openAdd() },
   { name: "add-pin-again", title: "Add a learner: the PIN entered again", from: "add-pin", shows: "Enter the PIN again", run: addPin },
@@ -331,7 +332,7 @@ export const STATES = [
   { name: "notice-child-menu", title: "A child's menu with What we keep about you", from: "notice-child", shows: "What we keep about you", run: (t) => (t.v().nw.go(), t.v().hs.toggleAccount()) },
   { name: "notice-child-again", title: "The child's text again, from their menu, with Read aloud", from: "notice-child-menu", shows: "Read the full text", run: (t) => t.v().hs.openNotice() },
   { name: "notice-teen", title: "The first time a teen's profile opens where a parent consents for them: their own text", from: "who-3", shows: "that adult decides about your data", run: (t) => firstOpen(t, "Pebble", { own: false, teen: true }) },
-  { name: "home", title: "Home", from: "who", shows: "The tutor picks the skill", run: (t) => t.v().profiles[0].pick() },
+  { name: "home", app: true, title: "Home", from: "who", shows: "The tutor picks the skill", run: (t) => t.v().profiles[0].pick() },
   { name: "home-loading", title: "Home, while it is read", from: "home", shows: "Tasks from my paper", run: (t) => t.c.setState({ homeLoading: true }) },
   { name: "home-switch", title: "Home, the profile's menu: who is learning, Settings, Help, Sign out", from: "home", shows: "Switch learner", run: (t) => t.v().hs.toggleAccount() },
   { name: "home-help", title: "Home, the adult's Help in the profile's menu", from: "home-switch", shows: "Report a problem", run: (t) => t.v().hs.openHelp() },
@@ -384,7 +385,7 @@ export const STATES = [
   { name: "who-off", title: "Who's learning? with Comet deactivated: a muted card", from: "settings-child-off", shows: "Deactivated", run: (t) => (t.v().st.close(), t.v().hs.toggleAccount(), t.v().switchLearner()) },
   { name: "who-off-pin", title: "Who's learning?: a deactivated child's card asks the PIN", from: "who-off", shows: "To open Comet’s deactivated profile.", run: (t) => t.v().profiles.find((p) => p.name === "Comet").pick() },
   { name: "who-off-card", title: "Who's learning?: a deactivated child's profile past the PIN — Reactivate, the export, the deletion", from: "who-off-pin", shows: "Comet’s profile is deactivated", run: whoPin },
-  { name: "home-bell", title: "Home, the notifications: under Documents the next version of the privacy policy, its day, the way to it and its ×; the trash of the heading", from: "home", shows: "Privacy Policy: version 3", run: (t) => t.v().hs.toggleBell() },
+  { name: "home-bell", app: true, title: "Home, the notifications: under Documents the next version of the privacy policy, its day, the way to it and its ×; the trash of the heading", from: "home", shows: "Privacy Policy: version 3", run: (t) => t.v().hs.toggleBell() },
   { name: "home-bell-none", title: "Home, the notifications with nothing new", from: "home", shows: "Nothing new yet", run: (t) => (t.c.setState({ bellNone: true }), t.v().hs.toggleBell()) },
   { name: "home-quota", title: "Home, tutor time by its ring at the top right: a fifth used, green", from: "home", shows: "Plenty left today", run: (t) => (t.c.setState({ quotaPct: 20, quotaOut: false }), t.v().hs.toggleQuota()) },
   { name: "home-quota-fresh", title: "Home, tutor time with none used yet: the ring's sign instead of a number", from: "home", shows: "None used yet today", run: (t) => (t.c.setState({ quotaPct: 0, quotaOut: false }), t.v().hs.toggleQuota()) },
@@ -434,7 +435,7 @@ export const STATES = [
   { name: "board-dots", title: "Home, the legend of the check board's squares of tasks, the next task named", from: "board-home-solved", shows: "Task 2 · next", run: (t) => t.v().mods[1].dotsOpen() },
   // A task of the olympiad module on the same sheet, from Solve on its card: one at a time, as the engine picks it, the skill at the right. A proposal to the author.
   { name: "task-opening", title: "Solve pressed on Home, the task not there yet: the window of a task on its way", from: "home", shows: "Getting the task ready…", run: (t) => t.c.setState({ taskOpening: true }) },
-  { name: "module-task", title: "A task of the olympiad module on the sheet of a task from paper", from: "home", shows: "Each line in the picture is a match", run: (t) => t.v().mods[0].solve() },
+  { name: "module-task", app: true, title: "A task of the olympiad module on the sheet of a task from paper", from: "home", shows: "Each line in the picture is a match", run: (t) => t.v().mods[0].solve() },
   { name: "module-task-options", title: "A task of the olympiad module, its answer options opened on the tracing paper", from: "module-task", shows: "13", run: (t) => t.v().tr.open() },
   { name: "module-task-option-checking", title: "An option tapped, checked by the key: chosen in a pulsing ring, no card of reading, the others taking no tap", from: "module-task-options", shows: "Checking your answer…", settle: false, run: (t) => t.v().tr.opts[0].pick() },
   { name: "module-task-option-wrong", title: "A wrong option tapped and checked: Not yet, the last answer — the option out of the band, the others reshuffled on a blue band under two pips", from: "module-task-options", shows: "One more try — the last one", run: (t) => t.v().tr.opts[0].pick() },
@@ -442,7 +443,7 @@ export const STATES = [
   { name: "module-task-option-used-up", title: "A second wrong option tapped: the answers used up, every option faded, Not this time and Next task, the key not shown", from: "module-task-option-wrong", shows: "This task will come back later", run: (t) => opt(t, "13").pick() },
   { name: "module-task-skill", title: "The skill pill: which tasks to solve", from: "module-task", shows: "Which tasks to solve?", run: (t) => t.v().skill.toggle() },
   { name: "module-task-own", title: "A skill of the learner's own chosen at the task", from: "module-task-skill", shows: "Matchstick puzzles", run: (t) => t.v().skill.m.groups[1].chips.find((c) => c.name === "Matchstick puzzles").pick() },
-  { name: "module-task-hint", title: "Hint on a task of the olympiad module", from: "module-task", shows: "How many new ones", run: (t) => t.c.askHint() },
+  { name: "module-task-hint", app: true, title: "Hint on a task of the olympiad module", from: "module-task", shows: "How many new ones", run: (t) => t.c.askHint() },
   { name: "module-task-not-yet", title: "Not yet on a task of the olympiad module: the line marker under its first line, once the rung's words came", from: "module-task", shows: "Tap the yellow marker for a hint", run: (t) => (lines(t, MODULE_WORK, MODULE_BELOW), t.v().check()) },
   { name: "module-task-correct", title: "Correct on a task of the olympiad module, and Next task", from: "module-task-not-yet", shows: "Correct", run: (t) => t.v().check() },
   {
@@ -1128,6 +1129,11 @@ export const STATES = [
   { name: "later-cog-report", title: "Later: the PIN entered: the form Report a problem with the letter's words", slice: "later", from: "later-cog-report-pin", shows: "Report a problem with these words", run: pinIn },
   { name: "later-cog-no-tasks", desktop: true, title: "Later: a child's cognitive map, Progress and the legend from ?: a skill with no tasks for the profile grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Needs the tutor", run: (t) => (t.vals("CognitiveMap").tabs[1].go(), t.settle(), t.vals("CognitiveMap").toggleLegend()) },
   { name: "later-cog-no-tasks-skill", desktop: true, title: "Later: a child's cognitive map, the skills of Numbers and counting: a skill with no tasks grey by the hourglass, and why", slice: "later", from: "later-cog", shows: "Its tasks need the tutor, not open for this profile yet", run: (t) => (abRow(t, "Numbers and counting").pick(), t.settle(), t.vals("CognitiveMap").ap.openSkills()) },
+  // The app for iOS alone: its launch screen, and the system's keyboard, which a field raises.
+  { name: "app-launch", only: "app", title: "The app's launch screen: Home's shell with no word", from: "signin", shows: "9:41", run: (t) => t.comp("App").setState({ launch: "light" }) },
+  { name: "app-launch-dark", only: "app", title: "The launch screen on a device in the dark", from: "signin", shows: "9:41", run: (t) => t.comp("App").setState({ launch: "dark" }) },
+  { name: "app-invite-keys", only: "app", title: "The invite code with the keyboard up", from: "invite", shows: "Tap the boxes to paste the code", run: (t) => t.comp("App").setState({ keys: true }) },
+  { name: "app-tutor-keys", only: "app", title: "The tutor's field with the keyboard up", from: "module-task-hint", shows: "How many new ones", run: (t) => t.comp("App").setState({ keys: true }) },
 ];
 
 const BY_NAME = new Map(STATES.map((s) => [s.name, s]));

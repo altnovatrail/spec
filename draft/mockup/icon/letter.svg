@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>NovaTrail: the letter N as a trail</title>
+<defs>
+<linearGradient id="ground" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6EBFA"/></linearGradient>
+<linearGradient id="path" gradientUnits="userSpaceOnUse" x1="250" y1="240" x2="780" y2="830"><stop offset="0" stop-color="#5B5FE0"/><stop offset="1" stop-color="#0071E3"/></linearGradient>
+<linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="590" y1="130" x2="840" y2="460"><stop offset="0" stop-color="#FFD66B"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#ground)"/>
+<path d="M308 772V300L716 772V600" fill="none" stroke="url(#path)" stroke-width="124" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M716 130L748.1 228.4L812.2 209.8L793.6 273.9L892 306L793.6 338.1L812.2 402.2L748.1 383.6L716 482L683.9 383.6L619.8 402.2L638.4 338.1L540 306L638.4 273.9L619.8 209.8L683.9 228.4Z" fill="url(#gold)" stroke="url(#gold)" stroke-width="22" stroke-linejoin="round"/>
+</svg>

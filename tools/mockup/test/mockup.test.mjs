@@ -2884,6 +2884,8 @@ test("the page opens a state by its address and says it is ready", async () => {
     ["?screen=nowhere", /no state nowhere/],
     ["?screen=home&device=watch", /no device watch/],
     ["?screen=home&device=desktop", /no desktop for home: a computer draws the sign-in's steps and the cognitive map alone/],
+    ["?screen=app-launch", /no ipad for app-launch: it is drawn on app-ipad, app-phone/],
+    ["?screen=home-help&device=app-ipad", /no app-ipad for home-help: it is drawn on ipad, phone/],
   ]) {
     const bad = await open(query);
     assert.equal(bad.doc.documentElement.dataset.ready, "error");

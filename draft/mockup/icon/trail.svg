@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>NovaTrail: the trail over the hill</title>
+<defs>
+<linearGradient id="ground" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="640"><stop offset="0" stop-color="#5B5FE0"/><stop offset="1" stop-color="#9CC4FF"/></linearGradient>
+<linearGradient id="back" gradientUnits="userSpaceOnUse" x1="0" y1="470" x2="0" y2="1024"><stop offset="0" stop-color="#1D7BEA"/><stop offset="1" stop-color="#0A4FA8"/></linearGradient>
+<linearGradient id="road" gradientUnits="userSpaceOnUse" x1="0" y1="470" x2="0" y2="1024"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE9FF"/></linearGradient>
+<linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="500" y1="70" x2="740" y2="430"><stop offset="0" stop-color="#FFD66B"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#ground)"/>
+<path d="M0 640C180 520 330 470 620 470C800 470 930 520 1024 580V1024H0Z" fill="url(#back)"/>
+<path d="M598 470C560 540 380 560 372 640C366 720 640 720 650 820C656 890 560 960 470 1024H820C900 940 930 880 900 800C860 690 560 690 552 630C548 580 640 550 642 470Z" fill="url(#road)"/>
+<path d="M620 70L652.5 171.5L717.6 152.4L698.5 217.5L800 250L698.5 282.5L717.6 347.6L652.5 328.5L620 430L587.5 328.5L522.4 347.6L541.5 282.5L440 250L541.5 217.5L522.4 152.4L587.5 171.5Z" fill="url(#gold)" stroke="url(#gold)" stroke-width="20" stroke-linejoin="round"/>
+</svg>

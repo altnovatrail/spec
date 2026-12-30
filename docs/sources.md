@@ -1346,3 +1346,10 @@ Read 2026-12-29:
 - California, AB 1043: not read, leginfo.legislature.ca.gov answered 403.
 
 None of the three read names TestFlight or a beta version. That a build for the company's own users alone is not distribution through a publicly available store is NovaTrail's reading, not a lawyer's. Whether a later act or a court changed or suspended any of them was not looked up.
+
+### 15.11. Apple: the icon, the launch screen and a window's controls
+
+Read 2026-12-30. Apple, Human Interface Guidelines, which change in place:
+- [App icons](https://developer.apple.com/design/human-interface-guidelines/app-icons), its last change of October 28, 2026: 1024 × 1024 px; "Produce appropriately shaped, unmasked layers. The system masks all layer edges to produce an icon's final shape. For iOS, iPadOS, and macOS icons, provide square layers so the system can apply rounded corners"; a background layer is to be "full-bleed and opaque"; "you can provide icons in one of two formats: nonlayered bitmap images (such as PNG) or layered Icon Composer files"; "Use your light app icon as the basis for your dark icon"; "Keep your icon's features consistent across appearances"; "the system automatically generates variants you don't provide";
+- [Launching](https://developer.apple.com/design/human-interface-guidelines/launching), no date: "Design a launch screen that's nearly identical to the first screen of your app or game"; "Avoid including text on your launch screen, even if your first screen displays text"; "launch using the device's current orientation";
+- [Windows](https://developer.apple.com/design/human-interface-guidelines/windows), no date: "When windowed, app windows include window controls at the leading edge of the toolbar. If your app has toolbar buttons at the leading edge, they might be hidden by window controls when they appear. To prevent this, instead of placing buttons directly on the leading edge, move them inward when the window controls appear."
