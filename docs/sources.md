@@ -1290,6 +1290,7 @@ Read 2026-12-29. Apple, [Enrollment](https://developer.apple.com/programs/enroll
 Read 2026-12-31. Apple, account help, no dates on the pages:
 - [Program enrollment](https://developer.apple.com/help/account/membership/program-enrollment/): "you may be asked for business documents that are notarized"; "Organizations can review the license agreement and purchase a membership once Apple Developer Support verifies the enrollment information and sends an email with next steps"; in the Apple Developer app the membership is "an auto-renewable subscription";
 - [D-U-N-S Number](https://developer.apple.com/help/account/membership/D-U-N-S/): the number is free; "allow up to 5 business days to receive your number from D&B", then "up to 2 business days for Apple to receive your information from D&B"; "a D&B representative may contact you directly for more information".
+- [the form that looks a number up and asks for one](https://developer.apple.com/enroll/duns-lookup/), its field Work Email, by the author's screenshot of 2026-12-31: "Enter a valid email address that uses your organization’s domain name."
 
 ### 15.16. The company's site and mail: GitHub Pages and Cloudflare
 
