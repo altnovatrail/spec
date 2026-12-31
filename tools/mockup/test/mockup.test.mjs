@@ -2665,7 +2665,7 @@ test("the cognitive map on a computer: the window's own size past the sign-in, t
     assert.equal(map.querySelector(".cm-prof"), null, "no table with no row under its heads");
     assert.equal(map.querySelectorAll(".cm-tab").length, 3, "the tabs stand");
     assert.ok(map.querySelector(".cm-goal"), "and the goal's bar");
-    assert.equal(flat(map.querySelector(".cm-prog-empty")), "No tasks solved yet Each skill’s level appears here after its first tasks. Go to tasks");
+    assert.equal(flat(map.querySelector(".cm-prog-empty")), "No tasks solved in these subjects yet Each skill’s level appears here after its first tasks. Go to tasks");
     unsolved.app.vals("CognitiveMap").tabs[1].go();
     unsolved.app.flush();
     assert.match(flat(map.querySelector(".cm-sum")), /^0 of \d+ mastered$/, "Progress counts no skill mastered either");
