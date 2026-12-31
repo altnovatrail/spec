@@ -659,6 +659,7 @@ export const STATES = [
   // A profile with no subject connected, by the board's switch alone: the map's title and the way to Subjects.
   { name: "cog-empty", desktop: true, title: "The cognitive map of a profile with no subject: no subjects yet, and Open Subjects", from: "cog", shows: "No subjects yet", run: (t) => t.c.setState({ cogNone: true }) },
   { name: "cog-none", desktop: true, title: "The cognitive map of a profile whose subjects connected have nothing on it: no skills on the map yet, and Open Subjects", from: "cog", shows: "No skills on the map yet", run: (t) => t.c.setState({ cogNone: true, cogConnected: true }) },
+  { name: "cog-unsolved", desktop: true, title: "The cognitive map of a new profile with a subject and no task solved: no tasks solved yet, and Go to tasks", from: "cog", shows: "No tasks solved yet", run: (t) => t.c.setState({ cogFresh: true, cogUnsolved: true }) },
   // Start of Next: a task the engine chose toward the goal, its area on the sign over the task.
   { name: "goal-task", title: "A task begun by Start of the cognitive map's Next, toward the goal: To the goal and its area on the sign over the task", from: "cog-next", shows: "To the goal · Strategy", run: (t) => t.vals("CognitiveMap").start() },
   // Back to the map from that task, still open, and Start of Next again: the question before the choice closes it.

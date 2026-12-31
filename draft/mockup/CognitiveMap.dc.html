@@ -628,6 +628,17 @@
 <!-- ============ Skills: the profile of abilities, a row per ability, the highest level first, and the filter's button ============ -->
 <sc-if value="{{skillsOn}}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{said}}" hint-placeholder-val="{{ false }}"><p class="cm-status" role="status">{{said}}</p></sc-if>
+<sc-if value="{{unsolved}}" hint-placeholder-val="{{ false }}">
+<div class="cm-prog">
+  <section class="cm-card cm-prog-empty" aria-labelledby="cm-unsolved-title">
+    <span class="cm-empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h4v-4.5h4V10h4V5.5h4"></path></svg></span>
+    <h2 id="cm-unsolved-title" class="cm-card-title">No tasks solved yet</h2>
+    <p class="cm-empty-text">Each skill’s level appears here after its first tasks.</p>
+    <button class="cm-change" onClick="{{toTasks}}">Go to tasks</button>
+  </section>
+</div>
+</sc-if>
+<sc-if value="{{solved}}" hint-placeholder-val="{{ true }}">
 <section class="cm-prof" aria-label="Abilities">
   <sc-if value="{{many}}" hint-placeholder-val="{{ true }}">
     <div class="cm-prof-top"><button class="{{f.cls}}" onClick="{{f.toggle}}" aria-haspopup="dialog" aria-expanded="{{f.openStr}}">{{f.label}}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
@@ -721,6 +732,7 @@
     </div>
   </sc-if>
 </section>
+</sc-if>
 </sc-if>
 
 <!-- ============ While the profile is read: its rows' shapes, where and as large as what the load brings ============ -->
@@ -1023,7 +1035,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"stage":{"editor":"int","min":1,"max":4,"default":4},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"connected":{"editor":"boolean","default":false},"unassessed":{"editor":"boolean","default":false},"letters":{"editor":"boolean","default":false},"young":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"words":{"editor":"enum","options":["en","ru"],"default":"en"},"$preview":{"width":1114,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"stage":{"editor":"int","min":1,"max":4,"default":4},"loading":{"editor":"boolean","default":false},"fresh":{"editor":"boolean","default":false},"child":{"editor":"boolean","default":false},"none":{"editor":"boolean","default":false},"connected":{"editor":"boolean","default":false},"unassessed":{"editor":"boolean","default":false},"letters":{"editor":"boolean","default":false},"young":{"editor":"boolean","default":false},"unsolved":{"editor":"boolean","default":false},"win":{"editor":"boolean","default":false},"words":{"editor":"enum","options":["en","ru"],"default":"en"},"$preview":{"width":1114,"height":760}}'>
 // The cognitive map of draft/cognitive-map/, the author's brief, in the interface mockup's runtime: its data are the brief's,
 // synthetic — six areas fed by five modules that are not Home's —, its words in English.
 // Each area: its name, its initial, and its skills as name:state:modules[:A for an anchor skill]:prerequisites.
@@ -1235,6 +1247,8 @@ class Component extends DCLogic {
   }
   // A profile younger than a week: Main.dc.html says so by the prop fresh, and its map and history are its own.
   fresh() { return this.props.fresh === true || this.props.fresh === 'true'; }
+  // A new profile with no task solved, by the prop unsolved of Main.dc.html with fresh: no ability has a task, and Skills says so in a card.
+  unsolved() { return this.fresh() && (this.props.unsolved === true || this.props.unsolved === 'true'); }
   // The board's goal: Strategy at stage 4, set now; none at the other stages and for a new profile.
   boardGoal() { return !this.fresh() && this.stage() === 4 ? 'Strategy' : null; }
   // What belongs to the profile drawn: its goal, the area open, the filter's list, the skills' sheet.
@@ -1339,14 +1353,15 @@ class Component extends DCLogic {
   setWeek(w) { this.stopPlay(); this.setState({ week: Math.min(WEEKS, Math.max(1, w)) }); }
   // The skills of the profile drawn, built once for each: the brief's, or a new profile's.
   data() {
-    const key = (this.fresh() ? 'fresh' : 'full') + (this.child() ? '-child' : '') + (this.unassessed() ? '-unassessed' : '');
+    const key = (this.fresh() ? 'fresh' : 'full') + (this.child() ? '-child' : '') + (this.unassessed() ? '-unassessed' : '') + (this.unsolved() ? '-unsolved' : '');
     this._built ??= {};
-    this._built[key] ??= this.build(this.fresh(), this.child(), this.unassessed());
+    this._built[key] ??= this.build(this.fresh(), this.child(), this.unassessed(), this.unsolved());
     ({ D: this._d, all: this._all, by: this._by } = this._built[key]);
     return this._d;
   }
-  // A new profile's map is the brief's history at the end of its first week, by the same replay as Progress: one logic for both.
-  build(fresh, child, unassessed) {
+  // A new profile's map is the brief's history at the end of its first week, by the same replay as Progress: one logic for both. With no
+  // task solved it is that history before its first week: a skill that builds on none ready to start, the others locked.
+  build(fresh, child, unassessed, unsolved) {
     let gi = 0;
     const D = RAW.map(([name, ini, list], ai) => ({ name, ini, ai, sk: list.split('|').map((t) => {
       const [n, st, mods, anchor, pre] = t.split(':');
@@ -1368,7 +1383,7 @@ class Component extends DCLogic {
       k.sw = Math.min(WEEKS, Math.max(1 + Math.max(0, ...k.pre.map((p) => p.mw || p.sw || 0)), 8 + (k.gi % 4)));
     });
     if (fresh) {
-      const st = all.map((k) => (judged(k) ? this.stateAt(k, 1) : k.st));
+      const st = all.map((k) => (!judged(k) ? k.st : !unsolved ? this.stateAt(k, 1) : k.pre.every((p) => p.st === 'N') ? 'O' : 'L'));
       all.forEach((k, i) => { k.st = st[i]; k.mw = st[i] === 'M' ? 1 : undefined; k.sw = undefined; });
     }
     D.forEach((a) => { a.cells = a.sk.slice().sort((x, y) => x.d - y.d || x.gi - y.gi); });
@@ -1391,9 +1406,10 @@ class Component extends DCLogic {
   }
   known(k) { return k.st === 'M' || k.st === 'R'; }
   // The tab's numbers over the modules connected: each area's pairs of the modules chosen — the filter's list, none for all —, added
-  // up by their tasks, as app adds up api's pairs; an area with no task in them leaves the list, named under it.
+  // up by their tasks, as app adds up api's pairs; an area with no task in them is not in the list. The skills mastered and all of them
+  // are those of every area of the modules chosen, one with no task too.
   abilities(chosen) {
-    const fresh = this.fresh(), young = this.young(), stage = fresh ? 1 : this.stage(), D = this.data();
+    const fresh = this.fresh(), unsolved = this.unsolved(), young = this.young(), stage = fresh ? 1 : this.stage(), D = this.data();
     const avail = Object.keys(MODS4).filter((k) => MODS4[k].st <= stage);
     const act = chosen && chosen.length && chosen.length < avail.length ? avail.filter((k) => chosen.includes(k)) : avail;
     const wsum = (xs, f) => xs.reduce((s, x) => s + f(x) * x.t, 0) / xs.reduce((s, x) => s + x.t, 0);
@@ -1402,11 +1418,11 @@ class Component extends DCLogic {
       // The olympiad module's skills are RAW's of the area, in the states of the profile drawn; another module's its own list.
       const skills = k === 'om' ? D[ri].sk.filter((s) => s.mods.includes('om') && s.st !== 'U').map((s) => ({ n: s.n, st: s.st }))
         : list.split('|').map((x) => { const [n, st] = x.split(':'); return { n, st }; });
-      const p = own ? { lvl: own[0], t: own[1], prev: null, ft: own[3], hint: own[4] } : { lvl, t, prev: young ? null : prev, ft, hint };
+      const p = own ? { lvl: own[0], t: unsolved ? 0 : own[1], prev: null, ft: own[3], hint: own[4] } : { lvl, t, prev: young ? null : prev, ft, hint };
       return { k, ...p, top, hard, skills, known: skills.filter((s) => s.st === 'M' || s.st === 'R').length, total: skills.length };
     }) })).filter((a) => a.src.length);
     const A = pairs.map((a) => {
-      const src = a.src.filter((s) => act.includes(s.k));
+      const src = a.src.filter((s) => act.includes(s.k) && s.t > 0);
       if (!src.length) return null;
       const old = src.filter((s) => s.prev != null), tops = src.map((s) => s.top).sort((x, y) => y[1] - x[1]), hards = src.map((s) => s.hard).sort((x, y) => x[1] - y[1]);
       return { name: a.name, ri: a.ri, src, tasks: src.reduce((s, x) => s + x.t, 0), lvl: wsum(src, (s) => s.lvl), prev: old.length ? wsum(old, (s) => s.prev) : null,
@@ -1414,7 +1430,8 @@ class Component extends DCLogic {
         known: src.reduce((s, x) => s + x.known, 0), total: src.reduce((s, x) => s + x.total, 0) };
     }).filter(Boolean);
     const modTasks = (k) => pairs.reduce((s, a) => s + a.src.filter((x) => x.k === k).reduce((n, x) => n + x.t, 0), 0);
-    return { avail, act, isAll: act.length === avail.length, A, modTasks };
+    const chosenSrc = pairs.flatMap((a) => a.src.filter((s) => act.includes(s.k))), sum = (f) => chosenSrc.reduce((s, x) => s + f(x), 0);
+    return { avail, act, isAll: act.length === avail.length, A, modTasks, known: sum((s) => s.known), total: sum((s) => s.total) };
   }
   // The filter's modules, kept on the device by Main.dc.html — its prop kept, which keep sets — or by the map drawn alone; null for all.
   kept() { const k = typeof this.props.keep === 'function' ? this.props.kept : this.state.fsel; return Array.isArray(k) ? k : null; }
@@ -1680,7 +1697,7 @@ class Component extends DCLogic {
     const h = { ...this.historyVals(D, goalAi, PH, hBusy), on: onProg && !fresh && !hFail, failed: onProg && hFail, empty: onProg && fresh, busy: hBusy, ready: !hBusy };
     const p = this.portraitVals({ PH, loading, mastered, graded, review, month });
     if (none) p.on = false;
-    const tasks = A.reduce((s, a) => s + a.tasks, 0), kn = A.reduce((s, a) => s + a.known, 0), tot = A.reduce((s, a) => s + a.total, 0);
+    const tasks = A.reduce((s, a) => s + a.tasks, 0), kn = F.known, tot = F.total;
     return {
       cls: 'cm ' + (PH ? 'cm-phone' : 'cm-pad') + (this.win() ? ' cm-win' : ''), pad: !PH, phone: PH, loading, loaded: !loading && !none, star: STAR,
       // A profile with no subject has the title alone and the way to Subjects, by the prop subjects of Main.dc.html.
@@ -1689,6 +1706,8 @@ class Component extends DCLogic {
       noneText: this.connected() ? 'The subjects connected have no skills the map can show now. Connect a subject with skills in Subjects, and its skills come here.'
         : 'The map gathers the skills of every subject this profile learns, by areas — logic, numbers, space and more —, and shows how they grow week by week. Connect a subject in Subjects, and its skills come here.',
       toSubjects: () => typeof this.props.subjects === 'function' && this.props.subjects(),
+      // No task solved yet: the way to Home, by the prop home of Main.dc.html, where each subject's tasks start.
+      unsolved: whole.length === 0, solved: whole.length > 0, toTasks: () => typeof this.props.home === 'function' && this.props.home(),
       // On Skills the abilities over the modules chosen; on the other tabs the map's skills. A profile younger than the window of the
       // indicators has no month to count; nothing due, no word of it.
       summary: onSkills ? plural(A.length, 'ability', 'abilities') + ' across ' + plural(act.length, 'module', 'modules') + (F.isAll ? '' : ' of ' + F.avail.length) + ' · '

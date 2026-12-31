@@ -2658,6 +2658,24 @@ test("the cognitive map on a computer: the window's own size past the sign-in, t
     assert.equal(none.app.find("Main")[0].comp.state.screen, "subjects", "Open Subjects leads to Subjects");
     await closed(none);
   }
+  for (const device of ["ipad", "phone", "desktop"]) {
+    const unsolved = await drawState("cog-unsolved", device);
+    const map = unsolved.frame.querySelector(".cm");
+    assert.match(flat(map.querySelector(".cm-sum")), /^0 abilities across 1 module · 0 tasks · 0 of [1-9]\d* skills mastered$/);
+    assert.equal(map.querySelector(".cm-prof"), null, "no table with no row under its heads");
+    assert.equal(map.querySelectorAll(".cm-tab").length, 3, "the tabs stand");
+    assert.ok(map.querySelector(".cm-goal"), "and the goal's bar");
+    assert.equal(flat(map.querySelector(".cm-prog-empty")), "No tasks solved yet Each skill’s level appears here after its first tasks. Go to tasks");
+    unsolved.app.vals("CognitiveMap").tabs[1].go();
+    unsolved.app.flush();
+    assert.match(flat(map.querySelector(".cm-sum")), /^0 of \d+ mastered$/, "Progress counts no skill mastered either");
+    unsolved.app.vals("CognitiveMap").tabs[0].go();
+    unsolved.app.flush();
+    [...map.querySelectorAll("button")].find((b) => b.textContent === "Go to tasks").dispatchEvent(new unsolved.doc.defaultView.MouseEvent("click", { bubbles: true }));
+    unsolved.app.flush();
+    assert.equal(unsolved.app.find("Main")[0].comp.state.screen, "home", "Go to tasks leads to Home");
+    await closed(unsolved);
+  }
   const sheet = await drawState("cog-skills", "ipad");
   sheet.app.find("Main")[0].comp.setState({ cogNone: true });
   sheet.app.flush();
