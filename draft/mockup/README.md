@@ -634,7 +634,7 @@ The app is the same pages in a window that the system stands over: the clock and
 - `stops` — the stops of a way, each larger, and the star: the trail of the sign-in's sky;
 - `letter` — the letter N, its end a star.
 
-`chosen` of `icon.json` names the one `app` takes, and a change of the icon is a change of that word. It is `trail` until the author chooses (В97). Every shape is NovaTrail's own geometry, with no font, picture or mark of others, under Apache-2.0; the star has eight rays and is gold, since a spark of four is the sign of several AI products. Whether an icon is near someone's trademark is not checked (О-16). A PNG is its SVG opened in Chromium at 1024 × 1024 and photographed: change both together.
+`chosen` of `icon.json` names the one `app` takes, and a change of the icon is a change of that word. It is `trail`. Every shape is NovaTrail's own geometry, with no font, picture or mark of others, under Apache-2.0; the star has eight rays and is gold, since a spark of four is the sign of several AI products. Whether an icon is near someone's trademark is not checked (О-16). A PNG is its SVG opened in Chromium at 1024 × 1024 and photographed: change both together.
 
 The boards draw the states listed for them, and Settings and the cognitive map as they are opened from those; an interactive lesson opened there keeps the boards of the iPad and the phone, so `app` lays it out by the rules above and by those of the two sizes.
 

@@ -1287,6 +1287,17 @@ Read 2026-12-29. Apple, [Enrollment](https://developer.apple.com/programs/enroll
 - "Your work email address needs to associated with your organization's domain name.";
 - of an individual: "Your name will be displayed as the seller name".
 
+Read 2026-12-31. Apple, account help, no dates on the pages:
+- [Program enrollment](https://developer.apple.com/help/account/membership/program-enrollment/): "you may be asked for business documents that are notarized"; "Organizations can review the license agreement and purchase a membership once Apple Developer Support verifies the enrollment information and sends an email with next steps"; in the Apple Developer app the membership is "an auto-renewable subscription";
+- [D-U-N-S Number](https://developer.apple.com/help/account/membership/D-U-N-S/): the number is free; "allow up to 5 business days to receive your number from D&B", then "up to 2 business days for Apple to receive your information from D&B"; "a D&B representative may contact you directly for more information".
+
+### 15.16. The company's site and mail: GitHub Pages and Cloudflare
+
+Read 2026-12-31:
+- GitHub, [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), no date: Pages is not "a free web-hosting service to run your online business, e-commerce site, or any other website that is primarily directed at either facilitating commercial transactions or providing commercial software as a service (SaaS)";
+- Cloudflare, [Email Service](https://developers.cloudflare.com/email-routing/), "Last updated Nov 24, 2026": routing "forwards them to destination addresses", on the plan Free too;
+- Porkbun, [what a .com costs](https://porkbun.com/about/domain-cost-calculator/com.txt), "last checked 2026-12-31": Cloudflare $11.17 a year, first and renewed, its own price is not on a page read; "Domains must use Cloudflare nameservers".
+
 ### 15.3. Apple: TestFlight, its testers, builds and data
 
 Read 2026-12-29, no dates on the pages:
