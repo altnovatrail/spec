@@ -101,7 +101,7 @@ test("a file the layout does not know is an error, and a file under texts/ that 
   expectOnly([["legal/vectors/reading/Accepted.yaml", null, "cases: []\n"]], /^legal\/vectors\/reading\/Accepted\.yaml:0: no file of the layout/);
   expectOnly([["legal/vectors/rules/case.yaml", null, "cases: []\n"]], /^legal\/vectors\/rules\/case\.yaml:0: no file of the layout/);
   expectOnly([["legal/examples/legal/broken/case.yaml", null, "a: b\n"]], /no file of the layout/);
-  expectOnly([["legal/texts/privacy-policy/9.md", null, "# Privacy policy\n"]], /^legal\/texts\/privacy-policy\/9\.md:0: legal\.files: texts\/privacy-policy\/9\.md$/);
+  expectOnly([["legal/texts/privacy-policy/99.md", null, "# Privacy policy\n"]], /^legal\/texts\/privacy-policy\/99\.md:0: legal\.files: texts\/privacy-policy\/99\.md$/);
   expectOnly([["legal/texts/notes.txt", null, "notes\n"]], /^legal\/texts\/notes\.txt:0: legal\.files: texts\/notes\.txt$/);
 });
 
