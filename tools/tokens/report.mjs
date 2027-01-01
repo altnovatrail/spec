@@ -23,7 +23,7 @@ import { byCodeUnits } from "../shared.mjs";
 import { callOf, tokensOf } from "./calls.mjs";
 import { costOf, PRICES } from "./prices.mjs";
 import { classesOf, kindOf } from "./classes.mjs";
-import { firstTimeOf } from "./transcripts.mjs";
+import { firstTimeOf, lastWriteOf } from "./transcripts.mjs";
 import { promptOf } from "../session/session.mjs";
 
 // Tools whose results are counted by the file they read or wrote.
@@ -219,8 +219,14 @@ const NOTHING = Object.freeze({ chars: 0 });
 // order their sessions began, by `startOf`: a transcript that resumes a session and copies part of
 // its history goes on from the places of the calls it copied only once the transcript it copied
 // them from has given them their places. A transcript's `root`, when it has one, is the root its
-// paths print from instead of `root`.
-export function measure(transcripts, { read, root, since = null, until = null, prices = PRICES, isFile = fileCheck(), startOf = firstTimeOf } = {}) {
+// paths print from instead of `root`. The subagents' transcripts are most of
+// a project's gigabytes, so one that can hold nothing of the window is counted but not read: one
+// whose first time is past it, and those of a session none of whose subagents was written to since
+// it began, by `endOf`. Where one was, its session's earlier ones are read too: a fork copies calls
+// of another subagent of its session, and they are not its own. The main transcripts are all read,
+// for the same reason. The lines that are not JSON and the resumed transcripts are counted in those
+// read.
+export function measure(transcripts, { read, root, since = null, until = null, prices = PRICES, isFile = fileCheck(), startOf = firstTimeOf, endOf = lastWriteOf } = {}) {
   const calls = new Map();
   const sessions = new Map();
   const segments = [];
@@ -228,9 +234,10 @@ export function measure(transcripts, { read, root, since = null, until = null, p
   let broken = 0;
   let compactions = 0;
   let resumed = 0;
+  const subagents = transcripts.filter((t) => t.subagent);
+  const atWork = new Set(subagents.filter((t) => !since || endOf(t.file) >= since).map((t) => t.session));
+  const outside = ({ file, session }) => !atWork.has(session) || Boolean(until && (startOf(file) ?? "") >= until);
   for (const transcript of inOrderOfStart(transcripts, startOf)) {
-    const { records, broken: bad } = read(transcript.file);
-    broken += bad;
     const rootOf = transcript.root ?? root;
     const uses = new Map();
     let window = [];
@@ -239,12 +246,14 @@ export function measure(transcripts, { read, root, since = null, until = null, p
     sessions.set(transcript.session, session);
     if (transcript.subagent) session.subagents += 1;
     else session.transcripts += 1;
+    if (transcript.subagent && outside(transcript)) continue;
+    const held = read(transcript.file);
     // The time of the record before this one, and whether a record at or past --until has come.
     let previous = null;
     let past = false;
     // A subagent's calls so far.
     let own = 0;
-    for (const r of records) {
+    for (const r of held.records) {
       const before = previous;
       if (!r.isSidechain && r.type) previous = Date.parse(r.timestamp ?? "") || previous;
       if (!transcript.subagent && session.began === null && typeof r.timestamp === "string") session.began = r.timestamp;
@@ -343,6 +352,7 @@ export function measure(transcripts, { read, root, since = null, until = null, p
         if (call.counted && (session.start === null || call.timestamp < session.start)) session.start = call.timestamp;
       }
     }
+    broken += held.broken;
   }
   return summarize({ calls: [...calls.values()], sessions, segments, costStates, broken, compactions, resumed, prices, since });
 }

@@ -225,7 +225,10 @@ export function host() {
       const lines = (list) => list.map((r) => (typeof r === "string" ? r : JSON.stringify(r))).join("\n");
       fs.mkdirSync(path.join(dir, session, "subagents"), { recursive: true });
       fs.writeFileSync(path.join(dir, `${session}.jsonl`), lines(records));
-      for (const [name, list] of Object.entries(subagents)) fs.writeFileSync(path.join(dir, session, "subagents", name), lines(list));
+      for (const [name, list] of Object.entries(subagents)) {
+        fs.mkdirSync(path.join(dir, session, "subagents", path.dirname(name)), { recursive: true });
+        fs.writeFileSync(path.join(dir, session, "subagents", name), lines(list));
+      }
     },
     call: (n) => JSON.parse(fs.readFileSync(path.join(claudeDir, `call-${n}.json`), "utf8")),
     // Lays out that the fake devcontainer fails, and what it says.

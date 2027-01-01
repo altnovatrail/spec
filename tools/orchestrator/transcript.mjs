@@ -2,17 +2,19 @@
 // orchestrator stopped, or one cut short. Claude Code writes the session's transcript to the volume
 // novatrail-claude in the executor's container, beside the orchestrator's own folder:
 // `projects/<the workdir, each character but a letter or a digit a dash>/<session>.jsonl`, and the
-// transcripts of its subagents in `<session>/subagents/`. Every attempt of a run resumes the one
-// session, so the transcript holds them all, as a result's total_cost_usd does.
+// transcripts of its subagents under `<session>/subagents/`, those of a Workflow's agents deeper.
+// Every attempt of a run resumes the one session, so the transcript holds them all, as a result's
+// total_cost_usd does.
 //
 // Each call of the model is counted once, by its message's id, with its largest output, as
-// tokens-report counts it: tools/tokens/calls.mjs and tools/tokens/prices.mjs, neither of which
+// tokens-report counts it: calls.mjs, prices.mjs and transcripts.mjs of tools/tokens, none of which
 // takes a package.
 
 import fs from "node:fs";
 import path from "node:path";
 import { callOf, tokensOf } from "../tokens/calls.mjs";
 import { costOf } from "../tokens/prices.mjs";
+import { agentTranscriptsOf } from "../tokens/transcripts.mjs";
 
 // What each session's transcripts came to, by their sizes and times of change: `wait` asks again
 // every few seconds, and a long session's transcript runs to megabytes.
@@ -29,11 +31,7 @@ export function sessionCost(root, workdir, session) {
   const dir = projectOf(root, workdir);
   const main = path.join(dir, `${session}.jsonl`);
   if (!fs.existsSync(main)) return null;
-  const files = [main];
-  const subagents = path.join(dir, session, "subagents");
-  if (fs.existsSync(subagents)) {
-    for (const name of fs.readdirSync(subagents).sort()) if (name.endsWith(".jsonl")) files.push(path.join(subagents, name));
-  }
+  const files = [main, ...agentTranscriptsOf(path.join(dir, session))];
   const signature = files
     .map((file) => {
       const stat = fs.statSync(file);

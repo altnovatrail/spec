@@ -49,8 +49,8 @@ const events = (h, id = RUN) =>
 const saved = (h, id = RUN) => JSON.parse(fs.readFileSync(path.join(h.deps.home, "runs", id, "run.json"), "utf8"));
 
 // A transcript of the session: a message of the model in two records, its output grown in the
-// second; one more message; one the model did not make; half a line; and a subagent's message.
-// $0.05 + $0.007 + $0.005 by the prices of tools/tokens.
+// second; one more message; one the model did not make; half a line; and a message of an agent of a
+// Workflow. $0.05 + $0.007 + $0.005 by the prices of tools/tokens.
 function transcript(h) {
   const first = { input_tokens: 1000, cache_read_input_tokens: 100_000, cache_creation_input_tokens: 2000, cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 2000 }, output_tokens: 10 };
   h.transcript(
@@ -64,7 +64,7 @@ function transcript(h) {
       message("m0", { input_tokens: 0, output_tokens: 0 }, "<synthetic>"),
       '{"type":"assistant","message":{"id":"m9"',
     ],
-    { "agent-a.jsonl": [message("m3", { output_tokens: 1000 }, "claude-haiku-4-5-20251001")], "notes.txt": ["assistant"] },
+    { "workflows/wf_1/agent-a.jsonl": [message("m3", { output_tokens: 1000 }, "claude-haiku-4-5-20251001")], "notes.txt": ["assistant"] },
   );
 }
 

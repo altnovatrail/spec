@@ -11,7 +11,7 @@ import { GIT } from "../../shared.mjs";
 import { costOf, PRICES } from "../prices.mjs";
 import { FIRST_CALLS, TASK_CALLS, filesOf, fileCheck, format, measure, programOf, row, shownPath, timeOf } from "../report.mjs";
 import { classesOf, classOf, formatClasses, groupOf, kindOf, pathsOf, writes } from "../classes.mjs";
-import { firstRecordOf, firstTimeOf, projectsRoot, readTranscript, repositoryRoot, slugOf, transcriptsOf } from "../transcripts.mjs";
+import { agentTranscriptsOf, firstRecordOf, firstTimeOf, lastWriteOf, projectsRoot, readTranscript, repositoryRoot, slugOf, transcriptsOf } from "../transcripts.mjs";
 import { argumentsOf, rootOfTranscripts, tokensReport } from "../main.mjs";
 
 const SECRET = "SECRET-ТЕКСТ-7f3a";
@@ -47,14 +47,18 @@ const result = (toolId, text) => ({ type: "user", message: { role: "user", conte
 const prompt = (text) => ({ type: "user", message: { role: "user", content: text } });
 const attachment = (a, rendered) => ({ type: "attachment", attachment: a, ...(rendered === undefined ? {} : { rendered }) });
 
-// A project's folder: { session: records } and, for subagents, { session: { agent: records } }.
+// A project's folder: { session: records } and, for subagents, { session: { agent: records } }, an
+// agent of a Workflow as "workflows/<run>/<agent>".
 function project(sessions, subagents = {}, broken = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tokens-"));
   const lines = (records, extra = "") => records.map((r) => JSON.stringify(r)).join("\n") + "\n" + extra;
   for (const [id, records] of Object.entries(sessions)) fs.writeFileSync(path.join(dir, `${id}.jsonl`), lines(records, broken[id] ?? ""));
   for (const [id, agents] of Object.entries(subagents)) {
-    fs.mkdirSync(path.join(dir, id, "subagents"), { recursive: true });
-    for (const [agent, records] of Object.entries(agents)) fs.writeFileSync(path.join(dir, id, "subagents", `agent-${agent}.jsonl`), lines(records));
+    for (const [agent, records] of Object.entries(agents)) {
+      const folder = path.join(dir, id, "subagents", path.dirname(agent));
+      fs.mkdirSync(folder, { recursive: true });
+      fs.writeFileSync(path.join(folder, `agent-${path.basename(agent)}.jsonl`), lines(records));
+    }
   }
   return dir;
 }
@@ -167,6 +171,66 @@ test("a subagent's calls count apart, under its session", () => {
   assert.equal(data.bySession[0].task, null);
   assert.equal(group(data, "start of a subagent").carried, 100);
   assert.equal(data.start.sessions, 1);
+});
+
+test("the agents a Workflow starts count as subagents of its session, and its journal does not", () => {
+  const dir = project({ s: [call("a", 100)] }, { s: { x: [call("b", 50)], "workflows/wf_1/y": [call("c", 70)], "workflows/wf_1/deeper/z": [call("d", 90)] } });
+  const folder = path.join(dir, "s", "subagents");
+  fs.writeFileSync(path.join(folder, "workflows", "wf_1", "journal.jsonl"), JSON.stringify(call("j", 1000)));
+  fs.writeFileSync(path.join(folder, "workflows", "wf_1", "agent-y.meta.json"), "{}");
+  const names = ["agent-x.jsonl", "workflows/wf_1/agent-y.jsonl", "workflows/wf_1/deeper/agent-z.jsonl"];
+  assert.deepEqual(agentTranscriptsOf(path.join(dir, "s")), names.map((name) => path.join(folder, name)));
+  assert.deepEqual(agentTranscriptsOf(path.join(dir, "none")), []);
+  const data = run(dir);
+  assert.deepEqual([data.sessions, data.subagentTranscripts, data.main.calls, data.subagents.calls, data.subagents.context], [1, 3, 1, 3, 210]);
+});
+
+// Sets when a subagent's transcript was last written.
+function writtenAt(dir, session, agent, time) {
+  const file = path.join(dir, session, "subagents", `agent-${agent}.jsonl`);
+  fs.utimesSync(file, new Date(time), new Date(time));
+  assert.equal(lastWriteOf(file), new Date(time).toISOString());
+}
+
+test("a subagent's transcript that can hold nothing of the window is counted and not read", () => {
+  const at = (time) => ({ ts: `2026-11-09T${time}:00Z` });
+  const over = [call("c", 50, at("09:00")), call("d", 50, at("10:30"))];
+  const dir = project({ old: [call("o", 100, at("09:00"))], s: [call("a", 100, at("10:00"))] }, { old: { done: [call("b", 50, at("09:00"))] }, s: { over, after: [call("e", 50, at("12:00"))], timeless: [prompt("x")] } });
+  writtenAt(dir, "old", "done", at("09:00").ts);
+  writtenAt(dir, "s", "over", at("10:30").ts);
+  writtenAt(dir, "s", "after", at("12:00").ts);
+  const read = [];
+  const spy = (file) => {
+    read.push(path.basename(file, ".jsonl"));
+    return readTranscript(file);
+  };
+  const data = run(dir, { read: spy, since: timeOf("2026-11-09T10:00"), until: timeOf("2026-11-09T11:00") });
+  assert.deepEqual(read, ["old", "s", "agent-over", "agent-timeless"]);
+  assert.deepEqual([data.main.calls, data.subagents.calls, data.subagentTranscripts], [1, 1, 3]);
+  read.length = 0;
+  run(dir, { read: spy });
+  assert.equal(read.length, 6);
+});
+
+test("the calls a fork copied from a subagent that ended before the window are not its own", () => {
+  const minute = (i) => ({ ts: `2026-11-09T10:${String(i).padStart(2, "0")}:00Z` });
+  const copied = Array.from({ length: 50 }, (_, i) => call(`c${i}`, 1000, minute(i)));
+  const own = Array.from({ length: TASK_CALLS - 1 }, (_, i) => call(`f${i}`, 2000, { ts: "2026-11-09T12:00:00Z" }));
+  const dir = project({ s: [call("a", 100, minute(0))] }, { s: { a1: copied, b1: [...copied, ...own] } });
+  writtenAt(dir, "s", "a1", "2026-11-09T10:49:00Z");
+  const data = run(dir, { since: "2026-11-09T11:00:00.000Z" });
+  assert.deepEqual([data.subagents.calls, data.resumed, data.roles.tasks.sessions], [TASK_CALLS - 1, 1, 0]);
+});
+
+test("a transcript is read a chunk at a time, whatever the chunk cuts, and the parts of requests are passed over", () => {
+  const dir = project({ s: [prompt(SECRET), call("a", 100), prompt("и"), { type: "api-request-blob", message: SECRET }] }, {}, { s: '\n{"half' });
+  const file = path.join(dir, "s.jsonl");
+  const whole = fs.readFileSync(file, "utf8").split("\n").slice(0, 3).map((line) => JSON.parse(line));
+  for (const chunk of [1, 7, 100, 1 << 20]) {
+    const transcript = readTranscript(file, chunk);
+    assert.deepEqual([...transcript.records], whole, String(chunk));
+    assert.equal(transcript.broken, 1, String(chunk));
+  }
 });
 
 test("--since and --until bound the calls by their time", () => {
