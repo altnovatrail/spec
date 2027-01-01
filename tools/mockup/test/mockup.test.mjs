@@ -959,6 +959,23 @@ test("a module's task on the phone reads at 16 px: its paper across the screen b
     const { tr } = (await drawState(name, "phone")).app.find("Main")[0].comp.renderVals();
     assert.deepEqual([tr.reveal, tr.choice], [!stands, stands], `${name}: the button or the options`);
   }
+  // The room of the options is on the paper from the start: opened, they lie on nothing written under it, and nothing moves.
+  for (const device of ["ipad", "phone"]) {
+    for (const [name, pick] of [["module-task", "the task"], ["module-choice", "a choice, in two rows"]]) {
+      const { app, frame } = await drawState(name, device);
+      const main = app.find("Main")[0].comp;
+      const lies = () => { const { clip, tr } = main.renderVals(); return [clip.left, clip.top, clip.w, clip.h, tr.y, tr.h]; };
+      const shut = lies();
+      const room = frame.querySelector(".ph-topts");
+      assert.ok(room !== null && room.children.length === 0, `${device}, ${pick}: the band stands empty`);
+      const top = room.style.top;
+      main.renderVals().tr.open();
+      app.flush();
+      assert.equal(frame.querySelectorAll(".ph-topt").length, 5, `${device}, ${pick}: its options open`);
+      assert.deepEqual(lies(), shut, `${device}, ${pick}: the paper as it was`);
+      assert.equal(frame.querySelector(".ph-topts").style.top, top, `${device}, ${pick}: the band where it stood`);
+    }
+  }
   // The options' button in the statement's proportion, as on the iPad, whose sizes stay.
   const ipad = (await drawState("module-task", "ipad")).app.find("Main")[0].comp.renderVals().tr;
   const phone = (await drawState("module-task", "phone")).app.find("Main")[0].comp.renderVals().tr;
