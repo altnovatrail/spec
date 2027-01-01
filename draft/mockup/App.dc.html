@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Take from my paper · the app for iOS</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+/* The app for iOS, in a window of any size: Main.dc.html fills it, and these rules keep what stands at an edge clear of the
+   system. --sat, --sar, --sab and --sal are the safe area's insets, env(safe-area-inset-*) in app, and --kb is the height the
+   keyboard covers. Every rule is a max() or a clamp() of them, so nothing steps as the window or the keyboard changes. */
+.nt-app{position:relative;width:100vw;height:100vh;overflow:hidden;background:#F2F2F7;color:#1D1D1F;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;
+  --top:max(14px,calc(var(--sat) + 4px));--bottom:max(16px,var(--sab));--left:max(16px,var(--sal));--right:max(16px,var(--sar));
+  --line:calc((100vw - 390px) / 804);--rise:max(0px,calc(var(--sat) + 4px - 12px))}
+/* A canvas: the top bar's pills, the tool bar, the task's card, the row, the verdict. */
+.nt-app .ph-bar{top:var(--top)!important}
+.nt-app .ph-barl{left:var(--left)!important}
+.nt-app .ph-barr{right:var(--right)!important}
+/* The tool bar stands at half the window, as on the site, while it fits there, and in the middle of the room under the top bar while
+   the keyboard or the tutor's sheet covers the foot; where the room is less than the bar, it scrolls inside its glass. */
+.nt-app{--roof:calc(var(--top) + 56px);--foot:max(var(--bottom),calc(var(--kb) + 8px));--mid:min(50vh,calc((var(--roof) + 100vh - var(--foot)) / 2));
+  --sheet:max(calc(var(--sat) + 4px),min(49vh,calc(100vh - var(--kb) - 320px)))}
+.nt-app.nt-low:has(.ph-tutor.ph-open){--foot:calc(100vh - var(--sheet) + 8px)}
+.nt-app .ph-rail{left:var(--left)!important;top:var(--mid)!important;max-height:calc(2 * min(var(--mid) - var(--roof),100vh - var(--foot) - var(--mid)));overflow-y:auto;transition:top .25s cubic-bezier(.2,.8,.2,1),max-height .25s cubic-bezier(.2,.8,.2,1)}
+.nt-app .ph-rail>*{flex-shrink:0}
+.nt-app .ph-row{bottom:var(--bottom)!important;transition:left .25s cubic-bezier(.2,.8,.2,1)}
+.nt-app .nt-pad .ph-row{left:50%!important}
+.nt-app:not(.nt-low):has(.ph-tutor.ph-open) .nt-pad .ph-row{left:min(50%,calc(100% - var(--right) - 596px))!important}
+/* What hangs from the top bar goes down and in with it. */
+.nt-app .nt-pad .ph-hang{margin-top:max(0px,calc(var(--sat) - 10px))}
+.nt-app .nt-pad .ph-hangl{margin-left:calc(var(--left) - 16px)}
+.nt-app .nt-pad .ph-hangr{margin-right:calc(var(--right) - 16px)}
+.nt-app .nt-pad .ph-hangw{margin-left:calc(16px - var(--right));max-block-size:min(36.25rem,calc(100vh - var(--top) - 56px - var(--bottom)))}
+.nt-app .nt-phone .nt-pick{padding-bottom:max(28px,var(--sab))!important}
+.nt-app .ph-verdict{margin-bottom:calc(var(--bottom) - 16px)}
+/* The tutor: beside the task while both fit, a sheet from the bottom where they do not. The keyboard lifts the panel's lower
+   edge, never the sheet of the task; the sheet from the bottom grows up to keep 320 above the keyboard. */
+.nt-app .ph-tutor{top:calc(var(--top) + 60px)!important;right:var(--right)!important;bottom:max(var(--bottom),calc(var(--kb) + 8px))!important}
+.nt-app.nt-low .ph-tutor{left:0!important;right:0!important;bottom:var(--kb)!important;width:auto!important;border-radius:28px 28px 0 0!important;transform-origin:50% 100%!important;background:rgba(255,255,255,0.96)!important;box-shadow:0 -10px 40px rgba(0,0,0,0.14)!important;z-index:5!important;padding:0 var(--sar) max(0px,calc(var(--sab) - var(--kb))) var(--sal);box-sizing:border-box;
+  top:var(--sheet)!important}
+.nt-app.nt-low .ph-tutor.ph-full{top:0!important;padding-top:var(--sat)}
+.nt-app.nt-low .ph-tutor.ph-full .ph-grab{top:var(--sat)!important}
+.nt-app.nt-low .nt-pad .ph-tutor .ph-grab{display:flex!important}
+.nt-app.nt-low .ph-tutor .ph-tuthead{padding-top:20px!important}
+/* Home and its places: the row of places under the clock, the tab bar over the home indicator. */
+.nt-app .nt-win .ph-home .nt-shell-bar{padding-top:max(calc(var(--sat) + 4px),clamp(12px,calc(12px + 20 * var(--line)),32px));padding-inline:max(var(--sal),clamp(16px,calc(16px + 16 * var(--line)),32px)) max(var(--sar),clamp(16px,calc(16px + 16 * var(--line)),32px))}
+.nt-app .nt-win .ph-home .nt-shell>main{padding-inline:max(var(--sal),clamp(16px,calc(16px + 16 * var(--line)),32px)) max(var(--sar),clamp(16px,calc(16px + 16 * var(--line)),32px));padding-bottom:calc(16px + var(--sab))}
+.nt-app .nt-phone.nt-win .ph-home .nt-shell>main{padding-bottom:calc(98px + max(22px,var(--sab)))}
+.nt-app .nt-phone .ph-home .nt-nav{padding-bottom:max(22px,var(--sab))}
+.nt-app .nt-pad .ph-hpop.nt-bell{margin-top:calc(max(calc(var(--sat) + 4px),clamp(12px,calc(12px + 20 * var(--line)),32px)) - 32px)}
+/* What scrolls goes under the clock: a veil of the page's own colour keeps the clock legible. */
+.nt-app .ap-veil{display:none;position:absolute;left:0;right:0;top:0;height:var(--sat);background:linear-gradient(180deg,#EAF1FB 55%,rgba(234,241,251,0));pointer-events:none;z-index:3}
+.nt-app:has(.ph-home):not(:has(.ph-scrim,.nt-phone .ph-hpop)) .ap-veil{display:block}
+/* A sheet from the bottom, and a legal text over the whole screen. */
+.nt-app .nt-phone .ph-sheet,.nt-app .nt-phone .ph-hpop{padding-bottom:max(28px,var(--sab))!important}
+.nt-app .nt-phone .ph-legal{padding-top:calc(52px + var(--rise))!important;padding-bottom:max(20px,var(--sab))!important}
+/* The way in: the name and the language under the clock, their insets along the line from the phone's to the iPad's. With the
+   keyboard up the card rises until its button stands 16 over it, or, where that would push its head under the clock, until its
+   field does: --field and --act are how far the field's foot and the button's are from the card's top, --card0 its place. On the
+   phone's layout, one column, the name gives way: it leaves by the top, faster than the card. */
+.nt-app .nt-pad .ph-logo{left:calc(max(0px,calc(1194px - 100vw)) + max(var(--sal),clamp(16px,calc(16px + 40 * var(--line)),56px)))!important}
+.nt-app .nt-pad .ph-lang{right:max(var(--sar),clamp(16px,calc(16px + 56 * var(--line)),72px))!important}
+.nt-app .nt-phone .ph-logo,.nt-app .nt-phone .ph-lang{top:max(16px,calc(var(--sat) + 4px))!important}
+.nt-app .nt-phone .ph-card{margin-top:var(--rise)}
+.nt-app .nt-phone .ph-card.ph-first{margin:0;align-self:safe center;top:calc(var(--top) + 60px)!important;bottom:var(--bottom)!important;left:16px!important;right:16px!important;justify-self:center}
+.nt-app .nt-pad .ph-legal{inset:var(--top) 0 var(--bottom)!important;height:fit-content;margin:auto!important;max-height:calc(100% - var(--top) - var(--bottom))!important}
+.nt-app .ph-signin{overflow-y:auto}
+.nt-app{--card0:calc(150px + max(0px,calc((100vh - 834px) / 2)))}
+.nt-app.ap-narrow{--card0:calc(76px + var(--rise))}
+.nt-app .ph-card,.nt-app .nt-phone .ph-logo{transition:translate .25s cubic-bezier(.2,.8,.2,1)}
+.nt-app.ap-up .ph-card,.nt-app.ap-up .nt-phone .ph-logo{--room:calc(100vh - var(--kb) - 16px - var(--card0));--up:min(0px,calc(var(--room) - var(--field)),max(calc(var(--sat) + 8px - var(--card0)),calc(var(--room) - var(--act))));translate:0 var(--up)}
+.nt-app.ap-up .nt-phone .ph-logo{translate:0 calc(6 * var(--up))}
+.nt-app .nt-phone .ph-whobrand,.nt-app .nt-phone .ph-signout{top:max(12px,calc(var(--sat) + 4px))!important}
+.nt-app .nt-phone .ph-whotitle,.nt-app .nt-phone .ph-prow,.nt-app .nt-phone .ph-owncol{margin-top:var(--rise)}
+/* The choice of a learner and the steps of a profile: in a low window all of it draws up, and what does not fit scrolls above the keyboard. */
+.nt-app .ph-who{overflow-y:auto!important;--up2:clamp(0px,calc(700px - 100vh),94px)}
+.nt-app .ph-own{bottom:var(--kb)!important}
+.nt-app .nt-pad .ph-whobrand,.nt-app .nt-pad .ph-signout{top:max(calc(var(--sat) + 4px),calc(50px - var(--up2)))!important}
+.nt-app .nt-pad .ph-signout{right:max(var(--right),clamp(16px,calc(16px + 24 * var(--line)),40px))!important}
+.nt-app .nt-pad .ph-whotitle,.nt-app .nt-pad .ph-prow,.nt-app .nt-pad .ph-owncol{margin-top:calc(-1 * var(--up2))}
+.nt-app .nt-pad .ph-owncol{margin-top:calc(-0.6 * var(--up2))}
+.nt-app .ph-prow{padding-bottom:var(--bottom)}
+/* Settings, and the form of a report over any screen. */
+.nt-app .st-sidehead{padding-top:max(22px,calc(var(--sat) + 4px))}
+.nt-app .st-side{padding-left:var(--left);padding-bottom:max(24px,var(--sab))}
+.nt-app .st-bar{padding-top:var(--sat);box-sizing:content-box}
+.nt-app .st-col{padding-bottom:max(40px,calc(var(--sab) + 16px))}
+.nt-app .st-page{padding-right:var(--sar);box-sizing:border-box}
+.nt-app .nt-pad .ph-report{margin-top:max(0px,calc(var(--sat) - 10px));margin-right:calc(var(--right) - 16px);max-height:calc(100vh - var(--sat) - var(--kb) - 80px)!important}
+.nt-app .nt-phone .ph-report{bottom:var(--kb)!important;max-height:calc(100vh - var(--sat) - var(--kb) - 4px)!important}
+/* The system's own, drawn plainly in place of what the device shows; app draws none of it. */
+.ap-sys{position:absolute;pointer-events:none;z-index:50;color:#1D1D1F}
+.nt-app:has(.ph-signin,.ph-who,.ph-own):not(.ap-light):not(:has(.nt-phone .ph-legal)) .ap-sys{color:#FFFFFF}
+.ap-notch{position:absolute;background:#000000;z-index:51;pointer-events:none}
+.ap-keys{position:absolute;left:0;right:0;bottom:0;z-index:49;box-sizing:border-box;padding:10px 8px calc(8px + var(--sab));display:flex;flex-direction:column;gap:10px;background:#D5D8DF}
+.ap-keys>div{flex:1;display:flex;gap:7px;justify-content:center}
+.ap-keys i{flex:1;max-width:98px;border-radius:7px;background:#FFFFFF;box-shadow:0 1px 0 rgba(0,0,0,0.22)}
+.ap-keys i.w{flex:1.5;max-width:150px;background:#B9BEC9}
+.ap-keys i.s{flex:6;max-width:none}
+/* The launch screen: Home's own places and cards, empty, on Home's ground; in the dark, the sky's ground and its card's colour. */
+.ap-launch{position:absolute;inset:0;z-index:40;overflow:hidden;--c:rgba(255,255,255,0.85);--g:rgba(118,118,128,0.12);background:linear-gradient(180deg,#EAF1FB 0,#F5F5F7 520px)}
+.ap-dark .ap-launch{--c:#161A3D;--g:rgba(255,255,255,0.10);background:#0B0D2E}
+.ap-launch b{position:absolute;display:block;box-sizing:border-box;background:var(--c)}
+.ap-launch b i{position:absolute;display:block;background:var(--g)}
+.ap-launch{--in:clamp(16px,calc(16px + 16 * var(--line)),32px);--side:max(var(--sal),var(--in),calc((100vw - 1184px) / 2 + 32px));--rside:max(var(--sar),var(--in),calc((100vw - 1184px) / 2 + 32px));--y:max(calc(var(--sat) + 4px),clamp(12px,calc(12px + 20 * var(--line)),32px));--y3:calc(var(--y) + 52px + clamp(20px,calc(20px + 12 * var(--line)),32px))}
+.ap-l1{left:var(--side);top:var(--y);height:52px;width:min(343px,calc(100% - var(--side) - var(--rside) - 277px));border-radius:26px}
+.ap-l2{right:var(--rside);top:var(--y);height:52px;width:260px;border-radius:26px}
+.ap-l3{left:var(--side);right:var(--rside);top:var(--y3);height:98px;border-radius:28px}
+.ap-l4{left:var(--side);right:var(--rside);top:calc(var(--y3) + 130px);height:425px;border-radius:28px}
+.ap-l5{border-radius:22px 22px 0 0;left:0;right:0;bottom:0;height:calc(58px + max(22px,var(--sab)))}
+.ap-narrow .ap-l1{top:calc(var(--y) + 6px);width:40px;height:40px;border-radius:13px}
+.ap-narrow .ap-l2{width:192px}
+.ap-narrow .ap-l3{height:164px}
+.ap-narrow .ap-l4{top:calc(var(--y3) + 196px);bottom:-28px;height:auto}
+</style>
+</helmet>
+<!-- The app for iOS: Main.dc.html in the window of an iPad or an iPhone, any size and orientation, the clock over its top, the home indicator over its foot, and the keyboard. -->
+<div class="nt-app {{cls}}" style="--sat: {{sat}}px; --sar: {{sar}}px; --sab: {{sab}}px; --sal: {{sal}}px; --kb: {{kb}}px; --field: {{field}}px; --act: {{act}}px" onFocusIn="{{focusIn}}" onFocusOut="{{focusOut}}">
+<dc-import name="Main" device="app" sat="{{satN}}" low="{{low}}" hint-size="100%,100%"></dc-import>
+<div class="ap-veil" aria-hidden="true"></div>
+<!-- ============ The launch screen: Home's shell with no word and no spinner ============ -->
+<sc-if value="{{launch}}" hint-placeholder-val="{{ false }}">
+<div class="ap-launch" role="img" aria-label="The launch screen: the shell of Home, empty">
+  <b class="ap-l3"><i style="left: 24px; top: 20px; width: 56px; height: 56px; border-radius: 16px"></i></b>
+  <b class="ap-l4"><i style="left: 24px; top: 34px; width: 48px; height: 48px; border-radius: 14px"></i></b>
+  <b class="ap-l1"></b><b class="ap-l2"></b>
+  <sc-if value="{{narrow}}" hint-placeholder-val="{{ false }}"><b class="ap-l5"></b></sc-if>
+</div>
+</sc-if>
+<!-- ============ The system's own: the clock, the notch, the window's controls, the home indicator, the keyboard ============ -->
+<sc-if value="{{clock}}" hint-placeholder-val="{{ true }}">
+<div class="ap-sys" aria-hidden="true" style="left: 0; right: 0; top: 0; height: {{sat}}px; padding: 0 {{clockIn}}px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; font-size: {{clockFs}}px; font-weight: 600"><span>{{clockWords}}</span><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity="0.4"></rect><rect x="2" y="2" width="20" height="9" rx="2.2" fill="currentColor"></rect><path d="M25 4.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.5"></path></svg></div>
+</sc-if>
+<sc-if value="{{controls}}" hint-placeholder-val="{{ false }}">
+<div class="ap-sys" aria-hidden="true" style="left: 16px; top: 10px; display: flex; gap: 8px"><span class="ap-dot" style="width: 12px; height: 12px; border-radius: 6px; background: currentColor; opacity: 0.35"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: currentColor; opacity: 0.35"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: currentColor; opacity: 0.35"></span></div>
+</sc-if>
+<sc-if value="{{notch}}" hint-placeholder-val="{{ false }}"><span class="ap-notch" aria-hidden="true" style="{{notchAt}}"></span></sc-if>
+<sc-if value="{{keys}}" hint-placeholder-val="{{ false }}">
+<div class="ap-keys" role="img" aria-label="The system's keyboard" style="height: {{kb}}px">
+  <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div><i class="w"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="w"></i></div>
+  <div><i class="w"></i><i class="s"></i><i class="w"></i></div>
+</div>
+</sc-if>
+<sc-if value="{{line}}" hint-placeholder-val="{{ true }}"><span class="ap-sys" aria-hidden="true" style="left: 50%; bottom: 8px; width: {{homeW}}px; height: 5px; margin-left: -{{homeHalf}}px; border-radius: 3px; background: currentColor"></span></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"on":{"editor":"enum","options":["ipad","phone"],"default":"ipad"},"$preview":{"width":1194,"height":834}}'>
+// The insets are the mockup's own, near what the devices have: app reads the device's by env(safe-area-inset-*), and what the
+// keyboard covers by visualViewport. The tutor stands beside the task from TUTOR_SIDE: the tool bar, the task's card, the panel.
+const TUTOR_SIDE = 84 + 446 + 16 + 400 + 16;
+class Component extends DCLogic {
+  state = { keys: false, launch: '' };
+  size() { const g = globalThis, pad = this.props.on !== 'phone'; return [g.innerWidth || (pad ? 1194 : 390), g.innerHeight || (pad ? 834 : 844)]; }
+  componentDidMount() {
+    if (typeof globalThis.addEventListener !== 'function') return;
+    this.onSize = () => this.setState({});
+    globalThis.addEventListener('resize', this.onSize);
+  }
+  componentWillUnmount() { if (this.onSize) globalThis.removeEventListener('resize', this.onSize); }
+  field(e) { return !!e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName); }
+  focusIn = (e) => { if (this.field(e)) { this.setState({ keys: true }); (globalThis.requestAnimationFrame || (() => 0))(() => this.reveal(e.target)); } };
+  // A field in what scrolls above the keyboard goes 24 clear of its edge.
+  reveal(el) { const box = el.closest('.ph-own,.ph-report'); if (box) box.scrollTop += Math.max(0, el.getBoundingClientRect().bottom + 24 - box.getBoundingClientRect().bottom); }
+  focusOut = (e) => { if (this.field(e)) this.setState({ keys: false }); };
+  renderVals() {
+    const [W, H] = this.size(), pad = this.props.on !== 'phone', tall = H > W, { keys, launch } = this.state;
+    // The small iPhone, 375 × 667, has a button under its screen: no notch, no home indicator.
+    const small = !pad && Math.max(W, H) < 700, sat = pad ? 32 : !tall ? 0 : small ? 20 : 47, side = pad || tall || small ? 0 : 47, sab = pad ? 20 : small ? 0 : tall ? 34 : 21;
+    // A window of an iPad that is not the whole screen has its controls at the top left, and the clock is the screen's.
+    const part = pad && W < 700, kb = keys ? (pad ? (H < 1000 ? 400 : 330) : tall ? 336 : 200) : 0, homeW = pad ? 220 : 134;
+    return {
+      cls: (W < 600 ? 'ap-narrow ' : '') + (W < TUTOR_SIDE ? 'nt-low ' : '') + (launch ? 'ap-' + launch + ' ' : '') + (keys ? 'ap-up' : ''),
+      sat, satN: sat, low: W < TUTOR_SIDE, sar: side, sal: side, sab, kb, keys, field: W < 600 ? 246 : 268, act: W < 600 ? 356 : 378, narrow: W < 600, launch: !!launch,
+      clock: sat > 0 && !part, controls: part, clockIn: pad ? 20 : small ? 12 : 34, clockFs: pad || small ? 13 : 16, clockWords: pad ? '9:41  Wed 30 Dec' : '9:41',
+      notch: !pad && !small, line: !small, notchAt: tall ? 'left: 50%; top: 0; width: 162px; height: 32px; margin-left: -81px; border-radius: 0 0 20px 20px' : 'left: 0; top: 50%; width: 32px; height: 162px; margin-top: -81px; border-radius: 0 20px 20px 0',
+      homeW, homeHalf: homeW / 2, focusIn: this.focusIn, focusOut: this.focusOut,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -155,21 +155,21 @@ body{margin:0}
 
 <!-- ============ The options of a task's answer ============ -->
 <!-- On a task of On your own: the round blue button at the sheet's bottom right, as on a task of a module, opens the options A–E; the key checks the one tapped.
+     The plaque they open in stands beside the button from the start, grey and empty, as large as the options, so that nobody writes there
+     and what is written on the sheet is not covered as they open.
      The first wrong one tapped makes the next answer the last: it leaves the row, the others stand in a new order, each in a ring of the accent, on a blue
      band under two pips and its line; a second wrong answer uses the answers up: every option faded, the second struck out orange, the pips grey. -->
 <sc-if value="{{v.showOpts}}" hint-placeholder-val="{{ false }}">
-<sc-if value="{{v.optsOpen}}" hint-placeholder-val="{{ false }}">
-<div role="group" aria-label="The options of the answer" style="position: absolute; right: {{L.optsRight}}px; bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px; border-radius: 20px; background: {{v.band.bg}}; backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: {{v.band.ring}}, 0 8px 28px rgba(0,0,0,0.10); z-index: 2">
+<div role="group" aria-label="The options of the answer" aria-hidden="{{v.optsShut}}" style="position: absolute; right: {{L.optsRight}}px; bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px; border-radius: 20px; background: {{v.bandBg}}; backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: {{v.band.ring}}, 0 8px 28px rgba(0,0,0,0.10); z-index: 2">
 <sc-if value="{{v.band.head}}" hint-placeholder-val="{{ false }}">
-<div style="box-sizing: border-box; max-width: {{L.optHeadMax}}px; display: flex; align-items: center; gap: 8px; padding: 4px 6px 0; font-size: 14px; font-weight: 600; line-height: 18px; color: {{v.band.fg}}"><span role="img" aria-label="{{v.band.aria}}" style="flex: none; display: flex; gap: 4px"><sc-for list="{{v.band.pips}}" as="p" hint-placeholder-count="2"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{p.bg}}; box-shadow: {{p.ring}}"></span></sc-for></span>{{v.band.text}}</div>
+<div style="box-sizing: border-box; max-width: {{L.optHeadMax}}px; display: flex; align-items: center; gap: 8px; padding: 4px 6px 0; visibility: {{v.optsSeen}}; font-size: 14px; font-weight: 600; line-height: 18px; color: {{v.band.fg}}"><span role="img" aria-label="{{v.band.aria}}" style="flex: none; display: flex; gap: 4px"><sc-for list="{{v.band.pips}}" as="p" hint-placeholder-count="2"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{p.bg}}; box-shadow: {{p.ring}}"></span></sc-for></span>{{v.band.text}}</div>
 </sc-if>
-<div style="display: flex; gap: {{L.optGap}}px">
+<div style="display: flex; gap: {{L.optGap}}px; visibility: {{v.optsSeen}}">
 <sc-for list="{{v.opts}}" as="o" hint-placeholder-count="5">
 <button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" aria-disabled="{{o.off}}" style="width: {{L.optSize}}px; height: {{L.optSize}}px; border: 0; border-radius: 14px; background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.ring}}; font-family: inherit; font-size: 18px; font-weight: 700; text-decoration: {{o.strike}}; opacity: {{o.op}}; cursor: {{o.cursor}}">{{o.label}}</button>
 </sc-for>
 </div>
 </div>
-</sc-if>
 <button type="button" onClick="{{v.toggleOpts}}" aria-label="The options of the answer" aria-expanded="{{v.optsOpenAttr}}" style="position: absolute; right: 14px; bottom: 14px; width: 52px; height: 52px; border: 0; border-radius: 26px; background: #0071E3; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,113,227,0.35); cursor: pointer; z-index: 2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle></svg></button>
 </sc-if>
 </div>
@@ -1055,7 +1055,7 @@ class Component extends DCLogic {
       stepBars: [1, 2, 3, 4].map((j) => ({ bg: j <= (Number(at.split('-')[1]) || 0) ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
       role: s.trap ? 'Trap' : ROLES[step.role] || '', roleBg: s.trap ? '#FFF1EB' : '#E5F0FF', roleFg: s.trap ? '#C93400' : '#0058B8',
       bubbles: [], hasChoices: false, choicesCaption: '', choices: [],
-      showOpts: !!solo, optsOpen: !!s.opts, optsOpenAttr: String(!!s.opts), toggleOpts: () => set({ opts: !s.opts }), opts: [], marks: [], pop: { on: false }, over: { show: false, title: '', text: '', back: false, gone: false },
+      showOpts: !!solo, optsOpen: !!s.opts, optsOpenAttr: String(!!s.opts), optsShut: String(!s.opts), optsSeen: s.opts ? 'visible' : 'hidden', toggleOpts: () => set({ opts: !s.opts }), opts: [], bandBg: '#F5F5F7', marks: [], pop: { on: false }, over: { show: false, title: '', text: '', back: false, gone: false },
       flag: { on: !!solo && typeof this.props.report === 'function', name: this.props.flag || 'Report this task', lock: !!this.props.lock, go: () => this.props.report((solo && solo.no) || 3) },
       band: { bg: 'rgba(255,255,255,0.86)', ring: '0 0 0 0.5px rgba(0,0,0,0.08)', head: false, fg: '#0058B8', text: '', aria: '', pips: [] }
     };
@@ -1102,6 +1102,8 @@ class Component extends DCLogic {
       const all = solo.options || SCENES.solo.cards.map((c) => c.id), left = s.cut ? reshuffled(all.filter((id) => id !== s.cut)) : all, head = !stopped && (!!s.cut && !soloOk || spent);
       if (head) v.band = spent ? { bg: 'rgba(245,245,247,0.94)', ring: '0 0 0 0.5px rgba(0,0,0,0.08)', head: true, fg: '#636366', text: 'No tries left', aria: 'No tries left', pips: (s.cut ? [0, 1] : [0]).map(() => ({ bg: '#C7C7CC', ring: 'none' })) }
         : { bg: '#EEF4FF', ring: '0 0 0 1px #CFE0FA', head: true, fg: '#0058B8', text: 'One more try — the last one', aria: 'One try used, one left', pips: [{ bg: '#FF9500', ring: 'none' }, { bg: 'transparent', ring: 'inset 0 0 0 2px #0071E3' }] };
+      // Shut, the plaque is grey and empty: nobody writes where the options open.
+      v.bandBg = s.opts ? v.band.bg : '#F5F5F7';
       v.opts = left.map((id) => {
         const was = tried.includes(id), right = was && id === solo.key, bad = was && !right, off = soloOk || bad || spent || stopped, lastOne = !!cut && !was;
         return { label: id, pressed: String(was), off: String(off), cursor: off ? 'default' : 'pointer', op: spent || stopped ? 0.4 : 1,

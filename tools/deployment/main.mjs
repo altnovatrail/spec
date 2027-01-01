@@ -21,7 +21,7 @@ import { checkExample } from "../format-check/cases.mjs";
 import { readModuleFile } from "../format-check/yaml.mjs";
 import { byCodeUnits, isMain } from "../shared.mjs";
 import { checkFormatField, describe, filesUnder, printCheck, readRules, readVersion as readVersionFile, uniqueErrors, yamlProblems } from "../parts.mjs";
-import { RULES, originOf, readingOf } from "./reading.mjs";
+import { RULES, isAppOrigin, originOf, readingOf } from "./reading.mjs";
 
 export const FOLDER = "deployment";
 // The fields of the file keep app's names, in camelCase; a vector's are in snake_case.
@@ -110,7 +110,7 @@ function readVersion(root, report) {
 }
 
 // A vector of reading: it follows the YAML rules and passes its schema, the origin of each case is
-// written as the URL Standard serializes it, and each case gives what reading.mjs computes.
+// written as the URL Standard serializes it, or is a native shell's address, and each case gives what reading.mjs computes.
 // { problems, cases: [the cases it holds] }.
 function vectorProblems(bytes, validate, validateFile) {
   const read = readModuleFile(bytes);
@@ -120,7 +120,7 @@ function vectorProblems(bytes, validate, validateFile) {
   const { cases } = read.value;
   cases.forEach(({ origin, file, ...wanted }, index) => {
     // A reader is given the origin where app is open: a case with none is no case to read.
-    if (originOf(origin) !== origin) {
+    if (!isAppOrigin(origin)) {
       problems.push({ line: 0, message: `cases/${index}/origin: ${origin} is not written as its origin is, ${originOf(origin) ?? "which it has not"}` });
       return;
     }

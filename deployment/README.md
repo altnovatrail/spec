@@ -1,6 +1,6 @@
 # The deployment configuration
 
-This folder is the format of the deployment configuration of NovaTrail: the file `/deployment.json`, which `app` reads at every start from the root of its origin, beside its signed build but not in it. It is normative (R42, R85), and its terms are those of the glossary, concepts 15.
+This folder is the format of the deployment configuration of NovaTrail: the file `/deployment.json`, which `app` reads at every start from the root of its origin, beside its signed build but not in it. It is normative (R42, R85), and its terms are those of the glossary, concepts 15. The app for iOS carries the same file at the root of its own address, beside the build of `app` inside it.
 
 ## 1. About the format
 
@@ -85,6 +85,7 @@ A reader — `app` at its start, the rollout before it writes the file — accep
 | `deployment.widgets-apart` | `widgets` MUST NOT be the origin of `app` nor that of `api`: a widget's code would otherwise be served where `app`'s storage, or `api`'s requests, are. |
 
 - A loopback host is the host `127.0.0.1`, `localhost` or `[::1]`, written so in an origin as the URL Standard serializes it, and nothing else: not another address of `127.0.0.0/8`, such as `127.0.0.2`, nor a name under `localhost`, such as `dev.localhost`. It is one definition for all three: the hosts of `api` and `widgets`, which the schema holds to it, and the host of the origin of `app`, which `deployment.loopback` and `deployment.widgets-loopback` read.
+- The address of a native shell, `capacitor://localhost` in the app for iOS, is on no loopback host, though it names `localhost`: the URL Standard serializes its origin as `null`, and none of the three stands in it. A shell's own `location.origin` gives the address, not `null`, so a reader tells it by the scheme: an origin whose scheme is neither `http` nor `https` is on no loopback host.
 - On a loopback, `api` over `http` is the origin of `app` itself, its paths led by a proxy of the server of `app`: the rule lets `http` through, but the lower layer of the policy of `app`'s page lets no origin over `http` but its own (architecture 3.7 app). `widgets` over `http` is a server of the developer's own beside `app`'s, on the same host at another port: another origin, which `deployment.widgets-apart` holds apart.
 - The schema can hold none of the rules: it does not know URL serialization, nor where `app` is open. The rollout of the platform writes no `http`, and checks `deployment.loopback`, `deployment.widgets-loopback` and `deployment.widgets-apart` against the origin of the platform's `app`.
 - A reader MUST NOT accept a file that one step refuses, and MUST NOT read a file in part.
@@ -95,7 +96,7 @@ A reader — `app` at its start, the rollout before it writes the file — accep
 
 ## 7. Test vectors
 
-A vector of reading, `vectors/reading/<case>.yaml`, passes `schemas/reading-vector.schema.json`: a list of cases, each the origin where `app` is open, a file, and what section 5 gives — nothing when the reader accepts the file, or the step that refuses it and the paths it names. A reader implements section 5 and gets exactly that. Between them, the vectors accept a file and refuse one at each step and by each rule.
+A vector of reading, `vectors/reading/<case>.yaml`, passes `schemas/reading-vector.schema.json`: a list of cases, each the origin where `app` is open — or the address of the native shell it is open in —, a file, and what section 5 gives — nothing when the reader accepts the file, or the step that refuses it and the paths it names. A reader implements section 5 and gets exactly that. Between them, the vectors accept a file and refuse one at each step and by each rule.
 
 ## 8. Changing the format
 

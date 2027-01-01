@@ -70,6 +70,17 @@ test("a loopback host is 127.0.0.1, localhost or [::1], written so, and nothing 
   }
 });
 
+test("a native shell is on no loopback host, though its address names localhost", () => {
+  const shell = "capacitor://localhost";
+  assert.equal(originOf(shell), "null");
+  assert.deepEqual(readingOf(validate, shell, file()), {});
+  assert.deepEqual(readingOf(validate, shell, file({ api: "http://localhost:8080" })), { refused_by: "deployment.loopback", fields: ["api"] });
+  assert.deepEqual(readingOf(validate, shell, file({ widgets: "http://localhost:5174" })), { refused_by: "deployment.widgets-loopback", fields: ["widgets"] });
+  for (const origin of ["capacitor://localhost/", "ionic://localhost", "null"]) {
+    assert.throws(() => readingOf(validate, origin, file()), /is not an origin as the URL Standard serializes it/, origin);
+  }
+});
+
 test("the origin of app is an origin as the URL Standard serializes it, or no case of reading", () => {
   for (const origin of ["http://[::1", "http://localhost:80", "http://localhost:5173/", "LOCALHOST"]) {
     assert.throws(() => readingOf(validate, origin, file()), /is not an origin as the URL Standard serializes it/, origin);

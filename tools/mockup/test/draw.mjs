@@ -26,8 +26,25 @@ export async function drawState(name, device) {
   return { doc, app, frame: doc.getElementById("frame") };
 }
 
+// The app for iOS fills the window and follows it: a window of the size given, which the sources read from the global object,
+// stands while fn runs. resize gives it another size.
+export async function inWindow([innerWidth, innerHeight], fn) {
+  const heard = new Set();
+  const own = { innerWidth, innerHeight, addEventListener: (kind, f) => heard.add(f), removeEventListener: (kind, f) => heard.delete(f) };
+  const kept = Object.keys(own).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]);
+  for (const key of Object.keys(own)) Object.defineProperty(globalThis, key, { value: own[key], configurable: true, writable: true });
+  try {
+    return await fn((w, h) => (Object.assign(globalThis, { innerWidth: w, innerHeight: h }), [...heard].forEach((f) => f())));
+  } finally {
+    for (const [key, was] of kept) if (was) Object.defineProperty(globalThis, key, was); else delete globalThis[key];
+  }
+}
+const WINDOWS = { "app-ipad": [1194, 834], "app-phone": [390, 844] };
+
 // The body of a device's test, which its file registers.
-export const everyStateDraws = (device) => async (t) => {
+export const everyStateDraws = (device) => (WINDOWS[device] ? (t) => inWindow(WINDOWS[device], () => drawStates(device, t)) : (t) => drawStates(device, t));
+
+async function drawStates(device, t) {
   for (const state of STATES.filter((s) => devicesOf(s).includes(device))) {
     await t.test(state.name, async () => {
       const { doc, app, frame } = await drawState(state.name, device);
@@ -44,4 +61,4 @@ export const everyStateDraws = (device) => async (t) => {
       }
     });
   }
-};
+}

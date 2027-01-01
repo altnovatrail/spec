@@ -959,6 +959,23 @@ test("a module's task on the phone reads at 16 px: its paper across the screen b
     const { tr } = (await drawState(name, "phone")).app.find("Main")[0].comp.renderVals();
     assert.deepEqual([tr.reveal, tr.choice], [!stands, stands], `${name}: the button or the options`);
   }
+  // The room of the options is on the paper from the start: opened, they lie on nothing written under it, and nothing moves.
+  for (const device of ["ipad", "phone"]) {
+    for (const [name, pick] of [["module-task", "the task"], ["module-choice", "a choice, in two rows"]]) {
+      const { app, frame } = await drawState(name, device);
+      const main = app.find("Main")[0].comp;
+      const lies = () => { const { clip, tr } = main.renderVals(); return [clip.left, clip.top, clip.w, clip.h, tr.y, tr.h]; };
+      const shut = lies();
+      const room = frame.querySelector(".ph-topts");
+      assert.ok(room !== null && room.children.length === 0, `${device}, ${pick}: the band stands empty`);
+      const top = room.style.top;
+      main.renderVals().tr.open();
+      app.flush();
+      assert.equal(frame.querySelectorAll(".ph-topt").length, 5, `${device}, ${pick}: its options open`);
+      assert.deepEqual(lies(), shut, `${device}, ${pick}: the paper as it was`);
+      assert.equal(frame.querySelector(".ph-topts").style.top, top, `${device}, ${pick}: the band where it stood`);
+    }
+  }
   // The options' button in the statement's proportion, as on the iPad, whose sizes stay.
   const ipad = (await drawState("module-task", "ipad")).app.find("Main")[0].comp.renderVals().tr;
   const phone = (await drawState("module-task", "phone")).app.find("Main")[0].comp.renderVals().tr;
@@ -2658,6 +2675,24 @@ test("the cognitive map on a computer: the window's own size past the sign-in, t
     assert.equal(none.app.find("Main")[0].comp.state.screen, "subjects", "Open Subjects leads to Subjects");
     await closed(none);
   }
+  for (const device of ["ipad", "phone", "desktop"]) {
+    const unsolved = await drawState("cog-unsolved", device);
+    const map = unsolved.frame.querySelector(".cm");
+    assert.match(flat(map.querySelector(".cm-sum")), /^0 abilities across 1 module · 0 tasks · 0 of [1-9]\d* skills mastered$/);
+    assert.equal(map.querySelector(".cm-prof"), null, "no table with no row under its heads");
+    assert.equal(map.querySelectorAll(".cm-tab").length, 3, "the tabs stand");
+    assert.ok(map.querySelector(".cm-goal"), "and the goal's bar");
+    assert.equal(flat(map.querySelector(".cm-prog-empty")), "No tasks solved in these subjects yet Each skill’s level appears here after its first tasks. Go to tasks");
+    unsolved.app.vals("CognitiveMap").tabs[1].go();
+    unsolved.app.flush();
+    assert.match(flat(map.querySelector(".cm-sum")), /^0 of \d+ mastered$/, "Progress counts no skill mastered either");
+    unsolved.app.vals("CognitiveMap").tabs[0].go();
+    unsolved.app.flush();
+    [...map.querySelectorAll("button")].find((b) => b.textContent === "Go to tasks").dispatchEvent(new unsolved.doc.defaultView.MouseEvent("click", { bubbles: true }));
+    unsolved.app.flush();
+    assert.equal(unsolved.app.find("Main")[0].comp.state.screen, "home", "Go to tasks leads to Home");
+    await closed(unsolved);
+  }
   const sheet = await drawState("cog-skills", "ipad");
   sheet.app.find("Main")[0].comp.setState({ cogNone: true });
   sheet.app.flush();
@@ -2884,6 +2919,8 @@ test("the page opens a state by its address and says it is ready", async () => {
     ["?screen=nowhere", /no state nowhere/],
     ["?screen=home&device=watch", /no device watch/],
     ["?screen=home&device=desktop", /no desktop for home: a computer draws the sign-in's steps and the cognitive map alone/],
+    ["?screen=app-launch", /no ipad for app-launch: it is drawn on app-ipad, app-phone/],
+    ["?screen=home-help&device=app-ipad", /no app-ipad for home-help: it is drawn on ipad, phone/],
   ]) {
     const bad = await open(query);
     assert.equal(bad.doc.documentElement.dataset.ready, "error");

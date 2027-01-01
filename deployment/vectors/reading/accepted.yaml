@@ -68,3 +68,15 @@ cases:
         authDomain: example-project.firebaseapp.com
         projectId: example-project
         appId: synthetic-web-app-id
+  # The app for iOS: the page is open in a native shell, and the file names both over https.
+  - origin: capacitor://localhost
+    file:
+      format: 2
+      api: https://api.example.org
+      widgets: https://widgets.example.net
+      signIn:
+        service: firebase
+        apiKey: synthetic-web-api-key
+        authDomain: example-project.firebaseapp.com
+        projectId: example-project
+        appId: synthetic-web-app-id

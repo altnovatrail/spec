@@ -202,7 +202,7 @@ Beside it stands the module of the check board, «Ознакомительный
 - an adult learner's account and the account of an adult with a child — this may be one account;
 - up to three children's profiles in an account, with a parent's consent by the owner's mark; agreements with AI providers before the first child, and a method that verifies a parent under COPPA before the first child outside the author's family (П-3, П-39);
 - platform AI — without payment, within a quota, for the participants of the closed slice (О-14); an own key — for adults (О-4);
-- a web app for a phone, a tablet and a computer.
+- a web app for a phone, a tablet and a computer, and the same app for iPhone and iPad through TestFlight, for the company's own people.
 
 **Out:**
 - third-party authors and widgets;
@@ -213,7 +213,7 @@ Beside it stands the module of the check board, «Ознакомительный
 - a paid subscription;
 - schools and teachers;
 - the MCP channel;
-- an offline mode and native apps.
+- an offline mode, an app for Android and the apps in the stores.
 
 **Success criteria:**
 - the core holds no subject code — only shared canvas kinds and checks;

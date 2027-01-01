@@ -641,7 +641,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .nt-phone .ph-tbar{flex-wrap:wrap;justify-content:center;width:max-content;max-width:268px;row-gap:2px}
 .nt-phone .ph-tbreak{display:block;flex-basis:100%;height:0}
 .ph-tprose{position:absolute;inset:0;box-sizing:border-box;line-height:1.4;color:#1D1D1F;text-align:left;white-space:normal;pointer-events:none}
-/* A task of a module on the tracing paper: the module's picture under its statement, and the options of its answer behind one round button at the paper's bottom right, then a band of chips across its bottom; a tap is the answer, which the program checks by the key. */
+/* A task of a module on the tracing paper: the module's picture under its statement, and the options of its answer behind one round button in the last row of their band, which stands grey and empty across the paper's bottom from the start, as tall as the chips that come in it, so that nobody writes where they open; a tap is the answer, which the program checks by the key. */
 .ph-tpic{position:absolute;overflow:visible;pointer-events:none}
 .ph-topts{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;background:#F5F5F7;border-top:1px solid #E5E5EA;pointer-events:auto}
 .ph-topt{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.12),0 0 0 0.5px rgba(0,0,0,0.06);color:#1D1D1F;font-weight:500;white-space:nowrap;transition:background .15s,box-shadow .15s}
@@ -959,7 +959,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
       <sc-if value="{{tr.pic}}" hint-placeholder-val="{{ false }}"><svg class="ph-tpic" role="img" aria-label="{{tr.picLabel}}" width="{{tr.picW}}" height="{{tr.picH}}" viewBox="{{tr.picVb}}" style="left: {{tr.picX}}px; top: {{tr.picY}}px"><sc-for list="{{tr.picLines}}" as="l" hint-placeholder-count="0"><line x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}" style="stroke: #C8A27A; stroke-width: 2.2px; stroke-linecap: round"></line><circle cx="{{l.x2}}" cy="{{l.y2}}" r="1.9" style="fill: #C0392B"></circle></sc-for><sc-for list="{{tr.picDots}}" as="d" hint-placeholder-count="0"><circle cx="{{d.x}}" cy="{{d.y}}" r="2.6" style="fill: #1D1D1F"></circle></sc-for></svg></sc-if>
       <sc-if value="{{tr.busy}}" hint-placeholder-val="{{ false }}"><div class="ph-tscan"><i></i></div></sc-if>
       <div data-w="{{clip.w}}" data-layer="clip" onPointerDown="{{inkDown}}" onPointerMove="{{inkMove}}" onPointerUp="{{inkUp}}" onPointerCancel="{{inkUp}}" style="position: absolute; inset: 0; touch-action: none"></div>
-      <sc-if value="{{tr.reveal}}" hint-placeholder-val="{{ false }}"><button class="ph-treveal" aria-label="Answer options" aria-expanded="false" onClick="{{tr.open}}" style="right: {{tr.btnIn}}px; bottom: {{tr.btnIn}}px; width: {{tr.btnS}}px; height: {{tr.btnS}}px"><svg width="{{tr.iconS}}" height="{{tr.iconS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle></svg></button></sc-if>
+      <sc-if value="{{tr.reveal}}" hint-placeholder-val="{{ false }}"><div class="ph-topts" style="top: {{tr.optsY}}px"></div><button class="ph-treveal" aria-label="Answer options" aria-expanded="false" onClick="{{tr.open}}" style="right: {{tr.btnR}}px; bottom: {{tr.btnB}}px; width: {{tr.btnS}}px; height: {{tr.btnS}}px"><svg width="{{tr.iconS}}" height="{{tr.iconS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle></svg></button></sc-if>
       <sc-if value="{{tr.choice}}" hint-placeholder-val="{{ false }}"><div class="ph-topts {{tr.bandCls}}" role="group" aria-label="Answer options" style="top: {{tr.optsY}}px; gap: {{tr.optsGap}}px; padding: {{tr.bandPad}}; font-size: {{tr.optsFs}}px"><sc-if value="{{tr.head.on}}" hint-placeholder-val="{{ false }}"><div class="ph-thead" style="gap: {{tr.head.gap}}px; font-size: {{tr.head.fs}}px; color: {{tr.head.fg}}"><span class="ph-tpips" role="img" aria-label="{{tr.head.aria}}" style="gap: {{tr.head.gap}}px"><sc-for list="{{tr.head.pips}}" as="p" hint-placeholder-count="2"><span class="ph-tpip" style="width: {{tr.head.pip}}px; height: {{tr.head.pip}}px; background: {{p.bg}}; box-shadow: {{p.ring}}"></span></sc-for></span><span>{{tr.head.text}}</span></div></sc-if><sc-for list="{{tr.opts}}" as="o" hint-placeholder-count="0"><button class="ph-topt {{o.cls}}" aria-pressed="{{o.on}}" aria-disabled="{{o.shut}}" aria-busy="{{o.busy}}" onClick="{{o.pick}}" style="height: {{tr.optsH}}px; padding: 0 {{tr.optsPx}}px"><sc-if value="{{o.right}}" hint-placeholder-val="{{ false }}"><svg width="{{tr.tickS}}" height="{{tr.tickS}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>{{o.s}}</button></sc-for><span role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">{{tr.told}}</span></div></sc-if>
       <sc-for list="{{clipPaths}}" as="p" hint-placeholder-count="0">
         <svg width="{{clip.w}}" height="{{clip.h}}" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none" aria-hidden="true"><path d="{{p.d}}" transform="{{p.tf}}" style="fill: none; stroke: {{p.color}}; stroke-width: {{p.w}}px; opacity: {{p.op}}; stroke-linecap: round; stroke-linejoin: round"></path></svg>
@@ -1124,7 +1124,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 
 <!-- ============ Top bar ============ -->
 <sc-if value="{{showChrome}}" hint-placeholder-val="{{ true }}">
-  <div class="glass {{pillCls}}" style="position: absolute; left: 16px; top: 14px; height: 48px; border-radius: 24px; padding: 2px 16px 2px 2px; box-sizing: border-box; display: flex; align-items: center; gap: 6px">
+  <div class="glass ph-bar ph-barl {{pillCls}}" style="position: absolute; left: 16px; top: 14px; height: 48px; border-radius: 24px; padding: 2px 16px 2px 2px; box-sizing: border-box; display: flex; align-items: center; gap: 6px">
     <button class="ib tip tip-b" aria-label="{{backLabel}}" data-tip="{{backLabel}}" onClick="{{back}}">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
     </button>
@@ -1164,7 +1164,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   </sc-if>
 
   <sc-if value="{{showRightBar}}" hint-placeholder-val="{{ false }}">
-  <div class="glass" style="position: absolute; right: 16px; top: 14px; height: 48px; border-radius: 24px; padding: 2px; box-sizing: border-box; display: flex; align-items: center; gap: 2px">
+  <div class="glass ph-bar ph-barr" style="position: absolute; right: 16px; top: 14px; height: 48px; border-radius: 24px; padding: 2px; box-sizing: border-box; display: flex; align-items: center; gap: 2px">
     <sc-if value="{{isSolve}}" hint-placeholder-val="{{ false }}">
       <!-- A module whose tasks the engine picks one at a time: the skill they train in place of a counter, opening the same choice as its tile on Home. -->
       <sc-if value="{{skill.on}}" hint-placeholder-val="{{ false }}">
@@ -1227,7 +1227,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
   <sc-if value="{{skill.open}}" hint-placeholder-val="{{ false }}">
   <button class="ph-scrim" aria-label="Close" onClick="{{skill.toggle}}" style="position: absolute; inset: 0; z-index: 5; cursor: default"></button>
   <div class="ph-home" style="position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 6">
-    <div class="nt-pop nt-pick" role="dialog" aria-label="Which tasks to solve?" style="position: {{skill.pos}}; box-sizing: border-box; background: rgba(255,255,255,0.98); {{skill.P}}">
+    <div class="nt-pop nt-pick ph-hang ph-hangw" role="dialog" aria-label="Which tasks to solve?" style="position: {{skill.pos}}; box-sizing: border-box; background: rgba(255,255,255,0.98); {{skill.P}}">
       <button class="nt-pick-close" onClick="{{skill.toggle}}" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       <h2 class="nt-pick-title">Which tasks to solve?</h2>
       <button class="nt-pick-ai" onClick="{{skill.m.reset}}" aria-pressed="{{skill.m.aiStr}}">
@@ -1256,7 +1256,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 <!-- The kinds of other authors, under "Later" alone (epic E5). -->
 <sc-if value="{{more}}" hint-placeholder-val="{{ false }}">
   <button class="ph-scrim" aria-label="Close menu" onClick="{{toggleMore}}" style="position: absolute; inset: 0; cursor: default"></button>
-  <div class="glass nt-pop ph-sheet ph-sheetx" style="position: absolute; left: {{popLeft}}px; top: 66px; width: 300px; border-radius: 18px; padding: 8px; box-sizing: border-box; background: rgba(255,255,255,0.9)">
+  <div class="glass nt-pop ph-sheet ph-sheetx ph-hang ph-hangl" style="position: absolute; left: {{popLeft}}px; top: 66px; width: 300px; border-radius: 18px; padding: 8px; box-sizing: border-box; background: rgba(255,255,255,0.9)">
     <button class="ib tip tip-bl ph-only ph-x" aria-label="Close" data-tip="Close" onClick="{{toggleMore}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     <div style="padding: 6px 10px 4px; font-size: 12px; font-weight: 600; color: #6E6E73">From authors · Later, epic E5</div>
     <button class="row" onClick="{{goNumberline}}" style="width: 100%; height: 52px; border-radius: 12px; padding: 0 10px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; text-align: left">
@@ -1284,7 +1284,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 
 <!-- ============ Tool rail ============ -->
 <sc-if value="{{showTools}}" hint-placeholder-val="{{ true }}">
-  <div class="glass {{railCls}}" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 52px; border-radius: 26px; padding: 4px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 2px">
+  <div class="glass ph-rail {{railCls}}" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 52px; border-radius: 26px; padding: 4px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 2px">
     <sc-if value="{{isSolve}}" hint-placeholder-val="{{ false }}">
       <button class="ib" aria-label="{{cardToggleLabel}}" aria-pressed="{{cardOpen}}" onClick="{{toggleCard}}" style="background: {{taskBtn.bg}}; color: {{taskBtn.fg}}; transition: background 0.15s, color 0.15s">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"></path><path d="M14 3.5V7.5h4"></path><path d="M8.5 12h7M8.5 15.5h5"></path></svg>
@@ -1588,7 +1588,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 
   <sc-if value="{{les.segsOpen}}" hint-placeholder-val="{{ false }}">
     <button class="ph-scrim" aria-label="Close" onClick="{{les.toggleSegs}}" style="position: absolute; inset: 0; cursor: default"></button>
-    <div class="glass nt-pop ph-sheet ph-sheetx" style="position: absolute; left: 16px; top: 68px; width: 340px; border-radius: 20px; padding: 12px; box-sizing: border-box; background: rgba(255,255,255,0.96); display: flex; flex-direction: column; gap: 4px; transform-origin: top left">
+    <div class="glass nt-pop ph-sheet ph-sheetx ph-hang ph-hangl" style="position: absolute; left: 16px; top: 68px; width: 340px; border-radius: 20px; padding: 12px; box-sizing: border-box; background: rgba(255,255,255,0.96); display: flex; flex-direction: column; gap: 4px; transform-origin: top left">
       <button class="ib tip tip-bl ph-only ph-x" aria-label="Close" data-tip="Close" onClick="{{les.toggleSegs}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       <span style="padding: 2px 8px 6px; display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; font-weight: 600">{{title}}</span><span style="font-size: 12px; color: #6E6E73">{{les.modName}}</span></span>
       <nav aria-label="Segments of the lesson" style="display: flex; flex-direction: column; gap: 2px">
@@ -1733,7 +1733,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 <sc-if value="{{isSolve}}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{tasksOpen}}" hint-placeholder-val="{{ false }}">
   <button class="ph-scrim" aria-label="Close" onClick="{{toggleTasks}}" style="position: absolute; inset: 0; cursor: default"></button>
-  <div class="glass nt-pop ph-sheet ph-sheetx" style="position: absolute; right: 16px; top: 68px; width: 268px; border-radius: 20px; padding: 8px; box-sizing: border-box; background: rgba(255,255,255,0.92); z-index: 2">
+  <div class="glass nt-pop ph-sheet ph-sheetx ph-hang ph-hangr" style="position: absolute; right: 16px; top: 68px; width: 268px; border-radius: 20px; padding: 8px; box-sizing: border-box; background: rgba(255,255,255,0.92); z-index: 2">
     <button class="ib tip tip-bl ph-only ph-x" aria-label="Close" data-tip="Close" onClick="{{toggleTasks}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 6px 8px">
       <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 13px; font-weight: 600">Tasks</span><span style="font-size: 12px; color: #6E6E73">{{doneLabel}}</span></span>
@@ -3241,7 +3241,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
     </sc-if>
     <!-- The cognitive map, a file of its own: one component laid out by the device, its data the brief's. -->
     <sc-if value="{{hs.isCog}}" hint-placeholder-val="{{ false }}">
-      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" child="{{hs.cogChild}}" pin="{{hs.cogPin}}" start="{{hs.cogStart}}" practise="{{hs.cogPractise}}" stage="{{hs.cogStage}}" opening="{{hs.cogOpening}}" ended="{{hs.cogEnded}}" skillmap="{{hs.cogSkillMap}}" kept="{{hs.cogKept}}" keep="{{hs.cogKeep}}" none="{{hs.cogNone}}" connected="{{hs.cogConnected}}" unassessed="{{hs.cogUnassessed}}" letters="{{hs.cogLetters}}" young="{{hs.cogYoung}}" words="{{hs.cogWords}}" subjects="{{hs.goSubjects}}" win="{{hs.cogWin}}" hint-size="100%,760px"></dc-import>
+      <dc-import name="CognitiveMap" device="{{hs.device}}" loading="{{hs.cogLoading}}" fresh="{{hs.cogFresh}}" report="{{hs.cogReport}}" rewrite="{{hs.cogRewrite}}" reported="{{hs.cogReported}}" child="{{hs.cogChild}}" pin="{{hs.cogPin}}" start="{{hs.cogStart}}" practise="{{hs.cogPractise}}" stage="{{hs.cogStage}}" opening="{{hs.cogOpening}}" ended="{{hs.cogEnded}}" skillmap="{{hs.cogSkillMap}}" kept="{{hs.cogKept}}" keep="{{hs.cogKeep}}" none="{{hs.cogNone}}" connected="{{hs.cogConnected}}" unassessed="{{hs.cogUnassessed}}" letters="{{hs.cogLetters}}" young="{{hs.cogYoung}}" unsolved="{{hs.cogUnsolved}}" home="{{hs.goHome}}" words="{{hs.cogWords}}" subjects="{{hs.goSubjects}}" win="{{hs.cogWin}}" hint-size="100%,760px"></dc-import>
     </sc-if>
     </main>
     </sc-if>
@@ -4004,7 +4004,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop"],"default":"ipad"},"debug":{"editor":"boolean","default":false},"at":{"editor":"enum","options":["","pick","pick-models","solve","solve-log","solve-pair","solve-export"],"default":""},"$preview":{"width":1194,"height":834}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["ipad","phone","desktop","app"],"default":"ipad"},"sat":{"editor":"int","default":0},"low":{"editor":"boolean","default":false},"debug":{"editor":"boolean","default":false},"at":{"editor":"enum","options":["","pick","pick-models","solve","solve-log","solve-pair","solve-export"],"default":""},"$preview":{"width":1194,"height":834}}'>
 // The tasks the AI finds on each demo page. The key is only ever compared with, never shown: for an equation the solver
 // computes it from the statement the AI read; for any other task the AI derives it, from its solution of the task,
 // and the verdict is the same "Correct" or "Not yet", with no mark between them. The demo's first Check is "Not yet" and the second
@@ -4385,9 +4385,11 @@ const layOf = (t, phone) => {
   const y0 = q * (11 + (phone ? wrappedLines(t.text, 30) : Math.ceil(t.text.length / 40)) * 18.2), pic = t.pic ? 34 * q : 0, chipH = phone ? 44 / PHONE.k : 27.2;
   const lay = { phone, q, o, y0, chipH, padX: phone ? 16 : 8, optsY: y0 + (t.pic ? pic : 2 * q) };
   const ch = y0 + 7 * q + pic, rows = t.options ? optRows(t.options, (w - 19 * o) / o) : 0;
-  const chOpen = Math.round(ch + 20.4 * o + rows * chipH + (rows - 1) * 5.4 * o);
+  // The room of the options is on the paper from the start, though they wait behind their button: open, they lie on nothing written.
+  if (!t.options) return { w, lay, ch: Math.round(ch) };
+  const chOpts = Math.round(ch + 20.4 * o + rows * chipH + (rows - 1) * 5.4 * o);
   // The band of the last answer holds the line of its tries above the chips, one gap above them.
-  return { w, lay, ch: Math.round(ch + (t.options ? 37 * o : 0)), ...(t.options ? { chOpen, chLast: chOpen + Math.round(15.5 * o) } : {}) };
+  return { w, lay, ch: chOpts, chLast: chOpts + Math.round(15.5 * o) };
 };
 const OM = [
   { id: 1, label: 'Matches in squares', skill: 'Matchstick puzzles', text: 'Each line in the picture is a match. How many matches are in the picture?', pic: 'matches', ans: '10', wrong: '12', mistakeLine: 0,
@@ -4741,15 +4743,17 @@ class Component extends DCLogic {
   // The device the mockup is drawn for: an iPad in landscape, 1194 × 834, or a phone in portrait, 390 × 844 (R148).
   // A computer's window narrower than 600 CSS px lays the screens of the row of places out as the phone, as app lays out by the
   // width of the viewport; the sign-in keeps its board of 1920 × 1080.
-  narrowHere() { const st = this.state; return this.props.device === 'desktop' && !!st && !!st.narrow && this.atHome(st); }
+  narrowHere() { const st = this.state; return !!st && !!st.narrow && (this.inApp() || this.props.device === 'desktop' && this.atHome(st)); }
   phone() { return this.props.device === 'phone' || this.narrowHere(); }
   // A computer draws the sign-in's steps on its sky, which fills the window, their composition the iPad's in the middle;
   // past the sign-in, Home's places and the cognitive map at the window's own size.
   desk() { return this.props.device === 'desktop' && !this.narrowHere(); }
-  // The screens of the row of places fill a computer's window, at any width; the others keep the device's size.
-  fluid(st) { return this.props.device === 'desktop' && this.atHome(st); }
-  dims() { const d = this.phone() ? { W: PHONE.W, H: 1688, VH: 844 } : this.desk() ? { W: 1920, H: 1668, VH: 1080 } : { W: 1194, H: 1668, VH: 834 }; return { ...d, SW: 3 * d.W }; }
-  devName() { return this.phone() ? 'phone' : this.desk() ? 'computer' : 'iPad'; }
+  // The screens of the row of places fill a computer's window, at any width; the others keep the device's size. In the app for iOS every screen fills the window.
+  fluid(st) { return this.inApp() || this.props.device === 'desktop' && this.atHome(st); } inApp() { return this.props.device === 'app'; }
+  dims() { const g = globalThis, d = this.inApp() ? { W: g.innerWidth || 1194, H: 1688, VH: g.innerHeight || 834 } : this.phone() ? { W: PHONE.W, H: 1688, VH: 844 } : this.desk() ? { W: 1920, H: 1668, VH: 1080 } : { W: 1194, H: 1668, VH: 834 }; return { ...d, SW: 3 * d.W }; }
+  devName() { return this.inApp() ? 'device' : this.phone() ? 'phone' : this.desk() ? 'computer' : 'iPad'; }
+  // The way in on any window of the app: the trail and the card of the iPad's middle, the card 72 from the right, the name under the clock.
+  stageOf({ W, VH }) { const y = Math.max(0, (VH - 834) / 2), head = Math.max(24, this.props.sat + 4) - y; return { x: W > 1194 ? (W - 1194) / 2 : W - 1194, y, w: 1194, h: 834, head, langTop: head + 52 }; }
   // The scale of a task's clipping over the sheet: on the phone it fits between the tool bar and the edge.
   // The crop's size on the screen: the device's, times the tracing paper's scale (R89 canvas).
   cf() { return (this.phone() ? PHONE.k : 1.6) * (this.state.tScale || 1); }
@@ -4758,8 +4762,8 @@ class Component extends DCLogic {
     try { window.speechSynthesis.getVoices(); } catch (e) { /* no speech synthesis */ }
     if (this.props.at) this.dbgStart(this.props.at);
     // A computer's window follows its width: below 600 the phone's layout, from 600 the iPad's.
-    if (this.props.device === 'desktop' && typeof globalThis.addEventListener === 'function') {
-      this.onWidth = () => { const narrow = globalThis.innerWidth < 600; if (narrow !== !!this.state.narrow) this.setState({ narrow }); this.placeHint(); };
+    if ((this.inApp() || this.props.device === 'desktop') && typeof globalThis.addEventListener === 'function') {
+      this.onWidth = () => { const narrow = globalThis.innerWidth < 600; if (narrow !== !!this.state.narrow || this.inApp()) this.setState({ narrow }); if (this.inApp()) { const v = this.state.view; this.setView(v.z, v.x, v.y); } this.placeHint(); };
       globalThis.addEventListener('resize', this.onWidth);
       this.onWidth();
     }
@@ -5931,7 +5935,7 @@ class Component extends DCLogic {
     const all = this.pageTasks(st.captured), ids = st.asked[st.captured];
     const moved = (t) => {
       const k = st.captured + '-' + t.id;
-      return { ...t, ...(t.chOpen && this.optsShown(st, t, k) ? { ch: this.lastTry(st, t, k).head ? t.chLast : t.chOpen } : {}), ...(st.boxes || {})[k] };
+      return { ...t, ...(t.chLast && this.lastTry(st, t, k).head ? { ch: t.chLast } : {}), ...(st.boxes || {})[k] };
     };
     return (ids ? all.filter((t) => ids.includes(t.id)) : all.filter((t) => t.found !== false)).map(moved);
   }
@@ -6182,7 +6186,7 @@ class Component extends DCLogic {
       Object.assign(out, { bandCls: last ? 'last' : '',
         head: { on: lt.head, gap: r(4.8 * os), fs: r(8.4 * os), pip: r(5.4 * os), fg: spent ? '#636366' : '#0058B8',
           text: spent ? 'No tries left' : 'One more try — the last one', aria: spent ? 'No tries left' : 'One try used, one left',
-          pips: (lt.cut ? [0, 1] : [0]).map((i) => spent ? { bg: '#C7C7CC', ring: 'none' } : i === 0 ? { bg: '#FF9500', ring: 'none' } : { bg: 'transparent', ring: 'inset 0 0 0 ' + r(1.2 * os) + 'px #0071E3' }) }, optsY: r(L.optsY), optsGap: r(5.4 * os), bandPad: r(9.5 * os) + 'px ' + r(9.5 * os) + 'px ' + r(10.9 * os) + 'px', optsFs: r(10.2 * os), optsH: r(L.chipH), optsPx: r(10.9 * os), btnS: r(24.5 * os), btnIn: r(8.2 * os), iconS: r(13.6 * os), tickS: r(11 * os),
+          pips: (lt.cut ? [0, 1] : [0]).map((i) => spent ? { bg: '#C7C7CC', ring: 'none' } : i === 0 ? { bg: '#FF9500', ring: 'none' } : { bg: 'transparent', ring: 'inset 0 0 0 ' + r(1.2 * os) + 'px #0071E3' }) }, optsY: r(L.optsY), optsGap: r(5.4 * os), bandPad: r(9.5 * os) + 'px ' + r(9.5 * os) + 'px ' + r(10.9 * os) + 'px', optsFs: r(10.2 * os), optsH: r(L.chipH), optsPx: r(10.9 * os), btnS: r(24.5 * os), btnR: r(9.5 * os), btnB: r(10.9 * os + (L.chipH - 24.5 * os) / 2), iconS: r(13.6 * os), tickS: r(11 * os),
         open: () => this.setState({ optsOpen: { ...(this.state.optsOpen || {}), [key]: true } }), told: wait ? 'Checking your answer…' : '',
         opts: list.map((o) => {
           // While a Check reads the work, no option takes a tap: the answer is the one being read.
@@ -6211,8 +6215,9 @@ class Component extends DCLogic {
   // The task's clipping stays where the learner moved it, for every task; until then it sits centred at the top.
   clipXY() {
     const t = this.task(), k = this.cf(), w = t.w * k, h = t.ch * k, p = this.state.clipPos, { W, VH } = this.dims();
-    const x = p ? p.x : this.phone() ? W - w - (t.lay && t.lay.phone ? 16 : 8) : 84 + (Math.min(W - 84, 1000) - w) / 2, y = p ? p.y : 72;
-    return { x: Math.max(this.phone() ? PHONE.rail : 8, Math.min(W - w - 8, x)), y: Math.max(66, Math.min(VH - h - 40, y)) };
+    const x = p ? p.x : this.phone() ? W - w - (t.lay && t.lay.phone ? 16 : 8) : 84 + (Math.min(W - 84, 1000) - w) / 2, down = Math.max(0, this.props.sat + 4 - 14), y = p ? p.y : 72 + down;
+    const beside = this.inApp() && this.state.chatOpen && !this.phone() && !this.props.low; // in the app the card stands clear of the panel beside it
+    return { x: Math.max(this.phone() ? PHONE.rail : 8, Math.min(W - w - (beside ? 432 : 8), x)), y: Math.max(66 + down, Math.min(VH - h - 40, y)) };
   }
 
   clipDown = (e) => {
@@ -7246,8 +7251,9 @@ class Component extends DCLogic {
       // its letter's "something is wrong here" opens the form "Report a problem" here.
       // A computer's window narrower than 600 draws the map as the phone does. By the board's switches alone: a profile with no subject connected,
       // or with subjects none of which is on the map; a module with a skill not assessed;
-      // the tutor's letter on Portrait, which app does not build yet; a profile of 17 days, younger than the window of the indicators.
-      isCog: s.screen === 'cog', device: PH ? 'phone' : this.props.device, cogLoading: !!s.cogLoading, cogFresh: !!s.cogFresh, cogNone: !!s.cogNone, cogConnected: !!s.cogConnected, cogUnassessed: !!s.cogUnassessed, cogLetters: !!s.cogLetters, cogYoung: !!s.cogYoung, cogWin: this.props.device === 'desktop', cogReport: this.cogReport, cogRewrite: this.cogRewrite, cogReported: !!s.reported['portrait-' + (s.cogLetter || 0)],
+      // the tutor's letter on Portrait, which app does not build yet; a profile of 17 days, younger than the window of the indicators;
+      // a new profile with no task solved.
+      isCog: s.screen === 'cog', device: PH ? 'phone' : this.props.device, cogLoading: !!s.cogLoading, cogFresh: !!s.cogFresh, cogNone: !!s.cogNone, cogConnected: !!s.cogConnected, cogUnassessed: !!s.cogUnassessed, cogLetters: !!s.cogLetters, cogYoung: !!s.cogYoung, cogUnsolved: !!s.cogUnsolved, cogWin: this.inApp() || this.props.device === 'desktop', cogReport: this.cogReport, cogRewrite: this.cogRewrite, cogReported: !!s.reported['portrait-' + (s.cogLetter || 0)],
       cogChild: child, cogWords: s.helpLang || 'en', cogPin: this.cogPin, cogStart: this.cogStart, cogPractise: this.cogPractise,
       // How many of the four modules of the tab Skills are connected, by the board's switch alone; the filter's modules, kept on the device.
       cogStage: s.cogStage || 4, cogOpening: this.cogOpening, cogEnded: this.cogEnded, cogSkillMap: this.cogSkillMap, cogKept: s.cogKept || null, cogKeep: this.cogKeep,
@@ -7852,9 +7858,9 @@ class Component extends DCLogic {
     }));
     const c = this.ctx();
     const st = isSolve ? s.status[c.key] : null;
-    // The tutor's buttons: Hint, and "Explain differently" once there is a rung to word anew (R82). Hint stands in the panel on a
-    // phone alone: on a wider screen the row's Hint beside Check stays in sight beside the panel, and a second would only repeat it.
-    const rowHint = !this.phone();
+    // The tutor's buttons: Hint, and "Explain differently" once there is a rung to word anew (R82). Hint stands in the panel where
+    // it is a sheet over the row alone: on a wider screen the row's Hint beside Check stays in sight beside the panel, and a second would only repeat it.
+    const rowHint = !this.phone() && !this.props.low;
     const hinted = !!s.hinted[c.key] || st === 'wrong';
     const act = (label, go, off, bulb, wide) => ({ label, wide: wide || label, go, off, bulb, bg: off ? 'rgba(118,118,128,0.08)' : 'rgba(255,255,255,0.9)', fg: off ? '#6E6E73' : '#0071E3' });
     const kit = this.tutorKit(s);
@@ -7901,8 +7907,8 @@ class Component extends DCLogic {
 
       showChrome: !isCamera, showTools: !L && (!isPaper || isSolve),
       showKinds: isSolve && later, showRightBar: (isSolve || isPick || isExt) && !L, countOn: isSolve && !this.isAdaptive(s), skill: this.skillVals(s, PH, isSolve),
-      devCls: (PH ? 'nt-phone' : 'nt-pad') + (this.fluid(s) ? ' nt-win' : ''), rootW: this.fluid(s) ? '100%' : dim.W + 'px', rootH: this.fluid(s) ? '100%' : dim.VH + 'px', stage: this.desk() ? { x: (dim.W - 1194) / 2, y: (dim.VH - 834) / 2, w: 1194, h: 834, head: 24 - (dim.VH - 834) / 2, langTop: 76 - (dim.VH - 834) / 2 } : { x: 0, y: 0, w: dim.W, h: dim.VH, head: 24, langTop: 76 }, dim, nl, devName: this.devName(), scrollTab: PH ? '0' : '-1',
-      pillCls: isSolve || PH && isPick ? 'ph-backonly' : '', pickMid, pickClear: isPick && !findingPage && nFound + frs.length > 0, barCls: PH && s.chatOpen ? 'nt-hide' : '', railCls: PH && s.chatOpen ? 'nt-hide' : '',
+      devCls: (PH ? 'nt-phone' : 'nt-pad') + (this.fluid(s) ? ' nt-win' : ''), rootW: this.fluid(s) ? '100%' : dim.W + 'px', rootH: this.fluid(s) ? '100%' : dim.VH + 'px', stage: this.desk() ? { x: (dim.W - 1194) / 2, y: (dim.VH - 834) / 2, w: 1194, h: 834, head: 24 - (dim.VH - 834) / 2, langTop: 76 - (dim.VH - 834) / 2 } : this.inApp() && !PH ? this.stageOf(dim) : { x: 0, y: 0, w: dim.W, h: dim.VH, head: 24, langTop: 76 }, dim, nl, devName: this.devName(), scrollTab: PH ? '0' : '-1',
+      pillCls: isSolve || PH && isPick ? 'ph-backonly' : '', pickMid, pickClear: isPick && !findingPage && nFound + frs.length > 0, barCls: (PH || this.props.low) && s.chatOpen ? 'nt-hide' : '', railCls: PH && s.chatOpen ? 'nt-hide' : '',
       // With the tutor's panel open on the iPad the line keeps to the width of the page, clear of the panel.
       noteWrap: !PH && s.chatOpen ? { ws: 'normal', w: '456px' } : { ws: 'nowrap', w: 'auto' },
       pickNote: 'The AI looked at the whole page to find the tasks. The photo stays on this ' + this.devName() + '. Drag a frame round a task it missed.',
@@ -8000,7 +8006,7 @@ class Component extends DCLogic {
       tutorBtn: { op: s.chatOpen ? 0 : 1, sc: s.chatOpen ? 0.6 : 1, vis: s.chatOpen ? 'hidden' : 'visible' },
       // At the side on the iPad; a sheet from the bottom on the phone, half the height or the whole.
       // Under the top bar of a canvas, and under Home's row of places; over Home, which comes later in the template.
-      panel: { op: s.chatOpen ? 1 : 0, vis: s.chatOpen ? 'visible' : 'hidden', cls: PH ? (s.tutorFull ? 'ph-full' : 'ph-half') : '',
+      panel: { op: s.chatOpen ? 1 : 0, vis: s.chatOpen ? 'visible' : 'hidden', cls: (PH || this.props.low ? (s.tutorFull ? 'ph-full' : 'ph-half') : '') + (s.chatOpen ? ' ph-open' : ''),
         top: kit.ctx.home ? 92 : 74, z: PH || kit.ctx.home ? 5 : 'auto',
         tf: PH ? 'translateY(' + (s.chatOpen ? 0 : 40) + 'px)' : 'translateX(' + (s.chatOpen ? 0 : 24) + 'px) scale(' + (s.chatOpen ? 1 : 0.96) + ')',
         grab: s.tutorFull ? 'Half screen' : 'Full screen' },

@@ -25,8 +25,8 @@
       "properties": {
         "origin": {
           "type": "string",
-          "pattern": "^https?://[a-z0-9.:\\[\\]-]+$",
-          "description": "The origin where app is open, as the URL Standard serializes it."
+          "pattern": "^(https?://[a-z0-9.:\\[\\]-]+|capacitor://[a-z0-9.-]+)$",
+          "description": "The origin where app is open, as the URL Standard serializes it, or the address of the native shell app is open in, such as capacitor://localhost."
         },
         "file": {
           "description": "The file as JSON reads it: any JSON value, not only one the schema accepts."
