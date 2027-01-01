@@ -28,7 +28,7 @@ previous:
         teaches: [core.division-with-remainder, core.multiplication-table]
 release: v0.3.0
 index:
-  module_format_version: "0.12"
+  module_format_version: "0.13"
   modules:
     example/smallest:
       "0.1.0":
@@ -40,8 +40,8 @@ index:
         package_digest: sha256:56ff2bf71e668ddf64aba520f6f7c9cc6c8b150a81202cfe8fe8db3669ad4c49
         release: v0.2.0
       "0.3.0":
-        module_format_version: "0.12"
-        package_digest: sha256:b030162eb3c697e87ca8e6487ce5397bc735409164ca0c30e841a8ea11705593
+        module_format_version: "0.13"
+        package_digest: sha256:26202086850c060ae5758ba5e082c583e79923eb0934dc6eaeb87692e9eb025b
         release: v0.3.0
     example/times-tables:
       "0.1.0":
@@ -55,7 +55,7 @@ index:
         release: v0.2.0
         teaches: [core.division-with-remainder, core.multiplication-table]
       "0.3.0":
-        module_format_version: "0.12"
-        package_digest: sha256:19e433d6d4ee0a92252910db8b5b7be6c774cf10ee43814fb4859665be59d177
+        module_format_version: "0.13"
+        package_digest: sha256:dbd08a022d3ba4f1b3d4939071537a117c9c204b27bbb66dacee95df572408f2
         release: v0.3.0
         teaches: [core.division-with-remainder, core.multiplication-table]

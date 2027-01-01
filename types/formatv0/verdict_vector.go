@@ -16,6 +16,9 @@ type VerdictVector struct {
 	// Of a vector of state: the scene of the task on a widget, by its kind's scene schema, which
 	// the predicate reads beside each state.
 	Scene *json.RawMessage `json:"scene,omitzero"`
+	// The language of the texts the learner reads the item in, by which a number read takes the
+	// decimal comma or not; left out, one that writes the decimal point.
+	Language *LanguageTag `json:"language,omitzero"`
 	// The readings of the item, each a case of the vector.
 	Readings []Reading `json:"readings"`
 }

@@ -11,6 +11,9 @@ type LeakVector struct {
 	// The task whose keys and leak phrases the leak check searches for. It is no template: a
 	// template is searched through its instances, which the vectors of templates pin.
 	Task Task `json:"task"`
+	// The language of the task's texts and of the texts searched, by which the decimal comma is
+	// read or not; left out, one that writes the decimal point.
+	Language *LanguageTag `json:"language,omitzero"`
 	// The texts searched, each a case of the vector.
 	Texts []SearchedText `json:"texts"`
 }

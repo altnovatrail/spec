@@ -504,8 +504,9 @@ function resultsGiven(members, view) {
 }
 
 // The parts of a module beside its tasks whose texts task.no-leaks searches, in one place so that
-// both callers pass the same.
-const leakPartsOf = (manifest, traps, techniques, classes, memo) => ({ manifest, traps, techniques, classes, memo });
+// both callers pass the same, and the language of the texts: the module's explanation language, but in
+// a translation its own.
+const leakPartsOf = (manifest, traps, techniques, classes, memo, language = manifest?.languages?.explanation) => ({ manifest, traps, techniques, classes, memo, language });
 
 // The implemented task rules on every instance of each template with a solver, filled with the
 // results a vector of packages gives: they make the instances module-kit checks, as an attempt's
@@ -647,7 +648,7 @@ export function lessonRuleBreaches(lesson) {
 // a tap of cross_out or tick, each on a part no entry of places names, once; and a step that does not ignore others
 // expects every mark an earlier step of its stage expects or lays, as those marks stay for the
 // stage (lesson.step-places); a fork has a right option (lesson.fork-right); and a trap marks a
-// mistake, neither a right option of a fork nor the state a step expects (lesson.trap-wrong). What
+// mistake, neither a right option of a fork nor a state that is right in its step (lesson.trap-wrong). What
 // only the kind knows — its parts, moves and states — is the gate's.
 function interactiveBreaches(segment, where, breaches) {
   const set = (rule, detail) => breaches.has(rule) || breaches.set(rule, detail);
@@ -735,8 +736,9 @@ function interactiveBreaches(segment, where, breaches) {
     if (rightTrap !== -1) set("lesson.trap-wrong", `${at}/fork/options/${rightTrap}: a right option is marked a trap, and a trap marks a mistake`);
     // As JSON, so -0 equals 0, as the app compares the states.
     const asJson = (value) => JSON.parse(JSON.stringify(value) ?? "null");
-    const expectedTrap = (step.state?.wrong ?? []).findIndex((entry) => entry.trap === true && differenceOf(asJson(entry.state), asJson(step.state.state)) === null);
-    if (expectedTrap !== -1) set("lesson.trap-wrong", `${at}/state/wrong/${expectedTrap}: the state the step expects is marked a trap, and a trap marks a mistake`);
+    const right = step.state ? [step.state.state, ...(step.state.also_right ?? [])].map(asJson) : [];
+    const expectedTrap = (step.state?.wrong ?? []).findIndex((entry) => entry.trap === true && right.some((state) => differenceOf(asJson(entry.state), state) === null));
+    if (expectedTrap !== -1) set("lesson.trap-wrong", `${at}/state/wrong/${expectedTrap}: a state that is right in the step is marked a trap, and a trap marks a mistake`);
   }
   const unseen = scenes.find((name) => !viewed.has(name));
   if (unseen !== undefined) set("lesson.scene-names", `${where}/scenes: ${JSON.stringify(unseen)} is the scene of no step's view`);
@@ -798,7 +800,7 @@ export function checkOpenView(partBytes, viewBytes, { term, validate, version, o
 export function checkVerdictVector(bytes, { kind, validate }) {
   const { problems, value } = vectorStart(bytes, validate, "verdict vectors");
   if (!value) return problems;
-  const { item, readings, scene } = value;
+  const { item, readings, scene, language } = value;
   const slots = answerSlotsOf(item);
   if (kind === "state" && scene === undefined) problems.push({ line: 0, message: "a vector of state holds the task's scene, which the predicate reads" });
   if (kind !== "state" && scene !== undefined) problems.push({ line: 0, message: `a vector of ${kind} holds no scene: only a predicate of state reads one` });
@@ -819,7 +821,7 @@ export function checkVerdictVector(bytes, { kind, validate }) {
         problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} is no value read: a value of ${kind} is a string or null` });
         return;
       }
-      const computed = slotVerdict(slots[slot], given.value);
+      const computed = slotVerdict(slots[slot], given.value, language);
       if (computed === null) {
         const read = kind === "state" ? "a state that the predicate reads" : "in the notation of a predicate";
         if (given.verdict === "unreadable") problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} is ${read}, which gives correct, not_yet or unchecked` });
@@ -827,7 +829,7 @@ export function checkVerdictVector(bytes, { kind, validate }) {
         problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} gets ${shown(computed)}, not ${shown(given)}` });
         return;
       }
-      const trap = trapOf(slots[slot], given.value);
+      const trap = trapOf(slots[slot], given.value, language);
       if (trap !== (given.trap ?? null)) problems.push({ line: 0, message: `${which}, answer slot ${slot + 1}: ${value} matches ${trapShown(trap)}, not ${trapShown(given.trap)}` });
     });
     const made = itemVerdict(reading.answer_slots.map((given) => given.verdict));
@@ -848,12 +850,12 @@ const trapShown = (trap) => (trap ? `the trap ${trap}` : "no trap");
 export function checkLeakVector(bytes, { validate }) {
   const { problems, value } = vectorStart(bytes, validate, "leak vectors");
   if (!value) return problems;
-  const { task, texts } = value;
-  for (const breach of [...taskRuleBreaches(task).keys()].sort(byCodeUnits)) problems.push({ line: 0, message: `its task breaks ${breach}: the task of a vector is one that a module may hold` });
+  const { task, texts, language } = value;
+  for (const breach of [...taskRuleBreaches(task, { language }).keys()].sort(byCodeUnits)) problems.push({ line: 0, message: `its task breaks ${breach}: the task of a vector is one that a module may hold` });
   if (problems.length) return problems;
-  const needles = needlesOf(task);
+  const needles = needlesOf(task, language);
   texts.forEach(({ text, leaks }, at) => {
-    const found = leaksIn(text, needles);
+    const found = leaksIn(text, needles, language);
     const same = found.length === leaks.length && found.every((leak) => leaks.includes(leak));
     if (!same) problems.push({ line: 0, message: `text ${at + 1}: the leak check finds ${leaksShown(found)} in ${JSON.stringify(text)}, not ${leaksShown(leaks)}` });
   });
@@ -1184,8 +1186,8 @@ function moduleRuleProblems(views, rule, checks) {
 // translation, its files named by their translations — each with the rules format-check implements
 // that it breaks: { file, breaches }; of the rules by which one part names what another has, those that
 // the text lists, by isListed.
-function moduleRuleFiles({ tasks, lessons, sceneVectors, manifest, traps, techniques, classes, memo, "skill-graph": skillGraph, [READING_LIST_PART]: readingList, media, fileOf = (file) => file }, { validateTask, isListed }) {
-  const parts = leakPartsOf(manifest, traps, techniques, classes, memo);
+function moduleRuleFiles({ tasks, lessons, sceneVectors, manifest, traps, techniques, classes, memo, "skill-graph": skillGraph, [READING_LIST_PART]: readingList, media, language, fileOf = (file) => file }, { validateTask, isListed }) {
+  const parts = leakPartsOf(manifest, traps, techniques, classes, memo, language);
   const expanded = tasks.map(({ file, id, task }) => ({ file, id, ...expandedOf(task, parts, validateTask) }));
   const onState = new Set(tasks.filter(({ task }) => answeredByState(task)).map(({ id }) => id));
   const withVectors = new Set(sceneVectors.map(({ id }) => id));
@@ -1198,7 +1200,7 @@ function moduleRuleFiles({ tasks, lessons, sceneVectors, manifest, traps, techni
     .map(({ file, breaches }) => ({ file, breaches: new Map([...breaches].filter(([rule]) => isListed(rule))) }));
   const files = [
     ...expanded.map(({ file, breaches }) => ({ file, breaches })),
-    ...lessons.map(({ file, lesson }) => ({ file, breaches: new Map([...lessonRuleBreaches(lesson), ...(lessonLeaks(lesson, byId, { techniques, classes }) ? [[LESSON_LEAKS, null]] : [])]) })),
+    ...lessons.map(({ file, lesson }) => ({ file, breaches: new Map([...lessonRuleBreaches(lesson), ...(lessonLeaks(lesson, byId, { techniques, classes, language: parts.language }) ? [[LESSON_LEAKS, null]] : [])]) })),
     ...(readingList ? [{ file: READING_LIST_FILE, breaches: readingListBreaches(readingList, skillGraph ?? null) }] : []),
     ...orphans,
     ...references,
@@ -1246,7 +1248,7 @@ function readTranslations(folder, rows, values, { validatorOf, ctx }) {
   const languages = [];
   for (const [language, files] of [...byLanguage].sort(([a], [b]) => byCodeUnits(a, b))) {
     const prefix = `${TRANSLATIONS}/${language}/`;
-    const view = { ...values, tasks: [], lessons: [], fileOf: (file) => (file ? `${prefix}${file}` : file) };
+    const view = { ...values, language, tasks: [], lessons: [], fileOf: (file) => (file ? `${prefix}${file}` : file) };
     let whole = true;
     for (const [base, { part, value, skeleton, row }] of bases) {
       const at = `${prefix}${base}`;

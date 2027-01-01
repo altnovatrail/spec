@@ -1,0 +1,22 @@
+# The Russian hint of the task holds 1,5: in Russian one number, the key 1.5.
+module_format_version: "0.13"
+id: example/vector
+version: "0.1.0"
+title: A test vector
+subject: mathematics
+audience:
+  age_categories: [under_13]
+  grades: [6]
+bands:
+  - id: grade-6
+    title: Grade 6
+    grades: [6]
+languages:
+  explanation: en
+  translations: [ru]
+authors:
+  - name: The NovaTrail authors
+license: Apache-2.0
+rung_templates:
+  - Which step of your work gave you this answer?
+  - Read the task again slowly. Is there anything it says that your work does not use yet?

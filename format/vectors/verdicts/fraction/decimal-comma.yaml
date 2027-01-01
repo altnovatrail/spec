@@ -1,0 +1,16 @@
+# The decimal comma of Russian writes a decimal, which a fraction does not take with the point either.
+language: ru
+item:
+  answer_slots:
+    - binding: anywhere
+      check: {kind: fraction, key: "1/2"}
+readings:
+  - answer_slots:
+      - {value: "1/2", verdict: correct}
+    verdict: correct
+  - answer_slots:
+      - {value: "0,5", verdict: unreadable, reason: notation}
+    verdict: unreadable
+  - answer_slots:
+      - {value: "0.5", verdict: unreadable, reason: notation}
+    verdict: unreadable

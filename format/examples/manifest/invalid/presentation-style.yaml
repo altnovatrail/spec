@@ -1,5 +1,5 @@
 # error: unevaluatedProperties at #
-module_format_version: "0.12"
+module_format_version: "0.13"
 id: example/number-puzzles
 version: "0.1.0"
 title: Number puzzles

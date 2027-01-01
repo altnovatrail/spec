@@ -1,0 +1,24 @@
+# error: uniqueItems at #/segments/0/interactive/walkthrough/steps/0/state/also_right
+# Each state that is right too stands once.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}]
+      walkthrough:
+        steps:
+          - stage: recognize
+            lines: [Tap a creature with horns.]
+            view: {scene: horns, moves: []}
+            state:
+              state: {chosen: [A]}
+              also_right: [{chosen: [B]}, {chosen: [B]}]
+              otherwise: Look at the horns.

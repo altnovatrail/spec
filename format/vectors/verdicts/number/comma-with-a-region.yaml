@@ -1,0 +1,14 @@
+# The primary subtag of the tag says whether the language writes the decimal comma: ru-RU does, as
+# ru does.
+language: ru-RU
+item:
+  answer_slots:
+    - binding: anywhere
+      check: {kind: number, key: "2.5"}
+readings:
+  - answer_slots:
+      - {value: "2,5", verdict: correct}
+    verdict: correct
+  - answer_slots:
+      - {value: "2.5", verdict: correct}
+    verdict: correct

@@ -1,0 +1,7 @@
+id: equal-pieces
+title: Equal pieces
+skills: [decimals]
+segments:
+  - explanation:
+      - text: A piece need not be a whole number of metres long.
+  - task: ribbon
