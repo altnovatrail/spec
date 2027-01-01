@@ -1135,7 +1135,8 @@ message AnswerSlotVerdict {
 // What reaches the device once the task is solved: its attempt closed by a correct answer.
 message SolvedTask {
   // The key of each answer slot that has one, in the task's order: a slot whose check is a
-  // predicate has none. A key of a choice is its option in the text language of the request.
+  // predicate has none. A key of a choice is its option in the text language of the request, and a
+  // decimal has the comma where that language writes it.
   repeated AnswerSlotKey keys = 1;
   // The task's solution, the value of its field `solution` as JSON of the module format, of the
   // instance when the task is a template, in the text language of the request: empty when the task

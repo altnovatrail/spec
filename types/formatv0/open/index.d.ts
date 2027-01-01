@@ -3,7 +3,7 @@
 /**
  * The open view of each part of a module, as format/README.md defines it: the type of each struct
  * the open view of a part reaches, by the name it has in formatv0, with the fields marked x-open
- * alone, of version 0.12. An open view has no check, no template and no solver; a task's has its
+ * alone, of version 0.13. An open view has no check, no template and no solver; a task's has its
  * givens and its unknown. Strings, integers and enumerations are formatv0's.
  *
  * @packageDocumentation
@@ -1080,17 +1080,23 @@ export interface LaidMark {
  * ExpectedState is the open view of formatv0.ExpectedState, the type of
  * lesson.schema.json#/$defs/expected_state: its fields marked x-open.
  *
- * A state of the widget that a step expects.
+ * A state of the widget that a step expects, and the others that are right too.
  */
 export interface ExpectedState {
   /**
    * The state the step expects, by the kind's state schema, compared with the state the widget
-   * reports as JSON.
+   * reports as JSON; where others are right too, the author's own, which the next step goes on
+   * from.
    */
   readonly state: unknown;
   /**
-   * The step's own goal, by the kind's scene schema, where the state it expects meets no goal of
-   * its scene or breaks its scene's rule.
+   * The other states that are right in the step, as another weighing that settles the question too:
+   * the step is right on any of them as on the state it expects.
+   */
+  readonly also_right?: readonly unknown[];
+  /**
+   * The step's own goal, by the kind's scene schema, where the states that are right in it meet no
+   * goal of its scene or break its scene's rule.
    */
   readonly goal?: unknown;
   /**
@@ -1099,7 +1105,7 @@ export interface ExpectedState {
    */
   readonly wrong?: readonly WrongState[];
   /**
-   * The words for any other state that is not the one expected.
+   * The words for any other state that is not right.
    */
   readonly otherwise: formatv0.Text;
 }
@@ -1121,7 +1127,7 @@ export interface WrongState {
   readonly text: formatv0.Text;
   /**
    * Whether the mistake is the trap of the step, which the app shows on the step's chip, as a wrong
-   * mark's. Never on the state the step expects.
+   * mark's. Never on a state that is right in the step.
    */
   readonly trap?: boolean;
 }

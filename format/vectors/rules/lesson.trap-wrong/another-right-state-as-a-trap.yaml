@@ -1,0 +1,28 @@
+# The entry of a wrong state marked a trap is one of the other states that are right in the step, its
+# keys in another order: that state is right, and a trap marks a mistake.
+id: signs
+title: Signs
+skills: [attributes]
+segments:
+  - interactive:
+      kind: cards
+      scene_schema: 1
+      scenes:
+        horns:
+          scene:
+            groups:
+              - id: cards
+                cards: [{id: A}, {id: B}, {id: C}]
+      walkthrough:
+        steps:
+          - stage: recognize
+            lines: [Tap a creature with horns.]
+            view: {scene: horns, moves: []}
+            state:
+              state: {chosen: [B], seen: true}
+              also_right:
+                - {chosen: [C], seen: true}
+              wrong:
+                - {state: {chosen: [A], seen: true}, text: A has no horns., trap: true}
+                - {state: {seen: true, chosen: [C]}, text: C has horns., trap: true}
+              otherwise: Look at the horns.

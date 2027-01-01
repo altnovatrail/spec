@@ -262,7 +262,7 @@ A solved row keeps its number, its question in a clause, the mark "solved" and a
 
 | № | Question | Options | Recommendation | Blocks |
 |---|---|---|---|---|
-| О-2 | The decimal comma — **solved**: the comma in the texts of a language that writes it, the keys unchanged; built with the first module that has decimal fractions (run/DEBT.md, Д375) | — | — | — |
+| О-2 | The decimal comma — **solved**: the comma in the texts of a language that writes it, the keys unchanged; the format reads it since its version 0.13 | — | — | — |
 | О-3 | The language of the normative texts for authors — **solved**: English, and the module format in `format/` | — | — | — |
 | О-7 | Showing the solution at the learner's request — **solved**: no task shows it; a grown-up gets it in grown-up mode, behind the PIN | — | — | — |
 | О-8 | What the tutor does when the learner has gone quiet — **solved**: the work is read only on the learner's action. Sources: in the measurement E4 of `tutor` a reading after a line gave "correct" or "not yet" before the answer was written in 94 calls out of 196, and a pause policy from 0.4 s gave 15.6 readings per sheet of synthetic data and 54 on live writing (measurements 3.9 tutor). Pauses in children's writing are short and frequent, around 400 ms, 1.8 of them per letter in grade 3 and 1.42 in grade 5, and the threshold of 2 s is weakly grounded (sources 14.1). A check on a pause gives a false mistake: canvas-api took a line as finished after 6 s without a touch, and its first version showed a false mistake on an unfinished line ([its decisions at 0901af0](https://github.com/mathtrail/canvas-api/blob/0901af0/docs/decisions.md)) | — | — | — |

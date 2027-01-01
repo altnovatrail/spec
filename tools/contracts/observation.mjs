@@ -9,6 +9,8 @@
 // - description, what the file is about; canvas, the task's canvas as the module format writes it;
 //   and items, the task's items, each an item of the module format with the checks of its answer
 //   slots;
+// - language, where it writes the decimal comma: the language of the texts the learner reads the task
+//   in, in which a number read takes a comma or a point;
 // - cases, each with its description, the observations of the two readers in the order of the
 //   pair, or the one of the reading mode single, as JSON with the protobuf names and every field
 //   written, and valid, whether each is a valid observation;
@@ -29,7 +31,7 @@ import * as wkt from "@bufbuild/protobuf/wkt";
 import { parseDocument, LineCounter } from "yaml";
 import { byCodeUnits } from "../shared.mjs";
 import { compileSchemas, readSchema } from "../format-check/schemas.mjs";
-import { VERDICT_KINDS, answerSlotsOf, itemVerdict, readingOf, slotBreaches, slotVerdict, trapOf } from "../format-check/verdicts.mjs";
+import { VERDICT_KINDS, answerSlotsOf, itemVerdict, readingOf, slotBreaches, slotVerdict, trapOf, writesComma } from "../format-check/verdicts.mjs";
 import { isObject } from "./rules.mjs";
 
 export const PACKAGE = "novatrail.observation.v1";
@@ -184,20 +186,21 @@ export function breaches(observation, places, reasons) {
 }
 
 // A reader's answer slot as the join takes it: { reason }, or { value, box, reading }; a value that
-// the kind normalizes to nothing is UNREADABLE_BLANK before any pairing.
-function sideOf(slot, read) {
+// the kind normalizes to nothing is UNREADABLE_BLANK before any pairing. language is that of the texts
+// the learner reads the task in.
+function sideOf(slot, read, language) {
   if (!("value" in read)) return { reason: read.unreadable };
-  const reading = readingOf(slot, read.value);
+  const reading = readingOf(slot, read.value, language);
   return reading.blank ? { reason: BLANK } : { value: read.value, box: read.crop_box, reading };
 }
 
 // The joined observation of two valid ones, answer slot by answer slot: two values that read as the
 // same join into the first, with the first's box or else the second's; two reasons that are the
 // same into that reason; every other pair into UNREADABLE_AMBIGUOUS.
-export function join(first, second, places) {
+export function join(first, second, places, language) {
   return {
     answer_slots: places.map((place, i) => {
-      const [a, b] = [sideOf(place.at, first.answer_slots[i]), sideOf(place.at, second.answer_slots[i])];
+      const [a, b] = [sideOf(place.at, first.answer_slots[i], language), sideOf(place.at, second.answer_slots[i], language)];
       const joined = { answer_slot: first.answer_slots[i].answer_slot };
       if ("value" in a && "value" in b && isDeepStrictEqual(a.reading, b.reading)) {
         joined.value = a.value;
@@ -211,9 +214,9 @@ export function join(first, second, places) {
 // What an answer slot gets on a value, a string or null: { verdict, reason?, trap? } as the module
 // format gives it, or { verdict: null } for a predicate on a value in its notation, whose verdict
 // Starlark gives.
-function verdictOn(slot, value) {
-  const computed = slotVerdict(slot, value);
-  const trap = trapOf(slot, value);
+function verdictOn(slot, value, language) {
+  const computed = slotVerdict(slot, value, language);
+  const trap = trapOf(slot, value, language);
   return computed === null ? { verdict: null } : { ...computed, ...(trap ? { trap } : {}) };
 }
 
@@ -242,9 +245,10 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
   const problems = [];
   const problem = (at, text) => problems.push({ line: lineOf(at), message: text });
   if (!isObject(value)) return { problems: [{ line: 1, message: "a vector is an object: description, canvas, items and cases" }], seen };
-  for (const text of keysOf(value, ["description", "canvas", "items", "cases"])) problem([], text);
+  for (const text of keysOf(value, ["description", "canvas", "items", "cases"], ["language"])) problem([], text);
   if (problems.length) return { problems, seen };
   if (typeof value.description !== "string" || value.description.trim() === "") problem(["description"], "description is a text that says what the vector holds");
+  if (value.language !== undefined && (typeof value.language !== "string" || !writesComma(value.language))) problem(["language"], "language is the tag of a language that writes the decimal comma: no other changes a reading");
   if (!canvas(value.canvas)) problem(["canvas"], `canvas is not a canvas of the module format: ${canvas.errors.map((error) => `${error.instancePath || "it"} ${error.message}`).join("; ")}`);
   if (!Array.isArray(value.items) || value.items.length === 0) problem(["items"], "items lists the task's items, one at least");
   if (!Array.isArray(value.cases) || value.cases.length === 0) problem(["cases"], "cases lists the cases, one at least");
@@ -313,7 +317,7 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
     }
 
     // The joined observation, or the one of a reader alone, as given; none when any is not valid.
-    const joined = !valid.every(Boolean) ? null : alone ? observations[0] : join(observations[0], observations[1], places);
+    const joined = !valid.every(Boolean) ? null : alone ? observations[0] : join(observations[0], observations[1], places, value.language);
     if (one.joined === null) {
       if (joined) here(`${alone ? "the one observation goes to the verdict as it is:" : "the observations join into"} ${show(joined)}, not null`, ["joined"]);
     } else {
@@ -348,9 +352,9 @@ export function checkVector(bytes, { message, reasons, canvas, item }) {
         const place = `${i + 1}.${j + 1}`;
         const read = joinedAt.get(place);
         let expected;
-        if (slot.binding === "choice") expected = verdictOn(slot, tapped.get(place));
+        if (slot.binding === "choice") expected = verdictOn(slot, tapped.get(place), value.language);
         else if (!read) expected = { verdict: "unchecked" };
-        else if ("value" in read) expected = verdictOn(slot, read.value);
+        else if ("value" in read) expected = verdictOn(slot, read.value, value.language);
         else expected = { verdict: "unreadable", reason: REASONS.get(read.unreadable) };
         if (expected.verdict === null) {
           if (!["correct", "not_yet", "unchecked"].includes(mine.verdict) || "reason" in mine || "trap" in mine) here(`${where}: ${show(read.value)} is in the notation of a predicate, which Starlark gives correct, not_yet or unchecked, with no reason and no trap`, atSlot);

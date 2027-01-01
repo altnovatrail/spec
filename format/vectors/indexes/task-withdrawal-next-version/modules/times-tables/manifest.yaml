@@ -1,6 +1,6 @@
 # The next version of the times tables: the two withdrawn tasks are gone, and one of them is back,
 # mended, under a new ID.
-module_format_version: "0.12"
+module_format_version: "0.13"
 id: example/times-tables
 version: "0.3.0"
 title: Times tables

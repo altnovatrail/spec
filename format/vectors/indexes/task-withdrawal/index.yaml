@@ -5,7 +5,7 @@
 # earlier version of the format, whose package the release has not. 0.1.0 is withdrawn whole too, and
 # its task is marked all the same. The task six-by-nine stays, and so do both entries as they were.
 previous:
-  module_format_version: "0.12"
+  module_format_version: "0.13"
   modules:
     example/times-tables:
       "0.1.0":
@@ -15,8 +15,8 @@ previous:
         teaches: [core.multiplication-table]
         withdrawn: answer_leak
       "0.2.0":
-        module_format_version: "0.12"
-        package_digest: sha256:94c7cf56d1494cd49b0457684b79ccb019a7902eb9a2341e9b6e9566ff645c8c
+        module_format_version: "0.13"
+        package_digest: sha256:c232f72e05e0f309dac4ebc865a6cd16b5b2e6368a2bd40814433630d4b643f9
         release: v0.2.0
         teaches: [core.multiplication-table]
         withdrawn_tasks:
@@ -30,7 +30,7 @@ withdrawn_tasks:
       missing-factor: unsuitable_content
       seven-by-eight: wrong_key
 index:
-  module_format_version: "0.12"
+  module_format_version: "0.13"
   modules:
     example/times-tables:
       "0.1.0":
@@ -42,8 +42,8 @@ index:
         withdrawn_tasks:
           seven-by-eight: wrong_key
       "0.2.0":
-        module_format_version: "0.12"
-        package_digest: sha256:94c7cf56d1494cd49b0457684b79ccb019a7902eb9a2341e9b6e9566ff645c8c
+        module_format_version: "0.13"
+        package_digest: sha256:c232f72e05e0f309dac4ebc865a6cd16b5b2e6368a2bd40814433630d4b643f9
         release: v0.2.0
         teaches: [core.multiplication-table]
         withdrawn_tasks:

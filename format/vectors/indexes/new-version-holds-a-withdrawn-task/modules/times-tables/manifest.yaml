@@ -1,5 +1,5 @@
 # The next version of the times tables, which still holds the task with the wrong key.
-module_format_version: "0.12"
+module_format_version: "0.13"
 id: example/times-tables
 version: "0.3.0"
 title: Times tables

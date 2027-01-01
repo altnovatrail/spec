@@ -4330,7 +4330,8 @@ func (x *AnswerSlotVerdict) GetCropBox() *v1.CropBox {
 type SolvedTask struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The key of each answer slot that has one, in the task's order: a slot whose check is a
-	// predicate has none. A key of a choice is its option in the text language of the request.
+	// predicate has none. A key of a choice is its option in the text language of the request, and a
+	// decimal has the comma where that language writes it.
 	Keys []*AnswerSlotKey `protobuf:"bytes,1,rep,name=keys,proto3" json:"keys,omitempty"`
 	// The task's solution, the value of its field `solution` as JSON of the module format, of the
 	// instance when the task is a template, in the text language of the request: empty when the task

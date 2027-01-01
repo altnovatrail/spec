@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/format/0.12/lesson.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/format/0.13/lesson.schema.json",
   "title": "Lesson",
   "description": "A lesson of a module: a sequence that its author made — explanations, worked examples, tasks and walkthroughs over a widget, in order — and the skills of the module that it teaches. The skill graph orders the lessons.",
   "type": "object",
@@ -914,11 +914,22 @@
       "type": "object",
       "properties": {
         "state": {
-          "description": "The state the step expects, by the kind's state schema, compared with the state the widget reports as JSON.",
+          "description": "The state the step expects, by the kind's state schema, compared with the state the widget reports as JSON; where others are right too, the author's own, which the next step goes on from.",
+          "x-open": true
+        },
+        "also_right": {
+          "type": "array",
+          "items": {
+            "description": "A state that is right too, by the kind's state schema."
+          },
+          "minItems": 1,
+          "maxItems": 63,
+          "uniqueItems": true,
+          "description": "The other states that are right in the step, as another weighing that settles the question too: the step is right on any of them as on the state it expects.",
           "x-open": true
         },
         "goal": {
-          "description": "The step's own goal, by the kind's scene schema, where the state it expects meets no goal of its scene or breaks its scene's rule.",
+          "description": "The step's own goal, by the kind's scene schema, where the states that are right in it meet no goal of its scene or break its scene's rule.",
           "x-open": true
         },
         "key": {
@@ -935,7 +946,7 @@
         },
         "otherwise": {
           "$ref": "common.schema.json#/$defs/text",
-          "description": "The words for any other state that is not the one expected.",
+          "description": "The words for any other state that is not right.",
           "x-open": true,
           "x-text": "text"
         }
@@ -952,7 +963,7 @@
           "goal"
         ]
       },
-      "description": "A state of the widget that a step expects."
+      "description": "A state of the widget that a step expects, and the others that are right too."
     },
     "wrong_state": {
       "type": "object",
@@ -969,7 +980,7 @@
         },
         "trap": {
           "type": "boolean",
-          "description": "Whether the mistake is the trap of the step, which the app shows on the step's chip, as a wrong mark's. Never on the state the step expects.",
+          "description": "Whether the mistake is the trap of the step, which the app shows on the step's chip, as a wrong mark's. Never on a state that is right in the step.",
           "x-open": true
         }
       },

@@ -239,3 +239,26 @@ test("a task on a widget: the strings of its scene free a key they show, and a s
   const state = task([{ answer_slots: [{ binding: "widget", check: { kind: "state", predicate: "state == scene" } }] }], { widget: { kind: "cells", scene_schema: 1, scene: {} } });
   assert.deepEqual(written(state), []);
 });
+
+test("in Russian a comma between two runs of digits that nothing joins to more is a decimal's", () => {
+  const form = (text) => leakForm(text, true).join("");
+  for (const [text, want] of [
+    ["1,5", "1.5"], ["−1,5 м", "-1.5 м"], ["12,50%, 3,75.", "12.50%, 3.75."], ["1,5; 2,5, 7", "1.5; 2.5, 7"], ["1,5,", "1.5,"], ["1 000,5", "1 000.5"],
+    ["1,5/2", "1,5/2"], ["2,3 / 4", "2,3 / 4"], ["1,5/", "1.5/"], ["1,5 /x", "1.5 /x"], ["1,5 / м", "1.5 / м"], ["1,5 м/2", "1.5 м/2"], ["3/4,5", "3/4.5"],
+    ["1,2,3", "1,2,3"], ["1,2,3,4", "1,2,3,4"], ["1.5,7", "1.5,7"], ["1,5.7", "1,5.7"], ["1, 5", "1, 5"], [",5 1, 7,", ",5 1, 7,"], ["1,,5", "1,,5"], ["а,б", "а,б"], ["", ""],
+  ]) assert.equal(form(text), want, text);
+  assert.equal(leakForm("1,5").join(""), "1,5");
+});
+
+test("a key is searched for, and freed, by the decimals of the language of the texts", () => {
+  const keyed = (statement) => task([anywhere({ kind: "number", key: "1.5" }), anywhere({ kind: "number", key: "5" })], { statement: [{ text: statement }], leak_phrases: ["ровно 2,5"] });
+  assert.deepEqual(leaksOf("Это 1,5.", keyed("Сколько?"), "ru"), ["1.5"]);
+  assert.deepEqual(leaksOf("Это 1.5.", keyed("Сколько?"), "ru"), ["1.5"]);
+  assert.deepEqual(leaksOf("Это 1, 5.", keyed("Сколько?"), "ru"), ["5"]);
+  assert.deepEqual(leaksOf("This is 1,5.", keyed("How many?"), "en"), ["5"]);
+  assert.deepEqual(leaksOf("Здесь ровно 2.5!", keyed("Сколько?"), "ru"), ["ровно 2,5"]);
+  assert.deepEqual(leaksOf("Это 2,3/2.", keyed("Сколько?"), "ru"), ["1.5"]);
+  assert.deepEqual(leaksOf("Это ровно 2,5,7.", keyed("Сколько?"), "ru"), ["5", "ровно 2,5"], "a phrase is found in a list with no spaces too");
+  assert.deepEqual(needlesOf(keyed("Дано 1,5."), "ru").map((needle) => needle.written), ["5", "ровно 2,5"]);
+  assert.deepEqual(needlesOf(keyed("Given 1,5."), "en").map((needle) => needle.written), ["1.5", "ровно 2,5"]);
+});

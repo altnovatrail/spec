@@ -33,9 +33,17 @@ const trimmed = (text) => withoutEnd(text, " ").replace(/^ +/, "");
 const MAX_LENGTH = 16;
 const INTEGER = /^-?(0|[1-9][0-9]*)$/;
 const DECIMAL = /^-?(0|[1-9][0-9]*)\.[0-9]+$/;
+const COMMA_DECIMAL = /^-?(0|[1-9][0-9]*),[0-9]+$/;
 const FRACTION = /^-?(0|[1-9][0-9]*) ?\/ ?[1-9][0-9]*$/;
 // The one character whose full lowercase mapping is longer than its simple one, U+0130.
 const SIMPLE_LOWER = new Map([["\u0130", "i"]]);
+
+// The languages whose texts write a decimal with a comma, by the primary subtag of their tags.
+const COMMA_LANGUAGES = new Set(["ru"]);
+
+// Whether a language, a BCP 47 tag, writes the decimal comma: no language, as of a part outside a
+// module, writes the point.
+export const writesComma = (language) => COMMA_LANGUAGES.has((language ?? "").split("-")[0].toLowerCase());
 
 const BLANK = { verdict: "unreadable", reason: "blank" };
 const UNCHECKED = { verdict: "unchecked" };
@@ -121,9 +129,11 @@ function withoutUnit(text, units) {
 
 // A text in notation as a rational, { numerator, denominator } with the denominator positive, or
 // null when it is not in the notation that the kind takes: number all three, fraction a simple
-// fraction, predicate an integer.
-export function rationalOf(text, kind) {
+// fraction, predicate an integer. A value read in a language that writes the decimal comma, comma,
+// may write its decimal with either; a key and a trap value are written with the point alone.
+export function rationalOf(text, kind, comma = false) {
   if (text.length > MAX_LENGTH) return null;
+  if (comma && COMMA_DECIMAL.test(text)) return rationalOf(text.replace(",", "."), kind);
   if (INTEGER.test(text)) return kind === "fraction" ? null : { numerator: BigInt(text), denominator: 1n };
   if (DECIMAL.test(text)) {
     if (kind !== "number") return null;
@@ -144,20 +154,22 @@ export const equal = (a, b) => a.numerator * b.denominator === b.numerator * a.d
 export const absolute = (n) => (n < 0n ? -n : n);
 export const gcd = (a, b) => (b === 0n ? a : gcd(b, a % b));
 
-// A value as number, fraction and predicate read it, steps 1 to 7 and the notation of the kind:
-// { number }, or { reason }, blank or notation.
-function numberOf(check, value) {
+// A value as number, fraction and predicate read it, steps 1 to 7 and the notation of the kind, in a
+// language that writes the decimal comma with either sign: { number }, or { reason }, blank or
+// notation.
+function numberOf(check, value, comma = false) {
   const read = readNumber(value, check.kind === "number" ? check.units : []);
   if (read.reason) return read;
-  const number = rationalOf(read.text, check.kind);
+  const number = rationalOf(read.text, check.kind, comma);
   return number ? { number } : { reason: "notation" };
 }
 
 // The verdict of an answer slot on the
 // value read, a string or null — of a state, the JSON value the widget reports: { verdict } or
 // { verdict: "unreadable", reason }. null for a predicate whose value is in notation, and for a
-// state that Starlark can read: Starlark decides it.
-export function slotVerdict(slot, value) {
+// state that Starlark can read: Starlark decides it. language is that of the texts the learner reads
+// the item in.
+export function slotVerdict(slot, value, language) {
   const { check } = slot;
   if (value === null) return BLANK;
   if (check.kind === "state") return readableState(value) ? null : UNCHECKED;
@@ -168,7 +180,7 @@ export function slotVerdict(slot, value) {
     return time === timeOf(check.key) ? CORRECT : NOT_YET;
   }
   if (!["number", "fraction", "predicate"].includes(check.kind)) throw new Error(`format-check computes no verdict of the check kind ${check.kind}`);
-  const { number, reason } = numberOf(check, value);
+  const { number, reason } = numberOf(check, value, writesComma(language));
   if (reason) return reason === "blank" ? BLANK : NOTATION;
   if (check.kind === "predicate") return null;
   if (!equal(number, rationalOf(check.key, check.kind))) return NOT_YET;
@@ -209,13 +221,13 @@ function choiceVerdict(value, { key, notation }, options) {
 
 // What the check of an answer slot compares a value by, as a string, or null when the value is not
 // in its notation: a choice, its normal form; a number or a fraction, its value in lowest terms; a
-// time, its hours and minutes, "h:m".
-export function comparableOf(slot, value) {
+// time, its hours and minutes, "h:m". language is that of a value read, and none of a trap value.
+export function comparableOf(slot, value, language) {
   const { check } = slot;
   if (check.kind === "choice") return choiceForm(value, check.notation);
   if (check.kind === "time") return timeOfValue(value).time ?? null;
   if (check.kind !== "number" && check.kind !== "fraction") return null;
-  const { number } = numberOf(check, value);
+  const { number } = numberOf(check, value, writesComma(language));
   return number ? lowestTerms(number) : null;
 }
 
@@ -232,9 +244,9 @@ function lowestTerms({ numerator, denominator }) {
 // and minutes — and its verdict, null for a predicate, whose verdict Starlark gives. Two values
 // join when they read as the same and are not blank. Kept apart from comparableOf: a value out of
 // notation, normalized, can spell a comparable, as 1/100000000000000 does.
-export function readingOf(slot, value) {
+export function readingOf(slot, value, language) {
   const { check } = slot;
-  const verdict = slotVerdict(slot, value);
+  const verdict = slotVerdict(slot, value, language);
   if (verdict?.reason === "blank") return { blank: true };
   if (check.kind === "choice") {
     const form = choiceForm(value, check.notation);
@@ -242,14 +254,14 @@ export function readingOf(slot, value) {
   }
   if (verdict?.reason === "notation") return { notation: readNumber(value, check.kind === "number" ? check.units : []).text };
   if (check.kind === "time") return { compared: comparableOf(slot, value), verdict: verdict.verdict };
-  return { compared: lowestTerms(numberOf(check, value).number), verdict: verdict?.verdict ?? null };
+  return { compared: lowestTerms(numberOf(check, value, writesComma(language)).number), verdict: verdict?.verdict ?? null };
 }
 
 // The trap that a value read in an answer slot matches: the trap of the trap value that its check
 // compares it equal to, for a value that is not yet right; otherwise null.
-export function trapOf(slot, value) {
-  if (value === null || slotVerdict(slot, value)?.verdict !== "not_yet") return null;
-  const read = comparableOf(slot, value);
+export function trapOf(slot, value, language) {
+  if (value === null || slotVerdict(slot, value, language)?.verdict !== "not_yet") return null;
+  const read = comparableOf(slot, value, language);
   return (slot.check.trap_values ?? []).find((trapValue) => comparableOf(slot, trapValue.value) === read)?.trap ?? null;
 }
 
