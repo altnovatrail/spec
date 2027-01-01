@@ -2392,3 +2392,25 @@ A probe of the drawing before its prompt, outside the repositories: one system p
 
 - **The words.** Every model called the tool once and said what it did in the language of the request, Russian, in the first person: Haiku at `high` in the feminine, the others in the masculine.
 - **Not measured.** One sheet and one request of each step, one run of each, with no eval set: no share of acts gone wrong, and no other kind of act — writing over a line, striking out, erasing — beyond the solution of step 1.
+
+## 6. Tasks and skills, on simulated learners
+
+Trials that decide how a module is laid out, on the learners of `sim`. A trial is no gate of `sim`: its learners and their hidden difficulties are its own.
+
+### 6.1. Several types of task in a topic of grade 6, 2027-01-01
+
+What was asked: does a topic that mixes types of task still let the model judge its skill, how many tasks does that take, and does one type come twice in a row. The package of `olympiad-tasks-5` 9.0.0 was re-cut in memory into other skills and pools; 16 simulated learners of 900 answers each, `engine` v0.1.29, `learner-model` v0.1.27. Each type within a topic has a hidden difficulty of its own, spread 0.5. Each layout was run twice: with learners who grow as they practise, the upper bound, and with learners who do not grow at all, the lower; a cell with two numbers gives them in that order.
+
+| Layout, skills × tasks | Tasks until "mastered": median; 90th percentile | Skills mastered | Of a learner's mastered skills, those marked so because the tasks had run out | One type twice in a row |
+|---|---|---|---|---|
+| 36 × 26, one type | 7; 21–22 | 98% / 34% | 6.6 / 5.9 | — |
+| 72 × 13, one type | 6; 13–14 | 93% / 32% | 10.4 / 14.1 | — |
+| 72 × 20, one type | 6; 17–18 | 94% / 26% | 3.8 / 7.8 | — |
+| 36 × 24, three types, IDs interleaved | 7–8; 19–22 | 97% / 38% | 6.4 / 7.8 | 10–11% |
+| 36 × 24, three types, IDs grouped by type | 7–8; 20–23 | 100% / 40% | 6.8 / 7.6 | 41–43% |
+| 36 × 30, five types, IDs interleaved | 7–8; 19–24 | 96% / 29% | 4.2 / 4.6 | 3–5% |
+| 36 × 30, five types, IDs grouped by type | 7–8; 24 | 97% / 27% | 4.4 / 4.6 | 21–23% |
+
+- Five types hold no worse than three. With IDs interleaved a learner has met 4.56 of the five types, on average, when the skill is marked mastered; a mastered skill of a learner who does not grow still holds 0.83 of a type that is weak.
+- Thirteen tasks a skill are at the edge: of the 23.2 skills a learner who does not grow has mastered, 14.1 were marked so because their tasks had run out.
+- `engine` takes the task of the lowest ID among equally fit ones, which are tasks of one difficulty, so the order of the IDs alone spreads the types. "Interleaved" is by difficulty first and, within one difficulty, the types in turn; a topic whose IDs take the types in turn without regard to difficulty was not run.
