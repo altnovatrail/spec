@@ -154,7 +154,7 @@ Course grade 6 in one epic, across repositories (R166): branch `e67`, clones `.e
 | [ ] | T1341 | `modules`: эталонные задачи 6 класса — по одной на тип | Claude | — | T1338–T1340 |
 | [x] | T1342 | `modules`: пулы 6 класса — темы 1–5 | Claude | — | T1341 |
 | [x] | T1343 | `modules`: пулы 6 класса — темы 6–10 | Claude | — | T1341 |
-| [ ] | T1344 | `modules`: пулы 6 класса — темы 11–15 | Claude | — | T1341 |
+| [x] | T1344 | `modules`: пулы 6 класса — темы 11–15 | Claude | — | T1341 |
 | [ ] | T1345 | `modules`: пулы 6 класса — темы 16–20 | Claude | — | T1341 |
 | [ ] | T1346 | `modules`: пулы 6 класса — темы 21–25 | Claude | — | T1341 |
 | [ ] | T1347 | `modules`: пулы 6 класса — темы 26–30 | Claude | — | T1341 |
@@ -244,10 +244,6 @@ Course grade 6 in one epic, across repositories (R166): branch `e67`, clones `.e
 - **Не вышло:** задача после шести правок — `drop` и новая; тип без эталона заменяется из запаса, остальные темы идут дальше.
 - **Как проверить:** ворота зелёные у всех; отчёт попыток; `just xrepo test modules`.
 - **Разделы:** T1336; T1202 — образец.
-
-#### T1344. `modules`: пулы 6 класса — темы 11–15
-
-Как T1342: темы `isosceles`, `right-triangle`, `area`, `area-ratios`, `circles`.
 
 #### T1345. `modules`: пулы 6 класса — темы 16–20
 
