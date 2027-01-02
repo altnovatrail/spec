@@ -1,0 +1,13 @@
+# English writes the decimal point, named or not: 1,5 is no number there.
+language: en
+item:
+  answer_slots:
+    - binding: anywhere
+      check: {kind: number, key: "1.5"}
+readings:
+  - answer_slots:
+      - {value: "1.5", verdict: correct}
+    verdict: correct
+  - answer_slots:
+      - {value: "1,5", verdict: unreadable, reason: notation}
+    verdict: unreadable

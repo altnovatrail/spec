@@ -1,0 +1,31 @@
+id: one-more-weighing
+title: Lighter or heavier?
+segments:
+  - interactive:
+      kind: balance
+      scene_schema: 1
+      scenes:
+        lower:
+          scene:
+            alike: {look: {picture: ring}, letters: [A, B, C, D], odd: unknown, log: 2, made: [{left: [1, 2], right: [3, 4], tilt: left}]}
+            goal: {kind: true}
+      walkthrough:
+        steps:
+          - stage: key
+            role: try
+            statement:
+              - text: "Of 4 rings that look alike, the odd one is lighter or heavier. The left pan, A and B, went down. Which weighing tells lighter from heavier?"
+            instruction: "Weigh two rings of one pan against each other."
+            lines: ["Two rings lay on the lower pan, and two on the higher one. What would each pair say?"]
+            view: {scene: lower, moves: []}
+            state:
+              state: {left: [1], right: [2], weighed: true, log: [{left: [1, 2], right: [3, 4], tilt: left}, {left: [1], right: [2], tilt: level}]}
+              also_right:
+                - {left: [2], right: [1], weighed: true, log: [{left: [1, 2], right: [3, 4], tilt: left}, {left: [2], right: [1], tilt: level}]}
+                - {left: [3], right: [4], weighed: true, log: [{left: [1, 2], right: [3, 4], tilt: left}, {left: [3], right: [4], tilt: level}]}
+                - {left: [4], right: [3], weighed: true, log: [{left: [1, 2], right: [3, 4], tilt: left}, {left: [4], right: [3], tilt: level}]}
+              wrong:
+                - {state: {left: [1], right: [3], weighed: true, log: [{left: [1, 2], right: [3, 4], tilt: left}, {left: [1], right: [3], tilt: left}]}, text: "A went down against C already. What is new?", trap: true}
+                - {state: {left: [1], right: [2], weighed: false, log: [{left: [1, 2], right: [3, 4], tilt: left}]}, text: They lie on the pans. Now weigh.}
+              otherwise: Take both rings of one pan, one on each side.
+            praise: Now you can tell it.

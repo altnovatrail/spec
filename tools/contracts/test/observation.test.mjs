@@ -140,6 +140,8 @@ test("a vector is UTF-8 JSON with no key twice and no lone surrogate", () => {
 test("the keys of a vector, its description, canvas, items and cases", () => {
   expectOnly(vector((v) => { v.notes = ""; delete v.cases; }), /^notes: no such key$/, /^cases is missing$/);
   expectOnly(vector((v) => { v.description = " "; }), /^description is a text/);
+  for (const language of ["en", 7, null]) expectOnly(vector((v) => { v.language = language; }), /^language is the tag of a language that writes the decimal comma/);
+  assert.deepEqual(problemsOf(vector((v) => { v.language = "ru-RU"; })), []);
   expectOnly(vector((v) => { v.canvas = { kind: "board" }; }), /^canvas is not a canvas of the module format/);
   expectOnly(vector((v) => { v.items = []; v.cases = []; }), /^items lists the task's items/, /^cases lists the cases/);
 });
@@ -223,6 +225,21 @@ test("two observations join answer slot by answer slot", () => {
   assert.deepEqual(joined(value(1, 1, "=", box(3, 3, 4, 4)), reason(1, 1, "BLANK")), reason(1, 1, "BLANK"));
   assert.deepEqual(joined(reason(1, 1, "ILLEGIBLE"), reason(1, 1, "BLANK")), reason(1, 1, "AMBIGUOUS"));
   assert.deepEqual(joined(value(1, 1, "7"), reason(1, 1, "BLANK")), reason(1, 1, "AMBIGUOUS"));
+});
+
+test("in a language that writes the decimal comma a value with it joins one with the point, and is judged", () => {
+  const places = [{ item: 1, slot: 1, at: { binding: "anywhere", check: { kind: "number", key: "1.5" } } }];
+  const joined = (language) => join(observation(value(1, 1, "1,5")), observation(value(1, 1, "1.5")), places, language).answer_slots[0];
+  assert.deepEqual(joined("ru"), value(1, 1, "1,5"));
+  assert.deepEqual(joined(undefined), reason(1, 1, "AMBIGUOUS"));
+  const made = (language) => vector((v) => {
+    const read = observation(value(1, 1, "1,5"));
+    if (language) v.language = language;
+    v.items[0].answer_slots[0].check.key = "1.5";
+    Object.assign(v.cases[0], { observations: [read, read], joined: read });
+  });
+  assert.deepEqual(problemsOf(made("ru")), []);
+  expectOnly(made(), /^case 1: answer slot 1\.1 gets \{"verdict":"unreadable","reason":"notation"\}/);
 });
 
 test("a case joins as the text joins, or has no joined observation when one is not valid", () => {

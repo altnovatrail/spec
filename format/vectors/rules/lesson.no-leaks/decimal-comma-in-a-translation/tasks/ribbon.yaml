@@ -1,0 +1,17 @@
+# A ribbon cut into equal pieces, whose answer is no whole number.
+id: ribbon
+statement:
+  - text: A ribbon of 6 metres is cut into 4 equal pieces. How many metres long is a piece?
+canvas:
+  kind: handwriting_sheet
+items:
+  - answer_slots:
+      - binding: anywhere
+        check: {kind: number, key: "1.5"}
+    simpler_case: Cut a shorter ribbon first.
+solution:
+  - text: "6 ÷ 4 = 1.5."
+skills:
+  primary: [decimals]
+band: grade-6
+difficulty: 1

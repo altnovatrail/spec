@@ -2,7 +2,7 @@
 # and with one of them mended under a new ID, seven-eights: its entry withdraws no task. The entries
 # of 0.1.0 and 0.2.0 keep their withdrawn tasks, though the release passes no withdrawals.
 previous:
-  module_format_version: "0.12"
+  module_format_version: "0.13"
   modules:
     example/times-tables:
       "0.1.0":
@@ -13,8 +13,8 @@ previous:
         withdrawn_tasks:
           seven-by-eight: wrong_key
       "0.2.0":
-        module_format_version: "0.12"
-        package_digest: sha256:94c7cf56d1494cd49b0457684b79ccb019a7902eb9a2341e9b6e9566ff645c8c
+        module_format_version: "0.13"
+        package_digest: sha256:c232f72e05e0f309dac4ebc865a6cd16b5b2e6368a2bd40814433630d4b643f9
         release: v0.2.0
         teaches: [core.multiplication-table]
         withdrawn_tasks:
@@ -22,7 +22,7 @@ previous:
           seven-by-eight: wrong_key
 release: v0.4.0
 index:
-  module_format_version: "0.12"
+  module_format_version: "0.13"
   modules:
     example/times-tables:
       "0.1.0":
@@ -33,15 +33,15 @@ index:
         withdrawn_tasks:
           seven-by-eight: wrong_key
       "0.2.0":
-        module_format_version: "0.12"
-        package_digest: sha256:94c7cf56d1494cd49b0457684b79ccb019a7902eb9a2341e9b6e9566ff645c8c
+        module_format_version: "0.13"
+        package_digest: sha256:c232f72e05e0f309dac4ebc865a6cd16b5b2e6368a2bd40814433630d4b643f9
         release: v0.2.0
         teaches: [core.multiplication-table]
         withdrawn_tasks:
           missing-factor: unsuitable_content
           seven-by-eight: wrong_key
       "0.3.0":
-        module_format_version: "0.12"
-        package_digest: sha256:4c193e036d6f22accb08a711fb786cefd073053e19a9952c544ece3456ecaadb
+        module_format_version: "0.13"
+        package_digest: sha256:51ef42a54234d14c63ae422e54e2ce0527602466ba38f1820dc7f5ae0cb9d79f
         release: v0.4.0
         teaches: [core.multiplication-table]

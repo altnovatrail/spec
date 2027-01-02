@@ -2,7 +2,7 @@
 // the test vectors of the leak check and checks task.no-leaks and lesson.no-leaks. The
 // scans are loops over the characters: a regular expression over a text of any length could backtrack.
 
-import { VERDICT_KINDS, absolute, answerSlotsOf, equal, lowercase, normalized, rationalOf, scriptsReplaced, timeOf } from "./verdicts.mjs";
+import { VERDICT_KINDS, absolute, answerSlotsOf, equal, lowercase, normalized, rationalOf, scriptsReplaced, timeOf, writesComma } from "./verdicts.mjs";
 
 // A character of a word: a letter, a mark or a number, the general categories L, M and N.
 const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
@@ -12,10 +12,44 @@ const isDigit = (char) => char !== undefined && char >= "0" && char <= "9";
 const KEYED_KINDS = new Set(VERDICT_KINDS.filter((kind) => kind !== "predicate" && kind !== "state"));
 
 // The normal form of a text, of a key of a choice and of a leak phrase: script digits replaced, NFKC,
-// the dashes and slashes, the white space, and each character to its simple lowercase mapping. An
-// array of characters, so that a character outside the Basic Multilingual Plane is one.
-export function leakForm(text) {
-  return [...lowercase(normalized(scriptsReplaced(text)))];
+// the dashes and slashes, the white space, and each character to its simple lowercase mapping; and in
+// a language that writes the decimal comma, comma, each comma of a decimal to a point. An array of
+// characters, so that a character outside the Basic Multilingual Plane is one.
+export function leakForm(text, comma = false) {
+  const chars = [...lowercase(normalized(scriptsReplaced(text)))];
+  return comma ? pointsForCommas(chars) : chars;
+}
+
+// The characters with a point for each comma that writes a decimal: between two runs of digits that
+// no other comma or point joins to more digits, the second no numerator of a simple fraction. So 1,5
+// is 1.5, and 1,2,3 and 2,3/4, lists with no spaces, and 1, 5 stay as they are.
+function pointsForCommas(chars) {
+  const joins = (at) => (chars[at] === "," || chars[at] === ".") && isDigit(chars[at - 1]) && isDigit(chars[at + 1]);
+  const pointed = [...chars];
+  let start = 0;
+  while (start < chars.length) {
+    if (!isDigit(chars[start])) {
+      start++;
+      continue;
+    }
+    const comma = digitsEnd(chars, start);
+    let end = comma;
+    let joined = 0;
+    while (joins(end)) {
+      joined++;
+      end = digitsEnd(chars, end + 1);
+    }
+    if (joined === 1 && chars[comma] === "," && !isNumerator(chars, end)) pointed[comma] = ".";
+    start = end;
+  }
+  return pointed;
+}
+
+// Whether the digits that end at a place are followed by a "/" and digits, with an optional space on
+// either side of the "/".
+function isNumerator(chars, end) {
+  const slash = chars[end] === " " ? end + 1 : end;
+  return chars[slash] === "/" && isDigit(chars[chars[slash + 1] === " " ? slash + 2 : slash + 1]);
 }
 
 function digitsEnd(chars, at) {
@@ -118,24 +152,24 @@ export function holdsForm(chars, form) {
   return false;
 }
 
-// A text in its normal form, with its numbers, which every key of a number searches, and its times,
-// which every key of a time searches.
-function searched(text) {
-  const chars = leakForm(text);
-  return { chars, numbers: numbersIn(chars), times: timesIn(chars) };
+// A text in its normal form, and in its plain one, where every comma stays, with its numbers, which
+// every key of a number searches, and its times, which every key of a time searches.
+function searched(text, comma) {
+  const chars = leakForm(text, comma);
+  return { chars, plain: comma ? leakForm(text) : chars, numbers: numbersIn(chars), times: timesIn(chars) };
 }
 
 // A needle, normalized once: a key of a number or a fraction by its magnitude, a key of a time by its
-// hours and minutes, and a key of a choice or a leak phrase by its normal form. written is how the
-// task writes it.
-function needleOf(written, kind) {
+// hours and minutes, and a key of a choice or a leak phrase by its normal form and its plain one.
+// written is how the task writes it.
+function needleOf(written, kind, comma) {
   if (kind === "number" || kind === "fraction") return { written, magnitude: magnitudeOf(rationalOf(written, kind)) };
   if (kind === "time") return { written, time: timeOf(written) };
-  return { written, form: leakForm(written) };
+  return { written, form: leakForm(written, comma), plain: leakForm(written) };
 }
 
 function holds(text, needle) {
-  if (needle.form) return holdsForm(text.chars, needle.form);
+  if (needle.form) return holdsForm(text.chars, needle.form) || holdsForm(text.plain, needle.plain);
   if (needle.time) return text.times.includes(needle.time);
   return text.numbers.some((number) => equal(magnitudeOf(number), needle.magnitude));
 }
@@ -163,28 +197,30 @@ const isSearchable = (check) => {
 
 // What the leak check searches a text for: the key of every check of a number, a
 // fraction, a choice or a time that the texts of its own item do not show, and every leak phrase.
-export function needlesOf(task) {
+// language is that of the task's texts.
+export function needlesOf(task, language) {
+  const comma = writesComma(language);
   const needles = [];
   for (const item of task.items ?? []) {
-    const own = ownTextsOf(task, item).map(searched);
+    const own = ownTextsOf(task, item).map((text) => searched(text, comma));
     for (const { check } of answerSlotsOf(item)) {
       if (!KEYED_KINDS.has(check.kind) || !isSearchable(check)) continue;
-      const needle = needleOf(check.key, check.kind);
+      const needle = needleOf(check.key, check.kind, comma);
       if (!own.some((text) => holds(text, needle))) needles.push(needle);
     }
   }
-  for (const phrase of task.leak_phrases ?? []) needles.push(needleOf(phrase, "phrase"));
+  for (const phrase of task.leak_phrases ?? []) needles.push(needleOf(phrase, "phrase", comma));
   return needles;
 }
 
-// The keys and leak phrases among the needles that the leak check finds in a text, as the task
-// writes them, each once.
-export function leaksIn(text, needles) {
-  const target = searched(text);
+// The keys and leak phrases among the needles that the leak check finds in a text of a language, as
+// the task writes them, each once.
+export function leaksIn(text, needles, language) {
+  const target = searched(text, writesComma(language));
   return [...new Set(needles.filter((needle) => holds(target, needle)).map((needle) => needle.written))];
 }
 
-export const leaksOf = (text, task) => leaksIn(text, needlesOf(task));
+export const leaksOf = (text, task, language) => leaksIn(text, needlesOf(task, language), language);
 
 const trapValuesOf = (task) => (task.items ?? []).flatMap((item) => answerSlotsOf(item).flatMap((slot) => slot.check.trap_values ?? []));
 
@@ -234,10 +270,11 @@ const adultTexts = (card) =>
   card ? [card.idea, card.drawing?.text, card.drawing?.picture?.alt, ...(card.ask ?? []), ...(card.mistakes ?? []).flatMap((entry) => [entry.mistake, entry.say]), ...(card.avoid ?? []), card.game, card.praise].filter(isText) : [];
 
 // Whether a task breaks task.no-leaks: a text that it shows before it is solved holds a key or a leak
-// phrase of it. instance is true of an instance of a template.
+// phrase of it. parts names the language of the texts beside the module's other parts. instance is
+// true of an instance of a template.
 export function leaksBefore(task, parts, instance = false) {
-  const needles = needlesOf(task);
-  return textsShownBefore(task, parts, instance).some((text) => leaksIn(text, needles).length > 0);
+  const needles = needlesOf(task, parts?.language);
+  return textsShownBefore(task, parts, instance).some((text) => leaksIn(text, needles, parts?.language).length > 0);
 }
 
 // The texts of a lesson, which lesson.no-leaks searches: its title; the paragraphs, the
@@ -288,14 +325,15 @@ const stringsOf = (value) => (typeof value === "string" ? [value] : Array.isArra
 // that it names, but a number of a step's own key in that step's texts. tasks maps the local ID of
 // each task of the module to the tasks that it is: the task itself, or the instances of a template;
 // a task that the module does not hold is lesson.known-tasks', not this rule's. catalogs holds the
-// module's techniques and classes, whose texts of the lesson's own are searched too. Each text is
-// normalized once.
+// module's techniques and classes, whose texts of the lesson's own are searched too, and names the
+// language of the texts. Each text is normalized once.
 export function lessonLeaks(lesson, tasks, catalogs = {}) {
-  const texts = textsBesideSteps(lesson, catalogs).map(searched);
-  const steps = walkthroughSteps(lesson).map((step) => ({ texts: step.texts.map(searched), own: step.own }));
+  const inLanguage = (text) => searched(text, writesComma(catalogs.language));
+  const texts = textsBesideSteps(lesson, catalogs).map(inLanguage);
+  const steps = walkthroughSteps(lesson).map((step) => ({ texts: step.texts.map(inLanguage), own: step.own }));
   // A number of a step's own key is no task's key in that step's texts.
   const ownKey = (needle, own) => needle.magnitude !== undefined && own.some((key) => equal(key, needle.magnitude));
   const inSteps = (needle) => steps.some((step) => !ownKey(needle, step.own) && step.texts.some((text) => holds(text, needle)));
   const named = new Set((lesson.segments ?? []).map((segment) => segment.task).filter((id) => tasks.has(id)));
-  return [...named].some((id) => tasks.get(id).some((task) => needlesOf(task).some((needle) => texts.some((text) => holds(text, needle)) || inSteps(needle))));
+  return [...named].some((id) => tasks.get(id).some((task) => needlesOf(task, catalogs.language).some((needle) => texts.some((text) => holds(text, needle)) || inSteps(needle))));
 }

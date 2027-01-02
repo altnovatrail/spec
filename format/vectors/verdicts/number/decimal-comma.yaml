@@ -1,0 +1,64 @@
+# A number read in Russian, a language that writes the decimal comma: 1,5 and 1.5 are one number,
+# the key 1.5, and a trap value, written with the point as the key is, matches either. A comma with a
+# space after it, a second comma, digits missing on a side of it and digits grouped by a space are no
+# number.
+language: ru
+item:
+  answer_slots:
+    - binding: anywhere
+      check:
+        kind: number
+        key: "1.5"
+        units: [м, метра]
+        trap_values:
+          - {value: "0.15", trap: point-moved}
+          - {value: "-1.5", trap: below-zero}
+readings:
+  - answer_slots:
+      - {value: "1,5", verdict: correct}
+    verdict: correct
+  - answer_slots:
+      - {value: "1.5", verdict: correct}
+    verdict: correct
+  - answer_slots:
+      - {value: "= 1,50 м.", verdict: correct}
+    verdict: correct
+  - answer_slots:
+      - {value: "1，5", verdict: correct}
+    verdict: correct
+  - answer_slots:
+      - {value: "3/2", verdict: correct}
+    verdict: correct
+  - answer_slots:
+      - {value: "0,15", verdict: not_yet, trap: point-moved}
+    verdict: not_yet
+  - answer_slots:
+      - {value: "−1,5", verdict: not_yet, trap: below-zero}
+    verdict: not_yet
+  - answer_slots:
+      - {value: "15", verdict: not_yet}
+    verdict: not_yet
+  - answer_slots:
+      - {value: "1,500", verdict: correct}
+    verdict: correct
+  - answer_slots:
+      - {value: "1, 5", verdict: unreadable, reason: notation}
+    verdict: unreadable
+  - answer_slots:
+      - {value: "1,5,0", verdict: unreadable, reason: notation}
+    verdict: unreadable
+  - answer_slots:
+      - {value: "1,5.0", verdict: unreadable, reason: notation}
+    verdict: unreadable
+  - answer_slots:
+      - {value: ",5", verdict: unreadable, reason: notation}
+    verdict: unreadable
+  - answer_slots:
+      - {value: "1,", verdict: unreadable, reason: notation}
+    verdict: unreadable
+  - answer_slots:
+      - {value: "01,5", verdict: unreadable, reason: notation}
+    verdict: unreadable
+  - answer_slots:
+      - {value: "1 000,5", verdict: unreadable, reason: notation}
+    verdict: unreadable

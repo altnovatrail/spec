@@ -1,12 +1,12 @@
 # The task seven-by-eight was withdrawn for a leak of its answer, and a release withdraws it again for
 # a wrong key: a withdrawal keeps its reason.
 previous:
-  module_format_version: "0.12"
+  module_format_version: "0.13"
   modules:
     example/times-tables:
       "0.2.0":
-        module_format_version: "0.12"
-        package_digest: sha256:94c7cf56d1494cd49b0457684b79ccb019a7902eb9a2341e9b6e9566ff645c8c
+        module_format_version: "0.13"
+        package_digest: sha256:c232f72e05e0f309dac4ebc865a6cd16b5b2e6368a2bd40814433630d4b643f9
         release: v0.2.0
         teaches: [core.multiplication-table]
         withdrawn_tasks:

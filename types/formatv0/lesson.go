@@ -455,20 +455,24 @@ type LaidMark struct {
 
 // ExpectedState is the type of lesson.schema.json#/$defs/expected_state.
 //
-// A state of the widget that a step expects.
+// A state of the widget that a step expects, and the others that are right too.
 type ExpectedState struct {
 	// The state the step expects, by the kind's state schema, compared with the state the widget
-	// reports as JSON.
+	// reports as JSON; where others are right too, the author's own, which the next step goes on
+	// from.
 	State json.RawMessage `json:"state"`
-	// The step's own goal, by the kind's scene schema, where the state it expects meets no goal of
-	// its scene or breaks its scene's rule.
+	// The other states that are right in the step, as another weighing that settles the question
+	// too: the step is right on any of them as on the state it expects.
+	AlsoRight []json.RawMessage `json:"also_right,omitzero"`
+	// The step's own goal, by the kind's scene schema, where the states that are right in it meet
+	// no goal of its scene or break its scene's rule.
 	Goal *json.RawMessage `json:"goal,omitzero"`
 	// The key of the step's goal, in the form the kind's scene schema declares, as a scene's.
 	Key *json.RawMessage `json:"key,omitzero"`
 	// The words for a wrong state, in order: the first equal to the state reported gives the step's
 	// words.
 	Wrong []WrongState `json:"wrong,omitzero"`
-	// The words for any other state that is not the one expected.
+	// The words for any other state that is not right.
 	Otherwise Text `json:"otherwise"`
 }
 
@@ -481,7 +485,7 @@ type WrongState struct {
 	// What the buddy says on it.
 	Text Text `json:"text"`
 	// Whether the mistake is the trap of the step, which the app shows on the step's chip, as a
-	// wrong mark's. Never on the state the step expects.
+	// wrong mark's. Never on a state that is right in the step.
 	Trap *bool `json:"trap,omitzero"`
 }
 

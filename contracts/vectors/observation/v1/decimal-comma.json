@@ -1,0 +1,50 @@
+{
+  "description": "Zones of a task in Russian, a language that writes the decimal comma: a decimal read with the comma is the one read with the point, in the joining and in the verdict, while the key and the trap value stand with the point.",
+  "language": "ru",
+  "canvas": {"kind": "handwriting_sheet"},
+  "items": [
+    {"text": "3 : 2 = ?", "answer_slots": [{"binding": "zone", "zone": {"left": 60, "top": 60, "width": 400, "height": 100}, "check": {"kind": "number", "key": "1.5", "units": ["м"], "trap_values": [{"value": "0.5", "trap": "subtracted-from-the-first"}]}}]},
+    {"text": "Какая часть закрашена? ?", "answer_slots": [{"binding": "zone", "zone": {"left": 540, "top": 60, "width": 400, "height": 100}, "check": {"kind": "fraction", "key": "1/2"}}]}
+  ],
+  "cases": [
+    {
+      "description": "One reader writes the decimal with the comma and the other with the point: one number, joined as the first reader writes it.",
+      "observations": [
+        {"answer_slots": [{"answer_slot": {"item": 1, "slot": 1}, "value": "1,5"}, {"answer_slot": {"item": 2, "slot": 1}, "value": "1/2"}]},
+        {"answer_slots": [{"answer_slot": {"item": 1, "slot": 1}, "value": "1.50 м"}, {"answer_slot": {"item": 2, "slot": 1}, "value": "1/2"}]}
+      ],
+      "valid": [true, true],
+      "joined": {"answer_slots": [{"answer_slot": {"item": 1, "slot": 1}, "value": "1,5"}, {"answer_slot": {"item": 2, "slot": 1}, "value": "1/2"}]},
+      "verdicts": [
+        {"answer_slots": [{"verdict": "correct"}], "verdict": "correct"},
+        {"answer_slots": [{"verdict": "correct"}], "verdict": "correct"}
+      ]
+    },
+    {
+      "description": "A wrong decimal with the comma shows the trap of its value with the point; a fraction takes no decimal, with the comma or with the point, and the two are not the same text, so they do not join.",
+      "observations": [
+        {"answer_slots": [{"answer_slot": {"item": 1, "slot": 1}, "value": "0,5"}, {"answer_slot": {"item": 2, "slot": 1}, "value": "0,5"}]},
+        {"answer_slots": [{"answer_slot": {"item": 1, "slot": 1}, "value": "0.5"}, {"answer_slot": {"item": 2, "slot": 1}, "value": "0.5"}]}
+      ],
+      "valid": [true, true],
+      "joined": {"answer_slots": [{"answer_slot": {"item": 1, "slot": 1}, "value": "0,5"}, {"answer_slot": {"item": 2, "slot": 1}, "unreadable": "UNREADABLE_AMBIGUOUS"}]},
+      "verdicts": [
+        {"answer_slots": [{"verdict": "not_yet", "trap": "subtracted-from-the-first"}], "verdict": "not_yet"},
+        {"answer_slots": [{"verdict": "unreadable", "reason": "ambiguous"}], "verdict": "unreadable"}
+      ]
+    },
+    {
+      "description": "A comma with a space after it writes two numbers, in no notation: the same text from both readers joins, and is unreadable.",
+      "observations": [
+        {"answer_slots": [{"answer_slot": {"item": 1, "slot": 1}, "value": "1, 5"}, {"answer_slot": {"item": 2, "slot": 1}, "value": "1/2"}]},
+        {"answer_slots": [{"answer_slot": {"item": 1, "slot": 1}, "value": "1, 5"}, {"answer_slot": {"item": 2, "slot": 1}, "value": "1/2"}]}
+      ],
+      "valid": [true, true],
+      "joined": {"answer_slots": [{"answer_slot": {"item": 1, "slot": 1}, "value": "1, 5"}, {"answer_slot": {"item": 2, "slot": 1}, "value": "1/2"}]},
+      "verdicts": [
+        {"answer_slots": [{"verdict": "unreadable", "reason": "notation"}], "verdict": "unreadable"},
+        {"answer_slots": [{"verdict": "correct"}], "verdict": "correct"}
+      ]
+    }
+  ]
+}

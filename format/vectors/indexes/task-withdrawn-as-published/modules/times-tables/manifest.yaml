@@ -1,5 +1,5 @@
 # The times tables as published, one of whose tasks has a wrong key.
-module_format_version: "0.12"
+module_format_version: "0.13"
 id: example/times-tables
 version: "0.2.0"
 title: Times tables

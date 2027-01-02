@@ -1756,11 +1756,16 @@ test("the steps of an interactive segment name its scenes, their places once eac
   const state = (wrong) => step({ state: { state: { chosen: ["B"], seen: true }, wrong, otherwise: "Look again." } });
   assert.deepEqual(breaches(lessonOf([state([{ state: { chosen: ["A"], seen: true }, text: "A?", trap: true }, { state: { seen: true, chosen: ["B"] }, text: "B." }])])), {}, "a trap on a wrong state, and words with no trap on the state expected");
   assert.deepEqual(breaches(lessonOf([state([{ state: { chosen: ["A"], seen: true }, text: "A?", trap: true }, { state: { seen: true, chosen: ["B"] }, text: "B.", trap: true }])])), {
-    "lesson.trap-wrong": "#/segments/1/interactive/walkthrough/steps/0/state/wrong/1: the state the step expects is marked a trap, and a trap marks a mistake",
+    "lesson.trap-wrong": "#/segments/1/interactive/walkthrough/steps/0/state/wrong/1: a state that is right in the step is marked a trap, and a trap marks a mistake",
   }, "the state expected, its keys in another order, as a trap");
   assert.deepEqual(breaches(lessonOf([step({ state: { state: { count: 0 }, wrong: [{ state: { count: -0 }, text: "Zero.", trap: true }], otherwise: "Count." } })])), {
-    "lesson.trap-wrong": "#/segments/1/interactive/walkthrough/steps/0/state/wrong/0: the state the step expects is marked a trap, and a trap marks a mistake",
+    "lesson.trap-wrong": "#/segments/1/interactive/walkthrough/steps/0/state/wrong/0: a state that is right in the step is marked a trap, and a trap marks a mistake",
   }, "-0 is 0 as JSON");
+  const several = (entry) => step({ state: { state: { chosen: ["B"] }, also_right: [{ chosen: ["C"] }, { chosen: ["D"] }], wrong: [entry], otherwise: "Look again." } });
+  assert.deepEqual(breaches(lessonOf([several({ state: { chosen: ["D"] }, text: "D.", trap: true })])), {
+    "lesson.trap-wrong": "#/segments/1/interactive/walkthrough/steps/0/state/wrong/0: a state that is right in the step is marked a trap, and a trap marks a mistake",
+  }, "another right state as a trap");
+  assert.deepEqual(breaches(lessonOf([several({ state: { chosen: ["A"] }, text: "A?", trap: true })])), {}, "a trap on a state that is none of the right ones");
 });
 
 // task.scene-vectors, which spans a task and its scene vectors: a trial schema of scene vectors, a

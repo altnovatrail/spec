@@ -2367,7 +2367,8 @@ export declare const AnswerSlotVerdictSchema: GenMessage<AnswerSlotVerdict>;
 export declare type SolvedTask = Message<"novatrail.api.v1.SolvedTask"> & {
   /**
    * The key of each answer slot that has one, in the task's order: a slot whose check is a
-   * predicate has none. A key of a choice is its option in the text language of the request.
+   * predicate has none. A key of a choice is its option in the text language of the request, and a
+   * decimal has the comma where that language writes it.
    *
    * @generated from field: repeated novatrail.api.v1.AnswerSlotKey keys = 1;
    */

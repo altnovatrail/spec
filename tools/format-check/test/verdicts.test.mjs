@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkVerdictVector } from "../cases.mjs";
-import { answerSlotsOf, choiceForm, comparableOf, isWord, itemVerdict, lowercase, normalized, rationalOf, readNumber, readingOf, scriptsReplaced, slotBreaches, slotVerdict, timeOf, trapOf } from "../verdicts.mjs";
+import { answerSlotsOf, choiceForm, comparableOf, isWord, itemVerdict, lowercase, normalized, rationalOf, readNumber, readingOf, scriptsReplaced, slotBreaches, slotVerdict, timeOf, trapOf, writesComma } from "../verdicts.mjs";
 
 const slot = (check, options) => (options ? { binding: "choice", options, check } : { binding: "anywhere", check });
 const verdictOf = (check, value, options) => slotVerdict(slot(check, options), value);
@@ -359,4 +359,24 @@ test("a vector of another kind holds no scene, and reads strings or null", () =>
   const messages = (lines) => checkVerdictVector(bytes(lines), { kind: "number", validate: () => true }).map((problem) => problem.message);
   assert.match(messages([...item, "scene: {goal: 7}", "readings:", "  - answer_slots:", '      - {value: "7", verdict: correct}', "    verdict: correct"])[0], /holds no scene/);
   assert.match(messages([...item, "readings:", "  - answer_slots:", "      - {value: 7, verdict: correct}", "    verdict: correct"])[0], /7 is no value read: a value of number is a string or null$/);
+});
+
+test("Russian alone writes the decimal comma, by the primary subtag of the tag", () => {
+  for (const language of ["ru", "ru-RU", "RU"]) assert.equal(writesComma(language), true, language);
+  for (const language of [undefined, "", "en", "en-RU", "uk", "rue"]) assert.equal(writesComma(language), false, String(language));
+});
+
+test("a number read in Russian takes a decimal with a comma or a point, and its key and trap values the point", () => {
+  const number = slot({ kind: "number", key: "1.5", units: ["м"], trap_values: [{ value: "2.5", trap: "one-more" }] });
+  for (const value of ["1,5", "1.5", "1,50 м", "3/2", "= 1,5."]) assert.deepEqual(slotVerdict(number, value, "ru"), CORRECT, value);
+  for (const value of ["2,5", "−1,5", "1,000"]) assert.deepEqual(slotVerdict(number, value, "ru"), NOT_YET, value);
+  for (const value of ["1, 5", "1,5,0", ",5", "1,", "01,5", "1 000,5"]) assert.deepEqual(slotVerdict(number, value, "ru"), NOTATION, value);
+  for (const language of ["en", undefined]) assert.deepEqual(slotVerdict(number, "1,5", language), NOTATION);
+  assert.deepEqual(slotVerdict(slot({ kind: "fraction", key: "3/2" }), "1,5", "ru"), NOTATION);
+  assert.deepEqual(slotVerdict(slot({ kind: "predicate", predicate: "value > 0" }), "1,0", "ru"), NOTATION);
+  assert.equal(trapOf(number, "2,5", "ru"), "one-more");
+  assert.equal(trapOf(number, "2,5"), null);
+  assert.equal(comparableOf(number, "1,5", "ru"), comparableOf(number, "1.5"));
+  assert.deepEqual(readingOf(number, "1,5", "ru"), readingOf(number, "1.5", "ru"));
+  assert.deepEqual(readingOf(number, "1,5"), { notation: "1,5" });
 });

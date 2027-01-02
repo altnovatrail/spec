@@ -1,0 +1,14 @@
+# A predicate takes an integer alone: a decimal is out of its notation with the comma of Russian as
+# with the point.
+language: ru
+item:
+  answer_slots:
+    - binding: anywhere
+      check: {kind: predicate, predicate: "value % 2 == 0"}
+readings:
+  - answer_slots:
+      - {value: "12,0", verdict: unreadable, reason: notation}
+    verdict: unreadable
+  - answer_slots:
+      - {value: "12.0", verdict: unreadable, reason: notation}
+    verdict: unreadable
