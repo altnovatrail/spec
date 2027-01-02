@@ -324,7 +324,7 @@ jobs:
       # tools of their own. The CLI sends every file it is given in one upload, so Codecov still
       # waits for two uploads, this one and Go's (.github/codecov.yml). A failed upload fails the
       # job, as any of its steps does.
-      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           binary: ${{ runner.temp }}/codecov
           use_oidc: true
