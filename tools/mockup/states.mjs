@@ -716,6 +716,7 @@ export const STATES = [
   { name: "home-course-signs", title: "Home, the course's card on grade 1: its lesson Find it by its signs, open", from: "home", shows: "Find it by its signs", run: toSigns },
   { name: "signs-riddle", title: "The lesson on the sheet, Riddle: the Bips, the not-Bips and five cards to guess among, in one panel of the widget", from: "home-course-signs", shows: "Which of the five is a Bip?", run: (t) => t.v().mods[0].open() },
   { name: "signs-riddle-picked", title: "Riddle, a card tapped: my pick, kept with no score, and Next", from: "signs-riddle", shows: "You chose E.", run: (t) => sg(t).W.cards.find((c) => c.id === "E").pick() },
+  { name: "signs-riddle-hint", title: "Riddle, Hint: the leading question, and the tutor shows the group of Bips, its heading clear of the tag Hint", from: "signs-riddle", shows: "What do all of them have?", run: (t) => sg(t).v.askHint() },
   { name: "signs-stages", title: "The lesson's stages from the line under its title: what each asks and its minutes, a stage passed and the current one opened afresh, one after it shut, and For the grown-up at their foot", from: "signs-riddle-picked", shows: "The stages of the lesson", run: (t) => (next(t), sg(t).v.toggleStages()) },
   { name: "signs-adult", title: "For the grown-up, from the foot of the stages: the adult's card by its parts, the class's signals, the link to the memo, in the place of the stages", from: "signs-stages", shows: "How to spot such a task", run: (t) => sg(t).v.openAdult() },
   { name: "signs-empty", title: "Key, step 1, Check on an empty sheet: what to mark, the dotted lines under the two signs, and nothing checked", from: "signs-riddle-picked", shows: "First mark the words of the question", run: (t) => (next(t), check(t)) },
@@ -752,6 +753,7 @@ export const STATES = [
       check(t);
     },
   },
+  { name: "signs-key-4-hint", title: "Key, step 4, Hint: the leading question, and the tutor shows the row of A in the table, the tag Hint on its foot, clear of the heads of the columns", from: "signs-key-3-right", shows: "Row A: horns? Then: no hat?", run: (t) => (next(t), sg(t).v.askHint()) },
   { name: "signs-key-4-not-yet", title: "Key, step 4, Record: the table of signs under the cards filled in by taps, ✓ green and ✗ red, a cell wrong — its row's question and its ring", from: "signs-key-3-right", shows: "Row A: is A without a hat?", run: (t) => (next(t), table(t, { wrong: ["A-no-hat"] }), check(t)) },
   { name: "signs-key-4-empty", title: "Key, step 4: a cell left untapped — Not yet, Some cells are still empty, and no ring", from: "signs-key-3-right", shows: "Some cells are still empty.", run: (t) => (next(t), table(t, { empty: ["D-no-hat"] }), check(t)) },
   { name: "signs-key-4-right", title: "Key, step 4: every cell tapped to ✓ or ✗, Correct", from: "signs-key-3-right", shows: "A table keeps the second sign from slipping away.", run: (t) => (next(t), table(t), check(t)) },

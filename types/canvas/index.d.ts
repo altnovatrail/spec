@@ -1484,7 +1484,7 @@ export interface CanvasElement extends HTMLElement {
    * round each place that holds a wrong mark, over the widget and under the strokes; a place that
    * only lacks its mark gets none, as a ring there would show the answer. The learner's marks are
    * never corrected. The rings go at the pen's next touch of the sheet, an erasing, an undo or a redo, a new picture or
-   * view, or once their parts change; "right" takes away the outline of `showHint` too. Without a
+   * view, or once their parts change. Without a
    * paper of a lesson it is a TypeError, and so is a check that is not one by the module format's
    * schema, or one that names a place the element does not hold at the moment: a part of a widget
    * that is not ready or whose parts move, or any place while the step's picture is still being
@@ -1514,13 +1514,10 @@ export interface CanvasElement extends HTMLElement {
   keepStep(words: readonly string[]): boolean;
   /**
    * Sends a step's hint, one call of a handle of the class `show` from the step's `hint`, as a batch
-   * of its own, as `callWidget` does, and once it is done outlines the parts its `arguments.parts`
-   * names among the widget's parts — a dashed outline round each, over the widget, labelled
-   * "Hint" in the element's language —, as the shell's handles of the class `show` name them; a call
-   * that names none outlines nothing. The outline holds while the part has not changed since the
-   * call, and goes with a new view, a new picture or words, a new widget, a "right" of `checkMarks`
-   * or another hint; one that comes back after any of them outlines nothing. That the handle is of
-   * the class `show` the consumer holds, from the module's handles file. A call that `callWidget`
+   * of its own, as `callWidget` does. The widget marks the part it shows, its outline and its tag
+   * "Hint", and the element adds nothing to it: a showing holds while its part does not change, and
+   * the consumer takes it away by a hint of the shell's handle `clear`. That the handle is of the
+   * class `show` the consumer holds, from the module's handles file. A call that `callWidget`
    * refuses is a TypeError too, thrown at once as `callWidget` throws it.
    */
   showHint(call: WidgetCall): Promise<WidgetCallOutcome>;

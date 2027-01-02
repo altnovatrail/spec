@@ -128,7 +128,7 @@ body{margin:0}
 </sc-if>
 
 <!-- ============ Over the sheet: the rings of a verdict, the outline of show, the strokes ============ -->
-<!-- An orange ring round each place to look at again, never a correction of the mark; the dashed outline of the parts that Hint's call of show names, with who shows them; the learner's strokes, kept per stage. -->
+<!-- An orange ring round each place to look at again, never a correction of the mark; the widget's own mark of the part that Hint's call of show names, a dashed outline and the tag Hint clear of its words; the learner's strokes, kept per stage. -->
 <sc-for list="{{v.rings}}" as="m" hint-placeholder-count="0">
 <div aria-hidden="true" style="position: absolute; left: {{m.x}}px; top: {{m.y}}px; width: {{m.w}}px; height: {{m.h}}px; border-radius: {{m.r}}px; box-shadow: 0 0 0 2.5px #FF9F0A; pointer-events: none"></div>
 </sc-for>
@@ -973,7 +973,7 @@ class Component extends DCLogic {
       if (!bs.length) return null;
       const x0 = Math.min(...bs.map((b) => b.x)), y0 = Math.min(...bs.map((b) => b.y)), x1 = Math.max(...bs.map((b) => b.x + b.width)), y1 = Math.max(...bs.map((b) => b.y + b.height));
       return { x: Math.round(x0 - pad), y: Math.round(y0 - pad), w: Math.round(x1 - x0 + 2 * pad), h: Math.round(y1 - y0 + 2 * pad) };
-    };
+    }, meet = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, runs = shownIds.reduce((all, id) => { const last = all.length ? all[all.length - 1] : null; return last && box(id, 1) && meet(box(last, 1), box(id, 1)) ? [...all.slice(0, -1), [...last, id]] : [...all, [id]]; }, []), outlines = runs.map((ids) => box(ids, 6)).filter(Boolean);
     // A ring «Not yet» stands 5 px out of its place, or less: its outer edge within half the room to the nearest place
     // beside it — one that neither holds it nor it holds, nor overlaps it — less half a pixel of air, as canvas draws it,
     // so that round cells of a table that touch it goes inside the cell and two rings never meet.
@@ -1044,7 +1044,7 @@ class Component extends DCLogic {
       undo: () => { const key = inkOf(at), list = s.ink[key] || []; if (list.length) set({ ink: { ...s.ink, [key]: list.slice(0, -1) }, ...this.inkChanged() }); },
       paths: drawStage ? (s.ink[inkOf(at)] || []).map((st) => ({ d: st.d })) : [], hasLive: !!s.live, live: s.live || '',
       rings: ringIds.map(ringOf).filter(Boolean),
-      shown: shownIds.map((id) => box(id, 6)).filter(Boolean),
+      shown: outlines,
       showPaper: !isEnd, chip: { text: stage.name, bg: stage.chip[0], fg: stage.chip[1] },
       showLadder: !!solo, ladderText: 'Task ' + ((solo && solo.no) || 3) + ' of 4', ladder: [0, 1, 2, 3].map((j) => { const no = ((solo && solo.no) || 3) - 1; return { bg: s.skipped.includes(j + 1) ? '#8E8E93' : j < no ? '#34C759' : j === no ? '#0071E3' : '#FFFFFF', ring: j > no ? 'inset 0 0 0 1.5px #C7C7CC' : 'none' }; }),
       tech: TECHNIQUE,
@@ -1059,9 +1059,9 @@ class Component extends DCLogic {
       flag: { on: !!solo && typeof this.props.report === 'function', name: this.props.flag || 'Report this task', lock: !!this.props.lock, go: () => this.props.report((solo && solo.no) || 3) },
       band: { bg: 'rgba(255,255,255,0.86)', ring: '0 0 0 0.5px rgba(0,0,0,0.08)', head: false, fg: '#0058B8', text: '', aria: '', pips: [] }
     };
-    const show = shownIds.length ? box(shownIds[0], 6) : null;
-    v.hasShowTag = !!show;
-    v.showTag = show ? { x: show.x + 8, y: Math.max(0, show.y - 10), text: 'Hint' } : { x: 0, y: 0, text: '' };
+    const show = outlines[0], said = Wv.titles.map((t) => [t.x, t.y, t.text.length * t.size * 0.6, t.lh]).concat(Wv.heads.map((c) => [c.x, c.y, c.w, c.h]));
+    v.hasShowTag = !!show; // «Hint» in the middle of the outline's top edge, or of its foot where the widget's words stand at the top.
+    v.showTag = show ? { x: show.x + show.w / 2 - 20, y: [show.y - 10, show.y + show.h - 10].map((y) => Math.min(Math.max(y, Wv.y + 1), Wv.y + Wv.h - 21)).find((y) => !said.some(([a, b, w, h]) => a < show.x + show.w / 2 + 20 && a + w > show.x + show.w / 2 - 20 && b < y + 20 && b + h > y)) ?? Wv.y + 1, text: 'Hint' } : { x: 0, y: 0, text: '' };
 
     const choice = (text, picked, tone, pick) => {
       const c = picked && tone === 'right' ? ['#E3F5E8', '#1F5F2C', 'inset 0 0 0 2px #248A3D'] : picked && tone === 'wrong' ? ['#FFF1EB', '#9F2A00', 'inset 0 0 0 2px #C93400']
