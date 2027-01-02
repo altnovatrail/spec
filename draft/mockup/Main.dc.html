@@ -656,7 +656,7 @@ button:focus-visible{outline:2px solid #0071E3;outline-offset:2px}
 .ph-thead{flex-basis:100%;display:flex;align-items:center;justify-content:center;font-weight:600;line-height:1.2;white-space:nowrap}
 .ph-tpips{display:flex}
 .ph-tpip{flex:none;border-radius:50%}
-.ph-vgone{display:inline-flex;align-items:center;height:22px;margin-left:6px;padding:0 8px;border-radius:999px;background:#FFF1E6;color:#A04100;font-weight:500;text-decoration:line-through;vertical-align:middle}
+.ph-vgone{display:inline-block;box-sizing:border-box;height:22px;line-height:22px;max-width:calc(100% - 6px);margin-left:6px;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;background:#FFF1E6;color:#A04100;font-weight:500;text-decoration:line-through;vertical-align:middle}
 /* The option tapped while its answer is checked by the key: chosen, in a ring of the accent — canvas's 3 px wide and 3 px off its edge
    at its 15 px letters, so .2em and .4em, inside the gap between the chips —, whose opacity goes 0 → 1 → 0 every 1.2 s, begun at its
    peak so that a snapshot shows it, and stands whole and still under reduced motion. */

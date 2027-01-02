@@ -179,7 +179,7 @@ body{margin:0}
 <sc-if value="{{v.notEnd}}" hint-placeholder-val="{{ true }}">
 <div role="region" aria-label="{{v.leader}}" style="position: absolute; left: {{v.dock.x}}px; bottom: {{L.dockB}}px; width: {{v.dock.w}}px; max-height: {{L.dockMax}}px; box-sizing: border-box; padding: 12px; border-radius: 24px; background: rgba(255,255,255,0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 10px; z-index: 3">
 <sc-if value="{{v.extras}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px">
+<div style="flex: 0 1 auto; min-height: 0; max-height: {{v.overMax}}; -webkit-mask-image: {{v.overFade}}; mask-image: {{v.overFade}}; overflow-y: auto; display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{v.verdict.show}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="display: flex; flex-direction: column; gap: 6px; padding: 11px 14px; border-radius: 14px; background: {{v.verdict.bg}}">
 <span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: {{v.verdict.fg}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{v.verdict.fg}}"></span>{{v.verdict.title}}</span>
@@ -205,10 +205,10 @@ body{margin:0}
 </sc-if>
 
 <sc-if value="{{v.hasChoices}}" hint-placeholder-val="{{ false }}">
-<div role="group" aria-label="{{v.choicesCaption}}" style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px">
-<span style="font-size: 12.5px; font-weight: 600; color: #6E6E73">{{v.choicesCaption}}</span>
+<div role="group" aria-label="{{v.choicesCaption}}" style="flex: none; display: flex; flex-flow: row wrap; gap: 6px; margin-top: 2px">
+<span style="flex: 0 0 100%; font-size: 12.5px; font-weight: 500; color: #6E6E73">{{v.choicesCaption}}</span>
 <sc-for list="{{v.choices}}" as="ch" hint-placeholder-count="3">
-<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="min-height: 48px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer">{{ch.text}}</button>
+<button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="flex: {{ch.flex}}; min-height: 44px; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 14px; background: {{ch.bg}}; color: {{ch.fg}}; box-shadow: {{ch.ring}}; font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1.35; text-align: {{ch.align}}; cursor: pointer">{{ch.text}}</button>
 </sc-for>
 </div>
 </sc-if>
@@ -221,7 +221,7 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 2px">
 <sc-if value="{{v.showSteps}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 12.5px; font-weight: 600; color: #3A3A3C">{{v.stepText}}</span>
-<span style="display: flex; gap: 3px" aria-hidden="true"><sc-for list="{{v.stepBars}}" as="sb" hint-placeholder-count="4"><span style="width: 22px; height: 5px; border-radius: 3px; background: {{sb.bg}}"></span></sc-for></span>
+<span style="flex: 1 1 0; min-width: 33px; max-width: 97px; display: flex; gap: 3px" aria-hidden="true"><sc-for list="{{v.stepBars}}" as="sb" hint-placeholder-count="4"><span style="flex: 1 1 0; height: 5px; border-radius: 3px; background: {{sb.bg}}"></span></sc-for></span>
 </sc-if>
 <span style="font-size: 12px; font-weight: 700; line-height: 16px; padding: 3px 9px; border-radius: 999px; background: {{v.roleBg}}; color: {{v.roleFg}}">{{v.role}}</span>
 </div>
@@ -549,6 +549,16 @@ const STEPS = {
       { text: 'It has stripes, so it’s a Bip', feedback: 'The purple not-Bip has stripes too. What else do Bips have?' },
       { text: 'I told my grown-up', right: true, feedback: 'That’s it — say the signs, one at a time.' }] } }
 };
+// The demo's other Forks, for how the options of a step lie: short ones side by side, long ones a line each. The lesson's own Fork
+// is marked on its cards; `choose` of the state puts one of these in its place.
+const CHOOSE = {
+  short: { instruction: 'Check both signs on every card.', lines: ['How many creatures have spots and two eyes? Choose the number.'],
+    fork: { pick: 'one', options: [{ text: 'None of them', feedback: 'Look at A: spots, and two eyes.' }, { text: 'One of them', feedback: 'A is one of them. Is there another?' },
+      { text: 'Two of them', right: true, feedback: 'Yes — two of them: A and B. Each has both signs.' }, { text: 'All of them', feedback: 'C has spots — but does it have two eyes?' }] } },
+  long: { instruction: 'Look at both signs on every card.', lines: ['Which way finds every one of them, and no other?'],
+    fork: { pick: 'one', options: [{ text: 'Check the spots, then count the eyes', right: true, feedback: 'Yes — both signs on every card, one at a time.' },
+      { text: 'Take every card that has two eyes', feedback: 'D has two eyes too. Does it have spots?' }, { text: 'Take the cards that look alike', feedback: 'Which signs must be alike? Name them.' }] } }
+};
 const ORDER = ['riddle', 'key-1', 'key-2', 'key-3', 'key-4', 'fork', 'solo', 'solo4', 'recognize', 'box', 'end'];
 const STAGES = [
   { key: 'riddle', name: 'Riddle', desc: 'guess which one — no score', mins: '2 min', chip: ['#FFF0E0', '#A14700'], first: 'riddle' },
@@ -644,11 +654,13 @@ function dockHeight(L, v, w) {
     const xw = inner - 28, parts = [];
     if (v.verdict.show) parts.push(46 + linesOf(v.verdict.text, 15, xw) * 21 + (v.verdict.hasRung ? 6 + linesOf(v.verdict.rung, 15, xw - 60) * 21 : 0) + (v.verdict.hasNote ? 25 : 0) + (v.verdict.hasGone ? 34 : 0));
     if (v.over.show) parts.push(68);
-    if (v.hasChoices) parts.push(19 + v.choices.length * 56);
+    if (v.hasChoices) parts.push(18 + linesOfChoices(v.choices) * 50);
     h += 10 + parts.reduce((a, n) => a + n, 0) + 8 * (parts.length - 1);
   }
   return Math.min(h, L.dockMax);
 }
+// How many lines the choices of a step take: two that share one have half of it each, and a row on the iPad holds them all.
+const linesOfChoices = (list) => list.reduce((n, c) => n + c.part, 0);
 const cardH = (sz) => 5 + sz.svg + (sz.lab ? 2 + Math.round(sz.lab * 1.2) : 0) + (sz.lab ? 7 : 5);
 
 // The tracing paper: its box, its tokens with the boxes of its words, its instruction. A stage whose
@@ -792,11 +804,16 @@ class Component extends DCLogic {
     super(props);
     this.state = { at: 'riddle', tool: 'pen', ink: {}, kept: {}, prog: {}, live: null, verdict: null, rings: [], ok: false, hint: false, trap: false, pick1: null, tried: [], cut: null, spent: false, opts: false, recog: null, why: null, pop: null,
       // stopTask: the demo's switch, the module stopping the open task; stopped, that it did; skipped, the numbers of the tasks it took, grey on the ladder.
-      stopTask: false, stopped: false, skipped: [] };
+      stopTask: false, stopped: false, skipped: [],
+      // choose: which of CHOOSE stands in Fork's place; chosen, the option tapped on it.
+      choose: null, chosen: null };
   }
   phone() { return this.props.device === 'phone'; }
   dev() { return DEV[this.phone() ? 'phone' : 'ipad']; }
-  step(at) { return STEPS[at || this.state.at] || {}; }
+  step(at) {
+    const name = at || this.state.at, step = STEPS[name] || {}, other = name === 'fork' ? CHOOSE[this.state.choose] : null;
+    return other ? { ...step, marks: undefined, ...other } : step;
+  }
   layout(at) {
     const L = this.dev(), step = this.step(at), asks = step.stage === 'box' && this.state.ok, P = paperOf(L, asks ? { ...step, statement: [], instruction: '' } : step, step.stage === 'key' ? ORDER.filter((k) => k.startsWith('key-')).map((k) => STEPS[k]) : null), W = step.scene ? widgetOf(L, step, P.y + P.h + L.gap) : null;
     return { L, step, P, W };
@@ -851,7 +868,7 @@ class Component extends DCLogic {
     const under = parts.filter((pt) => holds(pt.box, p) && !parts.some((o) => area(o.box) < area(pt.box) && holds(pt.box, mid(o.box))));
     return under.length ? under.reduce((a, b) => (area(b.box) < area(a.box) ? b : a)).id : null;
   }
-  fresh(extra) { return { verdict: null, rings: [], ok: false, hint: false, trap: false, opts: false, pop: null, mark: null, finding: null, rung: null, raised: 0, read: false, ...extra }; }
+  fresh(extra) { return { verdict: null, rings: [], ok: false, hint: false, trap: false, opts: false, pop: null, mark: null, finding: null, rung: null, raised: 0, read: false, choose: null, chosen: null, ...extra }; }
   go(at, extra) {
     const task = (STEPS[at] || {}).task;
     this.setState({ ...this.fresh({ at, why: at === 'box' ? null : this.state.why }), ...(task ? { tried: [], cut: null, spent: false, stopped: false, skipped: this.state.skipped.filter((no) => no !== (task.no || 3)) } : {}), ...extra });
@@ -964,7 +981,8 @@ class Component extends DCLogic {
     const solo = step.task, tried = s.tried || [], wrongs = solo ? tried.filter((x) => x !== solo.key) : [];
     const soloOk = !!solo && tried.includes(solo.key), last = tried[tried.length - 1];
     const stopped = !!solo && s.stopped, spent = !!solo && !!s.spent, cut = solo && !spent && !soloOk && !stopped ? s.cut : null;
-    const ok = at === 'riddle' ? !!s.pick1 : at === 'recognize' ? s.recog === 'q2' : solo ? soloOk || spent || stopped : s.ok;
+    const fork = at === 'fork' ? step.fork : null, forkOpt = fork && s.chosen != null ? fork.options[s.chosen] : null;
+    const ok = at === 'riddle' ? !!s.pick1 : at === 'recognize' ? s.recog === 'q2' : solo ? soloOk || spent || stopped : fork ? !!(forkOpt && forkOpt.right) : s.ok;
     const marksStep = !!step.marks, drawStage = !!step.marks || !!solo, tapStep = !!(step.marks && step.marks.tap);
     const why = at === 'box' && s.ok ? STEPS.why : null, whyOpt = why && s.why != null ? why.fork.options[s.why] : null;
     const shownIds = s.hint && !ok && step.hint ? step.hint.arguments.parts : [];
@@ -1054,7 +1072,7 @@ class Component extends DCLogic {
       showSteps: step.stage === 'key', showChipRow: step.stage === 'key' || s.trap, stepText: 'Step ' + (Number(at.split('-')[1]) || 1) + ' of 4',
       stepBars: [1, 2, 3, 4].map((j) => ({ bg: j <= (Number(at.split('-')[1]) || 0) ? '#0071E3' : 'rgba(118,118,128,0.24)' })),
       role: s.trap ? 'Trap' : ROLES[step.role] || '', roleBg: s.trap ? '#FFF1EB' : '#E5F0FF', roleFg: s.trap ? '#C93400' : '#0058B8',
-      bubbles: [], hasChoices: false, choicesCaption: '', choices: [],
+      bubbles: [], hasChoices: false, choicesCaption: '', choices: [], overMax: 'none', overFade: 'none',
       showOpts: !!solo, optsOpen: !!s.opts, optsOpenAttr: String(!!s.opts), optsShut: String(!s.opts), optsSeen: s.opts ? 'visible' : 'hidden', toggleOpts: () => set({ opts: !s.opts }), opts: [], bandBg: '#F5F5F7', marks: [], pop: { on: false }, over: { show: false, title: '', text: '', back: false, gone: false },
       flag: { on: !!solo && typeof this.props.report === 'function', name: this.props.flag || 'Report this task', lock: !!this.props.lock, go: () => this.props.report((solo && solo.no) || 3) },
       band: { bg: 'rgba(255,255,255,0.86)', ring: '0 0 0 0.5px rgba(0,0,0,0.08)', head: false, fg: '#0058B8', text: '', aria: '', pips: [] }
@@ -1065,8 +1083,16 @@ class Component extends DCLogic {
 
     const choice = (text, picked, tone, pick) => {
       const c = picked && tone === 'right' ? ['#E3F5E8', '#1F5F2C', 'inset 0 0 0 2px #248A3D'] : picked && tone === 'wrong' ? ['#FFF1EB', '#9F2A00', 'inset 0 0 0 2px #C93400']
-        : picked ? ['#E5F0FF', '#0058B8', 'inset 0 0 0 2px #0071E3'] : ['#FFFFFF', '#1D1D1F', 'inset 0 0 0 1px #D1D1D6'];
-      return { text, pick, pressed: String(picked), bg: c[0], fg: c[1], ring: c[2] };
+        : picked ? ['#E5F0FF', '#0058B8', 'inset 0 0 0 2px #0071E3'] : ['#FFFFFF', '#1D1D1F', 'inset 0 0 0 1px #0071E3'];
+      return { text, pick, pressed: String(picked), bg: c[0], fg: c[1], ring: c[2], flex: '1 1 100%', align: 'left', part: 1 };
+    };
+    // The options of a step under their count. Side by side where each is a word or two: two by two on the phone, all in one row on
+    // the iPad; else a line each, and the phone's plaque is held here as under a card that needs its room: the fold cuts the last one, so that it is seen to go on.
+    const choose = (options, chosen, pick) => {
+      const row = options.every((o) => o.text.length <= 12);
+      v.hasChoices = true; v.choicesCaption = 'Choose · ' + options.length + ' options';
+      v.choices = options.map((o, j) => ({ ...choice(o.text, chosen === j, o.right ? 'right' : 'wrong', () => pick(j)), ...(row ? { flex: phone ? '1 1 calc(50% - 3px)' : '1 1 0', align: 'center', part: phone ? 0.5 : 1 / options.length } : {}) }));
+      if (phone && !row && at === 'fork') Object.assign(v, { overMax: '148px', overFade: 'linear-gradient(#000 0, #000 calc(100% - 16px), transparent)' });
     };
 
     let lines = isEnd ? ['Well done! You checked every sign, one at a time — like a detective.'] : (step.lines || []).slice();
@@ -1127,11 +1153,15 @@ class Component extends DCLogic {
       }
       nextOff = !ok;
     }
+    if (fork) {
+      verdict = !forkOpt ? null : { kind: ok ? 'ok' : 'no', title: ok ? 'Correct' : 'Not yet', text: forkOpt.feedback };
+      choose(fork.options, s.chosen, (j) => set({ chosen: j }));
+      nextOff = !ok;
+    }
     const checkSolo = !!(solo && solo.written && !soloOk && !spent && !stopped && (s.ink[inkOf(at)] || []).length);
     if (why) {
       lines = why.lines.slice();
-      v.hasChoices = true; v.choicesCaption = 'Why is C a Bip?';
-      v.choices = why.fork.options.map((o, j) => choice(o.text, s.why === j, o.right ? 'right' : 'wrong', () => set({ why: j })));
+      choose(why.fork.options, s.why, (j) => set({ why: j }));
       if (whyOpt) lines.push(whyOpt.feedback);
       nextLabel = 'Put it in the box';
       nextOff = !(whyOpt && whyOpt.right);
